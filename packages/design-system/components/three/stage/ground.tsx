@@ -3,6 +3,7 @@ import { useFrame } from "@react-three/fiber";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import { useStage } from "@repo/design-system/components/three/stage/context";
 import { GROUNDS } from "@repo/design-system/components/three/stage/land";
+import { Lawn } from "@repo/design-system/components/three/stage/lawn";
 import { Terrain } from "@repo/design-system/components/three/stage/terrain";
 
 /** How far the shadow-catching ground spreads, in reaches of the lab. */
@@ -50,10 +51,33 @@ function Catcher() {
   );
 }
 
+/** Baked soft contact shadows sitting just above the floor for static stages. */
+function BakedContactShadows() {
+  const { floor = 0, reach } = useStage();
+
+  return (
+    <>
+      <ShadowClear />
+      <CameraBounds exclude>
+        <ContactShadows
+          blur={2.4}
+          far={reach / 2}
+          frames={1}
+          opacity={0.38}
+          position={[0, floor + 0.012, 0]}
+          resolution={256}
+          scale={2 * reach}
+        />
+      </CameraBounds>
+    </>
+  );
+}
+
 /**
  * The floor a lab stands on, when it names one. It gets the ground it
  * names, or the ground of its place: open land as far as the haze, or a
  * bench or table top that dissolves into the room, under the shadow catcher.
+ * Grass is a lawn: blades stand on it wherever the camera looks.
  * A lab whose place has no ground, or that is a block cut out of the
  * ground, gets the shadow catcher alone.
  *
@@ -64,7 +88,7 @@ function Catcher() {
  * passes per frame.
  */
 export function Ground() {
-  const { animated, floor, ground, reach, tier } = useStage();
+  const { animated, floor, ground, tier } = useStage();
 
   if (floor === undefined) {
     return null;
@@ -73,26 +97,20 @@ export function Ground() {
   const bakeContactShadows = (tier === "full" || tier === "light") && !animated;
   const catches = ground === undefined || GROUNDS[ground].indoor;
 
+  if (ground === "grass") {
+    return (
+      <Lawn>
+        <Terrain kind={ground} />
+        {bakeContactShadows ? <BakedContactShadows /> : null}
+      </Lawn>
+    );
+  }
+
   return (
     <>
       {ground === undefined ? null : <Terrain kind={ground} />}
       {catches ? <Catcher /> : null}
-      {bakeContactShadows ? (
-        <>
-          <ShadowClear />
-          <CameraBounds exclude>
-            <ContactShadows
-              blur={2.4}
-              far={reach / 2}
-              frames={1}
-              opacity={0.38}
-              position={[0, floor + 0.012, 0]}
-              resolution={256}
-              scale={2 * reach}
-            />
-          </CameraBounds>
-        </>
-      ) : null}
+      {bakeContactShadows ? <BakedContactShadows /> : null}
     </>
   );
 }
