@@ -1,5 +1,6 @@
 import { Button } from "@repo/design-system/components/ui/button";
 import { Input } from "@repo/design-system/components/ui/input";
+import { POPUP_PLACE } from "@repo/design-system/components/ui/popup-place";
 import { Textarea } from "@repo/design-system/components/ui/textarea";
 import type { Button as ButtonPrimitive } from "@ui-sdk/react/button";
 import type { VariantProps } from "class-variance-authority";
@@ -68,21 +69,31 @@ const inputGroupAddonVariants = cva(
   }
 );
 
+/**
+ * What a press in an addon leaves alone: a control of its own, and a popup an addon's control opened. A popup renders
+ * in place beside its trigger (ADR 0049), so its presses bubble through the addon, and the focus a press there takes,
+ * such as an emoji chooser's search, must stay in the popup.
+ */
+const ADDON_OWNS_PRESS = `button, a, input, textarea, select, [contenteditable], ${POPUP_PLACE}`;
+
 function InputGroupAddon({
   className,
   align = "inline-start",
   ...props
 }: React.ComponentProps<"div"> & VariantProps<typeof inputGroupAddonVariants>) {
   // Addons are rendered after the single control in DOM order. The `align`
-  // prop handles visual positioning while the addon forwards stray clicks to
-  // the group's focusable control.
+  // prop handles visual positioning while the addon forwards a press on its
+  // own surface, between its controls, to the group's focusable control.
   return (
     <div
       className={cn(inputGroupAddonVariants({ align }), className)}
       data-align={align}
       data-slot="input-group-addon"
       onPointerDown={(event) => {
-        if (event.target instanceof Element && event.target.closest("button")) {
+        if (
+          event.target instanceof Element &&
+          event.target.closest(ADDON_OWNS_PRESS)
+        ) {
           return;
         }
 

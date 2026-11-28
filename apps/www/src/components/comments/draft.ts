@@ -12,23 +12,35 @@ import { createStore } from "zustand";
 import type { CommentRow } from "@/components/comments/state";
 
 /**
- * The composer a text belongs to: the id of the comment a reply answers, or the
- * empty key of the list's own composer for a new comment.
+ * The composer a text belongs to: the id of the comment a reply answers, the empty key of the list's own composer
+ * for a new comment, or the edit of a comment, of which one is open at a time.
  */
-export type ComposerKey = Id<"comments"> | "";
+export type ComposerKey = Id<"comments"> | "" | "edit";
+
+/** The composer of the comment being edited in its row. */
+export const EDIT_KEY = "edit" satisfies ComposerKey;
 
 /**
- * One photo on its way into a comment: the key the tray knows it by, its address on this device, which shows
- * it before the server holds it, and the upload the server registered once it did, with the size in pixels
- * it went out at (zero until then). A photo the server refused stays marked, so the learner sees which one
- * to take out.
+ * Where one photo of a tray stands: on its way to the server, uploaded and registered there, refused by it, or one
+ * the edited comment already carries, at its place among the comment's photos.
+ */
+const PhotoState = Schema.Union([
+  Schema.TaggedStruct("Uploading", {}),
+  Schema.TaggedStruct("Uploaded", { upload: Id("commentUploads") }),
+  Schema.TaggedStruct("Refused", {}),
+  Schema.TaggedStruct("Posted", { place: Schema.Int }),
+]);
+
+/**
+ * One photo of a comment's tray: the key the tray knows it by, the address it shows at, from this device for a new
+ * photo, where it stands, and its size in pixels (zero until a new photo's upload measured it). A refused photo stays
+ * marked, so the learner sees which one to take out.
  */
 export const TrayPhoto = Schema.Struct({
-  failed: Schema.Boolean,
   height: Schema.Int,
   key: Schema.String,
   preview: Schema.String,
-  upload: Schema.Option(Id("commentUploads")),
+  state: PhotoState,
   width: Schema.Int,
 });
 
@@ -46,8 +58,11 @@ export interface CommentDraft {
   readonly clear: (key: ComposerKey) => void;
   /** Closes the reply composer. */
   readonly close: () => void;
-  /** Opens or closes the edit of a comment's text in its row. */
-  readonly edit: (commentId: Id<"comments"> | null) => void;
+  /**
+   * Opens the edit of a comment in its row, its words and its photos in the edit's composer, or closes it and
+   * forgets them.
+   */
+  readonly edit: (comment: EditedComment | null) => void;
   /** The comment whose text is being edited in its row, or none. */
   readonly editing: Id<"comments"> | null;
   /** The threads whose replies the reader opened. */
@@ -67,7 +82,7 @@ export interface CommentDraft {
   readonly placePhoto: (
     key: ComposerKey,
     photoKey: string,
-    change: Partial<Pick<Photo, "failed" | "height" | "upload" | "width">>
+    change: Partial<Pick<Photo, "height" | "state" | "width">>
   ) => void;
   /** Takes photos out of one composer's tray, by their keys. */
   readonly removePhotos: (
@@ -111,6 +126,66 @@ const NO_PHOTOS: readonly Photo[] = [];
 export const photosOf = (draft: CommentDraft, key: ComposerKey) =>
   Option.getOrElse(HashMap.get(draft.photos, key), () => NO_PHOTOS);
 
+/** Whether a photo of a tray can go out with its comment: the server holds it, as an upload or on the comment. */
+export const isPhotoReady = (photo: Photo) =>
+  photo.state._tag === "Uploaded" || photo.state._tag === "Posted";
+
+/** The uploads of a tray's new photos, in their order. */
+export const uploadsOf = (photos: readonly Photo[]) =>
+  Arr.flatMap(photos, (photo) =>
+    photo.state._tag === "Uploaded" ? [photo.state.upload] : []
+  );
+
+/** The places of the photos an edited comment keeps, in the order they stay in. */
+export const keptOf = (photos: readonly Photo[]) =>
+  Arr.flatMap(photos, (photo) =>
+    photo.state._tag === "Posted" ? [photo.state.place] : []
+  );
+
+/**
+ * The photos a comment shows before the server answers for a post or an edit: a new photo from this device, and a
+ * photo the comment already carries as the comment showed it (`posted`, the comment's own photos).
+ */
+export const shownPhotos = (
+  photos: readonly Photo[],
+  posted: EditedComment["photos"] = []
+): EditedComment["photos"] =>
+  Arr.flatMap(photos, (photo) => {
+    if (photo.state._tag === "Posted") {
+      return Arr.fromOption(Arr.get(posted, photo.state.place));
+    }
+    return [
+      {
+        address: photo.preview,
+        height: photo.height,
+        thumbnail: photo.preview,
+        width: photo.width,
+      },
+    ];
+  });
+
+/** The fields of a comment that its edit starts from: its words and the photos it carries. */
+type EditedComment = Pick<CommentRow, "_id" | "photos" | "text">;
+
+/**
+ * The photos an edit starts with: each photo of the comment that still has a file to show, at its place among the
+ * comment's photos, so the edit can keep it by that place.
+ */
+const postedPhotos = (photos: EditedComment["photos"]): readonly Photo[] =>
+  Arr.flatMap(photos, (photo, place) =>
+    photo.address === null
+      ? []
+      : [
+          {
+            height: photo.height,
+            key: `posted-${place}`,
+            preview: photo.thumbnail ?? photo.address,
+            state: { _tag: "Posted", place },
+            width: photo.width,
+          },
+        ]
+  );
+
 /**
  * Whether the replies of a top-level comment show under it: its reader opened a thread that has replies,
  * or the reply composer stands in it.
@@ -150,7 +225,25 @@ export function createCommentDraft() {
         texts: HashMap.remove(draft.texts, key),
       })),
     close: () => set({ target: null }),
-    edit: (commentId) => set({ editing: commentId }),
+    edit: (comment) =>
+      set((draft) =>
+        comment === null
+          ? {
+              editing: null,
+              photos: HashMap.remove(draft.photos, EDIT_KEY),
+              texts: HashMap.remove(draft.texts, EDIT_KEY),
+            }
+          : {
+              editing: comment._id,
+              generations: nextGeneration(draft, EDIT_KEY),
+              photos: HashMap.set(
+                draft.photos,
+                EDIT_KEY,
+                postedPhotos(comment.photos)
+              ),
+              texts: HashMap.set(draft.texts, EDIT_KEY, comment.text),
+            }
+      ),
     editing: null,
     expanded: HashSet.empty(),
     finishSaving: (commentId) =>

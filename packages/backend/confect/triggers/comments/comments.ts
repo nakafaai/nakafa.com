@@ -8,7 +8,7 @@ import { deleteFile } from "@repo/backend/confect/bucket/file";
 import { photoFiles } from "@repo/backend/confect/comments/photo";
 import type { DataModel } from "@repo/backend/convex/_generated/dataModel";
 import type { Change } from "convex-helpers/server/triggers";
-import { Duration, Effect, Number as Num, Struct } from "effect";
+import { Array as Arr, Duration, Effect, Number as Num, Struct } from "effect";
 
 /**
  * Moves the count of a slug's comments by one comment. A slug's first comment writes its row, and a
@@ -67,6 +67,7 @@ const countThread = Effect.fn("triggers.comments.countThread")(function* (
  * Trigger handler for comments table changes. It keeps the count of each slug and of each thread, and
  * clears what a deleted comment leaves behind:
  * - On insert: counts the comment on its slug, and a reply in its thread
+ * - On update: deletes the files of the photos an edit left out
  * - On delete: takes the comment off those counts, deletes its photos, and schedules the bounded
  *   cleanup of its likes, reports and replies
  *
@@ -82,7 +83,12 @@ export const commentsHandler = Effect.fn(
     }
     return;
   }
-  if (change.operation !== "delete") {
+  if (change.operation === "update") {
+    const kept = photoFiles(change.newDoc.photos);
+    yield* Effect.forEach(
+      Arr.difference(photoFiles(change.oldDoc.photos), kept),
+      deleteFile
+    );
     return;
   }
   const oldComment = change.oldDoc;

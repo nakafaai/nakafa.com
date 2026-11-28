@@ -11,6 +11,7 @@ export class CommentWriteError extends Schema.TaggedError<
     "COMMENT_PARENT_NOT_FOUND",
     "COMMENT_PARENT_MISMATCH",
     "COMMENT_NOT_FOUND",
+    "COMMENT_PHOTO_LIMIT",
     "COMMENT_PHOTO_REFUSED",
     "COMMENT_PHOTO_TOO_LARGE",
     "COMMENT_RATE_LIMITED",

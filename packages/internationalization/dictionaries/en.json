@@ -3747,9 +3747,6 @@
     "comment-photo-limit": {
       "title": "A comment holds four photos at most."
     },
-    "comment-photo-fixed": {
-      "title": "A posted comment keeps its photos."
-    },
     "practice-failed": {
       "title": "Your practice did not update.",
       "description": "Check your connection and try again."

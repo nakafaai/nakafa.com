@@ -5,6 +5,7 @@ import { toast } from "@repo/design-system/lib/toast/notify";
 import { randomUuid } from "@repo/utilities/uuid";
 import { Array as Arr, DateTime, Effect, Schema, Struct } from "effect";
 import type { TrayPhoto } from "@/components/comments/draft";
+import { shownPhotos, uploadsOf } from "@/components/comments/draft";
 import {
   insertDraftComment,
   insertDraftReply,
@@ -15,15 +16,6 @@ import type { CommentAuthor, CommentRow } from "@/components/comments/state";
 import { draftComment, threadOf } from "@/components/comments/state";
 import { reportClientException } from "@/lib/analytics/client";
 import { useViewer } from "@/lib/identity/client";
-
-/** The photos a post carries as its comment shows them before the server answers: each from this device. */
-const shownPhotos = (photos: readonly (typeof TrayPhoto.Type)[]) =>
-  Arr.map(photos, (photo) => ({
-    address: photo.preview,
-    height: photo.height,
-    thumbnail: photo.preview,
-    width: photo.width,
-  }));
 
 /**
  * Returns the function that posts a comment or a reply on the page's slug. The comment shows at once where
@@ -55,7 +47,7 @@ export function usePostComment() {
       name: viewer.appUser.name,
       ...Struct.pick(viewer.appUser, ["mascot", "picture"]),
     };
-    const uploads = Arr.getSomes(Arr.map(post.photos, (photo) => photo.upload));
+    const uploads = uploadsOf(post.photos);
     return Effect.runPromise(
       randomUuid.pipe(
         // The placeholder id of a comment the server has not saved yet. The

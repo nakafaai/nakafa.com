@@ -130,7 +130,9 @@ describe("comments/files", () => {
     ).toEqual([]);
     await author.mutation(api.comments.mutations.editComment, {
       commentId,
+      keep: [0, 1],
       text: "",
+      uploads: [],
     });
     await author.mutation(api.comments.mutations.deleteComment, { commentId });
     await t.finishAllScheduledFunctions(vi.runAllTimers);

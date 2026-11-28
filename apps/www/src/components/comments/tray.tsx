@@ -4,18 +4,20 @@ import comments from "@repo/backend/confect/_generated/refs/comments";
 import { Button } from "@repo/design-system/components/ui/button";
 import { HugeIcons } from "@repo/design-system/components/ui/huge-icons";
 import { Spinner } from "@repo/design-system/components/ui/spinner";
-import { Array as Arr, Effect, Option } from "effect";
+import { Array as Arr, Effect } from "effect";
 import { useTranslations } from "use-intl";
-import type { ComposerKey, TrayPhoto } from "@/components/comments/draft";
+import type { TrayPhoto } from "@/components/comments/draft";
 import { photosOf } from "@/components/comments/draft";
 import { useCommentDraft } from "@/components/comments/provider";
+import { useComposerKey } from "@/components/comments/scope";
 
 /**
- * The photos on their way into one composer's comment, as small squares over its text: each from this device
- * at once, with a spinner while it uploads, a mark when the server refused it, and a press that takes it out
- * and deletes its upload. A composer without photos shows nothing.
+ * The photos of the surrounding composer's comment, as small squares over its text: a new one from this device at
+ * once, with a spinner while it uploads and a mark when the server refused it, and in an edit the photos the comment
+ * already carries. A press takes one out, and deletes a new one's upload. A composer without photos shows nothing.
  */
-export function PhotoTray({ composerKey }: { composerKey: ComposerKey }) {
+export function PhotoTray() {
+  const composerKey = useComposerKey();
   const photos = useCommentDraft((draft) => photosOf(draft, composerKey));
   if (Arr.isReadonlyArrayEmpty(photos)) {
     return null;
@@ -23,12 +25,7 @@ export function PhotoTray({ composerKey }: { composerKey: ComposerKey }) {
   return (
     <ul className="flex flex-wrap gap-2 pb-2">
       {Arr.map(photos, (photo, index) => (
-        <TrayItem
-          composerKey={composerKey}
-          index={index}
-          key={photo.key}
-          photo={photo}
-        />
+        <TrayItem index={index} key={photo.key} photo={photo} />
       ))}
     </ul>
   );
@@ -36,28 +33,34 @@ export function PhotoTray({ composerKey }: { composerKey: ComposerKey }) {
 
 /** One photo of the tray, with its state and its remove button. */
 function TrayItem({
-  composerKey,
   index,
   photo,
 }: {
-  composerKey: ComposerKey;
   index: number;
   photo: typeof TrayPhoto.Type;
 }) {
+  const composerKey = useComposerKey();
   const t = useTranslations("Comments");
   const tCommon = useTranslations("Common");
   const removePhotos = useCommentDraft((draft) => draft.removePhotos);
   const withdraw = useMutation(comments.files.withdraw);
   const name = t("photo", { number: index + 1 });
-  const uploading = Option.isNone(photo.upload) && !photo.failed;
+  const { state } = photo;
 
-  /** Takes the photo out of the tray, and deletes its upload once the server holds one. */
+  /**
+   * Takes the photo out of the tray. A new photo lets its address on this device go, and deletes its upload once the
+   * server holds one; a photo the comment carries leaves it when the edit is saved.
+   */
   function remove() {
     removePhotos(composerKey, [photo.key]);
+    if (state._tag === "Posted") {
+      return;
+    }
     URL.revokeObjectURL(photo.preview);
-    if (Option.isSome(photo.upload)) {
-      const uploadId = photo.upload.value;
-      Effect.runFork(Effect.tryPromise(() => withdraw({ uploadId })));
+    if (state._tag === "Uploaded") {
+      Effect.runFork(
+        Effect.tryPromise(() => withdraw({ uploadId: state.upload }))
+      );
     }
   }
 
@@ -70,12 +73,12 @@ function TrayItem({
         src={photo.preview}
         width={64}
       />
-      {uploading ? (
+      {state._tag === "Uploading" ? (
         <span className="bg-background/60 absolute inset-0 grid place-items-center">
           <Spinner />
         </span>
       ) : null}
-      {photo.failed ? (
+      {state._tag === "Refused" ? (
         <span className="bg-destructive/70 text-destructive-foreground absolute inset-0 grid place-items-center">
           <HugeIcons icon={Alert02Icon} />
         </span>

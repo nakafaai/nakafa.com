@@ -6,6 +6,7 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import { requireAuth } from "@repo/backend/confect/auth/session";
+import { editOwnComment } from "@repo/backend/confect/comments/edit";
 import { CommentWriteError } from "@repo/backend/confect/comments/errors";
 import {
   addCommentLike,
@@ -15,13 +16,9 @@ import spec from "@repo/backend/confect/comments/mutations.spec";
 import { postComment } from "@repo/backend/confect/comments/post";
 import { spendCommentWrite } from "@repo/backend/confect/comments/rate";
 import { findComment } from "@repo/backend/confect/comments/rows";
-import {
-  readCommentText,
-  TEXT_REFUSAL_MESSAGE,
-} from "@repo/backend/confect/comments/text";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
-import { Clock, Effect, Layer, Result } from "effect";
+import { Clock, Effect, Layer } from "effect";
 
 /** The comment with this id. A missing comment gives the same answer to every learner. */
 const readComment = Effect.fn("comments.mutations.readComment")(function* (
@@ -62,7 +59,7 @@ const addComment = FunctionImpl.make(
   })
 );
 
-/** Changes the Markdown of a learner's own comment, and marks when. Its photos stay as they were posted. */
+/** Changes a learner's own comment: its Markdown, the photos it keeps, and the new photos it adds. */
 const editComment = FunctionImpl.make(
   databaseSchema,
   spec,
@@ -70,24 +67,7 @@ const editComment = FunctionImpl.make(
   Effect.fn("comments.mutations.editComment")(function* (args) {
     const user = yield* requireAuth();
     const comment = yield* readOwnComment(args.commentId, user.appUser._id);
-    const text = readCommentText(args.text, comment.photos?.length ?? 0);
-    if (Result.isFailure(text)) {
-      return yield* new CommentWriteError({
-        code: text.failure,
-        message: TEXT_REFUSAL_MESSAGE,
-      });
-    }
-    if (text.success === comment.text) {
-      return null;
-    }
-    yield* spendCommentWrite("commentWrite", user.appUser._id);
-    yield* (yield* DatabaseWriter)
-      .table("comments")
-      .patch(comment._id, {
-        editedAt: yield* Clock.currentTimeMillis,
-        text: text.success,
-      })
-      .pipe(Effect.orDie);
+    yield* editOwnComment(user.appUser._id, comment, args);
     return null;
   })
 );
