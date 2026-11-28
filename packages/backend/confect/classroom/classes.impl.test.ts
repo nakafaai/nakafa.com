@@ -7,6 +7,7 @@ import {
   denied,
   firstPage,
   nf,
+  openPeriod,
   period,
   teach,
 } from "@repo/backend/test/classroom";
@@ -26,6 +27,7 @@ describe("classroom/classes read and roles", () => {
       const term = yield* period(fixture, fixture.units.sma);
       const x1 = yield* cohort(fixture, term.id, "X-1");
       const made = yield* classOf(fixture, x1.id, "Fisika");
+      yield* openPeriod(fixture, term.id);
       const read = yield* fixture
         .as("principal")
         .query(resolve, { classSlug: made.slug, slug: nf });
@@ -48,6 +50,7 @@ describe("classroom/classes read and roles", () => {
         const made = yield* classOf(fixture, x1.id, "Fisika");
         const { grantId, personId } = fixture.people.teacher;
         yield* teach(fixture, made.id, personId);
+        yield* openPeriod(fixture, term.id);
         const read = yield* fixture
           .as("teacher")
           .query(resolve, { classSlug: made.slug, slug: nf });
@@ -352,6 +355,7 @@ describe("classroom/classes members", () => {
         });
         const own = yield* classOf(fixture, x1.id, "Fisika");
         const other = yield* classOf(fixture, x2.id, "Fisika");
+        yield* openPeriod(fixture, term.id);
         const read = yield* fixture
           .as("student")
           .query(resolve, { classSlug: own.slug, slug: nf });

@@ -8,6 +8,7 @@ import {
   denied,
   firstPage,
   nf,
+  openPeriod,
   period,
   teach,
 } from "@repo/backend/test/classroom";
@@ -243,6 +244,7 @@ describe("classroom/teachers remove", () => {
         const x1 = yield* cohort(fixture, term.id, "X-1");
         const fisika = yield* classOf(fixture, x1.id, "Fisika");
         yield* teach(fixture, fisika.id, fixture.people.teacher.personId);
+        yield* openPeriod(fixture, term.id);
         const readBefore = yield* fixture
           .as("teacher")
           .query(resolve, { classSlug: fisika.slug, slug: nf });
@@ -271,6 +273,7 @@ describe("classroom/teachers remove", () => {
           { change: { type: "cohort.created" } },
           { change: { type: "class.created" } },
           { change: { type: "class.teacherAssigned" } },
+          { change: { type: "period.opened" } },
           {
             change: {
               teacher: fixture.people.teacher.personId,
@@ -310,6 +313,7 @@ describe("classroom/teachers read", () => {
         const x1 = yield* cohort(fixture, term.id, "X-1");
         const fisika = yield* classOf(fixture, x1.id, "Fisika");
         yield* teach(fixture, fisika.id, fixture.people.teacher.personId);
+        yield* openPeriod(fixture, term.id);
         const read = yield* fixture
           .as("teacher")
           .query(resolve, { classSlug: fisika.slug, slug: nf });
