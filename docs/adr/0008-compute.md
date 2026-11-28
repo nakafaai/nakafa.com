@@ -233,14 +233,13 @@ forever. Regression tests verify the transaction, window cutoff, delayed queue,
 restart and midnight behavior rather than treating cycle completion as a claim
 of historical data completeness.
 
-One step remains, which this ADR owns. A daily signal, a viewer key or a queued
-view written before the narrowing may still carry the placement scope, and a
-daily signal written before it carries the other windows in `applied`. The
-longest an older signal lives is 8 days, the window plus the day its
-maintenance runs. One change narrows the stored scope values and the `applied`
-windows to the maintained ones, together with the placement check of
-`isRankedPopularityView`. The rows that still hold the old values are cleared in
-that same change, never read or rewritten.
+The stored values are exactly the maintained ones: `scopeMode` holds only
+`global`, `windowKey` only `7d`, and `applied` only `d7`. The two fields with a
+single value stay, because they key the stored indexes and the namespace of the
+ranking Aggregate, and dropping them would rewrite every stored popularity row
+and every Aggregate entry, which no migration is allowed to do
+(`packages/backend/AGENTS.md`). A new scope or window would extend them, after it
+has a reader.
 
 Mutations that write only tables without registered triggers use native Convex
 builders. Mutations that own message, subscription, score, or other registered

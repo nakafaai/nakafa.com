@@ -1,12 +1,5 @@
 import type { ContentViewer } from "@repo/backend/confect/contents/views/viewer";
 
-// Stored scope vocabulary. The pipeline writes only the global scope now, but a
-// daily signal, a viewer key or a queued view written before it narrowed may
-// still hold "placement" until it ages out (ADR 0008), so the vocabulary stays
-// until then.
-export const learningPopularityScopeValues = ["global", "placement"] as const;
-type LearningPopularityScope = (typeof learningPopularityScopeValues)[number];
-
 /** Milliseconds in one UTC popularity signal day. */
 export const POPULARITY_DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -30,18 +23,12 @@ export function createPopularityViewerKey(viewer: ContentViewer) {
  */
 export const POPULARITY_WINDOW_DAYS = 7;
 export const POPULARITY_WINDOW = `${POPULARITY_WINDOW_DAYS}d` as const;
-export const POPULARITY_SCOPE =
-  "global" as const satisfies LearningPopularityScope;
+export const POPULARITY_SCOPE = "global" as const;
 export const POPULARITY_SECTION = "material" as const;
 
 /** Whether one view counts toward the ranking the homepage reads. */
-export function isRankedPopularityView(view: {
-  readonly scopeMode: LearningPopularityScope;
-  readonly section: string;
-}) {
-  return (
-    view.scopeMode === POPULARITY_SCOPE && view.section === POPULARITY_SECTION
-  );
+export function isRankedPopularityView(view: { readonly section: string }) {
+  return view.section === POPULARITY_SECTION;
 }
 
 /**

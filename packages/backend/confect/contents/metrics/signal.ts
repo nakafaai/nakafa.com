@@ -66,7 +66,6 @@ export const applyPopularitySignal = Effect.fn(
     contextProgramKey: delta.context.contextProgramKey,
     contextPublicPath: delta.context.contextPublicPath,
     contextSourcePath: delta.context.contextSourcePath,
-    // Rewriting `applied` also drops the windows older rows still carry.
     applied: { d7: currentRow.applied.d7 + delta.viewCount },
     description: delta.description,
     locale: delta.locale,

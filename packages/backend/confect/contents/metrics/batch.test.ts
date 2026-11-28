@@ -22,7 +22,6 @@ async function insertQueueItem(
     readonly contentId: string;
     readonly contextKey: string;
     readonly index: number;
-    readonly scopeMode?: "global" | "placement";
     readonly section?: "articles" | "material";
     readonly viewedAt?: number;
   }
@@ -40,7 +39,7 @@ async function insertQueueItem(
     partition: 0,
     route: `material/vector/${input.index}`,
     section: input.section ?? "material",
-    scopeMode: input.scopeMode ?? "global",
+    scopeMode: "global",
     sourcePath: "material/lesson/mathematics/vector/addition",
     title: `Vector ${input.index}`,
     viewerKey: `device:${input.index}`,
@@ -139,7 +138,7 @@ describe("contents/metrics/batch", () => {
     ).toEqual([{ contentId: "retained", windowKey: "7d" }]);
   });
 
-  it("counts only global material views", async () => {
+  it("counts only material views", async () => {
     const target = convexTest(schema, convexModules);
     await target.mutation(async (ctx) => {
       await insertQueueItem(ctx, {
@@ -149,15 +148,9 @@ describe("contents/metrics/batch", () => {
         section: "articles",
       });
       await insertQueueItem(ctx, {
-        contentId: "placement",
-        contextKey: "placement:program:node",
-        index: 1,
-        scopeMode: "placement",
-      });
-      await insertQueueItem(ctx, {
         contentId: "ranked",
         contextKey: "canonical",
-        index: 2,
+        index: 1,
       });
     });
 
