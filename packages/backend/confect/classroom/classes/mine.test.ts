@@ -13,7 +13,7 @@ import {
 import { grantRole, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Order, pipe } from "effect";
 
-const { archive, get, mine, resolve } = refs.public.classroom.classes;
+const { archive, mine, resolve } = refs.public.classroom.classes;
 const grants = refs.public.access.grants;
 const periods = refs.public.tenancy.periods;
 const placements = refs.public.tenancy.placements;
@@ -336,7 +336,7 @@ describe("classroom/classes mine", () => {
         const revoked = yield* fixture.as("teacher").query(mine, { slug: nf });
         const refused = yield* fixture
           .as("teacher")
-          .query(get, { classId: fisika.id, slug: nf })
+          .query(resolve, { classSlug: fisika.slug, slug: nf })
           .pipe(Effect.flip);
         yield* fixture.as("owner").mutation(grants.assign, {
           personId,

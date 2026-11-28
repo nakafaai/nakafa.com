@@ -13,8 +13,7 @@ import {
 import { journal, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
-const { archive, get, list, mine, rename, resolve } =
-  refs.public.classroom.classes;
+const { archive, list, mine, rename, resolve } = refs.public.classroom.classes;
 const cohorts = refs.public.tenancy.cohorts;
 const periods = refs.public.tenancy.periods;
 const placements = refs.public.tenancy.placements;
@@ -29,12 +28,12 @@ describe("classroom/classes read and roles", () => {
       const made = yield* classOf(fixture, x1.id, "Fisika");
       const read = yield* fixture
         .as("principal")
-        .query(get, { classId: made.id, slug: nf });
+        .query(resolve, { classSlug: made.slug, slug: nf });
       const refused = yield* fixture
         .as("counselor")
-        .query(get, { classId: made.id, slug: nf })
+        .query(resolve, { classSlug: made.slug, slug: nf })
         .pipe(Effect.flip);
-      expect(read).toEqual(made);
+      expect(read).toMatchObject(made);
       expect(refused).toMatchObject(denied("role"));
     })
   );
@@ -51,15 +50,15 @@ describe("classroom/classes read and roles", () => {
         yield* teach(fixture, made.id, personId);
         const read = yield* fixture
           .as("teacher")
-          .query(get, { classId: made.id, slug: nf });
+          .query(resolve, { classSlug: made.slug, slug: nf });
         yield* fixture
           .as("owner")
           .mutation(grants.revoke, { grantId, slug: nf });
         const refused = yield* fixture
           .as("teacher")
-          .query(get, { classId: made.id, slug: nf })
+          .query(resolve, { classSlug: made.slug, slug: nf })
           .pipe(Effect.flip);
-        expect(read).toEqual(made);
+        expect(read).toMatchObject(made);
         expect(refused).toMatchObject(denied("role"));
       })
   );
@@ -215,7 +214,7 @@ describe("classroom/classes rename and archive", () => {
           .pipe(Effect.flip);
         const read = yield* fixture
           .as("admin")
-          .query(get, { classId: fisika.id, slug: nf });
+          .query(resolve, { classSlug: fisika.slug, slug: nf });
         expect(renamed.name).toBe("Kimia X-1");
         expect(archived.status).toBe("archived");
         expect(refused).toMatchObject(denied("condition"));
@@ -278,7 +277,7 @@ describe("classroom/classes of an archived period or unit", () => {
           .pipe(Effect.flip);
         const read = yield* fixture
           .as("admin")
-          .query(get, { classId: fisika.id, slug: nf });
+          .query(resolve, { classSlug: fisika.slug, slug: nf });
         expect([renamed, archived]).toMatchObject([
           denied("condition"),
           denied("condition"),
@@ -355,10 +354,10 @@ describe("classroom/classes members", () => {
         const other = yield* classOf(fixture, x2.id, "Fisika");
         const read = yield* fixture
           .as("student")
-          .query(get, { classId: own.id, slug: nf });
+          .query(resolve, { classSlug: own.slug, slug: nf });
         const refused = yield* fixture
           .as("student")
-          .query(get, { classId: other.id, slug: nf })
+          .query(resolve, { classSlug: other.slug, slug: nf })
           .pipe(Effect.flip);
         expect(read.id).toBe(own.id);
         expect(refused).toMatchObject(denied("role"));
@@ -366,7 +365,7 @@ describe("classroom/classes members", () => {
   );
 
   it.effect(
-    "ends a student's class at once when the grant over its unit is revoked, in get, mine and resolve",
+    "ends a student's class at once when the grant over its unit is revoked, in mine and resolve",
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
@@ -388,7 +387,7 @@ describe("classroom/classes members", () => {
           .mutation(grants.revoke, { grantId, slug: nf });
         const read = yield* fixture
           .as("student")
-          .query(get, { classId: made.id, slug: nf })
+          .query(resolve, { classSlug: made.slug, slug: nf })
           .pipe(Effect.flip);
         const listed = yield* fixture.as("student").query(mine, { slug: nf });
         const resolved = yield* fixture
@@ -448,10 +447,6 @@ describe("classroom/classes members", () => {
         const failures = yield* Effect.all([
           fixture
             .as("admin")
-            .query(get, { classId: foreign.classId, slug: nf })
-            .pipe(Effect.flip),
-          fixture
-            .as("admin")
             .mutation(rename, {
               classId: foreign.classId,
               name: "Asing 2A",
@@ -472,7 +467,6 @@ describe("classroom/classes members", () => {
             .pipe(Effect.flip),
         ]);
         expect(failures).toMatchObject([
-          denied("resource"),
           denied("resource"),
           denied("resource"),
           denied("resource"),

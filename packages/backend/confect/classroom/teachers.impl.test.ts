@@ -14,7 +14,7 @@ import {
 import { grantRole, journal, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
-const { archive, get } = refs.public.classroom.classes;
+const { archive, resolve } = refs.public.classroom.classes;
 const { assign, remove, list } = refs.public.classroom.teachers;
 
 describe("classroom/teachers assign", () => {
@@ -245,7 +245,7 @@ describe("classroom/teachers remove", () => {
         yield* teach(fixture, fisika.id, fixture.people.teacher.personId);
         const readBefore = yield* fixture
           .as("teacher")
-          .query(get, { classId: fisika.id, slug: nf });
+          .query(resolve, { classSlug: fisika.slug, slug: nf });
         const removed = yield* fixture.as("admin").mutation(remove, {
           classId: fisika.id,
           personId: fixture.people.teacher.personId,
@@ -258,7 +258,7 @@ describe("classroom/teachers remove", () => {
         });
         const readAfter = yield* fixture
           .as("teacher")
-          .query(get, { classId: fisika.id, slug: nf })
+          .query(resolve, { classSlug: fisika.slug, slug: nf })
           .pipe(Effect.flip);
         expect(readBefore.id).toBe(fisika.id);
         expect([removed, again]).toEqual([
@@ -312,10 +312,10 @@ describe("classroom/teachers read", () => {
         yield* teach(fixture, fisika.id, fixture.people.teacher.personId);
         const read = yield* fixture
           .as("teacher")
-          .query(get, { classId: fisika.id, slug: nf });
+          .query(resolve, { classSlug: fisika.slug, slug: nf });
         const refused = yield* fixture
           .as("student")
-          .query(get, { classId: fisika.id, slug: nf })
+          .query(resolve, { classSlug: fisika.slug, slug: nf })
           .pipe(Effect.flip);
         expect(read.id).toBe(fisika.id);
         expect(refused).toMatchObject(denied("role"));

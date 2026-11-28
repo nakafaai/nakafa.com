@@ -95,16 +95,6 @@ const archive = FunctionImpl.make(
   })
 );
 
-/** One class, read by a leader of the school or by a member of the class. */
-const get = FunctionImpl.make(
-  databaseSchema,
-  spec,
-  "get",
-  Effect.fn("classroom.classes.get")(function* () {
-    return classView(yield* Class);
-  })
-);
-
 /**
  * One page of a period's classes in subject order, then name order, so the
  * classes of one subject sit together.
@@ -126,14 +116,13 @@ const list = FunctionImpl.make(
   })
 );
 
-/** The classes of a school: create, rename, correct the subject, archive, read, list, resolve by address, and the classes a Person teaches or attends. */
+/** The classes of a school: create, rename, correct the subject, archive, list, resolve by address, and the classes a Person teaches or attends. */
 export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(create),
   Layer.provide(rename),
   Layer.provide(changeSubject),
   Layer.provide(archive),
   Layer.provide(restore),
-  Layer.provide(get),
   Layer.provide(list),
   Layer.provide(mine),
   Layer.provide(teachers),
