@@ -333,97 +333,6 @@ export class TeacherHasHomeroom extends Schema.TaggedError<
   )
 ) {}
 
-/** Placing a Person who graduated from the unit of the cohort. */
-export class PersonGraduated extends Schema.TaggedError<
-  PersonGraduated,
-  { readonly brand: unique symbol }
->()(
-  "PersonGraduated",
-  refusal(
-    "PERSON_GRADUATED",
-    "This person has graduated from this unit and cannot be placed in it again."
-  )
-) {}
-
-/** A promotion that the school's Admin may not create: its source period is not active. */
-export class SourcePeriodInvalid extends Schema.TaggedError<
-  SourcePeriodInvalid,
-  { readonly brand: unique symbol }
->()(
-  "SourcePeriodInvalid",
-  refusal(
-    "SOURCE_PERIOD_INVALID",
-    "Only an active period of this school can be promoted."
-  )
-) {}
-
-/** A target period that is not a planned period of the same school after the source period ends. */
-export class TargetPeriodInvalid extends Schema.TaggedError<
-  TargetPeriodInvalid,
-  { readonly brand: unique symbol }
->()(
-  "TargetPeriodInvalid",
-  refusal(
-    "TARGET_PERIOD_INVALID",
-    "The target must be a planned period of this school that starts after the source period ends, and no other promotion may use it."
-  )
-) {}
-
-/** A promotion step that the promotion's current state does not allow. */
-export class PromotionState extends Schema.TaggedError<
-  PromotionState,
-  { readonly brand: unique symbol }
->()(
-  "PromotionState",
-  refusal(
-    "PROMOTION_STATE",
-    "This promotion cannot take this step in its current state."
-  )
-) {}
-
-/**
- * Why a plan does not fit its school: `targets` too many, `sources` not one entry
- * for each cohort of the source period, `destination` a cohort the plan does not
- * create, `stay` no cohort of the same name and grade, `graduate` a cohort whose
- * grade is not the last of its unit, `homeroom` a homeroom teacher copied to
- * anything but a named cohort, and `moves` a student's move that the plan no longer
- * fits when it is submitted, whatever the destination's reason, or a new move past
- * the most moves a promotion may hold.
- */
-export const PromotionPlanIssue = Schema.Literals([
-  "targets",
-  "sources",
-  "destination",
-  "stay",
-  "graduate",
-  "homeroom",
-  "moves",
-]);
-
-/** A plan that does not fit the school, for the reason its `reason` names. */
-export class PromotionPlanInvalid extends Schema.TaggedError<
-  PromotionPlanInvalid,
-  { readonly brand: unique symbol }
->()("PromotionPlanInvalid", {
-  ...refusal(
-    "PROMOTION_PLAN_INVALID",
-    "The promotion plan does not fit this school's cohorts."
-  ),
-  reason: PromotionPlanIssue,
-}) {}
-
-/** Undoing a step while a cohort the promotion created still holds a person, a homeroom teacher, or a class. */
-export class PromotionCohortOccupied extends Schema.TaggedError<
-  PromotionCohortOccupied,
-  { readonly brand: unique symbol }
->()(
-  "PromotionCohortOccupied",
-  refusal(
-    "PROMOTION_COHORT_OCCUPIED",
-    "A cohort this promotion created still holds people, a homeroom teacher, or a class."
-  )
-) {}
-
 /** A national school number that is not eight digits. */
 export class NpsnInvalid extends Schema.TaggedError<
   NpsnInvalid,
@@ -443,8 +352,8 @@ export class NpsnTaken extends Schema.TaggedError<
 ) {}
 
 /**
- * What keeps a period in use: being the active period, or a cohort, a class, a class grade, a graduation decision, a
- * promotion, or the Insight of its students that points at it.
+ * What keeps a period in use: being the active period, or a cohort, a class, a class grade, a graduation decision, or
+ * the Insight of its students that points at it.
  */
 export const PeriodHold = Schema.Literals([
   "active",
@@ -453,7 +362,6 @@ export const PeriodHold = Schema.Literals([
   "grades",
   "graduations",
   "insight",
-  "promotions",
 ]);
 
 /** Deleting a period that is active or that a record still points at; archiving it keeps those records whole. */
@@ -463,21 +371,20 @@ export class PeriodInUse extends Schema.TaggedError<
 >()("PeriodInUse", {
   ...refusal(
     "PERIOD_IN_USE",
-    "This period is active or still holds cohorts, classes, grades, a graduation, a promotion or Insight. Archive it instead."
+    "This period is active or still holds cohorts, classes, grades, a graduation or Insight. Archive it instead."
   ),
   holds: PeriodHold,
 }) {}
 
 /**
- * What keeps a cohort in use: a placed person, an active homeroom teacher, a class, an exam sitting, a report card, a
- * graduation letter, or a promotion that points at it.
+ * What keeps a cohort in use: a placed person, an active homeroom teacher, a class, an exam sitting, a report card, or
+ * a graduation letter that points at it.
  */
 export const CohortHold = Schema.Literals([
   "classes",
   "homeroom",
   "letters",
   "members",
-  "promotions",
   "reports",
   "sittings",
 ]);
@@ -489,7 +396,7 @@ export class CohortInUse extends Schema.TaggedError<
 >()("CohortInUse", {
   ...refusal(
     "COHORT_IN_USE",
-    "This cohort still holds people, a homeroom teacher, classes, sittings, reports or a promotion. Archive it instead."
+    "This cohort still holds people, a homeroom teacher, classes, sittings or reports. Archive it instead."
   ),
   holds: CohortHold,
 }) {}

@@ -240,64 +240,6 @@ describe("exams/joins join", () => {
       })
   );
 
-  it.effect("refuses a student who graduated from the room's unit", () =>
-    Effect.gen(function* () {
-      const fixture = yield* tenancyFixture;
-      const made = yield* openedSitting(fixture, "PTS");
-      const graduate = yield* newcomer(fixture, "graduate");
-      const personId = yield* seedMember(fixture, graduate.userId, [
-        fixture.units.sma,
-      ]);
-      yield* fixture.run(
-        Effect.gen(function* () {
-          const writer = yield* DatabaseWriter;
-          const periodId = yield* writer.table("tenantPeriods").insert({
-            end: "2026-12-19",
-            name: "Ganjil",
-            start: "2026-07-13",
-            status: "active",
-            tenantId: fixture.tenants.nf,
-            unitId: fixture.units.smp,
-          });
-          const promotionId = yield* writer.table("tenantPromotions").insert({
-            copies: [],
-            created: [],
-            progress: {
-              cursor: null,
-              direction: null,
-              done: [],
-              failure: null,
-              movedAt: 0,
-              running: false,
-              step: null,
-            },
-            returnReason: null,
-            sourcePeriodId: periodId,
-            sources: [],
-            state: "opened",
-            targetPeriodId: periodId,
-            targets: [],
-            tenantId: fixture.tenants.nf,
-            unitId: fixture.units.smp,
-          });
-          yield* writer.table("tenantGraduates").insert({
-            personId,
-            promotionId,
-            tenantId: fixture.tenants.nf,
-            unitId: fixture.units.smp,
-          });
-        })
-      );
-      expect(
-        yield* graduate.client.mutation(join, {
-          sittingId: made.id,
-          slug: nf,
-          token: made.token,
-        })
-      ).toEqual({ outcome: "refused", reason: "NotAdmitted" });
-    })
-  );
-
   it.effect("admits only the email domains of a school that lists them", () =>
     Effect.gen(function* () {
       const fixture = yield* tenancyFixture;

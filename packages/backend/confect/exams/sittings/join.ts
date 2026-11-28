@@ -46,7 +46,6 @@ import {
   accountPersonName,
   createPerson,
 } from "@repo/backend/confect/tenancy/create";
-import { graduationOf } from "@repo/backend/confect/tenancy/graduate";
 import { admitsAddress } from "@repo/backend/confect/tenancy/policy";
 import type { TenantSlug } from "@repo/backend/confect/tenancy/slug";
 import { readTenantKeys } from "@repo/backend/confect/vault/keys";
@@ -207,9 +206,6 @@ const refusesMember = Effect.fn("exams.sittings.join.refuses")(function* (
 ) {
   // Staff never become students by a code, so a proctor who tries the room's own code stays staff.
   if (Arr.some(grants, (grant) => grant.role.key !== "student")) {
-    return true;
-  }
-  if (Option.isSome(yield* graduationOf(sitting.unitId, person._id))) {
     return true;
   }
   if (sitting.cohortId === null) {

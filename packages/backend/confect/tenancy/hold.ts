@@ -26,9 +26,9 @@ export interface Holder<Subject, Hold> {
   readonly references: readonly Reference[];
 }
 
-/** A record that keeps a cohort in use. A promotion reads the cohort's period, so the holder sees both. */
+/** A record that keeps a cohort in use. */
 export type CohortHolder = Holder<
-  Pick<TenantCohortsDoc, "_id" | "periodId">,
+  Pick<TenantCohortsDoc, "_id">,
   typeof CohortHold.Type
 >;
 

@@ -128,13 +128,12 @@ rows of the class.
 ### Report cards (planned, S4 and S5)
 
 - A report card is prepared for each cohort (rombel) in pages of 100 students,
-  with a two-minute lease, and a stopped run resumes, as a promotion does (ADR
-  0011).
+  with a two-minute lease, and a stopped run resumes.
 - The components and their owners follow the blueprint. The subject teacher
   gives the subject grade and the learning description (with a draft from Nina).
   The homeroom teacher gives the attendance, the extracurricular activity, and
-  the homeroom note. The principal decides the promotion at year end, with the
-  homeroom suggestion (ADR 0012: the Deputy does not approve reports).
+  the homeroom note. The principal approves the report, and the Deputy does not
+  (ADR 0012).
 - The flow is `draft`, then `completed` by the homeroom teacher, then `approved`
   by the principal, then `locked`. An approved report is locked, and the hash of
   its PDF is journaled.

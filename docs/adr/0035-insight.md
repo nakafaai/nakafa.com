@@ -33,8 +33,8 @@ Amended on 31 October 2026 by the owner's order that nothing waits on a third pa
 
 The blueprint's Insight section shows, for each student, the mastery of each
 competency and the chance of reaching the KKTP, each with its reasons. The model
-prepares predictions and their reasons. Grades, promotion, and any shared narrative
-remain the teacher's decisions. A forecast never changes a grade, and it shows only
+prepares predictions and their reasons. Grades and any shared narrative remain the
+teacher's decisions. A forecast never changes a grade, and it shows only
 to teachers.
 
 The blueprint rates grading suggestions and integrity signals as high risk under
@@ -112,8 +112,7 @@ arrive as content.
   (K25). It uses no camera, face, voice, or emotion inference (K14).
 - School exam results are not used for a national scale calibration unless the
   school chooses it for each exam (K12).
-- Item difficulty and mastery do not decide a student's placement, promotion, or
-  report. The teacher decides each of them (ADR 0033, Report cards).
+- Item difficulty and mastery do not decide a student's placement or report. The teacher decides each of them (ADR 0033, Report cards).
 
 ### Retention
 
@@ -139,8 +138,8 @@ arrive as content.
 
 ## Rejected Alternatives
 
-- A forecast that changes the default grade or the promotion suggestion. The
-  blueprint forbids it, and the teacher's decision stays with the teacher.
+- A forecast that changes the default grade. The blueprint forbids it, and the
+  teacher's decision stays with the teacher.
 - A forecast for students or guardians. Only teachers and the Counselor read it.
 - A competency guessed from the question text. The key comes from the content,
   and no word list or regular expression decides it.

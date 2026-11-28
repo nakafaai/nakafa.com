@@ -25,7 +25,6 @@ import {
 import { remove } from "@repo/backend/confect/tenancy/periods.remove";
 import { restore } from "@repo/backend/confect/tenancy/periods.restore";
 import spec from "@repo/backend/confect/tenancy/periods.spec";
-import { openTarget } from "@repo/backend/confect/tenancy/promotion/open";
 import { periodHold } from "@repo/backend/confect/tenancy/write/holds";
 import { archivePeriod } from "@repo/backend/confect/tenancy/write/period";
 import { Effect, Layer, Option, Struct } from "effect";
@@ -119,7 +118,6 @@ const open = FunctionImpl.make(
     if (Option.isSome(active)) {
       return yield* new PeriodActive();
     }
-    yield* openTarget(personActor(person), period._id);
     const status: typeof PeriodStatus.Type = "active";
     yield* (yield* DatabaseWriter)
       .table("tenantPeriods")

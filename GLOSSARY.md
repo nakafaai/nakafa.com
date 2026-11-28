@@ -167,9 +167,8 @@ This glossary records stable domain terms used by Nakafa code and PR review. It 
 - **Organisation policy**: A choice an Owner makes for the whole tenant: whether students may open forum threads, whether Nina is on, and which email domains it admits. An empty list of domains admits every address; otherwise only an address on one of them may claim an invite. The first two choices are stored until the School features they switch exist.
 - **Contract**: What a school signed with Nakafa when it was opened: the plan of its licence, its modules, and the versions of its data processing agreement and content licence. The journal records it with the tenant's provisioning; the rights it grants are built later.
 - **Provisioning**: Opening a tenant with its units, its first Owner as an unclaimed Person with an invite, and its journal entries in one transaction. An Operator does it with the deployment's key, so no browser can.
-- **Period**: One school year or semester of a unit. Promotion archives a period and moves students into the next one.
-- **Promotion**: The yearly move of one Period's students into the next. An Admin prepares it, the Principal approves it, and an Admin applies it in four journaled steps: the Period is archived, the new Cohorts are created, the students are placed or graduate, and the homeroom teachers are copied. Until the target Period opens, an applied promotion can be undone one step at a time.
-- **Cohort**: A rombel, the administrative class group that rapor, promotion, and Dapodik use. It is separate from a Classroom.
+- **Period**: One school year or semester of a unit.
+- **Cohort**: A rombel, the administrative class group that rapor and Dapodik use. It is separate from a Classroom.
 - **Cohort placement**: One student's Cohort in one Period, for a student with a Student grant over the Cohort's unit or over the whole tenant. A student holds at most one placement per Period, and the placement opens its Cohort to them through the `cohortMember` relation.
 - **Homeroom teacher**: The teacher assigned to one Cohort in one Period (wali kelas). A Cohort has at most one, and a teacher leads at most one Cohort per Period. The assignment opens the Cohort and its members to the teacher through the `homeroom` relation.
 - **Classroom**: The learning space for one subject in one Cohort, or one per Cohort in SD.

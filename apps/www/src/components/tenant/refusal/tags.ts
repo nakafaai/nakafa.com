@@ -252,10 +252,6 @@ export const REFUSAL_COPY: Readonly<Record<string, ToastCopy>> = {
     description: "school-refusal-person-class-limit.description",
     title: "school-refusal-person-class-limit.title",
   },
-  PersonGraduated: {
-    description: "school-refusal-graduated.description",
-    title: "school-refusal-graduated.title",
-  },
   PersonNotPlaced: {
     description: "school-refusal-person-not-placed.description",
     title: "school-refusal-person-not-placed.title",
@@ -275,10 +271,6 @@ export const REFUSAL_COPY: Readonly<Record<string, ToastCopy>> = {
   PinLimit: {
     description: "classroom-refusal-pin-limit.description",
     title: "classroom-refusal-pin-limit.title",
-  },
-  PromotionState: {
-    description: "school-refusal-promotion-state.description",
-    title: "school-refusal-promotion-state.title",
   },
   ProvisionRejected: {
     description: "school-refusal-provision.description",

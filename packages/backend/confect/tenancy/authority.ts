@@ -4,7 +4,6 @@ import type {
   TenantCohortsDoc,
   TenantPeopleDoc,
   TenantPeriodsDoc,
-  TenantPromotionsDoc,
   TenantUnitsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import databaseSchema from "@repo/backend/confect/_generated/schema";
@@ -20,14 +19,11 @@ import {
   PeriodAccess,
   Person,
   PersonAccess,
-  Promotion,
-  PromotionAccess,
 } from "@repo/backend/confect/tenancy/access";
 import {
   cohort,
   period,
   person,
-  promotion,
   tenant,
   unit,
 } from "@repo/backend/confect/tenancy/kinds";
@@ -347,47 +343,4 @@ export const cohortAccess = MiddlewareImpl.make(
   databaseSchema,
   CohortAccess,
   cohortAuthority.middleware(Cohort)
-);
-
-/**
- * A promotion is locked once it is opened, and so is every promotion of an
- * archived school. Its school's grants cover it. Undo is not a lock: applying a
- * promotion archives its source period, which the promotion itself must undo.
- */
-export const promotionAuthority = Authority.make(
-  promotion,
-  Authority.load(promotion),
-  {
-    place: (row) =>
-      readUnit(row.unitId).pipe(
-        Effect.map((parent) => ({
-          locked: row.state === "opened" || parent.status === "archived",
-          units: [row.unitId],
-        }))
-      ),
-    relations: {},
-    tenantOf: (row) => row.tenantId,
-  }
-);
-
-export const promotionAccess = MiddlewareImpl.make(
-  databaseSchema,
-  PromotionAccess,
-  promotionAuthority.middleware(Promotion)
-);
-
-/**
- * Whether a promotion's writes are refused now, because its school is archived or its
- * tenant is suspended. These are the two conditions that `decide` refuses every write
- * for. A run has no caller to decide for it, so it reads them here.
- */
-export const promotionLocked = Effect.fn("tenancy.authority.promotionLocked")(
-  function* (promotion: Pick<TenantPromotionsDoc, "tenantId" | "unitId">) {
-    const tenant = yield* (yield* DatabaseReader)
-      .table("tenants")
-      .get(promotion.tenantId)
-      .pipe(Effect.orDie);
-    const parent = yield* readUnit(promotion.unitId);
-    return tenant.status === "suspended" || parent.status === "archived";
-  }
 );

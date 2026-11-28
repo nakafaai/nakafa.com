@@ -12,7 +12,6 @@ import {
   PeriodInUse,
   PeriodNotActive,
   PeriodOverlaps,
-  PromotionState,
 } from "@repo/backend/confect/tenancy/errors";
 import { PeriodName, PeriodStatus } from "@repo/backend/confect/tenancy/period";
 import { TenantSlug } from "@repo/backend/confect/tenancy/slug";
@@ -72,7 +71,7 @@ export default GroupSpec.make()
       name: "open",
       args: () => ({ periodId: Id("tenantPeriods"), slug: TenantSlug }),
       returns: () => PeriodView,
-      error: () => Schema.Union([AccessDenied, PeriodActive, PromotionState]),
+      error: () => Schema.Union([AccessDenied, PeriodActive]),
     }).middleware(PeriodAccess, { action: "period.manage", arg: "periodId" })
   )
   .addFunction(

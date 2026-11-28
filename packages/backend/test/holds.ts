@@ -1,14 +1,9 @@
-import type { GenericId } from "@confect/core";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
-import { IDLE_PROGRESS } from "@repo/backend/confect/tenancy/promotion/progress";
-import type { tenantPromotionValidator } from "@repo/backend/confect/tenancy/promotion/schema";
 import type { tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Schema } from "effect";
 
 type Fixture = Effect.Success<typeof tenancyFixture>;
-type PeriodId = GenericId.GenericId<"tenantPeriods">;
-type CohortId = GenericId.GenericId<"tenantCohorts">;
 
 /** IDs of rows that no hold opens: the store checks only the table an ID names. */
 const examId = Schema.decodeUnknownSync(Id("exams"))("1exams");
@@ -24,7 +19,7 @@ const schemeId = Schema.decodeUnknownSync(Id("gradingSchemes"))(
 );
 
 /** One period of the SMP unit and its cohorts, written straight to the store. */
-export const term = (
+const term = (
   fixture: Fixture,
   status: "planned" | "archived",
   names: readonly string[]
@@ -55,45 +50,15 @@ export const term = (
     }).pipe(Effect.orDie)
   );
 
-/** An applied promotion between two periods, with the cohorts its plan names and the ones it created. */
-export const promotionRow = (
-  fixture: Fixture,
-  from: PeriodId,
-  into: PeriodId,
-  sources: readonly CohortId[],
-  created: readonly CohortId[],
-  undoing = false
-): typeof tenantPromotionValidator.Type => ({
-  copies: [],
-  created: Arr.map(created, (id) => ({ cohortId: id, nameKey: "8a" })),
-  progress: undoing
-    ? { ...IDLE_PROGRESS, direction: "undo", running: true, step: "cohorts" }
-    : IDLE_PROGRESS,
-  returnReason: null,
-  sourcePeriodId: from,
-  sources: Arr.map(sources, (id) => ({
-    cohortId: id,
-    homeroom: false,
-    to: { kind: "stay" },
-  })),
-  state: "applied",
-  targetPeriodId: into,
-  targets: [],
-  tenantId: fixture.tenants.nf,
-  unitId: fixture.units.smp,
-});
-
 /**
- * Ten cohorts of one period, each pointed at by one kind of record, in this order: a placed student, an active
- * homeroom teacher, a removed one, a class, a sitting, a report card, a letter, a promotion's plan, a promotion that
- * created it, and nothing.
+ * Eight cohorts of one period, each pointed at by one kind of record, in this order: a placed student, an active
+ * homeroom teacher, a removed one, a class, a sitting, a report card, a letter, and nothing.
  */
 export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
   fixture: Fixture
 ) {
-  const names = ["7A", "7B", "7C", "7D", "7E", "7F", "7G", "7H", "7I", "7J"];
+  const names = ["7A", "7B", "7C", "7D", "7E", "7F", "7G", "7H"];
   const { cohorts, periodId } = yield* term(fixture, "planned", names);
-  const next = yield* term(fixture, "planned", []);
   const [members, homeroom, removed, classes, sittings, reports, letters] =
     cohorts;
   const tenantId = fixture.tenants.nf;
@@ -178,33 +143,23 @@ export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
         tenantId,
         unitId,
       });
-      yield* writer
-        .table("tenantPromotions")
-        .insert(
-          promotionRow(fixture, periodId, next.periodId, [cohorts[7]], [])
-        );
-      yield* writer
-        .table("tenantPromotions")
-        .insert(
-          promotionRow(fixture, next.periodId, periodId, [], [cohorts[8]])
-        );
     }).pipe(Effect.orDie)
   );
-  return { cohorts, periodId };
+  return cohorts;
 });
 
 /**
- * Ten archived periods, each pointed at by one kind of record, in this order: a cohort, a class, a grade, a graduation,
- * a promotion from it, a promotion into it, a standing, a narrative, a draft, and nothing.
+ * Eight archived periods, each pointed at by one kind of record, in this order: a cohort, a class, a grade, a
+ * graduation, a standing, a narrative, a draft, and nothing.
  */
 export const heldPeriods = Effect.fn("test.holds.periods")(function* (
   fixture: Fixture
 ) {
-  const periods = yield* Effect.forEach(Arr.range(1, 10), () =>
+  const periods = yield* Effect.forEach(Arr.range(1, 8), () =>
     Effect.map(term(fixture, "archived", []), (period) => period.periodId)
   );
-  const other = yield* term(fixture, "archived", []);
-  const [cohorts, classes, grades, graduations, from, into] = periods;
+  const [cohorts, classes, grades, graduations, standing, narrative, draft] =
+    periods;
   const tenantId = fixture.tenants.nf;
   const unitId = fixture.units.smp;
   const personId = fixture.people.student.personId;
@@ -258,17 +213,11 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         unitId,
         updatedAt: 0,
       });
-      yield* writer
-        .table("tenantPromotions")
-        .insert(promotionRow(fixture, from, other.periodId, [], []));
-      yield* writer
-        .table("tenantPromotions")
-        .insert(promotionRow(fixture, other.periodId, into, [], []));
       yield* writer.table("insightMastery").insert({
         competency: "Bilangan",
         earned: 1,
         observations: 1,
-        periodId: periods[6],
+        periodId: standing,
         personId,
         possible: 1,
         rating: 1,
@@ -278,7 +227,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
       yield* writer.table("insightNarratives").insert({
         authorId,
         classId,
-        periodId: periods[7],
+        periodId: narrative,
         personId,
         sealedText: new ArrayBuffer(1),
         tenantId,
@@ -287,7 +236,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
       yield* writer.table("insightDrafts").insert({
         askedBy: authorId,
         classId,
-        periodId: periods[8],
+        periodId: draft,
         personId,
         tenantId,
         updatedAt: 0,
