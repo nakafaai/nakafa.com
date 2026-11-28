@@ -1,7 +1,6 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert } from "@effect/vitest";
 import confectSchema from "@repo/backend/confect/_generated/schema";
-import type { LearningContextStorage } from "@repo/backend/confect/contents/context";
 import type { RecordContentViewArgs } from "@repo/backend/confect/contents/views/spec";
 import type { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { seedAuthenticatedUser } from "@repo/backend/confect/test.helpers";
@@ -19,10 +18,6 @@ const ARTICLE_VIEW_PROJECTION = testArticleProjection(0);
 export const CONTENT_VIEW_NOW = Date.UTC(2026, 4, 29, 10, 0, 0);
 export const ARTICLE_VIEW_ROUTE = ARTICLE_VIEW_PROJECTION.publicPath;
 export const ARTICLE_VIEW_ID = ARTICLE_VIEW_PROJECTION.graph.assetId;
-export const canonicalViewContext = {
-  contextKey: "canonical",
-  contextMode: "canonical",
-} satisfies Pick<LearningContextStorage, "contextKey" | "contextMode">;
 
 /** Builds one canonical article-view mutation input, with a device only after consent. */
 export function makeArticleViewArgs(

@@ -361,15 +361,15 @@ were not measured, so these are ratios to carry into the next invoice, not
 invoice figures. The last column names the committed test that pins the
 documents read after the change.
 
-| Read                                    | Fixture                                                   |                                  Before |                                After | Pinned by                           |
-| --------------------------------------- | --------------------------------------------------------- | --------------------------------------: | -----------------------------------: | ----------------------------------- |
-| Staging four projections                | four staged items                                         |              16 documents, 21,347 bytes |           12 documents, 17,739 bytes | `projection.test.ts`: 12            |
-| Saved curriculum program (`getCurrent`) | six programs                                              |              16 documents, 17,371 bytes |             5 documents, 5,988 bytes | `program.test.ts`: 5                |
-| Featured try-out question               | real SNBT set 1: seven sections, twenty landing questions |              34 documents, 60,975 bytes |                            unchanged | `featured.test.ts`: 34              |
-| Idle compaction tick                    | 40 retained releases                                      |             40 documents, 185,588 bytes |             2 documents, 4,655 bytes | `compact.test.ts`: 2                |
-| One more view of a known lesson         | ten lessons, five days of signals                         | 101 documents, 115,371 bytes, 27 writes | 17 documents, 18,169 bytes, 6 writes | deleted with the pipeline           |
-| Daily popularity expiry                 | the same ten lessons                                      |   14 pages, 112 documents, 76,104 bytes |    1 page, 12 documents, 8,820 bytes | deleted with the pipeline           |
-| Weekly popularity repair                | the same ten lessons                                      |  14 pages, 714 documents, 621,839 bytes |   1 page, 62 documents, 52,020 bytes | deleted with the pipeline           |
+| Read                                    | Fixture                                                   |                                  Before |                                After | Pinned by                 |
+| --------------------------------------- | --------------------------------------------------------- | --------------------------------------: | -----------------------------------: | ------------------------- |
+| Staging four projections                | four staged items                                         |              16 documents, 21,347 bytes |           12 documents, 17,739 bytes | `projection.test.ts`: 12  |
+| Saved curriculum program (`getCurrent`) | six programs                                              |              16 documents, 17,371 bytes |             5 documents, 5,988 bytes | `program.test.ts`: 5      |
+| Featured try-out question               | real SNBT set 1: seven sections, twenty landing questions |              34 documents, 60,975 bytes |                            unchanged | `featured.test.ts`: 34    |
+| Idle compaction tick                    | 40 retained releases                                      |             40 documents, 185,588 bytes |             2 documents, 4,655 bytes | `compact.test.ts`: 2      |
+| One more view of a known lesson         | ten lessons, five days of signals                         | 101 documents, 115,371 bytes, 27 writes | 17 documents, 18,169 bytes, 6 writes | deleted with the pipeline |
+| Daily popularity expiry                 | the same ten lessons                                      |   14 pages, 112 documents, 76,104 bytes |    1 page, 12 documents, 8,820 bytes | deleted with the pipeline |
+| Weekly popularity repair                | the same ten lessons                                      |  14 pages, 714 documents, 621,839 bytes |   1 page, 62 documents, 52,020 bytes | deleted with the pipeline |
 
 The three popularity rows were measured once, before and after the change, on a
 fixture of ten lessons with five days of signals, four of them also viewed

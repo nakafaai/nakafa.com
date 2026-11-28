@@ -50,10 +50,10 @@ export type IncomingContentViewTargetInput = Pick<
   RecordContentViewArgs,
   "contentId" | "locale" | "publicPath" | "section"
 >;
-/** Durable identity required to hydrate current navigation facts. */
-export type DurableContentViewTargetInput = Pick<
+/** Durable identity required to hydrate a material's current navigation facts. */
+export type DurableMaterialTargetInput = Pick<
   RecordContentViewArgs,
-  "contentId" | "locale" | "section"
+  "contentId" | "locale"
 >;
 /** Reads the Aksara-owned domain from one authenticated material key. */
 export const decodeMaterialDomain = Effect.fn(
@@ -198,7 +198,7 @@ const validateIncomingArticleTarget = Effect.fn(
 export const hydrateMaterialTarget = Effect.fn(
   "contents.views.hydrateMaterialTarget"
 )(
-  function* (input: Omit<DurableContentViewTargetInput, "section">) {
+  function* (input: DurableMaterialTargetInput) {
     const database = yield* DatabaseReader;
     const owner = yield* loadMaterialOwner(input.locale).pipe(
       Effect.provide(publicationLayer),
@@ -239,42 +239,6 @@ export const hydrateMaterialTarget = Effect.fn(
   },
   Effect.catchDefect(flow(toContentViewIoError, Effect.fail))
 );
-/** Resolves one article by its durable signed asset identity. */
-const hydrateArticleTarget = Effect.fn("contents.views.hydrateArticleTarget")(
-  function* (input: DurableContentViewTargetInput) {
-    const database = yield* DatabaseReader;
-    const owner = yield* loadArticleOwner(input.locale).pipe(
-      Effect.provide(articleLayer),
-      Effect.mapError(toContentViewIoError)
-    );
-    if (!(owner.managed && owner.active && owner.slot)) {
-      return yield* toContentViewIoError(
-        `Signed article ownership is unavailable for ${input.locale}.`
-      );
-    }
-    const row = yield* database
-      .table("articleCatalog")
-      .get(
-        "by_slot_and_appLocale_and_assetId",
-        owner.slot,
-        input.locale,
-        input.contentId
-      )
-      .pipe(
-        Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
-        Effect.orDie
-      );
-    if (!row) {
-      return null;
-    }
-    const { projection, resolved } = yield* verifyArticle(
-      row,
-      owner.active.sequence
-    ).pipe(Effect.provide(articleLayer), Effect.mapError(toContentViewIoError));
-    return toArticleTarget(projection, input.locale, resolved.sourcePath);
-  },
-  Effect.catchDefect(flow(toContentViewIoError, Effect.fail))
-);
 /** Validates a new content view against both its ID and current public path. */
 export const validateIncomingContentTarget = Effect.fn(
   "contents.views.validateIncomingContentTarget"
@@ -283,13 +247,4 @@ export const validateIncomingContentTarget = Effect.fn(
     return yield* validateIncomingMaterialTarget(input);
   }
   return yield* validateIncomingArticleTarget(input);
-});
-/** Hydrates current route facts from one durable signed asset identity. */
-export const hydrateDurableContentTarget = Effect.fn(
-  "contents.views.hydrateDurableContentTarget"
-)(function* (input: DurableContentViewTargetInput) {
-  if (input.section === "material") {
-    return yield* hydrateMaterialTarget(input);
-  }
-  return yield* hydrateArticleTarget(input);
 });
