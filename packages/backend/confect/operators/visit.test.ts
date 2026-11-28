@@ -22,7 +22,7 @@ const approve = refs.public.operators.visits.approve;
 const decline = refs.public.operators.visits.decline;
 const endVisit = refs.public.operators.visits.end;
 const viewer = refs.public.tenancy.viewer.get;
-const createPerson = refs.public.tenancy.people.create;
+const renamePerson = refs.public.tenancy.people.rename;
 const removePerson = refs.public.tenancy.people.remove;
 
 /** Fake timers make every change time the test sets, so each state shows it. */
@@ -240,7 +240,11 @@ describe("operators/visit end", () => {
           expect.arrayContaining(["audit.view", "person.view", "tenant.view"])
         );
         const refused = yield* staff.client
-          .mutation(createPerson, { name: "Siswa Baru", slug: nf })
+          .mutation(renamePerson, {
+            name: "Siswa Baru",
+            personId: fixture.people.student.personId,
+            slug: nf,
+          })
           .pipe(Effect.flip);
         expect(refused).toMatchObject({
           _tag: "AccessDenied",

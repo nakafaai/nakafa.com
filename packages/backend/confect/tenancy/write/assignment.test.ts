@@ -10,6 +10,7 @@ import {
 import {
   grantRole,
   journal,
+  newPerson,
   slugOf,
   tenancyFixture,
 } from "@repo/backend/test/tenancy";
@@ -68,17 +69,14 @@ const setup = Effect.fn("test.write.assignment.setup")(function* (
     periodId: period.id,
     slug: nf,
   });
-  const second = yield* fixture.as("admin").mutation(people.create, {
-    name: "Guru Kedua",
-    slug: nf,
-  });
+  const second = yield* newPerson(fixture, "Guru Kedua");
   yield* fixture.run(
-    grantRole(fixture.tenants.nf, second.id, "teacher", {
+    grantRole(fixture.tenants.nf, second, "teacher", {
       kind: "unit",
       unitId: fixture.units.smp,
     })
   );
-  return { cohortId: cohort.id, second: second.id };
+  return { cohortId: cohort.id, second };
 });
 
 describe("tenancy/write assignment", () => {

@@ -3,15 +3,14 @@ import refs from "@repo/backend/confect/_generated/refs";
 import {
   claimedMembers,
   grantRole,
-  journal,
+  newPerson,
   slugOf,
   tenancyFixture,
 } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
 const nf = slugOf("nf");
-const { create, list, students, teachers, unplaced } =
-  refs.public.tenancy.people;
+const { list, students, teachers, unplaced } = refs.public.tenancy.people;
 const { create: createCohort } = refs.public.tenancy.cohorts;
 const periods = refs.public.tenancy.periods;
 const denied = (reason: "resource" | "role" | "condition") => ({
@@ -60,7 +59,7 @@ describe("tenancy/people search", () => {
   );
 });
 
-describe("tenancy/people list and create", () => {
+describe("tenancy/people lists", () => {
   it.effect(
     "lists the people of one status, with whether each holds an account",
     () =>
@@ -93,9 +92,7 @@ describe("tenancy/people list and create", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         yield* fixture.run(claimedMembers(fixture.tenants.nf, 100));
-        const made = yield* fixture
-          .as("admin")
-          .mutation(create, { name: "Guru Baru", slug: nf });
+        const made = yield* newPerson(fixture, "Guru Baru");
         const unclaimed = yield* fixture.as("admin").query(list, {
           ...firstPage,
           account: "unclaimed",
@@ -104,7 +101,7 @@ describe("tenancy/people list and create", () => {
         });
         expect(Arr.map(unclaimed.page, (person) => person.id)).toEqual([
           fixture.invited,
-          made.id,
+          made,
         ]);
       })
   );
@@ -128,33 +125,24 @@ describe("tenancy/people list and create", () => {
           periodId: period.id,
           slug: nf,
         });
-        const unit = yield* admin.mutation(create, { name: "Unit", slug: nf });
-        const school = yield* admin.mutation(create, {
-          name: "School",
-          slug: nf,
-        });
-        const elsewhere = yield* admin.mutation(create, {
-          name: "Elsewhere",
-          slug: nf,
-        });
-        const learner = yield* admin.mutation(create, {
-          name: "Learner",
-          slug: nf,
-        });
+        const unit = yield* newPerson(fixture, "Unit");
+        const school = yield* newPerson(fixture, "School");
+        const elsewhere = yield* newPerson(fixture, "Elsewhere");
+        const learner = yield* newPerson(fixture, "Learner");
         yield* fixture.run(
           Effect.gen(function* () {
             const nfId = fixture.tenants.nf;
             const smp = fixture.units.smp;
-            yield* grantRole(nfId, unit.id, "teacher", {
+            yield* grantRole(nfId, unit, "teacher", {
               kind: "unit",
               unitId: smp,
             });
-            yield* grantRole(nfId, school.id, "teacher", { kind: "tenant" });
-            yield* grantRole(nfId, elsewhere.id, "teacher", {
+            yield* grantRole(nfId, school, "teacher", { kind: "tenant" });
+            yield* grantRole(nfId, elsewhere, "teacher", {
               kind: "unit",
               unitId: fixture.units.sd,
             });
-            yield* grantRole(nfId, learner.id, "student", {
+            yield* grantRole(nfId, learner, "student", {
               kind: "unit",
               unitId: smp,
             });
@@ -202,35 +190,26 @@ describe("tenancy/people list and create", () => {
           periodId: period.id,
           slug: nf,
         });
-        const free = yield* admin.mutation(create, { name: "Free", slug: nf });
-        const placed = yield* admin.mutation(create, {
-          name: "Placed",
-          slug: nf,
-        });
-        const elsewhere = yield* admin.mutation(create, {
-          name: "Elsewhere",
-          slug: nf,
-        });
-        const teacher = yield* admin.mutation(create, {
-          name: "Teaches",
-          slug: nf,
-        });
+        const free = yield* newPerson(fixture, "Free");
+        const placed = yield* newPerson(fixture, "Placed");
+        const elsewhere = yield* newPerson(fixture, "Elsewhere");
+        const teacher = yield* newPerson(fixture, "Teaches");
         yield* fixture.run(
           Effect.gen(function* () {
             const nfId = fixture.tenants.nf;
             const smp = { kind: "unit" as const, unitId: fixture.units.smp };
-            yield* grantRole(nfId, free.id, "student", smp);
-            yield* grantRole(nfId, placed.id, "student", smp);
-            yield* grantRole(nfId, elsewhere.id, "student", {
+            yield* grantRole(nfId, free, "student", smp);
+            yield* grantRole(nfId, placed, "student", smp);
+            yield* grantRole(nfId, elsewhere, "student", {
               kind: "unit",
               unitId: fixture.units.sd,
             });
-            yield* grantRole(nfId, teacher.id, "teacher", smp);
+            yield* grantRole(nfId, teacher, "teacher", smp);
           })
         );
         yield* admin.mutation(refs.public.tenancy.placements.place, {
           cohortId: seventhB.id,
-          personId: placed.id,
+          personId: placed,
           slug: nf,
         });
         const names = (search?: string) =>
@@ -265,47 +244,6 @@ describe("tenancy/people list and create", () => {
         .query(list, { ...firstPage, slug: nf, status: "active" })
         .pipe(Effect.flip);
       expect([student, unitAdmin]).toMatchObject([
-        denied("role"),
-        denied("role"),
-      ]);
-    })
-  );
-
-  it.effect("creates an unclaimed member Person, and records it", () =>
-    Effect.gen(function* () {
-      const fixture = yield* tenancyFixture;
-      const made = yield* fixture
-        .as("admin")
-        .mutation(create, { name: "Guru Baru", slug: nf });
-      expect(made).toEqual({
-        account: "unclaimed",
-        id: expect.any(String),
-        kind: "member",
-        name: "Guru Baru",
-        status: "active",
-      });
-      expect(yield* fixture.run(journal)).toMatchObject([
-        {
-          actor: { id: fixture.people.admin.personId, kind: "person" },
-          change: { type: "person.created" },
-          subject: { id: made.id, kind: "person" },
-        },
-      ]);
-    })
-  );
-
-  it.effect("refuses a create by a teacher and by a unit's Admin", () =>
-    Effect.gen(function* () {
-      const fixture = yield* tenancyFixture;
-      const teacher = yield* fixture
-        .as("teacher")
-        .mutation(create, { name: "Guru", slug: nf })
-        .pipe(Effect.flip);
-      const unitAdmin = yield* fixture
-        .as("unitAdmin")
-        .mutation(create, { name: "Guru", slug: nf })
-        .pipe(Effect.flip);
-      expect([teacher, unitAdmin]).toMatchObject([
         denied("role"),
         denied("role"),
       ]);

@@ -5,6 +5,7 @@ import { Email } from "@repo/backend/confect/tenancy/schema";
 import {
   grantRole,
   journal,
+  newPerson,
   slugOf,
   tenancyFixture,
 } from "@repo/backend/test/tenancy";
@@ -13,7 +14,7 @@ import { Array as Arr, Effect, Schema } from "effect";
 const nf = slugOf("nf");
 const calon = Schema.decodeSync(Email)("calon@harapan.example.test");
 const guru = Schema.decodeSync(Email)("guru@harapan.example.test");
-const { create, list, remove, rename } = refs.public.tenancy.people;
+const { list, remove, rename } = refs.public.tenancy.people;
 const { invite, list: invites } = refs.public.tenancy.invites;
 const { place } = refs.public.tenancy.placements;
 const { archive: archiveCohort, create: createCohort } =
@@ -171,14 +172,11 @@ describe("tenancy/people rename and remove", () => {
           account: "unclaimed",
           status: "removed",
         });
-        const replacement = yield* admin.mutation(create, {
-          name: "Pengganti",
-          slug: nf,
-        });
+        const replacement = yield* newPerson(fixture, "Pengganti");
         yield* admin.mutation(invite, {
           email: guru,
           locale: "id",
-          personId: replacement.id,
+          personId: replacement,
           slug: nf,
         });
         yield* fixture.internal.mutation(holdersSchedule, {
@@ -191,7 +189,7 @@ describe("tenancy/people rename and remove", () => {
         });
         const claimed = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(replacement.id)
+            reader.table("tenantPeople").get(replacement)
           )
         );
         expect(claimed.account).toMatchObject({
@@ -225,14 +223,11 @@ describe("tenancy/people rename and remove", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const admin = fixture.as("admin");
-        const made = yield* admin.mutation(create, {
-          name: "Tanpa Akun",
-          slug: nf,
-        });
-        yield* admin.mutation(remove, { personId: made.id, slug: nf });
+        const made = yield* newPerson(fixture, "Tanpa Akun");
+        yield* admin.mutation(remove, { personId: made, slug: nf });
         const entries = Arr.filter(
           yield* fixture.run(journal),
-          (entry) => entry.subject.id === made.id
+          (entry) => entry.subject.id === made
         );
         expect(entries).toMatchObject([
           { change: { type: "person.created" } },
