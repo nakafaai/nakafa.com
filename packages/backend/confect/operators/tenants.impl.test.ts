@@ -339,7 +339,7 @@ describe("operators/tenants replaceOwner", () => {
             change: { reason: "break-glass", type: "person.removed" },
             subject: { id: opened.owner, kind: "person" },
           },
-          { change: { type: "person.renamed" } },
+          { change: { type: "person.created" } },
           { change: { reason: "break-glass", type: "person.invited" } },
           { change: { role: { key: "owner" }, type: "grant.created" } },
         ]);
