@@ -6,20 +6,25 @@ import {
 import { Schema } from "effect";
 
 /**
- * The active Agent turn owns its refundable credit reservation. `lots` names the
- * top-up packs the reservation drew from, in the order it drew them. The rest of
- * `credits` came from the allowance. A turn reserved before packs existed has
- * none, so the whole reservation came from the allowance. `pool` names the
- * school pool a member's whole reservation came from instead (K46).
+ * Where a reservation's credits came from. A personal hold drew from the
+ * learner's own balance: `lots` names the top-up packs it drew from, in the
+ * order it drew them, and the rest of its credits came from the allowance. A
+ * pool hold drew its whole reservation from the school pool `draw` names (K46),
+ * and the member's own balance never moved.
  */
+export const NinaCreditSource = Schema.Union([
+  Schema.TaggedStruct("personal", { lots: Schema.Array(CreditLotDraw) }),
+  Schema.TaggedStruct("pool", { draw: CreditPoolDraw }),
+]);
+
+/** The active Agent turn owns its refundable credit reservation. */
 export const NinaCreditHold = Schema.Struct({
   userId: Id("users"),
   credits: Schema.Finite,
   creditsResetAt: Schema.Finite,
   planCreditGrantId: Schema.optionalKey(Id("creditTransactions")),
   transactionId: Id("creditTransactions"),
-  lots: Schema.optionalKey(Schema.Array(CreditLotDraw)),
-  pool: Schema.optionalKey(CreditPoolDraw),
+  source: NinaCreditSource,
 });
 
 export class NinaCreditError extends Schema.TaggedError<

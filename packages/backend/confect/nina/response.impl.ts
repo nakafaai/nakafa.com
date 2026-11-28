@@ -10,7 +10,6 @@ import spec from "@repo/backend/confect/nina/response.spec";
 import { refreshSummary } from "@repo/backend/confect/nina/summary";
 import { createUsageHandler } from "@repo/backend/confect/nina/usage";
 import { meterOf } from "@repo/backend/confect/spend/meter";
-import { turnClaim } from "@repo/backend/confect/spend/schema";
 import { Effect, Exit, Layer } from "effect";
 
 const run = FunctionImpl.make(schema, spec, "run", answerTurn);
@@ -42,8 +41,14 @@ const present = FunctionImpl.make(
       { concurrency: "unbounded" }
     ).pipe(
       Effect.flatMap(Exit.asVoidAll),
-      // The follow-up work of a turn is held against the turn's payer.
-      Effect.provide(Layer.provideMerge(GatewayLive, meterOf(turnClaim(turn)))),
+      // A settled turn keeps no credit source, so its follow-up work is held
+      // against its learner.
+      Effect.provide(
+        Layer.provideMerge(
+          GatewayLive,
+          meterOf({ kind: "learner", userId: turn.userId })
+        )
+      ),
       Effect.catchTag("GatewayConfigurationError", () =>
         Effect.logWarning("Nina presentation configuration unavailable", {
           turnId: turn._id,
