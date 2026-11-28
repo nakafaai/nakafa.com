@@ -199,9 +199,12 @@ describe("CLI workflow policy", () => {
       assert.ok(
         Arr.contains(
           yield* validateCliWorkflow(
-            source.replace("npm pack ./packages/cli", "npm pack packages/cli")
+            source.replace(
+              "cd packages/cli && bun pm pack",
+              "cd packages/cli && npm pack"
+            )
           ),
-          "CLI build job is missing required contract: npm pack ./packages/cli"
+          "CLI build job is missing required contract: cd packages/cli && bun pm pack"
         )
       );
 

@@ -58,10 +58,9 @@ jobs:
             --outfile="$RELEASE_ROOT/provenance.mjs" \
             --platform=node \
             --target=node24
-          pack=$(npm pack ./packages/cli --ignore-scripts --json \
-            --pack-destination "$RELEASE_ROOT")
-          archive=$(jq -er '.[0].filename' <<< "$pack")
-          tarball="$RELEASE_ROOT/$archive"
+          tarball=$(cd packages/cli && bun pm pack --ignore-scripts --quiet \
+            --destination "$RELEASE_ROOT")
+          archive=$(basename "$tarball")
           verifier="$RELEASE_ROOT/provenance.mjs"
           package_json=$(tar -xOf "$tarball" package/package.json)
           package_name=$(jq -er '.name' <<< "$package_json")

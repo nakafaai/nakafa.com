@@ -11,6 +11,7 @@ import {
   Result,
   Schema,
   Stream,
+  String as Str,
 } from "effect";
 import { HttpServer, HttpServerResponse } from "effect/http";
 import { ChildProcess } from "effect/process";
@@ -30,14 +31,8 @@ class CliTestCommandError extends Schema.TaggedError<
 }) {}
 
 const packageRoot = `${import.meta.dirname}/..`;
-const PackResultSchema = Schema.fromJsonString(
-  Schema.NonEmptyArray(
-    Schema.Struct({
-      filename: Schema.String,
-      files: Schema.Array(Schema.Struct({ path: Schema.String })),
-    })
-  )
-);
+/** The folder every entry of a package tarball sits under. */
+const PACKED_ROOT = "package/";
 
 const readCommand = Effect.fn("NakafaCli.test.readCommand")(function* (
   command: string,
@@ -128,29 +123,29 @@ describe("Nakafa CLI package", () => {
         const packageVersion = yield* readPackageVersion(
           path.join(packageRoot, "package.json")
         );
-        const packOutput = yield* runCommand(
-          "npm",
-          ["pack", "--json", "--pack-destination", directory],
+        const tarballPath = (yield* runCommand(
+          "bun",
+          ["pm", "pack", "--quiet", "--destination", directory],
           packageRoot
+        )).trim();
+        const entries = yield* runCommand(
+          "tar",
+          ["-tzf", tarballPath],
+          directory
         );
-        const [pack] = yield* Schema.decodeEffect(PackResultSchema)(packOutput);
-        const files = Arr.map(pack.files, ({ path: file }) => file);
-        const tarballPath = path.join(directory, pack.filename);
+        const files = Arr.flatMap(Str.split("\n")(entries), (entry) =>
+          Str.startsWith(PACKED_ROOT)(entry)
+            ? [entry.slice(PACKED_ROOT.length)]
+            : []
+        );
 
         yield* fileSystem.writeFileString(
           path.join(directory, "package.json"),
           '{"name":"cli-smoke","private":true}'
         );
         yield* runCommand(
-          "npm",
-          [
-            "install",
-            "--ignore-scripts",
-            "--no-audit",
-            "--no-fund",
-            "--package-lock=false",
-            tarballPath,
-          ],
+          "bun",
+          ["add", "--ignore-scripts", "--no-save", tarballPath],
           directory
         );
 
