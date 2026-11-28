@@ -17,9 +17,9 @@ const PROOF_RUN_BATCHES = 64;
 /** Row JSON one page may start another batch under: a few MiB per round trip. */
 const PROOF_RUN_BYTES = 4 * 1024 * 1024;
 /**
- * Windows one replay reads at once. The 32,901-row assessment snapshot holds
- * about 130 MB of row JSON, and its proof replays it three times; read one page
- * at a time, those replays alone outran an action's ten minutes.
+ * Windows one proof reads at once. The 32,901-row assessment snapshot holds
+ * about 130 MB of row JSON, and its proof must finish inside an action's ten
+ * minutes.
  */
 const PROOF_WINDOW_CONCURRENCY = 4;
 
@@ -62,7 +62,7 @@ export const readSnapshotWindow = Effect.fn(
 });
 
 /**
- * Creates one replayable family row stream from exact release batch ledgers:
+ * Creates one family row stream from exact release batch ledgers:
  * fixed windows of batches, read a few at once and emitted in ledger order.
  */
 export function snapshotFamilyRows(

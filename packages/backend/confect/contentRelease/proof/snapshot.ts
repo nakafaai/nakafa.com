@@ -86,7 +86,7 @@ function restoresPrevious(release: SignedContentRelease, role: ReleaseRole) {
 /**
  * Authenticates one replaced family against its own manifest and only its own
  * rows, in its own durable step, so the largest family owns a whole action. The
- * contract replays its row stream once to count and once per manifest pass.
+ * contract reads its row stream once and shares that read with every pass.
  * Returns null for a family the release keeps, and for every family of a
  * release that restores its base.
  */
