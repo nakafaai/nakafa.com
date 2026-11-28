@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import { isMoving, REST } from "@repo/design-system/lib/toy/flight";
+import { isMoving } from "@repo/design-system/lib/toy/flight";
 import type { Hold } from "@repo/design-system/lib/toy/hand";
 import {
   carry,
@@ -7,7 +7,6 @@ import {
   follow,
   grab,
   release,
-  sendHome,
   still,
 } from "@repo/design-system/lib/toy/hand";
 import {
@@ -145,39 +144,11 @@ describe("letting go", () => {
   });
 });
 
-describe("a toy sent home while a hand holds it", () => {
-  it("stays under the hand, which keeps dragging it", () => {
-    const sent = sendHome(thrown(800, -300));
-    expect(sent.home).toBe(true);
-    expect(sent.toy).toMatchObject({ mode: "held" });
-    const further = drag(sent, at(32, 380, 280), SCROLL, INSIDE);
-    expect(further.home).toBe(true);
-    expect(further.toy).toMatchObject({ mode: "held", x: 80, y: -20 });
-  });
-
-  it("goes home from where it is let go, at the speed of the hand, whether it was dragged or not", () => {
-    const leaving = release(sendHome(thrown(800, -300)), 16, false);
-    expect(leaving.mode).toBe("home");
-    expect(leaving.vx).toBeCloseTo(800, 6);
-    const pressed = sendHome(grab(MIDDLE, at(0, 400, 300), SCROLL));
-    expect(release(pressed, 5, false)).toMatchObject({
-      mode: "home",
-      vx: 0,
-      vy: 0,
-      x: 100,
-      y: 100,
-    });
-  });
-
-  it("goes home at once for a person who asked for less motion", () => {
-    expect(release(sendHome(thrown(800, -300)), 16, true)).toBe(REST);
-  });
-
-  it("is put at rest by a hold that is made still: upright, at no speed, with nowhere to go, and under the hand", () => {
-    const leaning = sendHome(thrown(800, -300));
+describe("a toy made still while a hand holds it", () => {
+  it("is put at rest by a hold that is made still: upright, at no speed, and under the hand", () => {
+    const leaning = thrown(800, -300);
     expect(leaning.toy.tilt).not.toBe(0);
     const calmed = still(leaning);
-    expect(calmed.home).toBe(false);
     expect(calmed.toy).toMatchObject({
       mode: "held",
       tilt: 0,

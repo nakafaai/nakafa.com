@@ -16,13 +16,9 @@ interface Props {
 /** The whole canvas that an animal is drawn on. */
 const BOX = [0, 0, CANVAS, CANVAS] as const;
 
-/**
- * What an animal marks in its picture: its open eyes. They carry `look`, the
- * utility that turns the eyes of a face toward the pointer wherever a page
- * watches its faces, and a face says it is one with `data-look`.
- */
+/** What an animal marks in its picture, its open eyes, adds nothing to their elements. */
 function marked() {
-  return { className: "look" };
+  return {};
 }
 
 /**
@@ -51,13 +47,7 @@ export function Animal({ mascot }: Props) {
     return null;
   }
   return (
-    <Picture
-      box={BOX}
-      className="size-full"
-      data-look=""
-      marked={marked}
-      shapes={shapes}
-    />
+    <Picture box={BOX} className="size-full" marked={marked} shapes={shapes} />
   );
 }
 
@@ -65,8 +55,7 @@ export function Animal({ mascot }: Props) {
  * The animal of one person standing free at a width in pixels, on no ground
  * and in no circle: a character of the page, not a profile picture. Its body
  * runs to the bottom of its box, so the caller stands it behind an edge, a
- * desk or the top of a card, that cuts it. Its eyes follow the pointer like
- * every face.
+ * desk or the top of a card, that cuts it.
  */
 export function AnimalFigure({
   className,
@@ -82,12 +71,6 @@ export function AnimalFigure({
   );
 
   return (
-    <Picture
-      box={BOX}
-      className={className}
-      data-look=""
-      marked={marked}
-      shapes={shapes}
-    />
+    <Picture box={BOX} className={className} marked={marked} shapes={shapes} />
   );
 }

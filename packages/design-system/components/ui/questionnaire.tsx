@@ -237,7 +237,7 @@ function QuestionnaireActions({
   return (
     <div
       className={cn(
-        "-mt-6 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-2 sm:min-h-9",
+        "-mt-6 grid min-h-11 w-full grid-cols-[minmax(0,1fr)_auto] items-center gap-2 sm:min-h-9",
         className
       )}
       data-slot="questionnaire-actions"
@@ -271,31 +271,6 @@ function QuestionnairePrevious({
   );
 }
 
-function QuestionnaireSkip({
-  children,
-  className,
-  size = "default",
-  variant = "outline",
-  ...props
-}: React.ComponentProps<typeof QuestionnairePrimitive.Skip> &
-  Pick<React.ComponentProps<typeof Button>, "size" | "variant">) {
-  return (
-    <QuestionnairePrimitive.Skip
-      className={cn(
-        buttonVariants({ size, variant }),
-        "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
-        className
-      )}
-      data-size={size}
-      data-slot="questionnaire-skip"
-      data-variant={variant}
-      {...props}
-    >
-      {children ?? "Skip"}
-    </QuestionnairePrimitive.Skip>
-  );
-}
-
 function QuestionnaireNext({
   children,
   className,
@@ -308,7 +283,7 @@ function QuestionnaireNext({
     <QuestionnairePrimitive.Next
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+        "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
         className
       )}
       data-size={size}
@@ -333,7 +308,7 @@ function QuestionnaireSubmit({
     <QuestionnairePrimitive.Submit
       className={cn(
         buttonVariants({ size, variant }),
-        "col-start-3 row-start-1 min-h-11 justify-self-end sm:min-h-0",
+        "col-start-2 row-start-1 min-h-11 justify-self-end sm:min-h-0",
         className
       )}
       data-size={size}
@@ -359,7 +334,6 @@ export {
   QuestionnaireNext,
   QuestionnairePrevious,
   QuestionnaireProgress,
-  QuestionnaireSkip,
   QuestionnaireSubmit,
   QuestionnaireTitle,
   questionnaireInputVariants,

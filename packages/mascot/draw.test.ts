@@ -175,7 +175,7 @@ describe("mascot/draw", () => {
     expect(eyesOf(mascotOf(CAT))).toEqual([70, 124]);
   });
 
-  it("marks the two open eyes of every animal, so that they can follow the pointer", () => {
+  it("marks the two open eyes of every animal", () => {
     const wrong = Arr.filter(
       Animal.literals,
       (animal) =>

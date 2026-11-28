@@ -86,8 +86,8 @@ describe("mascot/kit", () => {
 
   describe("eyes", () => {
     it("marks an open eye, a plain dot of ink, and draws a smiling or sleeping eye as a line", () => {
-      // An open eye is its pupil alone, marked, so it follows the pointer and
-      // stays a clean dot at the smallest avatar.
+      // An open eye is its pupil alone, marked, and stays a clean dot at the
+      // smallest avatar.
       expect(eye("open", 74, 94, 7, INK)).toEqual({
         _tag: "g",
         children: [

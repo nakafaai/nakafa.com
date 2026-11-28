@@ -17,7 +17,7 @@ export const PEARL = "#f6f4ef";
 /** The pink of an inner ear, a tongue, or a nose that is not ink. */
 export const PINK = "#f29bb2";
 
-/** What an animal marks in its drawing: the open eyes, which can follow the pointer. */
+/** What an animal marks in its drawing: its open eyes. */
 export const Mark = Schema.Literal("eye");
 
 /** One layer of an animal, or layers drawn together. */
@@ -197,8 +197,7 @@ export function mew(y: number, wide: number, ink: string, width = 3.2) {
 }
 
 /**
- * One eye: an open eye, a plain dot of ink that follows the pointer, a smiling
- * arc, or a sleeping arc. The arcs are as wide as the dot and as thick as it
+ * One eye: an open eye, a plain dot of ink, a smiling arc, or a sleeping arc. The arcs are as wide as the dot and as thick as it
  * needs to stay a line at the smallest avatar.
  */
 export function eye(

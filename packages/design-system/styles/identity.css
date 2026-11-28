@@ -174,10 +174,3 @@
     }
   }
 }
-
-/* Eyes that follow the pointer. Watch (lib/watch.ts) writes `translate` directly
- * onto each `.look` eye group, avoiding inherited custom-property style
- * recalculations across the rest of an animal's SVG shapes. */
-@utility look {
-  transition: translate var(--transition-duration-press) var(--ease-out);
-}

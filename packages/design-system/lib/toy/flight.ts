@@ -12,11 +12,10 @@ export type Point = typeof PointSchema.Type;
 /**
  * A toy, measured from the place it lies at in the page: its offset in pixels,
  * its speed in pixels per second and its lean in degrees. In a hand it follows
- * the pointer, going home it springs back, and otherwise it flies and comes to
- * rest.
+ * the pointer, and otherwise it flies and comes to rest.
  */
 export const ToySchema = Schema.Struct({
-  mode: Schema.Literals(["free", "held", "home"]),
+  mode: Schema.Literals(["free", "held"]),
   tilt: Schema.Finite,
   vx: Schema.Finite,
   vy: Schema.Finite,
@@ -45,17 +44,13 @@ export const REST: Toy = { mode: "free", tilt: 0, vx: 0, vy: 0, x: 0, y: 0 };
 const BOUNCE = 0.45;
 /** How fast a flying toy slows down, per second. */
 const FRICTION = 3.4;
-/** The spring that brings a toy home, and how much it is damped. */
-const SPRING = 60;
-const DAMPING = 12;
 /** A toy leans with its speed, up to this many degrees, and settles toward the lean. */
 const LEAN_LIMIT = 14;
 const LEAN_PER_SPEED = 0.02;
 const LEAN_IN_FLIGHT = 0.18;
-/** A toy slower than this, leaning less than this, and nearer home than this has stopped. */
+/** A toy slower than this and leaning less than this has stopped. */
 const STOPPED_SPEED = 6;
 const STOPPED_LEAN = 0.2;
-const STOPPED_DISTANCE = 0.5;
 /** A frame is never longer than this, in seconds, whatever the page did meanwhile. */
 const LONGEST_FRAME = 0.032;
 
@@ -103,12 +98,7 @@ export function fence(toy: Toy, bounds: Option.Option<Bounds>): Toy {
   });
 }
 
-/** Sends a toy back to its place on a soft spring, or at once for a person who asked for less motion. */
-export function homeward(toy: Toy, calm: boolean): Toy {
-  return calm ? REST : { ...toy, mode: "home" };
-}
-
-/** Whether a toy still needs frames: it is in a hand, going home, or still sliding or leaning. */
+/** Whether a toy still needs frames: it is in a hand, or still sliding or leaning. */
 export function isMoving(toy: Toy) {
   return toy.mode !== "free" || toy.vx !== 0 || toy.vy !== 0 || toy.tilt !== 0;
 }
@@ -127,41 +117,29 @@ export function frameSeconds(now: number, last: number) {
 }
 
 /**
- * Moves a toy that is not in a hand through one frame of `dt` seconds. A
- * flying toy slows down and bounces off its walls. A toy going home follows a
- * damped spring. Both lean with their speed, and a toy that has stopped is
- * exactly at rest, so no frame is spent on it.
+ * Moves a toy that is not in a hand through one frame of `dt` seconds: it
+ * slows down, bounces off its walls and leans with its speed. A toy that has
+ * stopped is exactly at rest, so no frame is spent on it.
  */
 export function step(toy: Toy, dt: number, bounds: Option.Option<Bounds>): Toy {
   if (toy.mode === "held") {
     return toy;
   }
-  const homing = toy.mode === "home";
   const slow = Math.exp(-FRICTION * dt);
-  const vx = homing
-    ? toy.vx + (-SPRING * toy.x - DAMPING * toy.vx) * dt
-    : toy.vx * slow;
-  const vy = homing
-    ? toy.vy + (-SPRING * toy.y - DAMPING * toy.vy) * dt
-    : toy.vy * slow;
-  const moved = { ...toy, vx, vy, x: toy.x + vx * dt, y: toy.y + vy * dt };
-  const kept = homing ? moved : fence(moved, bounds);
+  const vx = toy.vx * slow;
+  const vy = toy.vy * slow;
+  const kept = fence(
+    { ...toy, vx, vy, x: toy.x + vx * dt, y: toy.y + vy * dt },
+    bounds
+  );
   const tilt = kept.tilt + (lean(kept.vx) - kept.tilt) * LEAN_IN_FLIGHT;
   const moving =
     Math.abs(kept.vx) + Math.abs(kept.vy) > STOPPED_SPEED ||
-    Math.abs(tilt) > STOPPED_LEAN ||
-    (homing && Math.abs(kept.x) + Math.abs(kept.y) > STOPPED_DISTANCE);
+    Math.abs(tilt) > STOPPED_LEAN;
   if (moving) {
     return { ...kept, tilt };
   }
-  return {
-    mode: "free",
-    tilt: 0,
-    vx: 0,
-    vy: 0,
-    x: homing ? 0 : kept.x,
-    y: homing ? 0 : kept.y,
-  };
+  return { mode: "free", tilt: 0, vx: 0, vy: 0, x: kept.x, y: kept.y };
 }
 
 /** The CSS transform that puts a toy where its state says it is. */

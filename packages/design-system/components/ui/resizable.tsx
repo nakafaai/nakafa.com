@@ -109,10 +109,4 @@ function ResizeEdge({
   );
 }
 
-export {
-  ResizableHandle,
-  ResizablePanel,
-  ResizablePanelGroup,
-  ResizeEdge,
-  ResizeGrip,
-};
+export { ResizableHandle, ResizablePanel, ResizablePanelGroup, ResizeEdge };
