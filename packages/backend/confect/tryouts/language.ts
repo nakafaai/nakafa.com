@@ -97,16 +97,16 @@ export const rememberWorkingLanguage = Effect.fn(
 });
 
 /** Fails unless the section's questions are written in the language. */
-export const requireSectionLanguage = Effect.fn(
-  "tryouts.language.requireSection"
-)(function* (languages: readonly ContentLanguage[], language: ContentLanguage) {
-  if (!Arr.contains(languages, language)) {
-    return yield* tryoutRuntimeError(
-      "TRYOUT_QUESTION_LANGUAGE_UNAVAILABLE",
-      `The section's questions are not written in ${language}.`
-    );
+const requireSectionLanguage = Effect.fn("tryouts.language.requireSection")(
+  function* (languages: readonly ContentLanguage[], language: ContentLanguage) {
+    if (!Arr.contains(languages, language)) {
+      return yield* tryoutRuntimeError(
+        "TRYOUT_QUESTION_LANGUAGE_UNAVAILABLE",
+        `The section's questions are not written in ${language}.`
+      );
+    }
   }
-});
+);
 
 /**
  * Decides the language a section starts in. A language the learner confirmed on the section page is
