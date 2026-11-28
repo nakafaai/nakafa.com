@@ -1,12 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import { materialLayer } from "@repo/backend/content/material/confect";
-import {
-  decodeProgramPosition,
-  isProgramPosition,
-  programPosition,
-} from "@repo/backend/content/program/cursor";
 import { ProgramSource } from "@repo/backend/content/program/source";
-import { Array as Arr, Effect, Layer, Option, Predicate } from "effect";
+import { Effect, Layer, Option } from "effect";
 
 /** Reads program relationships through their existing immutable native indexes. */
 export const programLayer = Layer.merge(
@@ -116,55 +111,6 @@ export const programLayer = Layer.merge(
               )
               .take(limit)
               .pipe(Effect.orDie);
-          }
-        ),
-        page: Effect.fn("program.database.page")(
-          function* (snapshotId, appLocale, options) {
-            if (options.cursor !== null && !isProgramPosition(options.cursor)) {
-              return yield* database
-                .table("curriculumRoutes")
-                .index("by_snapshotId_and_appLocale_and_path", (index) =>
-                  index.eq("snapshotId", snapshotId).eq("appLocale", appLocale)
-                )
-                .paginate(options)
-                .pipe(Effect.orDie);
-            }
-            const position = yield* decodeProgramPosition(
-              options.cursor,
-              snapshotId,
-              appLocale
-            );
-            const stored = yield* database
-              .table("curriculumRoutes")
-              .index("by_snapshotId_and_appLocale_and_path", (index) => {
-                const scoped = index
-                  .eq("snapshotId", snapshotId)
-                  .eq("appLocale", appLocale);
-                return position === null
-                  ? scoped
-                  : scoped.gt("path", position[2]);
-              })
-              .paginate({
-                ...options,
-                cursor: null,
-              })
-              .pipe(Effect.orDie);
-            const last = Arr.last(stored.page);
-            const split = Predicate.isNullish(stored.splitCursor)
-              ? undefined
-              : stored.page[Math.floor((stored.page.length - 1) / 2)];
-            return {
-              ...stored,
-              continueCursor: Option.match(last, {
-                onNone: () => options.cursor ?? "",
-                onSome: programPosition,
-              }),
-              ...(split
-                ? {
-                    splitCursor: programPosition(split),
-                  }
-                : {}),
-            };
           }
         ),
         partition: Effect.fn("program.database.partition")(
