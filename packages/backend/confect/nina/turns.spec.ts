@@ -80,9 +80,7 @@ const NinaActiveTurn = Schema.Struct({
   /**
    * A keyed hash of the request, under the learner's key (`nina/fingerprint.ts`).
    * A stored keyed value cannot confirm a guessed message, because the key is not
-   * in the database. A fingerprint written before the key was used is an unkeyed
-   * hash, so it can still confirm a guessed request, and it never matches a new one
-   * (ADR 0024).
+   * in the database (ADR 0024).
    */
   fingerprint: Schema.String,
   page: NinaPageSchema,

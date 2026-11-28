@@ -82,8 +82,7 @@ WebSearchPartQueries.displayName = "WebSearchPartQueries";
  * The sites a search was limited to, under its query, so results of one site,
  * or none at all, read as what they are. They are plain hostnames in muted
  * text, with no count and no badge, one line each: a hostname longer than the
- * line ends in an ellipsis. A search that was open, and an answer stored
- * before the field existed, have none.
+ * line ends in an ellipsis. A search that was open has none.
  */
 function WebSearchPartSites({
   sites,

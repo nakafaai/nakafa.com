@@ -63,8 +63,8 @@ export const declareWelcomeIntent = Effect.fn("emails.welcome.declareIntent")(
 );
 
 /**
- * Activates only an intent declared at user creation. Historical accounts are
- * not backfilled because their legacy welcome delivery cannot be proven.
+ * Activates only the intent declared when the user was created and still waiting
+ * for onboarding, so an account without one is never sent a welcome email.
  */
 export const activateWelcomeIntent = Effect.fn("emails.welcome.activateIntent")(
   function* (userId: Id<"users">, locale: ActiveAppLocaleCode) {
