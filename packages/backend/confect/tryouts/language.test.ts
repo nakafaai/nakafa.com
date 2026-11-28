@@ -69,4 +69,31 @@ describe("tryouts/language", () => {
         });
       })
   );
+
+  it.effect(
+    "leaves the preference untouched when the language is already remembered",
+    () =>
+      Effect.gen(function* () {
+        const world = yield* tryoutWorld();
+        const remember = (now: number) =>
+          world.run(
+            rememberWorkingLanguage({
+              exam: spm,
+              language: language("en"),
+              now,
+              userId: world.userId,
+            })
+          );
+        yield* remember(TRYOUT_NOW);
+        yield* remember(TRYOUT_NOW + 1000);
+        expect(
+          yield* Effect.promise(() =>
+            world.t.query((ctx) => ctx.db.query("learningPreferences").unique())
+          )
+        ).toMatchObject({
+          questionLanguages: [{ ...spm, language: "en" }],
+          updatedAt: TRYOUT_NOW,
+        });
+      })
+  );
 });
