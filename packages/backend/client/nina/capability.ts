@@ -40,8 +40,9 @@ export const CapabilityOutcomeSchema = Schema.Literals([
 
 /**
  * The final output owns every card; model context can project only its text.
- * An output without an outcome ran to its end with its evidence, or was stored
- * before every run settled one, and `readOutcome` (`outcome.ts`) says which.
+ * The runner settles its outcome before it is stored
+ * (`confect/nina/capability/outcome.ts`), and an output without one ran to its
+ * end with its evidence.
  */
 export const CapabilityOutputSchema = Schema.Struct({
   artifacts: Schema.Array(CapabilityArtifactSchema),

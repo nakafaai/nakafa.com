@@ -1,5 +1,4 @@
 import { CapabilityOutputSchema } from "@repo/backend/client/nina/capability";
-import { readOutcome } from "@repo/backend/client/nina/outcome";
 import { LearningCapabilityNameSchema } from "@repo/backend/confect/nina/capability/spec";
 import type { DynamicToolUIPart, ToolUIPart } from "ai";
 import { getToolName } from "ai";
@@ -27,23 +26,21 @@ export function readInvocation(
   return {
     artifacts,
     capability,
-    state: readState(part, settled, output, capability),
+    state: readState(part, settled, output),
   };
 }
 
 export type Invocation = ReturnType<typeof readInvocation>;
 
 /**
- * The one fact the activity header reads. A finished run reads by the rule that
- * settles the outcome of a run (`readOutcome`), so a result stored before that
- * rule reads as a new one does, and the label cannot disagree with the
- * evidence under it.
+ * The one fact the activity header reads. A finished run reads as the outcome
+ * the runner settled before it stored the result, so the label cannot disagree
+ * with the evidence under it, and a run that settled none ran to its end as done.
  */
 function readState(
   part: ToolUIPart | DynamicToolUIPart,
   settled: boolean,
-  output: typeof CapabilityOutputSchema.Type | undefined,
-  capability: string
+  output: typeof CapabilityOutputSchema.Type | undefined
 ) {
   if (part.state === "output-denied") {
     return "denied" as const;
@@ -57,5 +54,5 @@ function readState(
   if (!output) {
     return "failed" as const;
   }
-  return readOutcome(output, capability);
+  return output.outcome ?? ("done" as const);
 }

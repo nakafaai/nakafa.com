@@ -1,7 +1,6 @@
 import type {
   CapabilityArtifactSchema,
   CapabilityOutcomeSchema,
-  CapabilityOutputSchema,
 } from "@repo/backend/client/nina/capability";
 import { TextOnlyCapabilitySchema } from "@repo/backend/confect/nina/capability/spec";
 import { Array as Arr, Schema } from "effect";
@@ -10,15 +9,13 @@ type CapabilityArtifact = typeof CapabilityArtifactSchema.Type;
 
 type CapabilityOutcome = typeof CapabilityOutcomeSchema.Type;
 
-type CapabilityOutput = typeof CapabilityOutputSchema.Type;
-
 const isTextOnly = Schema.is(TextOnlyCapabilitySchema);
 
 /**
  * Keeps the outcome from contradicting the cards beside it. This is the one
  * rule for the outcome of a capability run: the runner settles a run with it
- * before the result is stored, and the page reads a stored result with it
- * (`readOutcome`), so a stored result and a fresh run agree. A card is loaded
+ * before the result is stored, so the page reads the stored outcome as it is,
+ * and no outcome as done. A card is loaded
  * once it settled without an error, whatever its own vocabulary calls that
  * (`done` for sources, `verified` for a calculation). A run that loaded a card
  * never ends as `failed`, and a run that lost a card never ends as plainly
@@ -54,18 +51,4 @@ export function settleOutcome(
     return "empty";
   }
   return outcome;
-}
-
-/**
- * How a finished run reads: the outcome the rule settles, or `done` when it
- * settles none, because the run ran to its end with its evidence. A result
- * stored before the runner settled every outcome has none stored, and it reads
- * as a fresh run of its capability would be stored, so a run that gathered no
- * card is not shown as done.
- */
-export function readOutcome(
-  output: Pick<CapabilityOutput, "artifacts" | "outcome">,
-  capability: string
-): CapabilityOutcome | "done" {
-  return settleOutcome(output.outcome, output.artifacts, capability) ?? "done";
 }
