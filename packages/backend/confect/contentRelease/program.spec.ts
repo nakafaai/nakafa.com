@@ -70,20 +70,6 @@ export default GroupSpec.make()
   )
   .addFunction(
     FunctionSpec.publicQuery({
-      name: "subjects",
-      args: () => ({
-        appLocale: appLocaleValidator,
-      }),
-      returns: () =>
-        Schema.Struct({
-          managed: Schema.Boolean,
-          routeJson: Schema.mutable(Schema.Array(Schema.String)),
-        }),
-      error: () => ReleaseError,
-    })
-  )
-  .addFunction(
-    FunctionSpec.publicQuery({
       name: "placements",
       args: () => ({
         expectedActiveReleaseId: Schema.optionalKey(

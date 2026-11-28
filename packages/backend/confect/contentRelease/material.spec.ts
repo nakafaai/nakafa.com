@@ -5,15 +5,10 @@ import {
   materialModelValidator,
   materialNavigationValidator,
 } from "@repo/backend/confect/contentRelease/material/spec";
-import {
-  appLocaleValidator,
-  releasePageArgs,
-  releasePageValidator,
-} from "@repo/backend/confect/contentRelease/spec";
+import { appLocaleValidator } from "@repo/backend/confect/contentRelease/spec";
 import { publicHeadValidator } from "@repo/backend/content/publication/spec";
 import { Schema, Struct } from "effect";
 
-const materialPageValidator = releasePageValidator(Schema.String);
 const materialSummaryValidator = Schema.Struct({
   authors: Schema.mutable(Schema.Array(ContentAuthorSchema)),
   // Aksara's date fields add calendar checks, which a return must not add.
@@ -142,14 +137,6 @@ export default GroupSpec.make()
         bucket: Schema.mutable(Schema.Array(Schema.String)),
       }),
       returns: () => materialSitemapValidator,
-      error: () => ReleaseError,
-    })
-  )
-  .addFunction(
-    FunctionSpec.publicQuery({
-      name: "publications",
-      args: () => releasePageArgs,
-      returns: () => materialPageValidator,
       error: () => ReleaseError,
     })
   );

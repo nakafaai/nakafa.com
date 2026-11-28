@@ -41,24 +41,6 @@ export const programLayer = Layer.merge(
               .pipe(Effect.orDie);
           }
         ),
-        subjects: Effect.fn("program.database.subjects")(
-          function* (snapshotId, appLocale, limit) {
-            return yield* database
-              .table("curriculumRoutes")
-              .index(
-                "by_snapshotId_and_appLocale_and_level_and_bucket_and_path",
-                (index) =>
-                  index
-                    .eq("snapshotId", snapshotId)
-                    .eq("appLocale", appLocale)
-                    .eq("level", "subject")
-                    // Signed sitemap routes have a bucket; hidden routes omit it.
-                    .gte("bucket", "")
-              )
-              .take(limit)
-              .pipe(Effect.orDie);
-          }
-        ),
         route: Effect.fn("program.database.route")(
           function* (snapshotId, appLocale, publicPath) {
             return yield* database
