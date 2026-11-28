@@ -12,7 +12,7 @@ import { Schema } from "effect";
  * pool hold drew its whole reservation from the school pool `draw` names (K46),
  * and the member's own balance never moved.
  */
-export const NinaCreditSource = Schema.Union([
+const NinaCreditSource = Schema.Union([
   Schema.TaggedStruct("personal", { lots: Schema.Array(CreditLotDraw) }),
   Schema.TaggedStruct("pool", { draw: CreditPoolDraw }),
 ]);
