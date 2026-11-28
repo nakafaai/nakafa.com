@@ -305,12 +305,6 @@ describe("tryouts/mutations/sections question language", () => {
           ],
           section: { questionLanguage: "en" },
         });
-        expect(
-          yield* world.learner.query(
-            tryouts.queries.runtime.getWorkingLanguage,
-            { countryKey: "indonesia", examKey: "snbt" }
-          )
-        ).toBe("en");
         yield* world.completeSection(attemptId, "section-a");
         // The next section of the exam opens on the remembered language without a choice.
         yield* world.startSection(attemptId, "section-b");
@@ -327,12 +321,6 @@ describe("tryouts/mutations/sections question language", () => {
         const world = yield* tryoutWorld({ languages: ["ms", "en"] });
         const { attemptId } = yield* world.start();
         expect(
-          yield* world.learner.query(
-            tryouts.queries.runtime.getWorkingLanguage,
-            { countryKey: "indonesia", examKey: "snbt" }
-          )
-        ).toBeNull();
-        expect(
           yield* world.learner
             .mutation(tryouts.mutations.sections.start, {
               attemptId,
@@ -348,121 +336,6 @@ describe("tryouts/mutations/sections question language", () => {
           remembered: [],
           section: { questionLanguage: "ms" },
         });
-      })
-  );
-
-  it.effect(
-    "switches a running section's language and its review's, keeping answers, and remembers each switch",
-    () =>
-      Effect.gen(function* () {
-        const world = yield* tryoutWorld({ languages: ["ms", "en"] });
-        const { attemptId } = yield* world.start();
-        yield* world.startSection(attemptId, "section-a");
-        yield* world.answer(attemptId, {
-          order: 1,
-          pick: "correct",
-          section: "section-a",
-        });
-        const choose = (tag: string) =>
-          world.learner.mutation(
-            tryouts.mutations.sections.chooseQuestionLanguage,
-            { attemptId, language: language(tag), sectionKey: "section-a" }
-          );
-        expect(yield* choose("en")).toBeNull();
-        // A choice that changes nothing writes nothing more.
-        expect(yield* choose("en")).toBeNull();
-        const running = yield* readLanguage(world, attemptId, "section-a");
-        expect(running).toMatchObject({
-          remembered: [{ language: "en" }],
-          section: { answeredCount: 1, questionLanguage: "en" },
-        });
-        yield* world.completeSection(attemptId, "section-a");
-        expect(yield* choose("ms")).toBeNull();
-        expect(
-          yield* readLanguage(world, attemptId, "section-a")
-        ).toMatchObject({
-          remembered: [{ language: "ms" }],
-          section: { correctAnswers: 1, questionLanguage: "ms" },
-        });
-        expect(yield* choose("de").pipe(Effect.flip)).toMatchObject({
-          code: "TRYOUT_QUESTION_LANGUAGE_UNAVAILABLE",
-        });
-      })
-  );
-
-  it.effect(
-    "refuses a switch of a section not started yet or of another learner's attempt, and counts a look without saving it",
-    () =>
-      Effect.gen(function* () {
-        const world = yield* tryoutWorld({ languages: ["ms", "en"] });
-        const { attemptId } = yield* world.start();
-        expect(
-          yield* world.learner
-            .mutation(tryouts.mutations.sections.chooseQuestionLanguage, {
-              attemptId,
-              language: language("en"),
-              sectionKey: "section-b",
-            })
-            .pipe(Effect.flip)
-        ).toMatchObject({ code: "TRYOUT_SECTION_NOT_FOUND" });
-        yield* world.startSection(attemptId, "section-a");
-        const other = yield* Effect.promise(() =>
-          world.t.mutation((ctx) =>
-            seedAuthenticatedUser(ctx, { now: TRYOUT_NOW, suffix: "other" })
-          )
-        );
-        const otherLearner = client(
-          world.t.withIdentity({ subject: other.sessionId })
-        );
-        expect(
-          yield* otherLearner
-            .mutation(tryouts.mutations.sections.chooseQuestionLanguage, {
-              attemptId,
-              language: language("en"),
-              sectionKey: "section-a",
-            })
-            .pipe(Effect.flip)
-        ).toMatchObject({ code: "TRYOUT_SECTION_NOT_FOUND" });
-        const placement = yield* Effect.promise(() =>
-          world.t.query((ctx) =>
-            ctx.db.query("tryoutAttemptPlacements").first()
-          )
-        );
-        expect(placement).not.toBeNull();
-        if (placement === null) {
-          return;
-        }
-        const look = {
-          from: language("ms"),
-          placementId: placement._id,
-          to: language("en"),
-        };
-        expect(
-          yield* world.learner.mutation(
-            tryouts.mutations.sections.countQuestionLook,
-            look
-          )
-        ).toBeNull();
-        expect(
-          yield* otherLearner.mutation(
-            tryouts.mutations.sections.countQuestionLook,
-            look
-          )
-        ).toBeNull();
-        yield* Effect.promise(() =>
-          world.t.mutation((ctx) =>
-            ctx.db.delete("tryoutAttemptPlacements", placement._id)
-          )
-        );
-        expect(
-          yield* world.learner.mutation(
-            tryouts.mutations.sections.countQuestionLook,
-            look
-          )
-        ).toBeNull();
-        expect(
-          (yield* readLanguage(world, attemptId, "section-a")).section
-        ).toMatchObject({ questionLanguage: "ms" });
       })
   );
 });

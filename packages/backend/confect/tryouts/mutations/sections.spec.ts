@@ -37,18 +37,6 @@ const sectionStartValidator = Schema.Struct({
 });
 export type SectionStart = typeof sectionStartValidator.Type;
 
-/** A switch of the language one section's questions show in, while it runs or in its review. */
-const languageChoiceValidator = Schema.Struct({
-  ...sectionTargetValidator.fields,
-  language: ContentLanguageSchema,
-});
-
-/** A look at one question in another language of its section, which only analytics counts. */
-const lookValidator = Schema.Struct({
-  from: ContentLanguageSchema,
-  placementId: IdSchema("tryoutAttemptPlacements"),
-  to: ContentLanguageSchema,
-});
 export default GroupSpec.make()
   .addFunction(
     FunctionSpec.publicMutation({
@@ -93,27 +81,4 @@ export default GroupSpec.make()
     })
       .middleware(Session)
       .middleware(Atomic)
-  )
-  .addFunction(
-    FunctionSpec.publicMutation({
-      name: "chooseQuestionLanguage",
-      args: () => languageChoiceValidator.fields,
-      returns: () => Schema.Null,
-      error: () =>
-        Schema.Union([
-          TryoutAttemptStateError,
-          AuthFailure,
-          TryoutRuntimeErrorWire,
-        ]),
-    })
-      .middleware(Session)
-      .middleware(Atomic)
-  )
-  .addFunction(
-    FunctionSpec.publicMutation({
-      name: "countQuestionLook",
-      args: () => lookValidator.fields,
-      returns: () => Schema.Null,
-      error: () => Schema.Union([AuthFailure, TryoutRuntimeErrorWire]),
-    }).middleware(Session)
   );
