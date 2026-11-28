@@ -177,7 +177,7 @@ export const messageViews = Effect.fn("classroom.forum.views.messages")(
           faceOf(faces, message.authorId)
         );
         const mentions = Arr.flatMap(
-          message.mentions ?? [],
+          message.mentions,
           (mention): (typeof MentionView.Type)[] =>
             mention._tag === "person"
               ? Option.match(faceOf(faces, mention.id), {

@@ -263,6 +263,7 @@ const finish = FunctionImpl.make(
         ...fields,
         authorId: question.authorId,
         createdAt: yield* Clock.currentTimeMillis,
+        mentions: [],
         nina: true,
         sealedText: yield* sealText(
           yield* schoolKeys(question.tenantId),

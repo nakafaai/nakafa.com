@@ -16,9 +16,9 @@ export const Mentions = Schema.Array(Mention).check(
   Schema.isMaxLength(MENTION_LIMIT)
 );
 
-/** The Persons that some mentions name, leaving out everyone; a message stored before mentions names none. */
-export const mentionedPeople = (mentions: typeof Mentions.Type | undefined) =>
-  Arr.flatMap(mentions ?? [], (mention) =>
+/** The Persons that some mentions name, leaving out everyone and Nina. */
+export const mentionedPeople = (mentions: typeof Mentions.Type) =>
+  Arr.flatMap(mentions, (mention) =>
     mention._tag === "person" ? [mention.id] : []
   );
 

@@ -111,6 +111,7 @@ const history = FunctionImpl.make(
           ...fields,
           authorId,
           createdAt,
+          mentions: [],
           sealedText: yield* sealText(
             keys,
             messageField(fields),
