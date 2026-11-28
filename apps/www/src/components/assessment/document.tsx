@@ -33,10 +33,7 @@ import { Array as Arr, Match, Schema } from "effect";
 import { AssessmentFigure } from "@/components/assessment/figure";
 import { InlineContent } from "@/components/assessment/inline";
 import { AssessmentInteraction } from "@/components/assessment/interaction";
-import {
-  groupConsecutiveMath,
-  placeNodes,
-} from "@/components/assessment/place";
+import { placeNodes } from "@/components/assessment/place";
 
 /**
  * How a block sits: a page gives each paragraph its own spacing, as an article's text, and a line
@@ -83,7 +80,7 @@ function Blocks({
   readonly blocks: readonly BlockNode[];
   readonly flow: typeof FlowSchema.Type;
 }) {
-  return Arr.map(placeNodes(groupConsecutiveMath(blocks)), ({ key, node }) => (
+  return Arr.map(placeNodes(blocks), ({ key, node }) => (
     <Block block={node} flow={flow} key={key} />
   ));
 }

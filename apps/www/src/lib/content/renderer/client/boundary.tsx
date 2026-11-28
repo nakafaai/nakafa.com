@@ -89,7 +89,7 @@ function VisualBoundaryFallback({
 export function withHydrationBoundary<P extends object>(
   Renderer: ComponentType<P>
 ) {
-  function HydrationBoundary(props: P & { readonly footer?: ReactNode }) {
+  function HydrationBoundary(props: P) {
     const hydrated = useHydrated();
     const box = useRef<HTMLDivElement>(null);
     // Only the browser's first load of a served lesson waits: the server's

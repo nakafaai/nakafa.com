@@ -24,10 +24,7 @@ import { Schema } from "effect";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AssessmentDocument } from "@/components/assessment/document";
-import {
-  groupConsecutiveMath,
-  placeNodes,
-} from "@/components/assessment/place";
+import { placeNodes } from "@/components/assessment/place";
 
 const math = (latex: string): BlockNode => ({
   attrs: { latex },
@@ -53,25 +50,6 @@ describe("placeNodes", () => {
     expect(placeNodes(["first", "second"])).toEqual([
       { key: "0", node: "first" },
       { key: "1", node: "second" },
-    ]);
-  });
-});
-
-describe("groupConsecutiveMath", () => {
-  it("wraps two or more consecutive bare mathBlock siblings into one mathContainer and leaves lone mathBlock bare", () => {
-    const grouped = groupConsecutiveMath([
-      para,
-      math("a = 1"),
-      math("b = 2"),
-      para,
-      math("c = 3"),
-    ]);
-
-    expect(grouped).toEqual([
-      para,
-      { content: [math("a = 1"), math("b = 2")], type: "mathContainer" },
-      para,
-      math("c = 3"),
     ]);
   });
 });
@@ -140,7 +118,7 @@ describe("AssessmentDocument and unified prose spacing", () => {
     expect(gridEl?.className).toBe(contentGridVariants());
   });
 
-  it("renders mathContainer, contentGrid, figure spacing, and defensively groups legacy consecutive mathBlocks", () => {
+  it("renders mathContainer, contentGrid, and figure spacing", () => {
     const docNode = decodeDoc([
       {
         content: [
@@ -159,7 +137,6 @@ describe("AssessmentDocument and unified prose spacing", () => {
         type: "contentGrid",
       },
       { attrs: { latex: "a = 3" }, type: "mathBlock" },
-      { attrs: { latex: "b = 4" }, type: "mathBlock" },
       {
         attrs: {
           alt: "Diagram alir",
@@ -185,9 +162,8 @@ describe("AssessmentDocument and unified prose spacing", () => {
     );
 
     const containers = root.querySelectorAll('[data-slot="math-container"]');
-    expect(containers).toHaveLength(2);
+    expect(containers).toHaveLength(1);
     expect(containers[0]?.className).toBe(mathContainerVariants());
-    expect(containers[1]?.className).toBe(mathContainerVariants());
 
     const figure = root.querySelector("figure");
     expect(figure?.className).toContain(blockGapVariants());
