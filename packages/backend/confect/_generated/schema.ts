@@ -122,7 +122,6 @@ import ninaFiles from "./tables/ninaFiles";
 import ninaMemories from "./tables/ninaMemories";
 import ninaMemoryKeys from "./tables/ninaMemoryKeys";
 import ninaMemoryPortraits from "./tables/ninaMemoryPortraits";
-import ninaMemoryRestores from "./tables/ninaMemoryRestores";
 import ninaSummaries from "./tables/ninaSummaries";
 import ninaTurns from "./tables/ninaTurns";
 import ninaUploads from "./tables/ninaUploads";
@@ -152,14 +151,11 @@ import tenantAssignments from "./tables/tenantAssignments";
 import tenantCohortMembers from "./tables/tenantCohortMembers";
 import tenantCohorts from "./tables/tenantCohorts";
 import tenantDrafts from "./tables/tenantDrafts";
-import tenantGraduates from "./tables/tenantGraduates";
 import tenantGrants from "./tables/tenantGrants";
 import tenantInvites from "./tables/tenantInvites";
 import tenantKeys from "./tables/tenantKeys";
 import tenantPeople from "./tables/tenantPeople";
 import tenantPeriods from "./tables/tenantPeriods";
-import tenantPromotionMoves from "./tables/tenantPromotionMoves";
-import tenantPromotions from "./tables/tenantPromotions";
 import tenantUnits from "./tables/tenantUnits";
 import tenantVisits from "./tables/tenantVisits";
 import tenants from "./tables/tenants";
@@ -300,7 +296,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly ninaMemories: typeof ninaMemories;
   readonly ninaMemoryKeys: typeof ninaMemoryKeys;
   readonly ninaMemoryPortraits: typeof ninaMemoryPortraits;
-  readonly ninaMemoryRestores: typeof ninaMemoryRestores;
   readonly ninaSummaries: typeof ninaSummaries;
   readonly ninaTurns: typeof ninaTurns;
   readonly ninaUploads: typeof ninaUploads;
@@ -330,14 +325,11 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly tenantCohortMembers: typeof tenantCohortMembers;
   readonly tenantCohorts: typeof tenantCohorts;
   readonly tenantDrafts: typeof tenantDrafts;
-  readonly tenantGraduates: typeof tenantGraduates;
   readonly tenantGrants: typeof tenantGrants;
   readonly tenantInvites: typeof tenantInvites;
   readonly tenantKeys: typeof tenantKeys;
   readonly tenantPeople: typeof tenantPeople;
   readonly tenantPeriods: typeof tenantPeriods;
-  readonly tenantPromotionMoves: typeof tenantPromotionMoves;
-  readonly tenantPromotions: typeof tenantPromotions;
   readonly tenantUnits: typeof tenantUnits;
   readonly tenantVisits: typeof tenantVisits;
   readonly tenants: typeof tenants;
@@ -477,7 +469,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   ninaMemories,
   ninaMemoryKeys,
   ninaMemoryPortraits,
-  ninaMemoryRestores,
   ninaSummaries,
   ninaTurns,
   ninaUploads,
@@ -507,14 +498,11 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   tenantCohortMembers,
   tenantCohorts,
   tenantDrafts,
-  tenantGraduates,
   tenantGrants,
   tenantInvites,
   tenantKeys,
   tenantPeople,
   tenantPeriods,
-  tenantPromotionMoves,
-  tenantPromotions,
   tenantUnits,
   tenantVisits,
   tenants,

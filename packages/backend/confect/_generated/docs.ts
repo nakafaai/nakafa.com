@@ -123,7 +123,6 @@ export type NinaFilesDoc = Document.Document<typeof schemaDefinition, "ninaFiles
 export type NinaMemoriesDoc = Document.Document<typeof schemaDefinition, "ninaMemories">;
 export type NinaMemoryKeysDoc = Document.Document<typeof schemaDefinition, "ninaMemoryKeys">;
 export type NinaMemoryPortraitsDoc = Document.Document<typeof schemaDefinition, "ninaMemoryPortraits">;
-export type NinaMemoryRestoresDoc = Document.Document<typeof schemaDefinition, "ninaMemoryRestores">;
 export type NinaSummariesDoc = Document.Document<typeof schemaDefinition, "ninaSummaries">;
 export type NinaTurnsDoc = Document.Document<typeof schemaDefinition, "ninaTurns">;
 export type NinaUploadsDoc = Document.Document<typeof schemaDefinition, "ninaUploads">;
@@ -153,14 +152,11 @@ export type TenantAssignmentsDoc = Document.Document<typeof schemaDefinition, "t
 export type TenantCohortMembersDoc = Document.Document<typeof schemaDefinition, "tenantCohortMembers">;
 export type TenantCohortsDoc = Document.Document<typeof schemaDefinition, "tenantCohorts">;
 export type TenantDraftsDoc = Document.Document<typeof schemaDefinition, "tenantDrafts">;
-export type TenantGraduatesDoc = Document.Document<typeof schemaDefinition, "tenantGraduates">;
 export type TenantGrantsDoc = Document.Document<typeof schemaDefinition, "tenantGrants">;
 export type TenantInvitesDoc = Document.Document<typeof schemaDefinition, "tenantInvites">;
 export type TenantKeysDoc = Document.Document<typeof schemaDefinition, "tenantKeys">;
 export type TenantPeopleDoc = Document.Document<typeof schemaDefinition, "tenantPeople">;
 export type TenantPeriodsDoc = Document.Document<typeof schemaDefinition, "tenantPeriods">;
-export type TenantPromotionMovesDoc = Document.Document<typeof schemaDefinition, "tenantPromotionMoves">;
-export type TenantPromotionsDoc = Document.Document<typeof schemaDefinition, "tenantPromotions">;
 export type TenantUnitsDoc = Document.Document<typeof schemaDefinition, "tenantUnits">;
 export type TenantVisitsDoc = Document.Document<typeof schemaDefinition, "tenantVisits">;
 export type TenantsDoc = Document.Document<typeof schemaDefinition, "tenants">;
@@ -301,7 +297,6 @@ export interface Docs {
   ninaMemories: NinaMemoriesDoc;
   ninaMemoryKeys: NinaMemoryKeysDoc;
   ninaMemoryPortraits: NinaMemoryPortraitsDoc;
-  ninaMemoryRestores: NinaMemoryRestoresDoc;
   ninaSummaries: NinaSummariesDoc;
   ninaTurns: NinaTurnsDoc;
   ninaUploads: NinaUploadsDoc;
@@ -331,14 +326,11 @@ export interface Docs {
   tenantCohortMembers: TenantCohortMembersDoc;
   tenantCohorts: TenantCohortsDoc;
   tenantDrafts: TenantDraftsDoc;
-  tenantGraduates: TenantGraduatesDoc;
   tenantGrants: TenantGrantsDoc;
   tenantInvites: TenantInvitesDoc;
   tenantKeys: TenantKeysDoc;
   tenantPeople: TenantPeopleDoc;
   tenantPeriods: TenantPeriodsDoc;
-  tenantPromotionMoves: TenantPromotionMovesDoc;
-  tenantPromotions: TenantPromotionsDoc;
   tenantUnits: TenantUnitsDoc;
   tenantVisits: TenantVisitsDoc;
   tenants: TenantsDoc;
