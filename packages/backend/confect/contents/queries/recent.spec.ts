@@ -3,7 +3,7 @@ import { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import { ContentViewIoErrorWire } from "@repo/backend/confect/contents/views/spec";
 import { publicFailure } from "@repo/backend/confect/failure";
 import { localeValidator } from "@repo/backend/confect/lib/validators/contents";
-import { recentlyViewedSubjectValidator } from "@repo/backend/confect/lib/validators/trending";
+import { recentlyViewedSubjectValidator } from "@repo/backend/confect/lib/validators/recent";
 import Session from "@repo/backend/confect/middleware/session.spec";
 import { Schema } from "effect";
 /** Convex validator for bounded Continue Learning query inputs. */

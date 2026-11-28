@@ -2,7 +2,6 @@ import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert } from "@effect/vitest";
 import confectSchema from "@repo/backend/confect/_generated/schema";
 import type { LearningContextStorage } from "@repo/backend/confect/contents/context";
-import { getContentAnalyticsPartition } from "@repo/backend/confect/contents/partitions";
 import type { RecordContentViewArgs } from "@repo/backend/confect/contents/views/spec";
 import type { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { seedAuthenticatedUser } from "@repo/backend/confect/test.helpers";
@@ -86,17 +85,6 @@ export async function seedMaterialViewer(ctx: MutationCtx, suffix: string) {
   return { ...user, contentId: material.contentId };
 }
 
-/** Returns the analytics partition for one popularity signal scope. */
-export function getContentViewPartition(contentId: string) {
-  return getContentAnalyticsPartition(`${contentId}:global:canonical`);
-}
-
-/** Returns whether one scheduled job is the analytics partition scheduler. */
-function isAnalyticsPartitionJob(job: { args: readonly unknown[] }) {
-  const [arg] = job.args;
-  return Predicate.isObject(arg) && Predicate.hasProperty(arg, "partition");
-}
-
 /** Returns whether one scheduled job is a content-view product event. */
 function isContentViewedEventJob(job: { args: readonly unknown[] }) {
   const [arg] = job.args;
@@ -118,12 +106,7 @@ export async function readContentViewState(
         scheduledFunctions,
         isContentViewedEventJob
       ),
-      engagementQueue: await ctx.db.query("learningEngagementQueue").take(20),
       recents: await ctx.db.query("userLearningRecents").take(20),
-      scheduledJobs: Arr.filter(scheduledFunctions, isAnalyticsPartitionJob),
-      viewerSignals: await ctx.db
-        .query("learningPopularityViewerSignals")
-        .take(20),
       views: await ctx.db.query("learningViews").take(20),
     };
   });

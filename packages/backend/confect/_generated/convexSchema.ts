@@ -52,7 +52,6 @@ import connectorKeys from "./tables/connectorKeys";
 import connectorLinks from "./tables/connectorLinks";
 import connectorSecrets from "./tables/connectorSecrets";
 import connectorStates from "./tables/connectorStates";
-import contentAnalyticsPartitions from "./tables/contentAnalyticsPartitions";
 import contentArtifactFacts from "./tables/contentArtifactFacts";
 import contentArtifacts from "./tables/contentArtifacts";
 import contentBindings from "./tables/contentBindings";
@@ -115,11 +114,6 @@ import irtScaleItems from "./tables/irtScaleItems";
 import irtScaleVersions from "./tables/irtScaleVersions";
 import journalCursors from "./tables/journalCursors";
 import journalEntries from "./tables/journalEntries";
-import learningEngagementQueue from "./tables/learningEngagementQueue";
-import learningPopularityCounters from "./tables/learningPopularityCounters";
-import learningPopularityCycles from "./tables/learningPopularityCycles";
-import learningPopularitySignals from "./tables/learningPopularitySignals";
-import learningPopularityViewerSignals from "./tables/learningPopularityViewerSignals";
 import learningPreferences from "./tables/learningPreferences";
 import learningViews from "./tables/learningViews";
 import loginCards from "./tables/loginCards";
@@ -236,7 +230,6 @@ export default $defineSchema({
   connectorLinks: $Table.tableDefinition(connectorLinks),
   connectorSecrets: $Table.tableDefinition(connectorSecrets),
   connectorStates: $Table.tableDefinition(connectorStates),
-  contentAnalyticsPartitions: $Table.tableDefinition(contentAnalyticsPartitions),
   contentArtifactFacts: $Table.tableDefinition(contentArtifactFacts),
   contentArtifacts: $Table.tableDefinition(contentArtifacts),
   contentBindings: $Table.tableDefinition(contentBindings),
@@ -299,11 +292,6 @@ export default $defineSchema({
   irtScaleVersions: $Table.tableDefinition(irtScaleVersions),
   journalCursors: $Table.tableDefinition(journalCursors),
   journalEntries: $Table.tableDefinition(journalEntries),
-  learningEngagementQueue: $Table.tableDefinition(learningEngagementQueue),
-  learningPopularityCounters: $Table.tableDefinition(learningPopularityCounters),
-  learningPopularityCycles: $Table.tableDefinition(learningPopularityCycles),
-  learningPopularitySignals: $Table.tableDefinition(learningPopularitySignals),
-  learningPopularityViewerSignals: $Table.tableDefinition(learningPopularityViewerSignals),
   learningPreferences: $Table.tableDefinition(learningPreferences),
   learningViews: $Table.tableDefinition(learningViews),
   loginCards: $Table.tableDefinition(loginCards),

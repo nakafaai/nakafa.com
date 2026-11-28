@@ -4,10 +4,6 @@ import { getOptionalActiveAppUser } from "@repo/backend/confect/auth/session";
 import type { LearningContextStorage } from "@repo/backend/confect/contents/context";
 import { resolveLearningContext } from "@repo/backend/confect/contents/views/context";
 import { upsertUserRecent } from "@repo/backend/confect/contents/views/recent";
-import {
-  enqueuePopularitySignal,
-  schedulePopularityPartition,
-} from "@repo/backend/confect/contents/views/signals";
 import type { RecordContentViewArgs } from "@repo/backend/confect/contents/views/spec";
 import { toContentViewIoError } from "@repo/backend/confect/contents/views/spec";
 import type { ContentViewTarget } from "@repo/backend/confect/contents/views/target";
@@ -91,13 +87,10 @@ const updateExistingView = Effect.fn("contents.views.updateExistingView")(
 );
 
 /**
- * Records one unique content view and schedules derived analytics work.
+ * Records one unique content view, and the signed-in learner's recent item.
  *
  * A signed-out view without a device identifier comes from a browser without
- * analytics consent, so nothing is recorded for it. The primary write stays
- * small and derived popularity work is deferred to a scheduled mutation to
- * keep the hot user-facing mutation bounded.
- * @see https://docs.convex.dev/understanding/best-practices/
+ * analytics consent, so nothing is recorded for it.
  */
 export const recordUniqueContentView = Effect.fn(
   "contents.views.recordUniqueContentView"
@@ -142,11 +135,6 @@ export const recordUniqueContentView = Effect.fn(
       userId: viewer.value.userId,
     });
   }
-  const partition = yield* enqueuePopularitySignal(target, args, {
-    now,
-    viewer: viewer.value,
-  });
-  yield* schedulePopularityPartition(partition);
   if (existingView) {
     return alreadyViewed;
   }

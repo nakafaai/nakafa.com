@@ -4,7 +4,6 @@ import confectSchema from "@repo/backend/confect/_generated/schema";
 import { cleanupUserLearningData } from "@repo/backend/confect/auth/cleanup/learning";
 import { createDeletedUserTombstone } from "@repo/backend/confect/auth/deletion/tombstone";
 import { createCanonicalLearningContext } from "@repo/backend/confect/contents/context";
-import { createPopularityViewerKey } from "@repo/backend/confect/contents/popularity";
 import {
   createConvexTestWithAuth,
   seedAuthenticatedUser,
@@ -18,8 +17,6 @@ const learningTables = [
   "creditTransactions",
   "learningViews",
   "userLearningRecents",
-  "learningEngagementQueue",
-  "learningPopularityViewerSignals",
 ] as const;
 const NOW = Date.UTC(2026, 9, 8, 9, 0, 0);
 it("drains deleted-user credit history, keeps each batch bounded, and preserves another learner", async () => {
@@ -82,7 +79,6 @@ it("drains deleted-user credit history, keeps each batch bounded, and preserves 
         sourcePath: "math",
         title: "Math",
       };
-      const viewerKey = createPopularityViewerKey({ kind: "account", userId });
       await ctx.db.insert("learningViews", {
         ...graph,
         userId,
@@ -95,21 +91,6 @@ it("drains deleted-user credit history, keeps each batch bounded, and preserves 
         ...content,
         userId,
         lastViewedAt: now,
-      });
-      await ctx.db.insert("learningEngagementQueue", {
-        ...content,
-        viewerKey,
-        insertedAt: now,
-        viewedAt: now,
-        partition: 0,
-        scopeMode: "global",
-      });
-      await ctx.db.insert("learningPopularityViewerSignals", {
-        ...graph,
-        viewerKey,
-        viewedAt: now,
-        signalDay: now,
-        scopeMode: "global",
       });
     }
     return {
@@ -160,19 +141,7 @@ it("drains deleted-user credit history, keeps each batch bounded, and preserves 
     const remaining = await t.query((ctx) => ctx.db.query(table).collect());
     expect(remaining).toHaveLength(1);
     expect(remaining[0]).toEqual(
-      expect.objectContaining(
-        table === "learningEngagementQueue" ||
-          table === "learningPopularityViewerSignals"
-          ? {
-              viewerKey: createPopularityViewerKey({
-                kind: "account",
-                userId: identity.retained.userId,
-              }),
-            }
-          : {
-              userId: identity.retained.userId,
-            }
-      )
+      expect.objectContaining({ userId: identity.retained.userId })
     );
   }
 });

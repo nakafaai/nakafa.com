@@ -51,7 +51,6 @@ import connectorKeys from "./tables/connectorKeys";
 import connectorLinks from "./tables/connectorLinks";
 import connectorSecrets from "./tables/connectorSecrets";
 import connectorStates from "./tables/connectorStates";
-import contentAnalyticsPartitions from "./tables/contentAnalyticsPartitions";
 import contentArtifactFacts from "./tables/contentArtifactFacts";
 import contentArtifacts from "./tables/contentArtifacts";
 import contentBindings from "./tables/contentBindings";
@@ -114,11 +113,6 @@ import irtScaleItems from "./tables/irtScaleItems";
 import irtScaleVersions from "./tables/irtScaleVersions";
 import journalCursors from "./tables/journalCursors";
 import journalEntries from "./tables/journalEntries";
-import learningEngagementQueue from "./tables/learningEngagementQueue";
-import learningPopularityCounters from "./tables/learningPopularityCounters";
-import learningPopularityCycles from "./tables/learningPopularityCycles";
-import learningPopularitySignals from "./tables/learningPopularitySignals";
-import learningPopularityViewerSignals from "./tables/learningPopularityViewerSignals";
 import learningPreferences from "./tables/learningPreferences";
 import learningViews from "./tables/learningViews";
 import loginCards from "./tables/loginCards";
@@ -235,7 +229,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly connectorLinks: typeof connectorLinks;
   readonly connectorSecrets: typeof connectorSecrets;
   readonly connectorStates: typeof connectorStates;
-  readonly contentAnalyticsPartitions: typeof contentAnalyticsPartitions;
   readonly contentArtifactFacts: typeof contentArtifactFacts;
   readonly contentArtifacts: typeof contentArtifacts;
   readonly contentBindings: typeof contentBindings;
@@ -298,11 +291,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly irtScaleVersions: typeof irtScaleVersions;
   readonly journalCursors: typeof journalCursors;
   readonly journalEntries: typeof journalEntries;
-  readonly learningEngagementQueue: typeof learningEngagementQueue;
-  readonly learningPopularityCounters: typeof learningPopularityCounters;
-  readonly learningPopularityCycles: typeof learningPopularityCycles;
-  readonly learningPopularitySignals: typeof learningPopularitySignals;
-  readonly learningPopularityViewerSignals: typeof learningPopularityViewerSignals;
   readonly learningPreferences: typeof learningPreferences;
   readonly learningViews: typeof learningViews;
   readonly loginCards: typeof loginCards;
@@ -418,7 +406,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   connectorLinks,
   connectorSecrets,
   connectorStates,
-  contentAnalyticsPartitions,
   contentArtifactFacts,
   contentArtifacts,
   contentBindings,
@@ -481,11 +468,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   irtScaleVersions,
   journalCursors,
   journalEntries,
-  learningEngagementQueue,
-  learningPopularityCounters,
-  learningPopularityCycles,
-  learningPopularitySignals,
-  learningPopularityViewerSignals,
   learningPreferences,
   learningViews,
   loginCards,

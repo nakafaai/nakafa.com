@@ -43,7 +43,7 @@ const contentViewTargetValidator = Schema.Union([
     parentPath: Schema.String,
   }),
 ]);
-/** Current verified route facts used by views, recents, and popularity. */
+/** Current verified route facts used by views and recents. */
 export type ContentViewTarget = typeof contentViewTargetValidator.Type;
 /** Exact browser route and stable identity required for a new view write. */
 export type IncomingContentViewTargetInput = Pick<

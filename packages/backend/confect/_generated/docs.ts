@@ -52,7 +52,6 @@ export type ConnectorKeysDoc = Document.Document<typeof schemaDefinition, "conne
 export type ConnectorLinksDoc = Document.Document<typeof schemaDefinition, "connectorLinks">;
 export type ConnectorSecretsDoc = Document.Document<typeof schemaDefinition, "connectorSecrets">;
 export type ConnectorStatesDoc = Document.Document<typeof schemaDefinition, "connectorStates">;
-export type ContentAnalyticsPartitionsDoc = Document.Document<typeof schemaDefinition, "contentAnalyticsPartitions">;
 export type ContentArtifactFactsDoc = Document.Document<typeof schemaDefinition, "contentArtifactFacts">;
 export type ContentArtifactsDoc = Document.Document<typeof schemaDefinition, "contentArtifacts">;
 export type ContentBindingsDoc = Document.Document<typeof schemaDefinition, "contentBindings">;
@@ -115,11 +114,6 @@ export type IrtScaleItemsDoc = Document.Document<typeof schemaDefinition, "irtSc
 export type IrtScaleVersionsDoc = Document.Document<typeof schemaDefinition, "irtScaleVersions">;
 export type JournalCursorsDoc = Document.Document<typeof schemaDefinition, "journalCursors">;
 export type JournalEntriesDoc = Document.Document<typeof schemaDefinition, "journalEntries">;
-export type LearningEngagementQueueDoc = Document.Document<typeof schemaDefinition, "learningEngagementQueue">;
-export type LearningPopularityCountersDoc = Document.Document<typeof schemaDefinition, "learningPopularityCounters">;
-export type LearningPopularityCyclesDoc = Document.Document<typeof schemaDefinition, "learningPopularityCycles">;
-export type LearningPopularitySignalsDoc = Document.Document<typeof schemaDefinition, "learningPopularitySignals">;
-export type LearningPopularityViewerSignalsDoc = Document.Document<typeof schemaDefinition, "learningPopularityViewerSignals">;
 export type LearningPreferencesDoc = Document.Document<typeof schemaDefinition, "learningPreferences">;
 export type LearningViewsDoc = Document.Document<typeof schemaDefinition, "learningViews">;
 export type LoginCardsDoc = Document.Document<typeof schemaDefinition, "loginCards">;
@@ -236,7 +230,6 @@ export interface Docs {
   connectorLinks: ConnectorLinksDoc;
   connectorSecrets: ConnectorSecretsDoc;
   connectorStates: ConnectorStatesDoc;
-  contentAnalyticsPartitions: ContentAnalyticsPartitionsDoc;
   contentArtifactFacts: ContentArtifactFactsDoc;
   contentArtifacts: ContentArtifactsDoc;
   contentBindings: ContentBindingsDoc;
@@ -299,11 +292,6 @@ export interface Docs {
   irtScaleVersions: IrtScaleVersionsDoc;
   journalCursors: JournalCursorsDoc;
   journalEntries: JournalEntriesDoc;
-  learningEngagementQueue: LearningEngagementQueueDoc;
-  learningPopularityCounters: LearningPopularityCountersDoc;
-  learningPopularityCycles: LearningPopularityCyclesDoc;
-  learningPopularitySignals: LearningPopularitySignalsDoc;
-  learningPopularityViewerSignals: LearningPopularityViewerSignalsDoc;
   learningPreferences: LearningPreferencesDoc;
   learningViews: LearningViewsDoc;
   loginCards: LoginCardsDoc;

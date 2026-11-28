@@ -367,14 +367,15 @@ documents read after the change.
 | Saved curriculum program (`getCurrent`) | six programs                                              |              16 documents, 17,371 bytes |             5 documents, 5,988 bytes | `program.test.ts`: 5                |
 | Featured try-out question               | real SNBT set 1: seven sections, twenty landing questions |              34 documents, 60,975 bytes |                            unchanged | `featured.test.ts`: 34              |
 | Idle compaction tick                    | 40 retained releases                                      |             40 documents, 185,588 bytes |             2 documents, 4,655 bytes | `compact.test.ts`: 2                |
-| One more view of a known lesson         | ten lessons, five days of signals                         | 101 documents, 115,371 bytes, 27 writes | 17 documents, 18,169 bytes, 6 writes | `apply.test.ts`: 16 on one lesson   |
-| Daily popularity expiry                 | the same ten lessons                                      |   14 pages, 112 documents, 76,104 bytes |    1 page, 12 documents, 8,820 bytes | `refresh.test.ts`: 15 on one lesson |
-| Weekly popularity repair                | the same ten lessons                                      |  14 pages, 714 documents, 621,839 bytes |   1 page, 62 documents, 52,020 bytes | `refresh.test.ts`: 21 on one lesson |
+| One more view of a known lesson         | ten lessons, five days of signals                         | 101 documents, 115,371 bytes, 27 writes | 17 documents, 18,169 bytes, 6 writes | deleted with the pipeline           |
+| Daily popularity expiry                 | the same ten lessons                                      |   14 pages, 112 documents, 76,104 bytes |    1 page, 12 documents, 8,820 bytes | deleted with the pipeline           |
+| Weekly popularity repair                | the same ten lessons                                      |  14 pages, 714 documents, 621,839 bytes |   1 page, 62 documents, 52,020 bytes | deleted with the pipeline           |
 
 The three popularity rows were measured once, before and after the change, on a
 fixture of ten lessons with five days of signals, four of them also viewed
-through a curriculum placement. That fixture is not committed, so the tests pin
-the same operations on one lesson instead.
+through a curriculum placement. That fixture was not committed. The pipeline and
+the tests that pinned these operations on one lesson were deleted on
+28 November 2026, because no page reads a popularity ranking any more.
 
 One featured question call is large because it proves the landing section
 complete before it returns one question: the state, release and snapshot rows
@@ -391,20 +392,18 @@ multiplied by the bytes read after the change over the bytes read before it in
 the ten-lesson rows (18,169 over 115,371, 8,820 over 76,104 and 52,020 over
 621,839), which gives about 0.26 GB, 0.12 GB and 0.05 GB. That leaves about
 0.43 GB, so roughly 2.8 GB a month fewer. The estimate assumes the invoice
-splits the way the fixture does. The counters and maintenance rows of the older
-windows and scope are retired: the prune found none left on dev and production
-on 12 October 2026, and the code that retired them is deleted. Retiring them
-cost about 11.6 KB per counter once (a page of ten counters read 95 documents
-and 116,105 bytes in a throwaway fixture).
+splits the way the fixture does. The homepage stopped reading the ranking on
+16 November 2026, and on 28 November 2026 the whole pipeline was deleted: its
+queue, counters, daily signals, viewer keys, maintenance cycles, analytics
+partitions, crons, and the ranking Aggregate. A content view now costs only its
+unique view and the learner's recent items, so the remaining 0.43 GB a month is
+gone too.
 
 Compaction no longer writes `contentState`, the row every content query reads,
 so a compaction page stops making Convex run those queries again. That saving
 is in function executions, not in Database I/O.
 
-One step remains: the older scope and `applied` windows of daily signals are
-cleared in the change that narrows them (ADR 0008). The retirement of the
-older popularity rows and the ignored `windowKey` argument are deleted. The
-carry of the compaction fields out of `contentState` ended on 12 October 2026:
+The carry of the compaction fields out of `contentState` ended on 12 October 2026:
 dev and production each held the `contentCompaction` row and no `contentState`
 row held a compaction field, so the carry, its tests and the six fields were
 deleted.

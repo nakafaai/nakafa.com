@@ -6,7 +6,6 @@ export type Components = {
   "authGoogle": import("@convex-dev/auth/components/google/_generated/component.js").ComponentApi<"authGoogle">;
   "authPassword": import("@convex-dev/auth/components/password/_generated/component.js").ComponentApi<"authPassword">;
   "authUsername": import("@convex-dev/auth/components/username/_generated/component.js").ComponentApi<"authUsername">;
-  "learningPopularityRankings": import("@convex-dev/aggregate/_generated/component.js").ComponentApi<"learningPopularityRankings">;
   "nina": import("@convex-dev/agent/_generated/component.js").ComponentApi<"nina">;
   "posthog": import("@posthog/convex/_generated/component.js").ComponentApi<"posthog">;
   "presence": import("@convex-dev/presence/_generated/component.js").ComponentApi<"presence">;

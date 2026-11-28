@@ -175,71 +175,13 @@ documents keep the Node action, and text-only answers keep the default runtime.
 
 ## Convex Ownership
 
-Popularity counter operations own their Aggregate insert, replace, and delete in
-the same Convex transaction. Updates reuse the document already read for the
-counter calculation. There is no second trigger facade. The transaction rolls
-back both changes if either write fails. Read-only ranking consumers keep the
-same Aggregate contract.
-
-The pipeline maintains exactly the ranking the homepage reads: material
-lessons, in the global scope, over the last seven UTC days. A view of an article
-writes no popularity row, a lesson reached through a curriculum placement counts
-once like any other visit, and no other window or lifetime total is kept. The
-cost of keeping a counter that nothing reads was measured in Database I/O, which
-is why a new window or scope needs a reader first.
-
-Popularity retention follows two separate consumer horizons. Viewer keys only
-deduplicate the current server-assigned UTC day, so prior-day keys can expire.
-Queued work carries its own complete event payload. Applying that payload,
-updating the daily signal and the counter, updating Aggregate, and removing the
-queue row commit in the same mutation. Account deletion removes pending personal
-queue rows and viewer keys without reversing processed totals.
-
-Daily aggregate signals remain until the window's maintenance cycle has
-completed the current UTC day. Only signals older than the seven-day window then
-expire, because the daily pass reads the one signal leaving the window for each
-counter and the weekly pass reads the signals inside it, so an older signal has
-no reader. Late queue processing excludes a day outside the window from
-counters and signals altogether.
-
-The weekly pass recomputes each existing counter from its daily signals and
-removes one that no signal backs. It does not recreate a counter that is gone:
-the next view of that lesson creates it, holding only that view, and the next
-weekly pass restores its score from the signals. The pipeline writes a signal
-and its counter in one transaction, so a counter missing while its signals are
-live is not a state the pipeline produces.
-
-One hourly cron, at minute 45, prunes bounded indexed pages and atomically
-schedules a next page when needed. The pass only reads the maintenance row. The
-daily expiry and the weekly repair start at minute 15 of hour 0 and rewrite that
-row on every page of their chain, and Convex runs the pass again when its read
-overlaps such a write. Starting 30 minutes from them keeps the pass out of any
-chain that ends within 30 minutes. A longer chain costs a retried pass, and the
-next hourly pass recovers one that fails. Each page derives the current day
-again, so a chain crossing midnight waits for the new day's maintenance before
-deleting daily inputs.
-Maintenance rows are read only when an expired daily input exists. Missing or
-incomplete cycles retain those inputs while viewer-key expiration continues.
-The remaining indexed rows are the resume position; there is no separate
-checkpoint table or migration endpoint. Retrying or overlapping pages is safe
-under Convex transaction serialization.
-
-This supersedes the earlier suspension, which incorrectly required complete
-historical forensic evidence before expiring operational inputs. Historical
-viewer keys are not a permanent event ledger and cannot reconstruct totals,
-including after account deletion. That limitation does not invalidate the
-authoritative counters or require retaining personal deduplication keys
-forever. Regression tests verify the transaction, window cutoff, delayed queue,
-restart and midnight behavior rather than treating cycle completion as a claim
-of historical data completeness.
-
-The stored values are exactly the maintained ones: `scopeMode` holds only
-`global`, `windowKey` only `7d`, and `applied` only `d7`. The two fields with a
-single value stay, because they key the stored indexes and the namespace of the
-ranking Aggregate, and dropping them would rewrite every stored popularity row
-and every Aggregate entry, which no migration is allowed to do
-(`packages/backend/AGENTS.md`). A new scope or window would extend them, after it
-has a reader.
+Nakafa keeps no popularity ranking. The homepage stopped reading the seven-day
+lesson ranking, and a counter, queue, daily signal, or ranking Aggregate that
+nothing reads still costs Database I/O on every view and on every maintenance
+pass. The measured cost is in `docs/convex/cost.md`. A content view records only
+its unique view and the learner's recent items. A new popularity counter, window,
+or scope needs a reader first, and it owns its Aggregate writes in the same Convex
+transaction as the counter it ranks.
 
 Mutations that write only tables without registered triggers use native Convex
 builders. Mutations that own message, subscription, score, or other registered

@@ -702,10 +702,9 @@ real turn is checked by hand.
 
 ## Learning engagement
 
-Continue Learning and popularity use durable read models with bounded reads.
-Daily viewer keys expire after their UTC day. Daily signals remain through the
-seven-day window the homepage ranks by, and no total outlives it. Retention
-follows ADR 0008.
+Continue Learning uses durable read models with bounded reads. Nakafa keeps no
+popularity ranking: no page reads one, and ADR 0008 asks a reader before any
+counter is kept.
 
 ## References
 
