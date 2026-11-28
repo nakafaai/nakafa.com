@@ -43,7 +43,9 @@ vi.mock("@repo/backend/confect/nina/halt", async (load) => {
 });
 
 const run = Ref.getFunctionReference(refs.internal.nina.response.run);
-const getChat = Ref.getFunctionReference(refs.public.chats.queries.getChat);
+const getConversation = Ref.getFunctionReference(
+  refs.public.nina.conversation.get
+);
 const pause = Ref.getFunctionReference(refs.public.nina.memory.pause);
 
 describe("Nina response run", () => {
@@ -323,9 +325,9 @@ describe("The Nina response among its follow-up work", () => {
     });
     expect(await f.texts()).toEqual(["Kelas 12."]);
     // The title is stored sealed, so it is read the way every reader opens it.
-    expect((await f.owner.query(getChat, { chatId: f.chatId })).title).toBe(
-      "Understanding A Function Limit"
-    );
+    expect(
+      (await f.owner.query(getConversation, { chatId: f.chatId })).chat.title
+    ).toBe("Understanding A Function Limit");
   });
 
   it("keeps the tokens of a summary fold on the summary row and puts none in the ledger of the turn, which every web build decodes by the agent names it was built with", async () => {
@@ -368,9 +370,9 @@ describe("The Nina response among its follow-up work", () => {
       suggestions: ["How does this relate to continuity?"],
     });
     expect(await f.texts()).toEqual(["Kelas 12."]);
-    expect((await f.owner.query(getChat, { chatId: f.chatId })).title).toBe(
-      "Understanding A Function Limit"
-    );
+    expect(
+      (await f.owner.query(getConversation, { chatId: f.chatId })).chat.title
+    ).toBe("Understanding A Function Limit");
     // The follow-up action still fails with the summary's cause, so it is reported.
     const failed = Arr.filter(
       await f.t.query((ctx) =>

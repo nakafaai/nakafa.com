@@ -60,7 +60,9 @@ vi.mock("@convex-dev/agent", async (load) => {
 
 /** A string the tests plant at the start of a learner's message, so one search finds any copy of it. */
 const PLANTED_PROMPT = "PLANT-ADMISSION-TEXT";
-const getChat = Ref.getFunctionReference(refs.public.chats.queries.getChat);
+const getConversation = Ref.getFunctionReference(
+  refs.public.nina.conversation.get
+);
 const claim = Ref.getFunctionReference(refs.internal.nina.lifecycle.claim);
 /** The admission of a prompt with this text. */
 const withText = (text: string) => ({
@@ -223,7 +225,7 @@ describe("native Nina admission", () => {
     expect(stored?.title).toBeInstanceOf(ArrayBuffer);
     expect(showsText(stored?.title, DEFAULT_TITLE)).toBe(false);
     expect(
-      await owner.query(getChat, { chatId: receipt.chatId })
+      (await owner.query(getConversation, { chatId: receipt.chatId })).chat
     ).toMatchObject({ title: DEFAULT_TITLE });
   });
 

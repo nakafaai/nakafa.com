@@ -37,14 +37,17 @@ const run = Ref.getFunctionReference(refs.internal.nina.response.run);
 const present = Ref.getFunctionReference(refs.internal.nina.response.present);
 const save = Ref.getFunctionReference(refs.internal.nina.presentation.save);
 const cancel = Ref.getFunctionReference(refs.public.nina.lifecycle.cancel);
-const getChat = Ref.getFunctionReference(refs.public.chats.queries.getChat);
+const getConversation = Ref.getFunctionReference(
+  refs.public.nina.conversation.get
+);
 const rename = Ref.getFunctionReference(
   refs.public.chats.mutations.updateChatTitle
 );
 
 /** The title the owner reads for the chat, opened the way every reader opens it. */
 async function readTitle(f: Awaited<ReturnType<typeof createNinaTest>>) {
-  return (await f.owner.query(getChat, { chatId: f.chatId })).title;
+  return (await f.owner.query(getConversation, { chatId: f.chatId })).chat
+    .title;
 }
 
 // This suite exercises presentation through response generation and its real component journal.
