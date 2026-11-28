@@ -308,6 +308,7 @@ describe("contentRelease/snapshot/retention", () => {
             ctx.db.insert("practiceSessions", {
               appLocale: "id",
               assessmentSnapshotId: practiced,
+              checkedCount: 0,
               countryKey: "indonesia",
               examKey: "snbt",
               lastActivityAt: TRYOUT_NOW,

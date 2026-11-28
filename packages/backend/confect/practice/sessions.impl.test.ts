@@ -342,7 +342,7 @@ describe("practice/sessions", () => {
   );
 
   it.effect(
-    "summarizes practised sections of a set, tracks checked counts, and falls back when a legacy row has no count",
+    "summarizes practised sections of a set and tracks checked counts",
     () =>
       Effect.gen(function* () {
         const world = yield* tryoutWorld();
@@ -363,17 +363,6 @@ describe("practice/sessions", () => {
           { checkedCount: 1, questionCount: 2, sectionKey: "section-a" },
         ]);
 
-        // Legacy session rows without checkedCount still compute and increment the exact count.
-        yield* Effect.promise(() =>
-          world.t.mutation((ctx) =>
-            ctx.db.patch("practiceSessions", sessionId, {
-              checkedCount: undefined,
-            })
-          )
-        );
-        expect(yield* world.learner.query(summary, setTarget)).toEqual([
-          { checkedCount: 1, questionCount: 2, sectionKey: "section-a" },
-        ]);
         yield* world.learner.mutation(check, {
           questionId: two,
           response: ["option-2"],
