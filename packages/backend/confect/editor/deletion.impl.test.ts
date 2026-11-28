@@ -4,6 +4,7 @@ import {
   batchText,
   clientRows,
   documentRows,
+  newDocument,
   nf,
   paragraphText,
   snapshotRows,
@@ -12,7 +13,6 @@ import {
 import { TENANCY_NOW, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
-const documents = refs.public.editor.documents;
 const steps = refs.public.editor.steps;
 const fold = refs.internal.editor.fold.fold;
 const deletion = refs.internal.editor.deletion;
@@ -29,49 +29,47 @@ describe("editor/deletion document", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const removed = yield* teacher.mutation(documents.create, {
+        const removed = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
-        const kept = yield* teacher.mutation(documents.create, {
+        const kept = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 2),
-          documentId: removed.id,
+          documentId: removed,
           slug: nf,
         });
         yield* fixture.as("admin").mutation(steps.submit, {
           batch: yield* batchText(2, "hendra", 1),
-          documentId: removed.id,
+          documentId: removed,
           slug: nf,
         });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 1),
-          documentId: kept.id,
+          documentId: kept,
           slug: nf,
         });
-        yield* fixture.internal.mutation(fold, { documentId: removed.id });
+        yield* fixture.internal.mutation(fold, { documentId: removed });
         expect(yield* fixture.run(clientRows)).toHaveLength(3);
         const done = yield* fixture.internal.mutation(deletion.document, {
-          documentId: removed.id,
+          documentId: removed,
         });
         expect(done).toEqual({ done: true });
         expect(
           Arr.map(yield* fixture.run(documentRows), (row) => row._id)
-        ).toEqual([kept.id]);
+        ).toEqual([kept]);
         expect(
           Arr.map(yield* fixture.run(snapshotRows), (row) => row.documentId)
-        ).toEqual([kept.id]);
+        ).toEqual([kept]);
         expect(
           Arr.map(yield* fixture.run(stepRows), (row) => row.documentId)
-        ).toEqual([kept.id]);
+        ).toEqual([kept]);
         expect(
           Arr.map(yield* fixture.run(clientRows), (row) => row.documentId)
-        ).toEqual([kept.id]);
+        ).toEqual([kept]);
       })
   );
 
@@ -81,22 +79,21 @@ describe("editor/deletion document", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         // Seventy steps in calls of the batch limit, with each fold run before the next call.
         for (const version of [0, 32, 64]) {
           yield* teacher.mutation(steps.submit, {
             batch: yield* batchText(version, "rina", version === 64 ? 6 : 32),
-            documentId: made.id,
+            documentId: made,
             slug: nf,
           });
           yield* fixture.finishScheduled();
         }
         const firstPage = yield* fixture.internal.mutation(deletion.document, {
-          documentId: made.id,
+          documentId: made,
         });
         expect(firstPage).toEqual({ done: false });
         expect(yield* fixture.run(stepRows)).toHaveLength(6);
@@ -113,23 +110,22 @@ describe("editor/deletion document", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         // One session per step, so the head reaches 65 and every session holds a record. Each
         // fold runs before the next call, so the backlog stays within one read.
         for (const index of Arr.makeBy(65, (step) => step)) {
           yield* teacher.mutation(steps.submit, {
             batch: yield* batchText(index, `rina-${index}`, 1),
-            documentId: made.id,
+            documentId: made,
             slug: nf,
           });
           yield* fixture.finishScheduled();
         }
         const firstPage = yield* fixture.internal.mutation(deletion.document, {
-          documentId: made.id,
+          documentId: made,
         });
         expect(firstPage).toEqual({ done: false });
         yield* fixture.finishScheduled();

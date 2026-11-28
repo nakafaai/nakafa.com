@@ -5,6 +5,7 @@ import {
   batchText,
   clientRows,
   LONG_AGO,
+  newDocument,
   nf,
   paragraphText,
   snapshotRows,
@@ -30,20 +31,19 @@ describe("editor/prune sweep", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 3),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
-        yield* fixture.internal.mutation(fold, { documentId: made.id });
+        yield* fixture.internal.mutation(fold, { documentId: made });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(3, "rina", 2),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         const youngSweep = yield* fixture.internal.mutation(prune.sweep, {
@@ -67,14 +67,13 @@ describe("editor/prune sweep", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 3),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         vi.setSystemTime(TENANCY_NOW + LONG_AGO);
@@ -103,22 +102,21 @@ describe("editor/prune sweep", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         // Seventy steps in calls of the batch limit, with each fold run before the next call, so
         // the log holds more than one page of covered steps.
         for (const version of [0, 32, 64]) {
           yield* teacher.mutation(steps.submit, {
             batch: yield* batchText(version, "rina", version === 64 ? 6 : 32),
-            documentId: made.id,
+            documentId: made,
             slug: nf,
           });
           yield* fixture.finishScheduled();
         }
-        yield* fixture.internal.mutation(fold, { documentId: made.id });
+        yield* fixture.internal.mutation(fold, { documentId: made });
         vi.setSystemTime(TENANCY_NOW + LONG_AGO);
         const firstPage = yield* fixture.internal.mutation(prune.sweep, {
           cursor: null,
@@ -135,17 +133,16 @@ describe("editor/prune sweep", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 3),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
-        yield* fixture.internal.mutation(fold, { documentId: made.id });
+        yield* fixture.internal.mutation(fold, { documentId: made });
         // The sweep reads the snapshot version of the document row. With the snapshot
         // row gone it still prunes, and a sweep that read the row would fail here.
         const [snapshot] = yield* fixture.run(snapshotRows);
@@ -168,18 +165,17 @@ describe("editor/prune sweep", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const teacher = fixture.as("teacher");
-        const made = yield* teacher.mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("Soal"),
           scope: { kind: "unit", unitId: fixture.units.smp },
-          slug: nf,
         });
         // The reply to this batch is lost, so its client never learns that it landed.
         yield* teacher.mutation(steps.submit, {
           batch: yield* batchText(0, "rina", 3),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
-        yield* fixture.internal.mutation(fold, { documentId: made.id });
+        yield* fixture.internal.mutation(fold, { documentId: made });
         vi.setSystemTime(TENANCY_NOW + LONG_AGO);
         yield* fixture.internal.mutation(prune.sweep, { cursor: null });
         expect(yield* fixture.run(stepRows)).toEqual([]);
@@ -187,14 +183,14 @@ describe("editor/prune sweep", () => {
         // landed at version 3, so the client drops the batch and does not replay it.
         const reopened = yield* teacher.query(documents.open, {
           clientId: "rina",
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         expect(reopened.client).toMatchObject({ version: 3 });
         expect(yield* fixture.run(clientRows)).toHaveLength(1);
         const behind = yield* teacher.query(steps.since, {
           clientId: "rina",
-          documentId: made.id,
+          documentId: made,
           slug: nf,
           version: 0,
         });

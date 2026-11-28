@@ -1,12 +1,14 @@
 import type { GenericId } from "@confect/core";
-import refs from "@repo/backend/confect/_generated/refs";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import type { AccessDenied } from "@repo/backend/confect/access/errors";
+import type { GrantScope } from "@repo/backend/confect/access/schema";
 import type { Batch } from "@repo/backend/confect/editor/batch";
 import { encodeBatch } from "@repo/backend/confect/editor/batch";
+import { createDocument } from "@repo/backend/confect/editor/create";
+import { storedDocument } from "@repo/backend/confect/editor/document";
 import { STEP_KEEP_DELAY } from "@repo/backend/confect/editor/prune";
 import type { Step } from "@repo/backend/confect/editor/step";
 import {
@@ -51,18 +53,29 @@ export const LONG_AGO = Duration.toMillis(
 /** Reads a JSON text back into its value, so a test compares documents as values. */
 export const jsonValue = Schema.decodeUnknownSync(JsonTextSchema);
 
-/** Creates a document in the SMP unit, as its teacher, and returns its ID. */
+/**
+ * Creates a document of the school `nf`, as the exam paths do, and returns its ID: one
+ * paragraph in the SMP unit unless the test names its content or its scope.
+ */
 export const newDocument = Effect.fn("test.editor.newDocument")(function* (
-  fixture: Fixture
+  fixture: Fixture,
+  options: {
+    readonly content?: string;
+    readonly scope?: GrantScope;
+  } = {}
 ) {
-  const made = yield* fixture
-    .as("teacher")
-    .mutation(refs.public.editor.documents.create, {
-      content: paragraphText("Soal"),
-      scope: { kind: "unit", unitId: fixture.units.smp },
-      slug: nf,
-    });
-  return made.id;
+  return yield* fixture.run(
+    Effect.gen(function* () {
+      const text = yield* storedDocument(
+        options.content ?? paragraphText("Soal")
+      );
+      return yield* createDocument({
+        scope: options.scope ?? { kind: "unit", unitId: fixture.units.smp },
+        tenantId: fixture.tenants.nf,
+        text,
+      });
+    }).pipe(Effect.orDie)
+  );
 });
 
 /** A document of one paragraph of one text, as the contract reads it, as JSON text. */
