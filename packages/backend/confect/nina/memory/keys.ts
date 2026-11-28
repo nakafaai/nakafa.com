@@ -84,10 +84,9 @@ const dropKeys = Effect.fn("nina.memory.keys.drop")(function* (
 
 /**
  * Inserts key rows for a memory, each holding the time the memory was
- * confirmed. `syncKeys` inserts the keys a memory lacks with it, and `restore`
- * inserts the keys a deleted memory had.
+ * confirmed. `syncKeys` inserts the keys a memory lacks with it.
  */
-export const insertKeys = Effect.fn("nina.memory.keys.insert")(function* (
+const insertKeys = Effect.fn("nina.memory.keys.insert")(function* (
   userId: UserId,
   memoryId: MemoryId,
   confirmedAt: number,
@@ -175,16 +174,11 @@ export const syncKeys = Effect.fn("nina.memory.keys.sync")(function* (
   return Arr.length(gone) + moved + Arr.length(missing);
 }, Effect.orDie);
 
-/**
- * Deletes every key row of a memory and returns the keys it deleted, so that
- * `remove` can keep them for `restore`. Every path that deletes a memory calls it.
- */
+/** Deletes every key row of a memory. Every path that deletes a memory calls it. */
 export const deleteKeys = Effect.fn("nina.memory.keys.delete")(function* (
   memoryId: MemoryId
 ) {
-  const rows = yield* storedKeys(memoryId);
-  yield* dropKeys(rows);
-  return Arr.map(rows, (row) => row.key);
+  yield* dropKeys(yield* storedKeys(memoryId));
 });
 
 /**

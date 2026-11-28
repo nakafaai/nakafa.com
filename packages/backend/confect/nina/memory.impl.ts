@@ -12,11 +12,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { syncKeys } from "@repo/backend/confect/nina/memory/keys";
 import { limitWrites } from "@repo/backend/confect/nina/memory/quota";
 import {
-  keepRestore,
-  purgeRestore,
-  restoreMemory,
-} from "@repo/backend/confect/nina/memory/restore/store";
-import {
   MEMORY_FIELD,
   TITLE_FIELD,
 } from "@repo/backend/confect/nina/memory/seal";
@@ -154,11 +149,9 @@ const edit = FunctionImpl.make(
 );
 
 /**
- * Deletes one memory of the learner, with its keys, and keeps what it deleted
- * for the window in which `restore` can give it back (`keepRestore`). The
- * learner's portrait may hold a
- * sentence that came from it, so the portrait loses its text at once and is
- * built again from scratch (`requestPortrait`).
+ * Deletes one memory of the learner, with its keys. The learner's portrait may
+ * hold a sentence that came from it, so the portrait loses its text at once
+ * and is built again from scratch (`requestPortrait`).
  */
 const remove = FunctionImpl.make(
   schema,
@@ -168,28 +161,11 @@ const remove = FunctionImpl.make(
     const { appUser } = yield* requireAuth();
     const memory = yield* readOwnMemory(appUser._id, id);
     if (memory) {
-      yield* keepRestore(memory, yield* deleteMemory(memory._id));
+      yield* deleteMemory(memory._id);
       const { paused } = yield* readMemoryState(appUser._id);
       yield* requestPortrait({ paused, reset: true, userId: appUser._id });
     }
     return null;
-  })
-);
-
-/**
- * Puts back the memory that `remove` deleted, with every field it had
- * (`restoreMemory`). No page calls it: the Undo toast left the Memory page in
- * pull request #1099. Its deletion, with `purge`, the `keepRestore` write in
- * `remove`, and the restore store and table with every read of them, is
- * owner-pending (ADR 0022).
- */
-const restore = FunctionImpl.make(
-  schema,
-  spec,
-  "restore",
-  Effect.fn("nina.memory.restore")(function* ({ id }) {
-    const { appUser } = yield* requireAuth();
-    return yield* restoreMemory(appUser._id, id);
   })
 );
 
@@ -274,24 +250,12 @@ const expire = FunctionImpl.make(
   })
 );
 
-/** Deletes the restore record whose window ended, if it is still there. */
-const purge = FunctionImpl.make(
-  schema,
-  spec,
-  "purge",
-  Effect.fn("nina.memory.purge")(function* ({ id }) {
-    yield* purgeRestore(id);
-    return null;
-  })
-);
-
 export default GroupImpl.make(schema, spec).pipe(
   Layer.provide(list),
   Layer.provide(state),
   Layer.provide(add),
   Layer.provide(edit),
   Layer.provide(remove),
-  Layer.provide(restore),
   Layer.provide(pause),
   Layer.provide(clear),
   Layer.provide(lookup),
@@ -300,7 +264,6 @@ export default GroupImpl.make(schema, spec).pipe(
   Layer.provide(capture),
   Layer.provide(drain),
   Layer.provide(expire),
-  Layer.provide(purge),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize
 );
