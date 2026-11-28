@@ -82,16 +82,6 @@ describe("notifications/push", () => {
         expect(Arr.some(kept, (row) => row.endpoint.endsWith("/shared"))).toBe(
           false
         );
-
-        // An account forgets only its own browsers.
-        yield* student.mutation(push.unsubscribe, {
-          endpoint: "https://push.example.test/browser-1",
-        });
-        expect(yield* stored(fixture)).toHaveLength(10);
-        yield* teacher.mutation(push.unsubscribe, {
-          endpoint: "https://push.example.test/browser-1",
-        });
-        expect(yield* stored(fixture)).toHaveLength(9);
       })
   );
 });

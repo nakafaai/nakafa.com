@@ -9,5 +9,4 @@ const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../..
 export default {
 ["publicKey"]: RegisteredConvexFunction.register({ ...definitions["publicKey"], handler: forward(definitions["publicKey"].handler) }),
 ["subscribe"]: RegisteredConvexFunction.register({ ...definitions["subscribe"], handler: forward(definitions["subscribe"].handler) }),
-["unsubscribe"]: RegisteredConvexFunction.register({ ...definitions["unsubscribe"], handler: forward(definitions["unsubscribe"].handler) }),
 } as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../../notifications/push.spec")["default"]>;

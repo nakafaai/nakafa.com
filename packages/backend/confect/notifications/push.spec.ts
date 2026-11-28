@@ -4,10 +4,7 @@ import {
   SessionRequired,
 } from "@repo/backend/confect/auth/spec";
 import Session from "@repo/backend/confect/middleware/session.spec";
-import {
-  PushEndpoint,
-  SubscriptionKeys,
-} from "@repo/backend/confect/notifications/subscription";
+import { SubscriptionKeys } from "@repo/backend/confect/notifications/subscription";
 import { Schema } from "effect";
 
 /**
@@ -30,14 +27,6 @@ export default GroupSpec.make()
     FunctionSpec.publicMutation({
       name: "subscribe",
       args: () => SubscriptionKeys,
-      returns: () => Schema.Null,
-      error: () => Schema.Union([SessionRequired, AccountUnavailable]),
-    })
-  )
-  .addFunction(
-    FunctionSpec.publicMutation({
-      name: "unsubscribe",
-      args: () => ({ endpoint: PushEndpoint }),
       returns: () => Schema.Null,
       error: () => Schema.Union([SessionRequired, AccountUnavailable]),
     })
