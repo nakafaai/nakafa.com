@@ -49,16 +49,19 @@ const chatRow = {
   model: languageModel.id,
   output: 300,
   provider: providerId,
+  reasoning: 0,
 } satisfies GateTurn["usage"][number];
 
 /** The usage of the call that names the chat, which runs after the suggestions are saved. */
 const titleRow = {
   agent: "title",
+  cached: 0,
   calls: 1,
   input: 800,
   model: languageModel.id,
   output: 8,
   provider: providerId,
+  reasoning: 0,
 } satisfies GateTurn["usage"][number];
 
 /** The first turn of a chat, complete 20 seconds after its admission. */

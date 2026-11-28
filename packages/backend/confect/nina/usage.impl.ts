@@ -7,8 +7,8 @@ import {
 import spec from "@repo/backend/confect/nina/usage.spec";
 import { Array as Arr, Effect, Layer, Option } from "effect";
 
-/** Adds a call's amount to its row's total; an amount no call has reported stays absent. */
-function add(total: number | undefined, amount: number | undefined) {
+/** Adds a call's cost to its row's total; a cost no call has reported stays absent. */
+function addCost(total: number | undefined, amount: number | undefined) {
   if (total === undefined && amount === undefined) {
     return;
   }
@@ -49,17 +49,15 @@ const record = FunctionImpl.make(
     );
     const previous = totals[index];
     if (previous) {
-      const cost = add(previous.cost, usage.cost);
-      const cached = add(previous.cached, usage.cached);
-      const reasoning = add(previous.reasoning, usage.reasoning);
+      const cost = addCost(previous.cost, usage.cost);
       totals[index] = {
         ...usage,
         input: previous.input + usage.input,
         output: previous.output + usage.output,
+        cached: previous.cached + usage.cached,
+        reasoning: previous.reasoning + usage.reasoning,
         calls: previous.calls + 1,
         ...(cost === undefined ? {} : { cost }),
-        ...(cached === undefined ? {} : { cached }),
-        ...(reasoning === undefined ? {} : { reasoning }),
       };
     } else {
       totals = Arr.append(totals, { ...usage, calls: 1 });
