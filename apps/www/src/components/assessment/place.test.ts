@@ -1,8 +1,5 @@
 import { describe, expect, it } from "@effect/vitest";
-import type {
-  BlockNode,
-  AssessmentDocument as Document,
-} from "@nakafa/aksara-contracts/assessment/document";
+import type { AssessmentDocument as Document } from "@nakafa/aksara-contracts/assessment/document";
 import { AssessmentDocumentSchema } from "@nakafa/aksara-contracts/assessment/document";
 import {
   BlockMath,
@@ -25,16 +22,6 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { AssessmentDocument } from "@/components/assessment/document";
 import { placeNodes } from "@/components/assessment/place";
-
-const math = (latex: string): BlockNode => ({
-  attrs: { latex },
-  type: "mathBlock",
-});
-
-const para: BlockNode = {
-  content: [{ text: "Halo", type: "text" }],
-  type: "paragraph",
-};
 
 const decodeDoc = (content: readonly unknown[]): Document =>
   Schema.decodeSync(AssessmentDocumentSchema)({ content, type: "doc" });
