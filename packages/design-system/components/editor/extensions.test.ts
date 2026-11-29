@@ -350,3 +350,32 @@ describe("richOptions", () => {
     });
   });
 });
+
+describe("TextLink", () => {
+  const LINK = "[Nakafa](https://nakafa.com)";
+
+  /** An editor of one link with the caret at its end. */
+  const atLinkEnd = () => {
+    const editor = openEditor(LINK);
+    editor.commands.setTextSelection(editor.state.doc.content.size - 1);
+    return editor;
+  };
+
+  it("leaves an emoji inserted at the end of a link outside it", () => {
+    const editor = atLinkEnd();
+
+    editor.commands.insertContent("😀");
+
+    expect(editor.getMarkdown()).toBe(`${LINK}😀`);
+    editor.destroy();
+  });
+
+  it("leaves the words typed at the end of a link outside it", () => {
+    const editor = atLinkEnd();
+
+    editor.view.dispatch(editor.state.tr.insertText(" and more"));
+
+    expect(editor.getMarkdown()).toBe(`${LINK} and more`);
+    editor.destroy();
+  });
+});

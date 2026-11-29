@@ -190,6 +190,14 @@ test("every control of a comment's composer works: each format, a link, the emoj
           await field.press("ControlOrMeta+a");
           await field.press("Backspace");
 
+          // A typed address becomes a link once a space follows it.
+          await field.pressSequentially("nakafa.com ");
+          await expect(
+            field.getByRole("link", { name: "nakafa.com", exact: true })
+          ).toHaveAttribute("href", "https://nakafa.com");
+          await field.press("ControlOrMeta+a");
+          await field.press("Backspace");
+
           // The link's field takes a press: the composer around it must not take the focus back.
           await field.pressSequentially("Nakafa");
           await field.press("ControlOrMeta+a");
@@ -213,6 +221,8 @@ test("every control of a comment's composer works: each format, a link, the emoj
           // The emoji goes in at the caret, after the link and in its paragraph.
           await expect(field).toHaveText("Nakafa😀");
           await expect(field.locator("p")).toHaveCount(1);
+          // The link ends where its text ends: the emoji stands after it.
+          await expect(field.getByRole("link")).toHaveText("Nakafa");
 
           await addPhoto(page, frame, "garis.png");
           const send = frame.getByRole("button", {
@@ -224,7 +234,7 @@ test("every control of a comment's composer works: each format, a link, the emoj
           });
           await send.click();
           const row = page.locator("div[id]").filter({
-            has: page.getByRole("link", { name: "Nakafa" }),
+            has: page.getByRole("link", { name: "Nakafa", exact: true }),
           });
           await expect(row.first()).toContainText("😀", {
             timeout: readinessTimeoutMilliseconds,

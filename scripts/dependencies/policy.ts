@@ -76,7 +76,7 @@ export const ALCHEMY_COHORT = {
 const TIPTAP_COHORT_VERSION = "3.35.0";
 /**
  * The Tiptap packages each manifest declares. The editor package holds the schema of
- * an assessment document, the design system holds the Memory editor, and the web app
+ * an assessment document, the design system holds the Memory and learner editors and their one link, and the web app
  * declares `@tiptap/pm` alone. The backend declares the packages that its bundle imports
  * by name: the Convex bundle resolves each one from the backend, and the isolated linker does
  * not link a workspace package's dependencies into another workspace (ADR 0028).
@@ -105,6 +105,7 @@ const TIPTAP_DECLARATIONS: readonly (readonly [string, readonly string[]])[] = [
       "@tiptap/core",
       "@tiptap/extension-file-handler",
       "@tiptap/extension-highlight",
+      "@tiptap/extension-link",
       "@tiptap/extension-list",
       "@tiptap/extension-underline",
       "@tiptap/extensions",

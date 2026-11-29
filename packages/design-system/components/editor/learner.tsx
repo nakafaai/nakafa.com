@@ -11,6 +11,7 @@ import { placeCaret } from "@repo/design-system/components/editor/caret";
 import {
   Limit,
   NumberedList,
+  TextLink,
 } from "@repo/design-system/components/editor/extensions";
 import {
   FORMULA_VIEWS,
@@ -26,10 +27,7 @@ import {
   InputGroupAddon,
 } from "@repo/design-system/components/ui/input-group";
 import { useRequired } from "@repo/design-system/hooks/required";
-import {
-  learnerTextVariants,
-  linkVariants,
-} from "@repo/design-system/lib/prose";
+import { learnerTextVariants } from "@repo/design-system/lib/prose";
 import type { EditorOptions } from "@tiptap/core";
 import { Placeholder } from "@tiptap/extensions";
 import { Markdown } from "@tiptap/markdown";
@@ -99,16 +97,12 @@ function learnerOptions({
         gapcursor: false,
         heading: false,
         horizontalRule: false,
-        link: {
-          autolink: true,
-          defaultProtocol: "https",
-          HTMLAttributes: { class: linkVariants() },
-          openOnClick: false,
-        },
+        link: false,
         orderedList: false,
         strike: false,
         underline: false,
       }),
+      TextLink,
       NumberedList,
       ...markdownFormulas(FORMULA_VIEWS),
       Markdown,
