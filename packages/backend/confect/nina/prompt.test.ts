@@ -139,6 +139,32 @@ describe("a retried Nina prompt", () => {
     expect(retried.prompt.text).toBe(args.input.prompt.text);
   });
 
+  it("refuses to retry a turn whose prompt was removed, before it holds a credit", async () => {
+    const f = await fixture();
+    const first = Ref.decodeReturnsSync(
+      refs.public.nina.turns.start,
+      await f.owner.mutation(start, args)
+    );
+    await f.owner.mutation(cancel, { chatId: first.chatId });
+    await f.t.mutation((ctx) =>
+      ctx.runMutation(components.nina.messages.deleteByIds, {
+        messageIds: [first.promptMessageId],
+      })
+    );
+    const ledger = () =>
+      f.t.query((ctx) => ctx.db.query("creditTransactions").collect());
+    const held = await ledger();
+    await expect(
+      f.owner.mutation(start, {
+        ...args,
+        chatId: first.chatId,
+        requestId: "retry-removed",
+        input: { kind: "retry", order: first.order },
+      })
+    ).rejects.toMatchObject({ data: { code: "NINA_RETRY_UNAVAILABLE" } });
+    expect(await ledger()).toEqual(held);
+  });
+
   it("retries a prompt with its attachment the same from the writer's sealed row, a plain row and the seal in place", async () => {
     /** The retry of a prompt with an image, after its chat is written as `copy` says. */
     const retried = async (copy: "written" | "plain" | "sealed") => {

@@ -57,12 +57,11 @@ const hold = Effect.fn("nina.sealed.turn.hold")(function* (
  * chat or learner is gone, or whose prompt is not at its order, is marked with a
  * `sealHold`, so the sweep never takes it again.
  *
- * The prompt is not written again: the seal reads its order and does not open it. A
- * turn admitted before wave two keeps a plain prompt until the migration wave of ADR
- * 0024 seals it. A pending row younger than `RUN_LIFETIME_MS` may still belong to a
- * live run, so the seal writes nothing and returns, and the sweep takes the turn again
- * in a later run. An older pending row belongs to a run that has ended, so the seal
- * writes it as failed.
+ * The prompt is not written again: admission sealed it (`sealed/save.ts`), so the seal
+ * reads its order and does not open it. A pending row younger than `RUN_LIFETIME_MS`
+ * may still belong to a live run, so the seal writes nothing and returns, and the
+ * sweep takes the turn again in a later run. An older pending row belongs to a run
+ * that has ended, so the seal writes it as failed.
  *
  * Returns the bytes the seal read and wrote: every document it reads at its stored
  * size, every row it deletes twice, and every row it writes once (`sealed/bytes.ts`).

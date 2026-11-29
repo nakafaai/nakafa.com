@@ -28,7 +28,7 @@ import {
 import { kindsOf } from "@repo/backend/test/nina/told";
 import { encodeJsonText } from "@repo/utilities/json";
 import type { FunctionArgs } from "convex/server";
-import { Array as Arr, Effect, Option } from "effect";
+import { Array as Arr, Effect, Option, Result } from "effect";
 
 vi.mock("@repo/backend/confect/gateway/live", async () => ({
   GatewayLive: (await import("@repo/backend/test/gateway")).GatewayTest,
@@ -396,6 +396,35 @@ describe("Nina message page", () => {
     const sealed = await owner.query(query, args);
     expect(withoutRowIds(sealed)).toEqual(withoutRowIds(plain));
     expect(encodeJsonText(sealed)).toContain("Check the expression.");
+  });
+
+  it("shows Nina's answer of a sealed turn whose prompt was removed, with no prompt in its place", async () => {
+    const { t, owner, identity, args } = await createThreadTest();
+    await writtenThreadIn(t, identity.threadId, identity.userId);
+    await sealThreadIn(t, identity.threadId, identity.userId);
+    await t.mutation(async (ctx) => {
+      const { page } = await ctx.runQuery(
+        components.nina.messages.listMessagesByThreadId,
+        {
+          order: "asc",
+          paginationOpts: { cursor: null, numItems: 20 },
+          threadId: identity.threadId,
+        }
+      );
+      await ctx.runMutation(components.nina.messages.deleteByIds, {
+        messageIds: Arr.filterMap(page, (row) =>
+          row.message?.role === "user"
+            ? Result.succeed(row._id)
+            : Result.failVoid
+        ),
+      });
+    });
+    const told = await tell(owner, args);
+    expect(Arr.map(told.page, (message) => message.role)).toEqual([
+      "assistant",
+    ]);
+    expect(encodeJsonText(told)).toContain("The value is 2.");
+    expect(encodeJsonText(told)).not.toContain("Explain a limit.");
   });
 
   it("redacts a transport failure of the messages", async () => {
