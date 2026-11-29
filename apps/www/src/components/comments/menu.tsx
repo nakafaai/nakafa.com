@@ -97,7 +97,7 @@ function LearnerMenu() {
             {own ? (
               <DropdownMenuItem
                 icon={Edit02Icon}
-                onSelect={() => edit(comment._id)}
+                onSelect={() => edit(comment)}
               >
                 {t("edit")}
               </DropdownMenuItem>

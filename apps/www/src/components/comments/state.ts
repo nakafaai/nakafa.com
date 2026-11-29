@@ -43,6 +43,7 @@ export type ListedComment = Pick<
   | "liked"
   | "likeCount"
   | "parentId"
+  | "photos"
   | "replyCount"
   | "slug"
   | "text"

@@ -10,7 +10,10 @@ import { useTranslations } from "use-intl";
 import { photosOf, textOf } from "@/components/comments/draft";
 import { usePostComment } from "@/components/comments/posting";
 import { useCommentDraft } from "@/components/comments/provider";
-import { ComposerAnswersContext } from "@/components/comments/scope";
+import {
+  ComposerAnswersContext,
+  ComposerKeyContext,
+} from "@/components/comments/scope";
 import type { CommentRow } from "@/components/comments/state";
 import { FeedAvatar } from "@/components/user/feed";
 import { useCurrentAuthNavigation } from "@/lib/auth/location";
@@ -23,6 +26,11 @@ const loadWriter = () => import("@/components/comments/writer");
 /** The open composer, which loads on the learner's first intent on the closed one. */
 const CommentWriter = lazy(() =>
   loadWriter().then((module) => ({ default: module.CommentWriter }))
+);
+
+/** The Send button of the open composer, which loads with it. */
+const SendButton = lazy(() =>
+  loadWriter().then((module) => ({ default: module.SendButton }))
 );
 
 /** The closed composer: one line in the frame of a field, which opens the composer when pressed. */
@@ -89,6 +97,7 @@ function LearnerComposer() {
   const [open, setOpen] = useState(answers !== null || drafted);
   const close = useCommentDraft((draft) => draft.close);
   const send = useSend(answers);
+  const t = useTranslations("Comments");
 
   if (!open) {
     return <ClosedComposer onOpen={() => setOpen(true)} />;
@@ -96,20 +105,24 @@ function LearnerComposer() {
   return (
     <Suspense fallback={<ClosedComposer onOpen={() => undefined} />}>
       <ClientOnly fallback={<ClosedComposer onOpen={() => undefined} />}>
-        <CommentWriter
-          autoFocus
-          composerKey={composerKey}
-          onClose={() => {
-            if (answers !== null) {
-              close();
-              return;
-            }
-            if (!drafted) {
-              setOpen(false);
-            }
-          }}
-          onSend={send}
-        />
+        <ComposerKeyContext value={composerKey}>
+          <CommentWriter
+            autoFocus
+            label={t("add-comment-placeholder")}
+            onClose={() => {
+              if (answers !== null) {
+                close();
+                return;
+              }
+              if (!drafted) {
+                setOpen(false);
+              }
+            }}
+            onSubmit={send}
+          >
+            <SendButton onSend={send} />
+          </CommentWriter>
+        </ComposerKeyContext>
       </ClientOnly>
     </Suspense>
   );

@@ -417,13 +417,24 @@ describe("the optimistic changes of the comment lists", () => {
     ).toEqual([0]);
   });
 
-  it("shows a comment's new text, marked edited, in every loaded list", () => {
+  it("shows a comment's new text and photos, marked edited, in every loaded list", () => {
     const fake = fakeStore([
       slugList(null, [row("root"), row("other")]),
       profileList([row("root")]),
     ]);
 
-    editInLists(42)(fake.store, { commentId: ROOT, text: "Baru" });
+    const photo = {
+      address: "blob:baru",
+      height: 3,
+      thumbnail: "blob:baru",
+      width: 4,
+    };
+    editInLists({ editedAt: 42, photos: [photo] })(fake.store, {
+      commentId: ROOT,
+      keep: [],
+      text: "Baru",
+      uploads: [],
+    });
 
     const shown = Arr.flatMap(
       [
@@ -432,13 +443,17 @@ describe("the optimistic changes of the comment lists", () => {
       ],
       ({ value }) =>
         Option.isSome(value)
-          ? Arr.map(value.value.page, ({ editedAt, text }) => [text, editedAt])
+          ? Arr.map(value.value.page, ({ editedAt, photos, text }) => [
+              text,
+              editedAt,
+              photos.length,
+            ])
           : []
     );
     expect(shown).toEqual([
-      ["Baru", 42],
-      ["other", undefined],
-      ["Baru", 42],
+      ["Baru", 42, 1],
+      ["other", undefined, 0],
+      ["Baru", 42, 1],
     ]);
   });
 });

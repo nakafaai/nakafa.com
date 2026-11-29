@@ -12,13 +12,29 @@ import { Schema, Struct } from "effect";
 /** The error of every comment write: a missing session, or a denial the learner can be told. */
 const writeError = () => Schema.Union([AuthFailure, CommentWriteError]);
 
+/** The new photos a write carries: the learner's unposted uploads, at most a comment's photos. */
+const uploads = Schema.Array(IdSchema("commentUploads")).check(
+  Schema.isMaxLength(COMMENT_PHOTO_LIMIT)
+);
+
 /** What a learner posts: the page, the Markdown, the comment it answers, and the photos it carries. */
 export const CommentPost = Schema.Struct({
   ...commentsTable.Fields.mapFields(Struct.pick(["slug", "text", "parentId"]))
     .fields,
-  uploads: Schema.Array(IdSchema("commentUploads")).check(
+  uploads,
+});
+
+/**
+ * What a learner changes in their own comment: its Markdown, the photos it keeps, named by their place
+ * among its photos and in the order they stay in, and the new photos after them.
+ */
+export const CommentEdit = Schema.Struct({
+  commentId: IdSchema("comments"),
+  keep: Schema.Array(Schema.Int.check(Schema.isGreaterThanOrEqualTo(0))).check(
     Schema.isMaxLength(COMMENT_PHOTO_LIMIT)
   ),
+  text: Schema.String,
+  uploads,
 });
 
 /** The comment one write acts on. */
@@ -42,7 +58,7 @@ export default GroupSpec.make()
   .addFunction(
     FunctionSpec.publicMutation({
       name: "editComment",
-      args: () => ({ ...commentArgs(), text: Schema.String }),
+      args: () => CommentEdit.fields,
       returns: () => Schema.Null,
       error: writeError,
     })

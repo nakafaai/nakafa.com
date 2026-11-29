@@ -2569,7 +2569,12 @@ export declare const api: {
       editComment: FunctionReference<
         "mutation",
         "public",
-        { commentId: Id<"comments">; text: string },
+        {
+          commentId: Id<"comments">;
+          keep: Array<number>;
+          text: string;
+          uploads: Array<Id<"commentUploads">>;
+        },
         null
       >;
       likeComment: FunctionReference<

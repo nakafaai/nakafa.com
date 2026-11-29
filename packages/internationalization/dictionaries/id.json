@@ -3718,9 +3718,6 @@
     "comment-photo-limit": {
       "title": "Maksimal empat foto per komentar."
     },
-    "comment-photo-fixed": {
-      "title": "Fotonya tidak bisa diubah lagi."
-    },
     "practice-failed": {
       "title": "Latihanmu tidak diperbarui.",
       "description": "Periksa koneksimu lalu coba lagi."

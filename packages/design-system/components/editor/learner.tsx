@@ -20,6 +20,7 @@ import { editorPlaceholder } from "@repo/design-system/components/editor/frame";
 import { RichEditorLink } from "@repo/design-system/components/editor/link";
 import { markdownFormulas } from "@repo/design-system/components/editor/tex";
 import { EditorTools } from "@repo/design-system/components/editor/tools";
+import { ButtonGroup } from "@repo/design-system/components/ui/button-group";
 import {
   InputGroup,
   InputGroupAddon,
@@ -50,8 +51,28 @@ import { createContext, useMemo, useState } from "react";
 /** The frame of the editor: the text over its bar, in the field a learner writes in. */
 const learnerFrame = cva("dark:bg-input/30 rounded-xl bg-transparent");
 
-/** The text of the editor: a line at least, then growing to a few lines before it scrolls. */
-const learnerText = cva("max-h-64 min-h-10 w-full overflow-y-auto px-3 pt-2.5");
+/**
+ * The text of the editor: a line at least, then growing to a few lines before it scrolls. Its words start where the
+ * icons of the bar under it start, the bar's inset and a button's own inset, and stand as far from the frame's top
+ * as those icons stand from its bottom, so the field reads even on all four sides.
+ */
+const learnerText = cva("max-h-64 min-h-10 w-full overflow-y-auto px-4 pt-3");
+
+/**
+ * The bar under the text: the formats at its start and the caller's actions at its end, one inset from the frame's
+ * edges on every side. Where both do not fit on one line, as on a phone or in a reply under a thread, the actions go
+ * to a line of their own at the end, and the formats keep theirs.
+ */
+const learnerBar = cva("flex-wrap gap-x-2 gap-y-1 p-2");
+
+/**
+ * The formats' line, which never breaks: narrower than its controls, as in a reply on a small phone, it scrolls
+ * sideways and the next control peeks at its edge. It is padded by a focus ring's width inside and pulled out by the
+ * same outside, so a ring never clips and the controls stand where they would.
+ */
+const learnerFormats = cva(
+  "max-w-[calc(100%+--spacing(2))] -m-1 min-w-0 flex-nowrap overflow-x-auto overscroll-x-contain p-1"
+);
 
 /**
  * What makes the learner editor, which writes a comment, the editor it is: bold, italic and code words,
@@ -120,7 +141,10 @@ function useLearnerLabels() {
   return useRequired(LearnerLabelsContext, "useLearnerLabels");
 }
 
-/** The formats of a learner's text, each its own control: bold, italic, code, two lists, a link and a formula. */
+/**
+ * The formats of a learner's text, each its own control: bold, italic, code, two lists, a formula and a link, as one
+ * ghost group whose parts touch, as a toolbar's icons do.
+ */
 function LearnerTools() {
   const labels = useLearnerLabels();
   const { editor } = useCurrentEditor();
@@ -138,7 +162,7 @@ function LearnerTools() {
   });
 
   return (
-    <div className="-ms-1.5 flex min-w-0 flex-wrap items-center gap-0.5">
+    <ButtonGroup className={learnerFormats()} variant="ghost">
       <EditorTools
         tools={[
           {
@@ -192,7 +216,7 @@ function LearnerTools() {
         label={labels.link}
         placeholder={labels.linkPlaceholder}
       />
-    </div>
+    </ButtonGroup>
   );
 }
 
@@ -332,7 +356,7 @@ export function LearnerEditor({
         <FormulaLabelsProvider labels={labels.formulaEdit}>
           <InputGroup className={learnerFrame()}>
             <EditorContent className={learnerText()} editor={editor} />
-            <InputGroupAddon align="block-end">
+            <InputGroupAddon align="block-end" className={learnerBar()}>
               <LearnerTools />
               <div className="ms-auto flex shrink-0 items-center gap-1">
                 {children}

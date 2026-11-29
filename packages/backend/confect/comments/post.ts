@@ -20,7 +20,7 @@ import { Array as Arr, Clock, Effect, Option, Result, Struct } from "effect";
  * table, and its photo moves onto the comment. A photo that is gone, or that another learner uploaded,
  * stops the post.
  */
-const takeUploads = Effect.fn("comments.post.takeUploads")(function* (
+export const takeUploads = Effect.fn("comments.post.takeUploads")(function* (
   userId: GenericId.GenericId<"users">,
   uploadIds: readonly GenericId.GenericId<"commentUploads">[]
 ) {

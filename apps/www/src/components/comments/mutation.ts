@@ -92,16 +92,19 @@ export const unlikeInLists: OptimisticUpdate<
   changeEveryList(localStore, commentId, unlikedComment);
 
 /**
- * The change that shows a comment's new text at once, marked edited now, on every loaded list. The server's
- * own moment replaces this one when it answers.
+ * The change that shows a comment's new text and photos at once, marked edited now, on every loaded list: `photos`
+ * as the comment shows them before the server answers. The server's own moment and addresses replace these when it
+ * answers.
  */
-export function editInLists(
-  editedAt: number
-): OptimisticUpdate<typeof comments.mutations.editComment> {
+export function editInLists(edited: {
+  readonly editedAt: number;
+  readonly photos: ListedComment["photos"];
+}): OptimisticUpdate<typeof comments.mutations.editComment> {
   return (localStore, { commentId, text }) =>
     changeEveryList(localStore, commentId, (comment) => ({
       ...comment,
-      editedAt,
+      editedAt: edited.editedAt,
+      photos: edited.photos,
       text,
     }));
 }

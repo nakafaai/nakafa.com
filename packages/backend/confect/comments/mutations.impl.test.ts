@@ -350,42 +350,6 @@ describe("comment write and read contracts", () => {
     ).rejects.toMatchObject({ data: { code: "COMMENT_NOT_FOUND" } });
   });
 
-  it("edits the text of one's own comment, marks when, and refuses another learner's or an empty text", async () => {
-    const { t, author, reader } = await createLearners();
-    const commentId = await author.session.mutation(
-      api.comments.mutations.addComment,
-      { uploads: [], slug: "articles/edit", text: "First words" }
-    );
-    const stored = () => t.query((ctx) => ctx.db.get("comments", commentId));
-    await author.session.mutation(api.comments.mutations.editComment, {
-      commentId,
-      text: "First words",
-    });
-    expect((await stored())?.editedAt).toBeUndefined();
-    await author.session.mutation(api.comments.mutations.editComment, {
-      commentId,
-      text: "  Better **words**  ",
-    });
-    expect(await stored()).toMatchObject({
-      editedAt: expect.any(Number),
-      text: "Better **words**",
-    });
-    await expect(
-      reader.session.mutation(api.comments.mutations.editComment, {
-        commentId,
-        text: "Not mine",
-      })
-    ).rejects.toMatchObject({ data: { code: "FORBIDDEN" } });
-    await expect(
-      author.session.mutation(api.comments.mutations.editComment, {
-        commentId,
-        text: " ",
-      })
-    ).rejects.toMatchObject({
-      data: { code: "POST_TEXT_EMPTY", message: TEXT_REFUSAL_MESSAGE },
-    });
-  });
-
   it("keeps one report per learner and comment, refuses a report of one's own comment, and clears reports with the comment", async () => {
     vi.useFakeTimers();
     const { t, author, reader } = await createLearners();

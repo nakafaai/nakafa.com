@@ -1,12 +1,17 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
-import { HashSet, Option, Schema } from "effect";
+import { Array as Arr, HashSet, Schema } from "effect";
 import {
   createCommentDraft,
+  EDIT_KEY,
   generationOf,
+  isPhotoReady,
   isThreadShown,
+  keptOf,
   photosOf,
+  shownPhotos,
   textOf,
+  uploadsOf,
 } from "@/components/comments/draft";
 import type { CommentRow } from "@/components/comments/state";
 
@@ -28,6 +33,8 @@ const root = {
 } satisfies CommentRow;
 
 const other = { ...root, _id: commentId("other"), text: "Other" };
+
+const uploadId = Schema.decodeUnknownSync(Id("commentUploads"))("upload");
 
 describe("the draft of a list of comments", () => {
   it("opens one reply composer under a comment, and replaces it when another opens", () => {
@@ -89,27 +96,29 @@ describe("the draft of a list of comments", () => {
   it("keeps the photos of each composer, places each upload by its key, and takes photos out", () => {
     const draft = createCommentDraft();
     const photo = {
-      failed: false,
       height: 0,
       key: "one",
       preview: "blob:one",
-      upload: Option.none(),
+      state: { _tag: "Uploading" as const },
       width: 0,
     };
     draft.getState().addPhotos("", [photo, { ...photo, key: "two" }]);
     draft.getState().placePhoto("", "one", {
       height: 600,
-      upload: Option.some(
-        Schema.decodeUnknownSync(Id("commentUploads"))("upload")
-      ),
+      state: { _tag: "Uploaded", upload: uploadId },
       width: 800,
     });
-    draft.getState().placePhoto("", "two", { failed: true });
+    draft.getState().placePhoto("", "two", { state: { _tag: "Refused" } });
 
     expect(photosOf(draft.getState(), "")).toMatchObject([
       { height: 600, key: "one", width: 800 },
-      { failed: true, key: "two" },
+      { key: "two", state: { _tag: "Refused" } },
     ]);
+    expect(Arr.map(photosOf(draft.getState(), ""), isPhotoReady)).toEqual([
+      true,
+      false,
+    ]);
+    expect(uploadsOf(photosOf(draft.getState(), ""))).toEqual([uploadId]);
     draft.getState().removePhotos("", ["two"]);
     expect(photosOf(draft.getState(), "")).toMatchObject([{ key: "one" }]);
     expect(photosOf(draft.getState(), root._id)).toEqual([]);
@@ -129,11 +138,10 @@ describe("the draft of a list of comments", () => {
     draft.getState().write("", "Terkirim");
     draft.getState().addPhotos("", [
       {
-        failed: false,
         height: 1,
         key: "one",
         preview: "blob:one",
-        upload: Option.none(),
+        state: { _tag: "Uploading" },
         width: 1,
       },
     ]);
@@ -154,7 +162,7 @@ describe("the draft of a list of comments", () => {
     draft.getState().sortBy("newest");
     expect(draft.getState().sort).toBe("newest");
 
-    draft.getState().edit(root._id);
+    draft.getState().edit(root);
     expect(draft.getState().editing).toBe(root._id);
     draft.getState().edit(null);
     expect(draft.getState().editing).toBeNull();
@@ -176,5 +184,61 @@ describe("the draft of a list of comments", () => {
     answered.getState().open(root);
     expect(isThreadShown(answered.getState(), root)).toBe(true);
     expect(isThreadShown(answered.getState(), other)).toBe(false);
+  });
+
+  it("opens an edit with the comment's words and its photos that still show, kept by their places, and forgets them on close", () => {
+    const draft = createCommentDraft();
+    const shown = {
+      address: "https://cdn/a",
+      height: 3,
+      thumbnail: null,
+      width: 4,
+    };
+    const edited = {
+      ...root,
+      photos: [
+        { ...shown, address: null },
+        shown,
+        {
+          ...shown,
+          address: "https://cdn/b",
+          thumbnail: "https://cdn/b-small",
+        },
+      ],
+      text: "Words",
+    };
+
+    draft.getState().edit(edited);
+    const photos = photosOf(draft.getState(), EDIT_KEY);
+    expect(textOf(draft.getState(), EDIT_KEY)).toBe("Words");
+    expect(generationOf(draft.getState(), EDIT_KEY)).toBe(1);
+    expect(Arr.map(photos, (photo) => photo.preview)).toEqual([
+      "https://cdn/a",
+      "https://cdn/b-small",
+    ]);
+    expect(keptOf(photos)).toEqual([1, 2]);
+    expect(Arr.every(photos, isPhotoReady)).toBe(true);
+
+    const added = {
+      height: 5,
+      key: "new",
+      preview: "blob:new",
+      state: { _tag: "Uploaded" as const, upload: uploadId },
+      width: 6,
+    };
+    expect(shownPhotos([...photos, added], edited.photos)).toEqual([
+      shown,
+      edited.photos[2],
+      { address: "blob:new", height: 5, thumbnail: "blob:new", width: 6 },
+    ]);
+
+    expect(keptOf([...photos, added])).toEqual([1, 2]);
+    expect(shownPhotos([added])).toEqual([
+      { address: "blob:new", height: 5, thumbnail: "blob:new", width: 6 },
+    ]);
+
+    draft.getState().edit(null);
+    expect(textOf(draft.getState(), EDIT_KEY)).toBe("");
+    expect(photosOf(draft.getState(), EDIT_KEY)).toEqual([]);
   });
 });

@@ -74,14 +74,18 @@ export function RichEditorLink({
       setRefused(true);
       return;
     }
-    // The caret goes to the end of the link, so the next key writes after it and never over it.
+    // The caret goes to the end of the link, so the next key writes after it and never over it. It stays in the
+    // link's text block: a selection of the whole document ends past its last block, where the next key would
+    // start a new paragraph.
     editor
       .chain()
       .focus()
       .extendMarkRange("link")
       .setLink({ href: target })
       .command(({ tr }) => {
-        tr.setSelection(TextSelection.create(tr.doc, tr.selection.to));
+        tr.setSelection(
+          TextSelection.near(tr.doc.resolve(tr.selection.to), -1)
+        );
         return true;
       })
       .run();

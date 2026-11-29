@@ -7,21 +7,16 @@ import {
   PopoverTitle,
   PopoverTrigger,
 } from "@repo/design-system/components/ui/popover";
-import { readChunk } from "@repo/design-system/lib/lazy";
 import { Array as Arr, Effect, Option } from "effect";
 import type { ComponentProps, ReactNode } from "react";
 import { createContext, use, useRef, useState } from "react";
 import { useTranslations } from "use-intl";
+import { loadGlyphs } from "@/components/tenant/classes/forum/chunk";
 import type { EmojiEntry } from "@/components/tenant/classes/forum/emoji";
 import { EmojiPanel } from "@/components/tenant/classes/forum/panel";
 
 /** The emoji the chat ships, once a first intent loaded them. */
 type Glyphs = readonly (typeof EmojiEntry.Type)[];
-
-/** Loads the chat's emoji, which ship with the page as a chunk of their own. */
-const loadGlyphs = readChunk(
-  () => import("@/components/tenant/classes/forum/glyphs")
-).pipe(Effect.map((module) => module.GLYPHS));
 
 /** Loads the popover's emoji on a first intent on its button, before the press. */
 const WarmContext = createContext<() => void>(() => undefined);

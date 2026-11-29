@@ -325,11 +325,10 @@ function readAsymmetry({
     }
   };
 
-  /** The placed children of a row: a flex row, or a grid whose children stand on one line as a table's row does. */
+  /** The placed children of a row: a flex row or a grid whose children stand on one line, as a table's row does. */
   const rowChildren = (row: Element, style: CSSStyleDeclaration) => {
     const flex =
-      (style.display === "flex" || style.display === "inline-flex") &&
-      style.flexDirection.startsWith("row");
+      style.display.endsWith("flex") && style.flexDirection.startsWith("row");
     const grid = style.display === "grid" || style.display === "inline-grid";
     if (!(flex || grid) || row.closest('[aria-hidden="true"]') !== null) {
       return [];
@@ -339,7 +338,8 @@ function readAsymmetry({
     const level =
       Math.max(...boxes.map((box) => box.top)) <
       Math.min(...boxes.map((box) => box.bottom));
-    return children.length >= 2 && (flex || level) ? children : [];
+    const nowrap = flex && style.flexWrap === "nowrap";
+    return children.length >= 2 && (nowrap || level) ? children : [];
   };
 
   /** Holds the rows of one list to one distance from their edge for their markers and words, and one gap apart. */
