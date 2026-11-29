@@ -11,6 +11,7 @@ import type {
 } from "@tiptap/core";
 import { Extension } from "@tiptap/core";
 import { Highlight } from "@tiptap/extension-highlight";
+import { Link } from "@tiptap/extension-link";
 import { OrderedList, TaskItem, TaskList } from "@tiptap/extension-list";
 import { Underline } from "@tiptap/extension-underline";
 import { Placeholder } from "@tiptap/extensions";
@@ -19,6 +20,18 @@ import type { Node } from "@tiptap/pm/model";
 import { Plugin } from "@tiptap/pm/state";
 import { StarterKit } from "@tiptap/starter-kit";
 import { Array as Arr, Function as Fn, String as Str } from "effect";
+
+/**
+ * A link of a text. A typed address becomes a link once a space follows it, and a link ends where its text ends: what
+ * a reader types or inserts at its end, a word or an emoji, stands after the link and outside it. Tiptap makes the
+ * mark inclusive whenever `autolink` is on, which made every word typed after a link part of it.
+ */
+export const TextLink = Link.extend({ inclusive: false }).configure({
+  autolink: true,
+  defaultProtocol: "https",
+  HTMLAttributes: { class: linkVariants() },
+  openOnClick: false,
+});
 
 /**
  * Refuses every edit of this editor that would take the Markdown of the text past
@@ -149,15 +162,11 @@ export function richOptions({
         dropcursor: false,
         gapcursor: false,
         heading: { levels: [1, 2, 3] },
-        link: {
-          autolink: true,
-          defaultProtocol: "https",
-          HTMLAttributes: { class: linkVariants() },
-          openOnClick: false,
-        },
+        link: false,
         orderedList: false,
         underline: false,
       }),
+      TextLink,
       NumberedList,
       Underline.extend({
         markdownTokenizer: markTokenizer("underline"),
