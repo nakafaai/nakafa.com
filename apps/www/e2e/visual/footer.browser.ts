@@ -7,7 +7,7 @@ import { Array as Arr, Effect, Option } from "effect";
 import { pinnedRoutes } from "@/e2e/support/corpus";
 import { readFooterActions, setLargeText } from "@/e2e/support/footer";
 import { withObservedPageErrors } from "@/e2e/support/observe";
-import { VISUAL_CARD_TOOLBAR } from "@/e2e/support/selector";
+import { VISUAL_CARD, VISUAL_CARD_TOOLBAR } from "@/e2e/support/selector";
 import { compactViewport } from "@/e2e/support/viewport";
 import { openVisualLesson, revealLab, revealScene } from "@/e2e/support/visual";
 
@@ -147,6 +147,53 @@ const expectBandsInOrder = Effect.fn("NakafaE2E.expectVisualBandsInOrder")(
 );
 
 /**
+ * Reads every visual card on the page: the title it names, how many footer
+ * bands it ends in, and how many facts or table rows those bands show.
+ */
+function readFooters(page: Page) {
+  return page.locator(VISUAL_CARD).evaluateAll((slots) =>
+    slots.map((slot) => {
+      const card = slot.firstElementChild;
+      const bands = Array.from(card?.children ?? []).filter((child) => {
+        const slot = child.getAttribute("data-slot");
+        return slot === "visual-card-footer" || slot === "visual-card-table";
+      });
+      return {
+        bands: bands.length,
+        facts: bands.reduce(
+          (count, band) =>
+            count +
+            band.querySelectorAll(
+              '[data-slot="visual-card-facts"] > *, tbody tr'
+            ).length,
+          0
+        ),
+        title: (
+          card?.querySelector('[data-slot="card-title"]')?.textContent ?? ""
+        ).trim(),
+      };
+    })
+  );
+}
+
+/**
+ * Opens a lesson and proves every visual card on it, the scenes without
+ * readouts included, ends in exactly one footer band that states facts.
+ */
+const expectEveryCardFooted = Effect.fn("NakafaE2E.expectEveryCardFooted")(
+  function* (page: Page, href: string) {
+    yield* openVisualLesson(page, href, en.Common.fullscreen);
+    const cards = yield* Effect.promise(() => readFooters(page));
+    yield* Effect.sync(() => {
+      expect(cards.length).toBeGreaterThan(0);
+      expect(
+        Arr.filter(cards, ({ bands, facts }) => bands !== 1 || facts === 0)
+      ).toEqual([]);
+    });
+  }
+);
+
+/**
  * Proves the full screen action and the menu of the other actions end a visual
  * card's actions band, the menu at the band's right padding.
  */
@@ -261,6 +308,21 @@ for (const viewport of [
     });
   });
 }
+
+test.describe("visual card footers", () => {
+  for (const [name, href] of [
+    ["an animated lesson", pinnedRoutes.exponent.en],
+    ["a scene lesson", pinnedRoutes.material.en],
+  ] as const) {
+    test(`end every card of ${name} in one footer band of facts`, async ({
+      page,
+    }) => {
+      await Effect.runPromise(
+        withObservedPageErrors(page, expectEveryCardFooted(page, href))
+      );
+    });
+  }
+});
 
 test.describe("visual card actions on the smallest phone", () => {
   test.use({

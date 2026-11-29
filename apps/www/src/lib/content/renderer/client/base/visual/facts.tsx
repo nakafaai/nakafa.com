@@ -18,23 +18,37 @@ import {
   useParameterValues,
 } from "@/lib/content/renderer/client/base/visual/sliders";
 
-/** Draws runs of math as text: digits and signs, variables in italics, powers raised and bases lowered. */
+/** Draws one run of math as text: its signs and digits, a variable in italics, or a raised or lowered run. */
+function NotationRun({ run }: { readonly run: Notation }) {
+  if (run.kind === "text") {
+    return run.text;
+  }
+  if (run.kind === "name") {
+    return <var>{run.text}</var>;
+  }
+  return run.kind === "sup" ? (
+    <sup>
+      <NotationText runs={run.runs} />
+    </sup>
+  ) : (
+    <sub>
+      <NotationText runs={run.runs} />
+    </sub>
+  );
+}
+
+/** Draws runs of math in order, each run before the rest, so no run needs a key of its own. */
 function NotationText({ runs }: { readonly runs: readonly Notation[] }) {
-  return Arr.map(runs, (run, index) => {
-    const key = `${run.kind}-${index}`;
-    if (run.kind === "text") {
-      return <span key={key}>{run.text}</span>;
-    }
-    if (run.kind === "name") {
-      return <var key={key}>{run.text}</var>;
-    }
-    const Raise = run.kind === "sup" ? "sup" : "sub";
-    return (
-      <Raise key={key}>
-        <NotationText runs={run.runs} />
-      </Raise>
-    );
-  });
+  const [run, ...rest] = runs;
+  if (run === undefined) {
+    return null;
+  }
+  return (
+    <>
+      <NotationRun run={run} />
+      <NotationText runs={rest} />
+    </>
+  );
 }
 
 /**
