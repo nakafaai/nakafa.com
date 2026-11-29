@@ -22,8 +22,6 @@ import {
 
 interface Props {
   readonly description: ReactNode;
-  /** Accepted for compiled corpus compatibility; never rendered as a second or plain-text footer. */
-  readonly footer?: ReactNode;
   readonly labels?: Readonly<Record<string, ReactNode>>;
   readonly scene: MathVisualScene;
   readonly title: ReactNode;

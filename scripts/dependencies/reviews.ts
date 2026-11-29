@@ -73,8 +73,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@nakafa/aksara-contracts@latest",
-    "8.17.4",
-    "nakafa.com declares 8.17.4, which peers effect 4.1.5 exactly, the adopted cohort. 8.17.4 changes only comments of 8.17.3 (aksara#1082), which proves structured snapshots in one replay of their rows with canonical JSON written by one codec call per value (aksara#1081). On development the 32,901-row assessment proof step, which had timed out at 600 seconds, took 290.5 seconds. Checked 28 November 2026.",
+    "9.0.0",
+    "nakafa.com declares 9.0.0, which peers effect 4.1.5 exactly, the adopted cohort. 9.0.0 removes the card footer that no visual draws, the visible-length filter only it used, and five unused type exports (aksara#1084); no published content carries a footer since release corpus-20261129a. Checked 29 November 2026.",
   ],
   [
     "tsrs@latest",

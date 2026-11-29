@@ -91,7 +91,7 @@
         "@hugeicons/core-free-icons": "catalog:",
         "@hugeicons/react": "catalog:",
         "@mantine/hooks": "catalog:",
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@repo/analytics": "workspace:*",
         "@repo/backend": "workspace:*",
         "@repo/contents": "workspace:*",
@@ -198,7 +198,7 @@
         "@convex-dev/workpool": "0.4.16",
         "@effect/platform-node": "catalog:",
         "@fontsource-variable/noto-naskh-arabic": "5.3.0",
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@polar-sh/sdk": "1.3.3",
         "@posthog/convex": "2.1.9",
         "@react-email/render": "catalog:",
@@ -284,7 +284,7 @@
       "version": "2.0.2",
       "dependencies": {
         "@hugeicons/core-free-icons": "catalog:",
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@repo/math": "workspace:*",
         "@repo/seo": "workspace:*",
         "@repo/utilities": "workspace:*",
@@ -419,7 +419,7 @@
       "name": "@repo/email",
       "version": "0.0.3",
       "dependencies": {
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@react-email/render": "catalog:",
         "@repo/palette": "workspace:*",
         "@repo/seo": "workspace:*",
@@ -443,7 +443,7 @@
       "name": "@repo/internationalization",
       "version": "1.0.0",
       "dependencies": {
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@repo/seo": "workspace:*",
         "@repo/utilities": "workspace:*",
         "effect": "catalog:",
@@ -498,7 +498,7 @@
       "name": "@repo/seo",
       "version": "1.0.1",
       "dependencies": {
-        "@nakafa/aksara-contracts": "8.17.4",
+        "@nakafa/aksara-contracts": "9.0.0",
         "@repo/site": "workspace:*",
         "effect": "catalog:",
         "schema-dts": "^2.1.0",
@@ -1037,7 +1037,7 @@
 
     "@monogrid/gainmap-js": ["@monogrid/gainmap-js@3.4.0", "", { "dependencies": { "promise-worker-transferable": "1.0.4" }, "peerDependencies": { "three": ">= 0.159.0" } }, "sha512-2Z0FATFHaoYJ8b+Y4y4Hgfn3FRFwuU5zRrk+9dFWp4uGAdHGqVEdP7HP+gLA3X469KXHmfupJaUbKo1b/aDKIg=="],
 
-    "@nakafa/aksara-contracts": ["@nakafa/aksara-contracts@8.17.4", "", { "peerDependencies": { "effect": "4.1.5" } }, "sha512-9Gh7tAi6Gke35xAxpR2CWrZNalNrZPBtHc5PbfDDtJcHe00TjOUmtff6xY/NxYDT5nIu0/FnuDboI0gsaIJHxA=="],
+    "@nakafa/aksara-contracts": ["@nakafa/aksara-contracts@9.0.0", "", { "peerDependencies": { "effect": "4.1.5" } }, "sha512-Jx/CNeDOleOIhBsDIjquHTtxEe94+hFvQtdRfaD7nbdJIkhDpSnonHKYTcvYiLETGC9GDg2YuYoIqAtmXchxfQ=="],
 
     "@nakafa/cli": ["@nakafa/cli@workspace:packages/cli"],
 

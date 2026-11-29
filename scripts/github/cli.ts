@@ -64,7 +64,7 @@ const REQUIRED_BUILD_SOURCE = [
   "bun --filter @nakafa/cli typecheck",
   "bun --filter @nakafa/cli test:coverage",
   "bun --filter @nakafa/cli build",
-  "npm pack ./packages/cli",
+  "cd packages/cli && bun pm pack",
   "bunx --no-install esbuild scripts/provenance/main.ts",
   "createRequire(import.meta.url)",
   "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9",
