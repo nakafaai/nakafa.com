@@ -145,14 +145,17 @@ function useVisualStop(onStop: () => void) {
 /**
  * A card for one interactive visual: a 3D scene, a chart, a diagram or a
  * sketch. It composes, in this order, `VisualCardHeader`, an optional
- * `VisualCardToolbar`, `VisualCardBody`, optional `VisualCardActions`, and at
- * most one optional footer band: either `VisualCardFooter` (structured
- * key-value `VisualCardFacts`) or `VisualCardTable`, never both stacked and
- * never plain-text prose. The body holds only the visual: controls go in the
- * toolbar, buttons in the actions, and structured readouts or tables in the
- * single footer band. The toolbar and the actions hold nothing a reader cannot
- * operate: a control carries its own label and value, and any explanation goes
- * in the header's description.
+ * `VisualCardToolbar`, `VisualCardBody`, optional `VisualCardActions`, and
+ * exactly one footer band, on every path the card renders: either
+ * `VisualCardFooter` (structured key-value `VisualCardFacts`) or
+ * `VisualCardTable`, never neither, never both stacked and never plain-text
+ * prose. The body holds only the visual: controls go in the toolbar, buttons
+ * in the actions, and structured readouts or tables in the footer band, which
+ * states what the picture alone does not and never repeats the header, a
+ * control's own label and value, or the body. The toolbar and the actions hold
+ * nothing a reader cannot operate: a control carries its own label and value,
+ * and any explanation goes in the header's description. `scripts/check/visuals.ts`
+ * refuses a card that can render without its footer band.
  *
  * The card element itself fills the screen, so the scene inside never
  * remounts and a WebGL canvas keeps its camera. Its slot in the page keeps
@@ -335,10 +338,11 @@ function VisualCardActions(props: Omit<ComponentProps<"div">, "className">) {
 }
 
 /**
- * Structured key-value readouts of what the visual shows, in the single last
- * band (`VisualCardFacts` with `VisualFact` entries). Never stack a second
- * footer band or dump plain-text prose here. A table of values uses
- * `VisualCardTable` instead, as the card's sole footer band.
+ * Structured key-value readouts of what the visual shows, in the card's one
+ * footer band (`VisualCardFacts` with `VisualFact` entries), which every card
+ * renders on every path. Never stack a second footer band or dump plain-text
+ * prose here. A table of values uses `VisualCardTable` instead, as the card's
+ * sole footer band.
  */
 function VisualCardFooter(props: Omit<ComponentProps<"div">, "className">) {
   return (

@@ -46,6 +46,7 @@ import { ARGUMENT_COLORS } from "@repo/design-system/lib/material/argument";
 import { Array as Arr, Match, Option } from "effect";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
+import { useTranslations } from "use-intl";
 
 /** How far the rail and the tray reach from their middle, in metres. */
 const REACH = 0.24;
@@ -96,7 +97,8 @@ function Answer({
  * argument with a false premise reads as valid but not sound. The footer
  * names the form, whether the conclusion follows, whether every premise is
  * true, and whether the argument is sound. Without `showVerdict`, as in a
- * question, the links wait in steel and the footer stays away.
+ * question, the links wait in steel and the footer counts only the cards the
+ * learner has placed, never the verdict.
  */
 export function ArgumentChainLab({
   conclusion,
@@ -145,6 +147,8 @@ export function ArgumentChainLab({
   const shown = showVerdict
     ? reading
     : { ...reading, joints: ["pending", "pending"] as const, lit: false };
+
+  const t = useTranslations("Common");
 
   return (
     <VisualCard>
@@ -208,59 +212,77 @@ export function ArgumentChainLab({
 
       <VisualCardSceneActions />
 
-      {showVerdict ? (
-        <VisualCardFooter>
-          <VisualCardFacts>
+      <VisualCardFooter>
+        <VisualCardFacts>
+          {showVerdict ? (
+            <>
+              <VisualFactTabular
+                label={labels.form}
+                value={Option.match(reading.verdict, {
+                  onNone: () => <Unknown />,
+                  onSome: (verdict) =>
+                    Match.value(verdict).pipe(
+                      Match.discriminatorsExhaustive("kind")({
+                        fallacy: ({ fallacy }) => labels.fallacies[fallacy],
+                        unfollowed: () => labels.unfollowed,
+                        unlinked: () => labels.unlinked,
+                        valid: ({ form }) => labels.forms[form],
+                      })
+                    ),
+                })}
+              />
+              <VisualFactIndicator
+                indicatorColor={Option.getOrUndefined(
+                  Option.map(reading.valid, (yes) =>
+                    yes ? ARGUMENT_COLORS.locked : ARGUMENT_COLORS.broken
+                  )
+                )}
+                label={labels.valid}
+                value={
+                  <Answer
+                    no={labels.no}
+                    value={reading.valid}
+                    yes={labels.yes}
+                  />
+                }
+              />
+              <VisualFactIndicator
+                indicatorColor={Option.getOrUndefined(
+                  Option.map(reading.premisesTrue, (yes) =>
+                    yes ? undefined : ARGUMENT_COLORS.seal
+                  )
+                )}
+                label={labels.truth}
+                value={
+                  <Answer
+                    no={labels.no}
+                    value={reading.premisesTrue}
+                    yes={labels.yes}
+                  />
+                }
+              />
+              <VisualFactTabular
+                label={labels.sound}
+                value={
+                  <Answer
+                    no={labels.no}
+                    value={reading.sound}
+                    yes={labels.yes}
+                  />
+                }
+              />
+            </>
+          ) : (
             <VisualFactTabular
-              label={labels.form}
-              value={Option.match(reading.verdict, {
-                onNone: () => <Unknown />,
-                onSome: (verdict) =>
-                  Match.value(verdict).pipe(
-                    Match.discriminatorsExhaustive("kind")({
-                      fallacy: ({ fallacy }) => labels.fallacies[fallacy],
-                      unfollowed: () => labels.unfollowed,
-                      unlinked: () => labels.unlinked,
-                      valid: ({ form }) => labels.forms[form],
-                    })
-                  ),
+              label={t("cards-placed")}
+              value={t("count-of", {
+                count: picked(seats).length,
+                total: Arr.filter(seats, (seat) => seat.kind === "open").length,
               })}
             />
-            <VisualFactIndicator
-              indicatorColor={Option.getOrUndefined(
-                Option.map(reading.valid, (yes) =>
-                  yes ? ARGUMENT_COLORS.locked : ARGUMENT_COLORS.broken
-                )
-              )}
-              label={labels.valid}
-              value={
-                <Answer no={labels.no} value={reading.valid} yes={labels.yes} />
-              }
-            />
-            <VisualFactIndicator
-              indicatorColor={Option.getOrUndefined(
-                Option.map(reading.premisesTrue, (yes) =>
-                  yes ? undefined : ARGUMENT_COLORS.seal
-                )
-              )}
-              label={labels.truth}
-              value={
-                <Answer
-                  no={labels.no}
-                  value={reading.premisesTrue}
-                  yes={labels.yes}
-                />
-              }
-            />
-            <VisualFactTabular
-              label={labels.sound}
-              value={
-                <Answer no={labels.no} value={reading.sound} yes={labels.yes} />
-              }
-            />
-          </VisualCardFacts>
-        </VisualCardFooter>
-      ) : null}
+          )}
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

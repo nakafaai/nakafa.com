@@ -14,7 +14,7 @@ import type { ReactNode } from "react";
 import { useId } from "react";
 
 import { DeferredMathScene } from "@/lib/content/renderer/client/base/visual/deferred";
-import { MathReadouts } from "@/lib/content/renderer/client/base/visual/readouts";
+import { MathFacts } from "@/lib/content/renderer/client/base/visual/facts";
 import {
   ParameterProvider,
   ParameterSliders,
@@ -62,7 +62,7 @@ export function MathVisual({ description, labels, scene, title }: Props) {
             />
           </VisualCardBody>
           <CoordinateControls />
-          <MathReadouts />
+          <MathFacts scene={scene} />
         </VisualCard>
       </ParameterProvider>
     </CoordinateProvider>

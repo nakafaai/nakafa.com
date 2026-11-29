@@ -1,14 +1,23 @@
 import { Array as Arr, HashSet, Option, Result } from "effect";
 import type { Node, SourceFile } from "tsrs/ast";
 import {
+  isConditionalExpression,
   isFunctionDeclaration,
   isIdentifier,
   isJsxElement,
   isJsxExpression,
+  isJsxFragment,
   isJsxText,
+  isParenthesizedExpression,
   isStringLiteralLikeNode,
   isVariableDeclaration,
 } from "tsrs/ast";
+import type { Component } from "#scripts/check/components";
+import {
+  componentGraph,
+  componentKey,
+  returnedBy,
+} from "#scripts/check/components";
 import { nodesBelow } from "#scripts/check/drilling";
 import { attributeValue, judgesMarkup, opening } from "#scripts/check/jsx";
 import { place } from "#scripts/check/places";
@@ -26,7 +35,7 @@ const COMPONENT_PATTERN = /^[A-Z]/u;
 /** What a visual's header names: the visual, and the one sentence that says what it shows. */
 const HEADER_ATTRIBUTES = ["title", "description"];
 const FOOTER_RULE =
-  "A VisualCard may hold at most one footer band (VisualCardFooter with structured key-value VisualCardFacts, or VisualCardTable), never stacked double footers, VisualCardNote, or plain-text paragraphs.";
+  "A VisualCard holds exactly one footer band (VisualCardFooter with structured key-value VisualCardFacts, or VisualCardTable) on every path it renders: never none, never a band behind && or in a component that may return null, never stacked double footers, VisualCardNote, or plain-text paragraphs.";
 
 /** The headers among some nodes, each with its attributes. */
 function headers(nodes: readonly Node[]) {
@@ -203,4 +212,134 @@ export function inspectVisualSource(file: string, sourceFile: SourceFile) {
     )
   );
   return Arr.flatten([headless, unnamed, notes, doubleFooters, plainFooters]);
+}
+
+type Resolve = ReturnType<typeof componentGraph>["resolve"];
+
+/**
+ * Whether a node renders a footer band on every path: a band itself, an element whose component or whose children
+ * always render one, or a conditional whose both branches do. A `&&`, a call or a map may render nothing, and an
+ * inner card's band belongs to that card.
+ */
+function alwaysRendersBand(
+  node: Node,
+  file: string,
+  resolve: Resolve,
+  seen: HashSet.HashSet<string>
+): boolean {
+  const renders = (inner: Node) =>
+    alwaysRendersBand(inner, file, resolve, seen);
+  if (isParenthesizedExpression(node)) {
+    return renders(node.expression);
+  }
+  if (isJsxExpression(node)) {
+    return node.expression !== undefined && renders(node.expression);
+  }
+  if (isConditionalExpression(node)) {
+    return renders(node.whenTrue) && renders(node.whenFalse);
+  }
+  if (isJsxFragment(node)) {
+    return Arr.some(node.children, renders);
+  }
+  return Option.match(opening(node), {
+    onNone: () => false,
+    onSome: ({ tag }) => {
+      if (tag === undefined || tag === CARD_TAG) {
+        return false;
+      }
+      if (HashSet.has(FOOTER_BANDS, tag)) {
+        return true;
+      }
+      const drawn = Option.exists(resolve(file, tag), (target) => {
+        const key = componentKey(target);
+        return (
+          !HashSet.has(seen, key) &&
+          alwaysReturnsBand(target, resolve, HashSet.add(seen, key))
+        );
+      });
+      return drawn || (isJsxElement(node) && Arr.some(node.children, renders));
+    },
+  });
+}
+
+/** Whether every return of a component renders a footer band, so it never renders `null` or a bare body instead. */
+function alwaysReturnsBand(
+  component: Component,
+  resolve: Resolve,
+  seen: HashSet.HashSet<string>
+) {
+  const returned = returnedBy(component);
+  return (
+    Arr.isReadonlyArrayNonEmpty(returned) &&
+    Arr.every(returned, (node) =>
+      alwaysRendersBand(node, component.file, resolve, seen)
+    )
+  );
+}
+
+/** The cards a component draws. */
+function cardsOf(component: Component) {
+  return Arr.filter(nodesBelow(component.body), (node) =>
+    Option.exists(opening(node), ({ tag }) => tag === CARD_TAG)
+  );
+}
+
+/**
+ * Reports every `VisualCard` that can render without a footer band, across the component graph: a card's band is
+ * written in it, in a component it draws, or, for a frame that places its caller's children, in what every usage of
+ * the frame hands over. A frame that no judged module uses is reported at its card.
+ */
+export function inspectVisualFooters(
+  modules: Parameters<typeof componentGraph>[0]
+) {
+  const { components, resolve } = componentGraph(modules);
+  const elements = Arr.flatMap(components, (component) =>
+    Arr.filterMap(nodesBelow(component.body), (node) =>
+      Option.match(
+        Option.flatMap(opening(node), ({ tag }) =>
+          tag === undefined ? Option.none() : resolve(component.file, tag)
+        ),
+        {
+          onNone: () => Result.failVoid,
+          onSome: (target) =>
+            Result.succeed({
+              node,
+              owner: component,
+              target: componentKey(target),
+            }),
+        }
+      )
+    )
+  );
+  const holdsBand = (node: Node, owner: Component) =>
+    isJsxElement(node) &&
+    Arr.some(node.children, (child) =>
+      alwaysRendersBand(
+        child,
+        owner.file,
+        resolve,
+        HashSet.make(componentKey(owner))
+      )
+    );
+  return Arr.flatMap(components, (component) =>
+    Arr.flatMap(cardsOf(component), (card) => {
+      if (holdsBand(card, component)) {
+        return [];
+      }
+      const usages = placesChildren(card)
+        ? Arr.filter(
+            elements,
+            ({ target }) => target === componentKey(component)
+          )
+        : [];
+      const bare = Arr.isReadonlyArrayNonEmpty(usages)
+        ? Arr.filter(usages, ({ node, owner }) => !holdsBand(node, owner))
+        : [{ node: card, owner: component }];
+      return Arr.map(
+        bare,
+        ({ node, owner }) =>
+          `${place(owner.file, owner.sourceFile, node)}: a VisualCard can render without a footer band. ${FOOTER_RULE}`
+      );
+    })
+  );
 }

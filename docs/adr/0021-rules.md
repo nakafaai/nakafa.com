@@ -560,6 +560,21 @@ usage of the frame in its module writes a `VisualCardHeader` among the children
 it hands over, and a frame that no usage in its module writes one for is
 reported at its card.
 
+The owner's rule of 29 November 2026 closes the card the same way: every
+`VisualCard` ends in exactly one footer band, `VisualCardFooter` with
+structured `VisualCardFacts` or `VisualCardTable`, on every path it renders.
+`inspectVisualFooters` in the same check follows the component graph across
+modules: a band counts when the card writes it, when a component the card
+draws returns it from every return, or when both branches of a conditional
+render one. A band behind `&&`, a branch that renders `null`, or a component
+that may return `null` leaves a path without a footer and is reported at the
+card; a frame that places its caller's `children` is judged at each usage, and
+at its card when no judged module uses it. When it landed, eleven cards could
+render without a footer. MathVisual's footer shows its authored readouts, or
+else its key (`sceneKey`): each rich label beside what its object reads as on
+the axes, written as text so the lesson loads no KaTeX for it, and each axis's
+interval for a scene that labels nothing it can read.
+
 ### Dictionary keys named twice
 
 A dictionary JSON file under `packages/internationalization/dictionaries`,

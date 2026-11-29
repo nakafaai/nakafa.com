@@ -27,6 +27,7 @@ import { VisualCardSceneActions } from "@repo/design-system/components/visual/sc
 import { Array as Arr, Option } from "effect";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
+import { useTranslations } from "use-intl";
 
 /** How far the zones and the heap reach from the middle of the desk, in metres. */
 const REACH = 0.55;
@@ -40,7 +41,8 @@ const REACH = 0.55;
  * right. The learner picks the base and the number of sticks, and plays the
  * rounds. Without `showReadout`, as in a question that asks for the numeral,
  * the slider hides its number, the zones show no digit, no caption reads
- * the divisions, and the footer lists nothing.
+ * the divisions, and the footer shows only the largest count the lab holds
+ * in the chosen base.
  */
 export function BundleCountLab({
   bases,
@@ -66,6 +68,8 @@ export function BundleCountLab({
   const [base, setBase] = useState(bases[0]);
   const [count, setCount] = useState(() => clampCount(value, bases[0]));
   const shown = clampCount(count, base);
+
+  const t = useTranslations("Common");
 
   return (
     <VisualCard>
@@ -116,20 +120,27 @@ export function BundleCountLab({
 
       <VisualCardSceneActions />
 
-      {showReadout ? (
-        <VisualCardFooter>
-          <VisualCardFacts>
+      <VisualCardFooter>
+        <VisualCardFacts>
+          {showReadout ? (
+            <>
+              <VisualFactTabular
+                label={labels.ladder}
+                value={<InlineMath math={ladderMath(shown, base)} />}
+              />
+              <VisualFactTabular
+                label={labels.numeral}
+                value={<InlineMath math={numeralMath(shown, base)} />}
+              />
+            </>
+          ) : (
             <VisualFactTabular
-              label={labels.ladder}
-              value={<InlineMath math={ladderMath(shown, base)} />}
+              label={t("largest-number")}
+              value={<InlineMath math={String(largestCount(base))} />}
             />
-            <VisualFactTabular
-              label={labels.numeral}
-              value={<InlineMath math={numeralMath(shown, base)} />}
-            />
-          </VisualCardFacts>
-        </VisualCardFooter>
-      ) : null}
+          )}
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

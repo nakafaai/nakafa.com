@@ -27,6 +27,7 @@ import { VisualCardSceneActions } from "@repo/design-system/components/visual/sc
 import { Array as Arr, Option } from "effect";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
+import { useTranslations } from "use-intl";
 
 /**
  * The stage's floor sits just under the desk top, so the soft contact
@@ -45,7 +46,8 @@ const REACH = 0.4;
  * base ten. Playing adds one bead at a time: a spike that fills to b beads
  * carries, its b beads come off and one bead goes onto the next spike.
  * Without `showReadout`, as in a question that asks for the numeral or the
- * value, the slider hides its number and the footer lists nothing.
+ * value, the slider hides its number and the footer shows only the largest
+ * number the spikes hold in the chosen base.
  */
 export function AbacusBaseLab({
   bases,
@@ -73,6 +75,8 @@ export function AbacusBaseLab({
   const [base, setBase] = useState(bases[0]);
   const [number, setNumber] = useState(() => clampValue(value, bases[0]));
   const shown = clampValue(number, base);
+
+  const t = useTranslations("Common");
 
   return (
     <VisualCard>
@@ -126,24 +130,31 @@ export function AbacusBaseLab({
 
       <VisualCardSceneActions />
 
-      {showReadout ? (
-        <VisualCardFooter>
-          <VisualCardFacts>
+      <VisualCardFooter>
+        <VisualCardFacts>
+          {showReadout ? (
+            <>
+              <VisualFactTabular
+                label={labels.digits}
+                value={<InlineMath math={numeral(shown, base)} />}
+              />
+              <VisualFactTabular
+                label={labels.expanded}
+                value={<InlineMath math={expandedForm(shown, base)} />}
+              />
+              <VisualFactTabular
+                label={labels.decimal}
+                value={<InlineMath math={quantity(shown, "", 0)} />}
+              />
+            </>
+          ) : (
             <VisualFactTabular
-              label={labels.digits}
-              value={<InlineMath math={numeral(shown, base)} />}
+              label={t("largest-number")}
+              value={<InlineMath math={String(largestValue(base))} />}
             />
-            <VisualFactTabular
-              label={labels.expanded}
-              value={<InlineMath math={expandedForm(shown, base)} />}
-            />
-            <VisualFactTabular
-              label={labels.decimal}
-              value={<InlineMath math={quantity(shown, "", 0)} />}
-            />
-          </VisualCardFacts>
-        </VisualCardFooter>
-      ) : null}
+          )}
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

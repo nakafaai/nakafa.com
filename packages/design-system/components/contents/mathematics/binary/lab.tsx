@@ -34,6 +34,7 @@ import { VisualCardSceneActions } from "@repo/design-system/components/visual/sc
 import { Array as Arr, Option } from "effect";
 import type { ReactNode } from "react";
 import { Suspense, useState } from "react";
+import { useTranslations } from "use-intl";
 
 /** The groupings in the order the toolbar offers them. */
 const GROUPINGS = GroupingSchema.literals;
@@ -46,7 +47,7 @@ const GROUPINGS = GroupingSchema.literals;
  * base four or in threes for base eight, each group making one digit of the
  * other base. Without `showReadout`, as in a question that asks for the
  * number, the slider hides its number, the groups show no digit, and the
- * footer lists nothing.
+ * footer shows only the largest number the lamps hold.
  */
 export function BinaryLampLab({
   bits,
@@ -73,6 +74,8 @@ export function BinaryLampLab({
 }) {
   const [count, setCount] = useState(() => clampCount(value, bits));
   const [grouping, setGrouping] = useState<Grouping>("none");
+
+  const t = useTranslations("Common");
 
   return (
     <VisualCard>
@@ -139,24 +142,31 @@ export function BinaryLampLab({
 
       <VisualCardSceneActions />
 
-      {showReadout ? (
-        <VisualCardFooter>
-          <VisualCardFacts>
+      <VisualCardFooter>
+        <VisualCardFacts>
+          {showReadout ? (
+            <>
+              <VisualFactTabular
+                label={labels.binary}
+                value={<InlineMath math={binaryMath(count, bits)} />}
+              />
+              <VisualFactTabular
+                label={labels.grouped}
+                value={<InlineMath math={groupedMath(count, bits, grouping)} />}
+              />
+              <VisualFactTabular
+                label={labels.decimal}
+                value={<InlineMath math={inBase(count, 10)} />}
+              />
+            </>
+          ) : (
             <VisualFactTabular
-              label={labels.binary}
-              value={<InlineMath math={binaryMath(count, bits)} />}
+              label={t("largest-number")}
+              value={<InlineMath math={String(largestCount(bits))} />}
             />
-            <VisualFactTabular
-              label={labels.grouped}
-              value={<InlineMath math={groupedMath(count, bits, grouping)} />}
-            />
-            <VisualFactTabular
-              label={labels.decimal}
-              value={<InlineMath math={inBase(count, 10)} />}
-            />
-          </VisualCardFacts>
-        </VisualCardFooter>
-      ) : null}
+          )}
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

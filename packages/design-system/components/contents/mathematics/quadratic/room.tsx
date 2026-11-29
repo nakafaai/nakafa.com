@@ -9,11 +9,15 @@ import { LineEquation } from "@repo/design-system/components/three/line";
 import { Polygon } from "@repo/design-system/components/three/polygon";
 import {
   VisualCard,
+  VisualCardFacts,
+  VisualCardFooter,
   VisualCardHeader,
 } from "@repo/design-system/components/visual/card";
+import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
+import { useTranslations } from "use-intl";
 
 interface ReadingRoomProblemProps {
   /** What the room asks the reader to find, under its measures. */
@@ -39,12 +43,16 @@ const CORNERS = [
   { id: "bottom-right", x: 3, y: -2, dx: -1, dy: 1, color: PLOT_COLORS.teal },
 ];
 
-/** Composes the room and its four equal square corners on the shared plane. */
+/**
+ * Composes the room and its four equal square corners on the shared plane. The footer adds up the corners the
+ * figure draws, four squares of side x, without giving x a value.
+ */
 export function ReadingRoomProblem({
   description,
   heightLabel,
   widthLabel,
 }: ReadingRoomProblemProps) {
+  const t = useTranslations("Common");
   return (
     <CoordinateProvider>
       <VisualCard className="my-6">
@@ -127,6 +135,14 @@ export function ReadingRoomProblem({
           {widthLabel} × {heightLabel}; <InlineMath math="4x^2" />.
         </p>
         <CoordinateControls />
+        <VisualCardFooter>
+          <VisualCardFacts>
+            <VisualFactTabular
+              label={t("corners")}
+              value={<InlineMath math="4 \times x^2 = 4x^2" />}
+            />
+          </VisualCardFacts>
+        </VisualCardFooter>
       </VisualCard>
     </CoordinateProvider>
   );

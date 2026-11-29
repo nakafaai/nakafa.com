@@ -1,13 +1,27 @@
 import { assert, describe, it } from "@effect/vitest";
 import { Array as Arr, Effect } from "effect";
 import { parseSources } from "#scripts/check/source";
-import { inspectVisualSource } from "#scripts/check/visuals";
+import {
+  inspectVisualFooters,
+  inspectVisualSource,
+} from "#scripts/check/visuals";
 
 const VISUAL = "packages/design-system/components/contents/example.tsx";
 const HEADLESS =
   "a VisualCard has no VisualCardHeader. Every visual names what it shows: draw a VisualCardHeader with its title and description first in the card, or in what a frame that places its children receives.";
 const FOOTER_RULE =
-  "A VisualCard may hold at most one footer band (VisualCardFooter with structured key-value VisualCardFacts, or VisualCardTable), never stacked double footers, VisualCardNote, or plain-text paragraphs.";
+  "A VisualCard holds exactly one footer band (VisualCardFooter with structured key-value VisualCardFacts, or VisualCardTable) on every path it renders: never none, never a band behind && or in a component that may return null, never stacked double footers, VisualCardNote, or plain-text paragraphs.";
+const BARE = `a VisualCard can render without a footer band. ${FOOTER_RULE}`;
+const FACTS = "packages/design-system/components/contents/facts.tsx";
+
+/** Inspects modules with the footer policy alone, which follows components across them. */
+function inspectFooters(sources: Parameters<typeof parseSources>[0]) {
+  return Effect.scoped(
+    Effect.map(parseSources(sources), ({ modules }) =>
+      inspectVisualFooters(modules)
+    )
+  );
+}
 
 /** Inspects one module with the visual card policy alone. */
 function inspect(sourceText: string, file = VISUAL) {
@@ -159,5 +173,106 @@ export function Broken() {
           ]
         );
       })
+  );
+
+  it.effect(
+    "accepts a card whose footer band renders on every path, in it, in a component it draws, or in both branches",
+    () =>
+      Effect.gen(function* () {
+        assert.deepStrictEqual(
+          yield* inspectFooters([
+            {
+              file: FACTS,
+              sourceText: `
+export function SharedFacts() {
+  return <VisualCardFooter><VisualCardFacts /></VisualCardFooter>;
+}`,
+            },
+            {
+              file: VISUAL,
+              sourceText: `
+import { SharedFacts } from "@repo/design-system/components/contents/facts";
+function LocalFacts({ open }) {
+  return open ? <VisualCardTable /> : <VisualCardFooter />;
+}
+export function Direct() {
+  return <VisualCard><VisualCardBody /><VisualCardFooter /></VisualCard>;
+}
+export function Local() {
+  return <VisualCard><VisualCardBody /><LocalFacts open /></VisualCard>;
+}
+export function Imported() {
+  return <VisualCard><VisualCardBody /><>{<SharedFacts />}</></VisualCard>;
+}
+export function Branches({ open }) {
+  return <VisualCard>{open ? <VisualCardTable /> : <VisualCardFooter />}</VisualCard>;
+}
+function Frame({ children }) {
+  return <VisualCard>{children}</VisualCard>;
+}
+export function Framed() {
+  return <Frame><VisualCardBody /><VisualCardFooter /></Frame>;
+}`,
+            },
+          ]),
+          []
+        );
+      })
+  );
+
+  it.effect("rejects a card that can render without a footer band", () =>
+    Effect.gen(function* () {
+      assert.deepStrictEqual(
+        yield* inspectFooters([
+          {
+            file: VISUAL,
+            sourceText: `
+function MaybeFacts({ items }) {
+  if (items.length === 0) {
+    return null;
+  }
+  return <VisualCardFooter />;
+}
+export function Missing() {
+  return <VisualCard><VisualCardBody /></VisualCard>;
+}
+export function Behind({ open }) {
+  return <VisualCard>{open && <VisualCardFooter />}</VisualCard>;
+}
+export function Half({ open }) {
+  return <VisualCard>{open ? <VisualCardFooter /> : null}</VisualCard>;
+}
+export function Early({ items }) {
+  return <VisualCard><MaybeFacts items={items} /></VisualCard>;
+}
+export function Outer() {
+  return (
+    <VisualCard>
+      <VisualCardBody><VisualCard><VisualCardFooter /></VisualCard></VisualCardBody>
+    </VisualCard>
+  );
+}
+function Frame({ children }) {
+  return <VisualCard>{children}</VisualCard>;
+}
+export function Framed() {
+  return <Frame><VisualCardBody /></Frame>;
+}
+function Unused({ children }) {
+  return <VisualCard>{children}</VisualCard>;
+}`,
+          },
+        ]),
+        [
+          `${VISUAL}:9: ${BARE}`,
+          `${VISUAL}:12: ${BARE}`,
+          `${VISUAL}:15: ${BARE}`,
+          `${VISUAL}:18: ${BARE}`,
+          `${VISUAL}:22: ${BARE}`,
+          `${VISUAL}:31: ${BARE}`,
+          `${VISUAL}:34: ${BARE}`,
+        ]
+      );
+    })
   );
 });
