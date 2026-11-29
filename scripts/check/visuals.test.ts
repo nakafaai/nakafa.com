@@ -207,6 +207,9 @@ export function Imported() {
 export function Branches({ open }) {
   return <VisualCard>{open ? <VisualCardTable /> : <VisualCardFooter />}</VisualCard>;
 }
+export function Wrapped() {
+  return <VisualCard><svg:rect />{(<VisualCardFooter />)}</VisualCard>;
+}
 function Frame({ children }) {
   return <VisualCard>{children}</VisualCard>;
 }
@@ -260,6 +263,12 @@ export function Framed() {
 }
 function Unused({ children }) {
   return <VisualCard>{children}</VisualCard>;
+}
+function Loop() {
+  return <Loop />;
+}
+export function Looped() {
+  return <VisualCard>{/* no band */}<Loop /></VisualCard>;
 }`,
           },
         ]),
@@ -271,6 +280,7 @@ function Unused({ children }) {
           `${VISUAL}:22: ${BARE}`,
           `${VISUAL}:31: ${BARE}`,
           `${VISUAL}:34: ${BARE}`,
+          `${VISUAL}:40: ${BARE}`,
         ]
       );
     })

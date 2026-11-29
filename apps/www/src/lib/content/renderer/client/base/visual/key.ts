@@ -55,6 +55,12 @@ const SceneFactSchema = Schema.Union([
 ]);
 type SceneFact = typeof SceneFactSchema.Type;
 
+/** What a label anchor names in either dimension: its rich label's key and the object it marks. */
+type Anchor = Pick<
+  NonNullable<PlaneVisual["labels"]>[number],
+  "key" | "objectId"
+>;
+
 const COMPARISONS = {
   "<": " < ",
   "<=": " ≤ ",
@@ -326,8 +332,9 @@ export function sceneKey(
               value,
             }))
         );
+  const labels: readonly Anchor[] = scene.labels ?? [];
   const anchors = Arr.dedupeWith(
-    Arr.map(scene.labels ?? [], ({ key, objectId }) => ({ key, objectId })),
+    labels,
     (first, second) => first.key === second.key
   );
   const facts = Arr.filterMap(anchors, ({ key, objectId }) =>

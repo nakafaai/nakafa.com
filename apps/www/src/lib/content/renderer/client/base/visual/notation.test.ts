@@ -54,7 +54,9 @@ describe("notateFormula", () => {
     expect(formula("log_2(x) + asin(x)")).toBe("log_{2}(x) + arcsin(x)");
     expect(formula("max(x, 1)")).toBe("max(x, 1)");
     expect(formula("cos(theta)")).toBe("cos(θ)");
-    expect(formula("floor(x) + ceil(x / 2) + cbrt(x)")).toBe("⌊x⌋ + ⌈x/2⌉ + ∛x");
+    expect(formula("floor(x) + ceil(x / 2) + cbrt(x)")).toBe(
+      "⌊x⌋ + ⌈x/2⌉ + ∛x"
+    );
   });
 
   it("writes each number in the reader's locale", () => {

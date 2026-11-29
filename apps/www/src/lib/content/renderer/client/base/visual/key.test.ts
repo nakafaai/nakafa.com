@@ -233,7 +233,12 @@ describe("sceneKey", () => {
   it("writes every curve's equation and drops a label whose formula does not parse", () => {
     const scene = plane(
       [
-        { appearance: "primary", equation: "x^2 + y^2 = 4", id: "i", kind: "implicit" },
+        {
+          appearance: "primary",
+          equation: "x^2 + y^2 = 4",
+          id: "i",
+          kind: "implicit",
+        },
         {
           appearance: "primary",
           id: "r",
@@ -366,7 +371,10 @@ describe("sceneKey", () => {
       space: "space",
       view: { kind: "fit" },
     };
-    expect(rows(scene)).toStrictEqual(["v: (1, 2, 3)", "s: (0, 0, 0), (1, 1, 1)"]);
+    expect(rows(scene)).toStrictEqual([
+      "v: (1, 2, 3)",
+      "s: (0, 0, 0), (1, 1, 1)",
+    ]);
     const { labels: _, ...unlabelled } = scene;
     expect(rows(unlabelled)).toStrictEqual([
       "x: [\u22124; 4]",
