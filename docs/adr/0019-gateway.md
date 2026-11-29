@@ -305,9 +305,10 @@ thresholds in the catalog were set from what that command printed on 12 October
   adapter inlines it as base64, which adds a third to its size. Images still go
   by Convex storage URL and are not counted. The consume step refuses the
   message before it deletes any upload grant, and the composer refuses it before
-  the first upload starts. A retry applies the same limit to the stored
-  message, because a turn stored before this change could hold up to 80 MiB of
-  documents.
+  the first upload starts. A retry applies the limit again to the stored
+  message, because the limit may be lower now than when it was sent. The turns
+  stored before this change, which could hold up to 80 MiB of documents inline,
+  lost their messages with the plain rows of ADR 0024 (Old Messages).
 - **Runtime.** A call through the gateway runs in the default runtime, or in the
   Node action `nina/documents` for a turn whose message carries a PDF or a text
   file. ADR 0008 (section "Runtime Of The Answer Run") holds the measurements, dated

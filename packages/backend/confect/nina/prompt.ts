@@ -111,7 +111,7 @@ export const preparePrompt = Effect.fn("nina.prompt.prepare")(function* (
     .pipe(Effect.orDie);
   const newFiles = Arr.map(sent, (file) => file.fileId);
   yield* requireStoredDocumentLimit(newFiles);
-  // A message stored before the limit existed can cost more than a turn carries.
+  // The limit may be lower now than when the message was sent.
   yield* requirePromptLimit(message);
   const retryOf = original.retryOf ?? original.order;
   const asked =

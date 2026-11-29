@@ -17,7 +17,7 @@ import { Array as Arr, Clock, Duration, Effect } from "effect";
 /** How many open turns one sweep call reads before the next call continues. */
 const SWEEP_PAGE = 50;
 
-/** The database I/O that sealing old turns may cost in one day, in bytes (ADR 0024). */
+/** The database I/O that the sweep's seals may cost in one day, in bytes (ADR 0024). */
 const SEAL_DAILY_BYTES = 1_000_000_000;
 
 /** How many sweep runs a day, counted from the cadence the sweep runs at. */
@@ -25,7 +25,7 @@ const SWEEP_RUNS_PER_DAY =
   Duration.toMillis(Duration.days(1)) / Duration.toMillis(SWEEP_INTERVAL);
 
 /**
- * The bytes of database I/O that one sweep run may spend on sealing old turns: the
+ * The bytes of database I/O that one sweep run may spend on sealing settled turns: the
  * day's allowance divided by the runs of a day (ADR 0024). The drain seals the oldest
  * settled turns within it (`sealed/drain.ts`).
  */

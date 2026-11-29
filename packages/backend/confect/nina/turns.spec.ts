@@ -92,7 +92,7 @@ const NinaActiveTurn = Schema.Struct({
 /**
  * Why the sweep never takes a settled turn again. The seal skipped the turn on
  * purpose, because its chat, its learner or its prompt is gone, or the seal failed
- * `SEAL_TRIES` times. Such a turn keeps its plain rows, which stay readable.
+ * `SEAL_TRIES` times. Such a turn keeps the plain rows it has, which stay readable.
  */
 export const NinaSealHold = Schema.Literals([
   "accountDeleted",
@@ -106,9 +106,9 @@ export const NinaSettledTurn = Schema.Struct({
   phase: Schema.Literal("settled"),
   state: Schema.Union([NinaCompleteState, NinaFailedState, NinaCancelledState]),
   /**
-   * When the turn's rows were sealed (ADR 0024). A settled turn without it still
-   * holds plain rows, and the sweep seals it, oldest first, within the byte budget
-   * of a run (`sealed/drain.ts`). Turns settled before sealing have none.
+   * When the turn's rows were sealed (ADR 0024). A settled turn without it and
+   * without a `sealHold` still holds plain rows, and the sweep seals it, oldest
+   * first, within the byte budget of a run (`sealed/drain.ts`).
    */
   sealedAt: Schema.optionalKey(Schema.Finite),
   /** How many seals of this turn failed. The sweep holds the turn after `SEAL_TRIES`. */

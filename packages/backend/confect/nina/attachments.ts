@@ -105,7 +105,7 @@ export const requirePromptLimit = Effect.fn("nina.attachments.prompt")(
 
 /**
  * Applies the document limit to the files of a stored message before a retry
- * sends them again. A message stored before the limit existed can exceed it.
+ * sends them again. The limit may be lower now than when the message was sent.
  */
 export const requireStoredDocumentLimit = Effect.fn("nina.attachments.stored")(
   function* (fileIds: readonly GenericId.GenericId<"bucketFiles">[]) {
@@ -118,8 +118,8 @@ export const requireStoredDocumentLimit = Effect.fn("nina.attachments.stored")(
 /**
  * Resolves only this user's unexpired upload grants inside the send transaction.
  * The size checks run before any grant is deleted, so a refused message keeps
- * every upload available. The learner's keys are read once for the whole send, and
- * only a sealed name reads them.
+ * every upload available. The learner's keys are read once for the whole send, to
+ * open the sealed names, and a send without attachments reads none.
  */
 export const consumeAttachments = Effect.fn("nina.attachments.consume")(
   function* (

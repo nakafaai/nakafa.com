@@ -401,6 +401,30 @@ describe("Nina rolling summary", () => {
     await expectEarlier(f);
   }, 15_000);
 
+  it("folds Nina's answer of a last folded turn whose prompt was removed, reading back from the newest message", async () => {
+    const model = summaryModel("- Folded without a question.");
+    provider.languageModel.mockReturnValue(model);
+    const f = await createSummaryTest(56, () => ({ tokens: 2500 }));
+    await f.seed(EARLIER_THROUGH, EARLIER);
+    // The summary covers order 1, so a fold covers orders 2 to 17 first.
+    await f.t.mutation((ctx) =>
+      ctx.runMutation(components.nina.messages.deleteByIds, {
+        messageIds: [f.prompts[17] ?? ""],
+      })
+    );
+    const reads = readsOf(await f.refresh(55));
+    const prompt = encodeJsonText(model.doGenerateCalls[0]?.prompt);
+    expect(prompt).toContain("Learner: Question 16");
+    expect(prompt).toContain("Nina: Answer 17");
+    expect(prompt).not.toContain("Question 17");
+    expect(prompt).not.toContain("Question 18");
+    expect(await f.summary()).toEqual([
+      expect.objectContaining({ throughOrder: 17 }),
+    ]);
+    // A removed prompt bounds nothing, so the read starts at the newest message, a page past the anchor's one.
+    expect(reads.window.length).toBeGreaterThan(1);
+  }, 15_000);
+
   it("keeps the previous summary when the thread cannot be read", async () => {
     provider.languageModel.mockReturnValue(summaryModel("unused"));
     const f = await createSummaryTest(9, () => BIG);

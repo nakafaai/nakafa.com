@@ -109,7 +109,9 @@ const readOrders = Effect.fn("nina.summary.orders")(function* (
  * Reads the thread messages around the turns a fold covers, opened for the
  * learner who owns the chat. Pages run newest first from `anchor`, the prompt
  * of the last turn the fold covers, and stop at turns the summary already
- * covers, so a refresh reads only its batch.
+ * covers, so a refresh reads only its batch. When that prompt was removed, it
+ * bounds nothing, so the pages run from the newest message down instead, and
+ * the turn gives the fold Nina's words alone.
  */
 const readWindow = Effect.fn("nina.summary.window")(function* (
   turn: Pick<NinaTurnsDoc, "threadId" | "userId">,
