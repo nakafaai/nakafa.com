@@ -10,11 +10,16 @@ import {
   VisualCard,
   VisualCardActions,
   VisualCardBody,
+  VisualCardFacts,
+  VisualCardFooter,
   VisualCardFullscreen,
   VisualCardHeader,
 } from "@repo/design-system/components/visual/card";
+import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
+import { useState } from "react";
+import { useTranslations } from "use-intl";
 
 interface Props {
   /** What the stages compare, under the title; the contract still leaves it optional. */
@@ -27,8 +32,13 @@ interface Props {
   title: NonNullable<ReactNode>;
 }
 
-/** Renders the governance-stage comparison used by the nepotism article, with what each stage asks the reader to see. */
+/**
+ * Renders the governance-stage comparison used by the nepotism article, with what each stage asks the reader to see.
+ * The stages hold nothing but their names, so the footer says only where the chosen stage stands in the process.
+ */
 export function Stage({ description, title, labels }: Props) {
+  const t = useTranslations("Common");
+  const [step, setStep] = useState(2);
   const stages = [
     { step: 1, title: labels.selection },
     { step: 2, title: labels.election },
@@ -39,7 +49,11 @@ export function Stage({ description, title, labels }: Props) {
     <VisualCard className="mb-4">
       <VisualCardHeader description={description} title={title} />
       <VisualCardBody>
-        <Stepper className="p-(--card-spacing)" defaultValue={2}>
+        <Stepper
+          className="p-(--card-spacing)"
+          onValueChange={setStep}
+          value={step}
+        >
           {Arr.map(stages, (stage) => (
             <StepperItem
               className="relative flex-1 flex-col!"
@@ -62,6 +76,14 @@ export function Stage({ description, title, labels }: Props) {
       <VisualCardActions>
         <VisualCardFullscreen />
       </VisualCardActions>
+      <VisualCardFooter>
+        <VisualCardFacts>
+          <VisualFactTabular
+            label={t("stage")}
+            value={t("count-of", { count: step, total: stages.length })}
+          />
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

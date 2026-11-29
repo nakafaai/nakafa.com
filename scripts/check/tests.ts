@@ -77,7 +77,10 @@ import { openRepositoryCompiler, parseSources } from "#scripts/check/source";
 import { inspectTables } from "#scripts/check/tables";
 import { inspectTailwindSource } from "#scripts/check/tailwind";
 import { inspectToastSource } from "#scripts/check/toasts";
-import { inspectVisualSource } from "#scripts/check/visuals";
+import {
+  inspectVisualFooters,
+  inspectVisualSource,
+} from "#scripts/check/visuals";
 import { runEntry } from "#scripts/entry";
 import { writeError, writeOutput } from "#scripts/output";
 
@@ -166,6 +169,7 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
     inspectExports(parsed.modules, otherModules, unjudged),
     inspectHeaderActions(parsed.modules),
     inspectPaneFooters(parsed.modules),
+    inspectVisualFooters(parsed.modules),
     inspectTables(parsed.modules),
     yield* classFindings(parsed),
     inspectPoses(parsed.modules),

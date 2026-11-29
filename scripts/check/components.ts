@@ -200,8 +200,8 @@ function returnsOf(node: Node): readonly Node[] {
   });
 }
 
-/** The elements a component renders at its root: what it returns, out of parentheses, `null` left out. */
-export function rootsOf(component: Component) {
+/** Everything a component returns, out of parentheses, `null` included: an arrow's expression body, or its own returns. */
+export function returnedBy(component: Component) {
   const { body } = component;
   const returned =
     (isArrowFunction(body) ||
@@ -211,10 +211,15 @@ export function rootsOf(component: Component) {
     !isBlock(body.body)
       ? [body.body]
       : returnsOf(body);
+  return Arr.map(returned, (node) =>
+    isParenthesizedExpression(node) ? node.expression : node
+  );
+}
+
+/** The elements a component renders at its root: what it returns, out of parentheses, `null` left out. */
+export function rootsOf(component: Component) {
   return Arr.filter(
-    Arr.map(returned, (node) =>
-      isParenthesizedExpression(node) ? node.expression : node
-    ),
+    returnedBy(component),
     (node) => node.kind !== SyntaxKind.NullKeyword
   );
 }

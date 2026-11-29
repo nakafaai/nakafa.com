@@ -117,7 +117,7 @@ export function BiologyLabFrame<Item extends BiologyLabItemProps>({
   const selectedItem = labels.items[selectedIndex];
   const hasMultipleItems = labels.items.length > 1;
   const readings = biologyReadings(selectedItem, labels);
-  const hasFooter = selectedItem.caption !== undefined || readings.length > 0;
+  const hasWords = selectedItem.caption !== undefined || readings.length > 0;
 
   /**
    * Keeps one tab active when ToggleGroup emits an empty value.
@@ -181,22 +181,24 @@ export function BiologyLabFrame<Item extends BiologyLabItemProps>({
 
       <VisualCardSceneActions />
 
-      {hasFooter && (
-        <VisualCardFooter>
-          <VisualCardFacts>
-            {selectedItem.caption === undefined ? null : (
-              <VisualFact label={t("note")} value={selectedItem.caption} />
-            )}
-            {Arr.map(readings, (reading) => (
-              <VisualFact
-                key={reading.key}
-                label={reading.label}
-                value={reading.value}
-              />
-            ))}
-          </VisualCardFacts>
-        </VisualCardFooter>
-      )}
+      {/* An item that authors no words still names the view it shows, so the footer is never empty. */}
+      <VisualCardFooter>
+        <VisualCardFacts>
+          {hasWords ? null : (
+            <VisualFact label={t("view")} value={selectedItem.tab} />
+          )}
+          {selectedItem.caption === undefined ? null : (
+            <VisualFact label={t("note")} value={selectedItem.caption} />
+          )}
+          {Arr.map(readings, (reading) => (
+            <VisualFact
+              key={reading.key}
+              label={reading.label}
+              value={reading.value}
+            />
+          ))}
+        </VisualCardFacts>
+      </VisualCardFooter>
     </VisualCard>
   );
 }

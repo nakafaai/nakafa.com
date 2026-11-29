@@ -3,11 +3,11 @@ import { expect, test } from "@playwright/test";
 import en from "@repo/internationalization/dictionaries/en.json" with {
   type: "json",
 };
-import { Array as Arr, Effect } from "effect";
+import { Array as Arr, Effect, Option } from "effect";
 import { pinnedRoutes } from "@/e2e/support/corpus";
 import { readFooterActions, setLargeText } from "@/e2e/support/footer";
 import { withObservedPageErrors } from "@/e2e/support/observe";
-import { VISUAL_CARD_TOOLBAR } from "@/e2e/support/selector";
+import { VISUAL_CARD, VISUAL_CARD_TOOLBAR } from "@/e2e/support/selector";
 import { compactViewport } from "@/e2e/support/viewport";
 import { openVisualLesson, revealLab, revealScene } from "@/e2e/support/visual";
 
@@ -23,8 +23,8 @@ const BAND_ORDER = [
 
 /**
  * Reads the slots of a visual card's bands in their order in the page,
- * whether the body holds anything but the visual, and whether any footer band
- * violates the single-structured-footer rule.
+ * whether the body holds anything but the visual, how many footer bands it
+ * ends in, and whether its footer holds facts or prose.
  */
 function readBands(card: Locator) {
   return card.evaluate((element) => ({
@@ -37,6 +37,9 @@ function readBands(card: Locator) {
     }).length,
     noteBands: element.querySelectorAll('[data-slot="visual-card-note"]')
       .length,
+    footerFacts: element.querySelectorAll(
+      ':is([data-slot="visual-card-footer"] [data-slot="visual-card-facts"] > *, [data-slot="visual-card-table"] tbody tr)'
+    ).length,
     plainFooterParagraphs: element.querySelectorAll(
       '[data-slot="visual-card-footer"] p'
     ).length,
@@ -45,6 +48,9 @@ function readBands(card: Locator) {
     ),
   }));
 }
+
+/** The slot a card's last band takes: its one footer band. */
+const FOOTER_SLOT = /^visual-card-(?:footer|table)$/u;
 
 /** What a reader operates: a button, a field, a choice, a slider or a link. */
 const INTERACTIVE =
@@ -113,7 +119,8 @@ const expectControlsOnlyInBands = Effect.fn(
 
 /**
  * Proves a visual card is composed of its bands in order, with the visual alone
- * in its body: controls above it, actions and readouts under it.
+ * in its body: controls above it, actions under it, and exactly one footer band
+ * of structured facts last.
  */
 const expectBandsInOrder = Effect.fn("NakafaE2E.expectVisualBandsInOrder")(
   function* (card: Locator) {
@@ -131,8 +138,57 @@ const expectBandsInOrder = Effect.fn("NakafaE2E.expectVisualBandsInOrder")(
       );
       expect(bands.bodyControls).toBe(0);
       expect(bands.noteBands).toBe(0);
-      expect(bands.footerBands).toBeLessThanOrEqual(1);
+      expect(bands.footerBands).toBe(1);
+      expect(bands.footerFacts).toBeGreaterThan(0);
+      expect(Option.getOrElse(Arr.last(known), () => "")).toMatch(FOOTER_SLOT);
       expect(bands.plainFooterParagraphs).toBe(0);
+    });
+  }
+);
+
+/**
+ * Reads every visual card on the page: the title it names, how many footer
+ * bands it ends in, and how many facts or table rows those bands show.
+ */
+function readFooters(page: Page) {
+  return page.locator(VISUAL_CARD).evaluateAll((slots) =>
+    slots.map((slot) => {
+      const card = slot.firstElementChild;
+      const bands = Array.from(card?.children ?? []).filter((child) => {
+        const slot = child.getAttribute("data-slot");
+        return slot === "visual-card-footer" || slot === "visual-card-table";
+      });
+      return {
+        bands: bands.length,
+        facts: bands.reduce(
+          (count, band) =>
+            count +
+            band.querySelectorAll(
+              '[data-slot="visual-card-facts"] > *, tbody tr'
+            ).length,
+          0
+        ),
+        title: (
+          card?.querySelector('[data-slot="card-title"]')?.textContent ?? ""
+        ).trim(),
+      };
+    })
+  );
+}
+
+/**
+ * Opens a lesson and proves every visual card on it, the scenes without
+ * readouts included, ends in exactly one footer band that states facts.
+ */
+const expectEveryCardFooted = Effect.fn("NakafaE2E.expectEveryCardFooted")(
+  function* (page: Page, href: string) {
+    yield* openVisualLesson(page, href, en.Common.fullscreen);
+    const cards = yield* Effect.promise(() => readFooters(page));
+    yield* Effect.sync(() => {
+      expect(cards.length).toBeGreaterThan(0);
+      expect(
+        Arr.filter(cards, ({ bands, facts }) => bands !== 1 || facts === 0)
+      ).toEqual([]);
     });
   }
 );
@@ -252,6 +308,21 @@ for (const viewport of [
     });
   });
 }
+
+test.describe("visual card footers", () => {
+  for (const [name, href] of [
+    ["an animated lesson", pinnedRoutes.exponent.en],
+    ["a scene lesson", pinnedRoutes.material.en],
+  ] as const) {
+    test(`end every card of ${name} in one footer band of facts`, async ({
+      page,
+    }) => {
+      await Effect.runPromise(
+        withObservedPageErrors(page, expectEveryCardFooted(page, href))
+      );
+    });
+  }
+});
 
 test.describe("visual card actions on the smallest phone", () => {
   test.use({
