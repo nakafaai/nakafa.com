@@ -264,19 +264,6 @@ function StepperTitle({
   );
 }
 
-function StepperDescription({
-  className,
-  ...props
-}: React.HTMLAttributes<HTMLParagraphElement>) {
-  return (
-    <p
-      className={cn("text-muted-foreground text-sm", className)}
-      data-slot="stepper-description"
-      {...props}
-    />
-  );
-}
-
 function StepperSeparator({
   className,
   ...props
@@ -295,7 +282,6 @@ function StepperSeparator({
 
 export {
   Stepper,
-  StepperDescription,
   StepperIndicator,
   StepperItem,
   StepperSeparator,

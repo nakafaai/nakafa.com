@@ -10,7 +10,6 @@ import {
 } from "@repo/backend/confect/auth/cleanup/comments";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
-import { dropRestores } from "@repo/backend/confect/nina/memory/restore/store";
 import { deleteBatch } from "@repo/backend/confect/nina/memory/store";
 import { dropPortrait } from "@repo/backend/confect/nina/portrait/store";
 import { cleanupReplyRows } from "@repo/backend/confect/notifications/reply";
@@ -113,16 +112,14 @@ const cleanupNinaUploads = Effect.fn("auth.cleanup.ninaUploads")(
 
 /**
  * Deletes one bounded batch of the learner's Nina memories, with their key
- * rows, the learner's portrait, and the records that keep a deleted memory for
- * the restore window. A capture that lands during the deletion writes a memory
- * and asks for a portrait, and the next pass deletes both.
+ * rows, and the learner's portrait. A capture that lands during the deletion
+ * writes a memory and asks for a portrait, and the next pass deletes both.
  */
 const cleanupNinaMemory = Effect.fn("auth.cleanup.ninaMemory")(
   function* (userId: Id<"users">) {
     const deleted = yield* deleteBatch(userId);
     const droppedPortrait = yield* dropPortrait(userId);
-    const droppedRestores = yield* dropRestores(userId);
-    return deleted > 0 || droppedPortrait || droppedRestores;
+    return deleted > 0 || droppedPortrait;
   },
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
 );

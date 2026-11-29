@@ -2,10 +2,10 @@ import type {
   CapabilityArtifactSchema,
   CapabilityOutputSchema,
 } from "@repo/backend/client/nina/capability";
-import { settleOutcome } from "@repo/backend/client/nina/outcome";
 import { boundText, NINA_BUDGET } from "@repo/backend/confect/nina/budget";
 import type { ChatStep } from "@repo/backend/confect/nina/capability/deadline";
 import { boundCapability } from "@repo/backend/confect/nina/capability/deadline";
+import { settleOutcome } from "@repo/backend/confect/nina/capability/outcome";
 import type { FinishReason } from "ai";
 import {
   Array as Arr,
@@ -83,7 +83,7 @@ export function specialistResult(text: string, finishReason: FinishReason) {
  * Final model-facing text never exceeds the evidence budget; `continuation`
  * tells the model how to ask for what a truncation omitted. The stored outcome
  * is decided here, from what `run` reports and the cards it gathered, by the
- * rule in `client/nina/outcome.ts` that the page reads a stored result with. A
+ * rule in `capability/outcome.ts`, and the page reads it as it is stored. A
  * run that ends with no card and states no outcome found nothing, so it is
  * `empty`, unless `capability` publishes no card (`TextOnlyCapabilitySchema`):
  * its answer is the text, and no card is the normal way for it to end.

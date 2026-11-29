@@ -47,7 +47,6 @@
     "@repo/site": "workspace:*",
     "@repo/utilities": "workspace:*",
     "@shadcn/react": "catalog:",
-    "@takumi-rs/core": "2.22.1",
     "@tanstack/react-form": "^1.33.5",
     "@tanstack/react-router": "catalog:",
     "@tanstack/react-start": "catalog:",

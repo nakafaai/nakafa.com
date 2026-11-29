@@ -46,15 +46,15 @@ function sum<Row>(rows: readonly Row[], pick: (row: Row) => number) {
   return Arr.reduce(rows, 0, (total, row) => total + pick(row));
 }
 
-/** The line of one agent's row. A row stored before the ledger recorded cached and reasoning tokens lacks them. */
+/** The line of one agent's row. */
 function lineOf(row: GateTurn["usage"][number]): Line {
   return {
     agent: row.agent,
-    cached: row.cached ?? 0,
+    cached: row.cached,
     cost: row.cost,
     input: row.input,
     output: row.output,
-    reasoning: row.reasoning ?? 0,
+    reasoning: row.reasoning,
     seconds: undefined,
     steps: row.calls,
   };

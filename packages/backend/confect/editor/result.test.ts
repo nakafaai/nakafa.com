@@ -19,7 +19,6 @@ import { encodeJsonText } from "@repo/utilities/json";
 import { utf8Bytes } from "@repo/utilities/text";
 import { Array as Arr, Effect } from "effect";
 
-const documents = refs.public.editor.documents;
 const steps = refs.public.editor.steps;
 const fold = refs.internal.editor.fold.fold;
 
@@ -52,7 +51,7 @@ describe("editor/result submit", () => {
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: encodeJsonText({
             content: [
               {
@@ -64,7 +63,6 @@ describe("editor/result submit", () => {
             type: "doc",
           }),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         // An attribute step sets a heading level the contract refuses. Its value is not read
         // by the step check, so the document it makes is checked here, before any write.
@@ -72,12 +70,12 @@ describe("editor/result submit", () => {
           batch: yield* batchOf("crafted", 0, [
             { attr: "level", pos: 0, stepType: "attr", value: 4 },
           ]),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         expect(refused).toEqual({ _tag: "DocumentInvalid" });
         expect(yield* fixture.run(stepRows)).toEqual([]);
-        const document = yield* fixture.run(documentRowOf(made.id));
+        const document = yield* fixture.run(documentRowOf(made));
         expect(document.head).toBe(0);
       })
   );
@@ -116,14 +114,13 @@ describe("editor/result submit", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const overhead = utf8Bytes(paragraphText(""));
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("a".repeat(MAX_DOCUMENT_BYTES - overhead)),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         const refused = yield* fixture.as("admin").mutation(steps.submit, {
           batch: yield* batchOf("grow", 0, [insertAt(1, "b")]),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         expect(refused).toMatchObject({
@@ -131,7 +128,7 @@ describe("editor/result submit", () => {
           limit: MAX_DOCUMENT_BYTES,
         });
         expect(yield* fixture.run(stepRows)).toEqual([]);
-        const document = yield* fixture.run(documentRowOf(made.id));
+        const document = yield* fixture.run(documentRowOf(made));
         expect(document.head).toBe(0);
       })
   );
@@ -142,12 +139,11 @@ describe("editor/result submit", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const overhead = utf8Bytes(paragraphText(""));
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText(
             "a".repeat(MAX_DOCUMENT_BYTES - overhead - 100)
           ),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         // The first step passes the bound, and the second removes what it added. The fold
         // stores only the document after the batch, so the batch is accepted.
@@ -156,12 +152,12 @@ describe("editor/result submit", () => {
             insertAt(1, "b".repeat(200)),
             { from: 1, stepType: "replace", to: 201 },
           ]),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         expect(accepted).toEqual({ _tag: "Accepted" });
         const folded = yield* fixture.internal.mutation(fold, {
-          documentId: made.id,
+          documentId: made,
         });
         expect(folded).toEqual({ folded: 2, skipped: 0 });
       })

@@ -83,7 +83,7 @@ export const messageValidator = Schema.Struct({
   createdAt: Schema.Finite,
   editedAt: Schema.optionalKey(Schema.Finite),
   hiddenAt: Schema.optionalKey(Schema.Finite),
-  mentions: Schema.optionalKey(Schema.Array(Mention)),
+  mentions: Schema.Array(Mention),
   nina: Schema.optionalKey(Schema.Literal(true)),
   poll: Schema.optionalKey(pollValidator),
   sealedText: Schema.NullOr(Sealed),

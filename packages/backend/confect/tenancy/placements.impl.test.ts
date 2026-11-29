@@ -241,58 +241,6 @@ describe("tenancy/placements place", () => {
         ]);
       })
   );
-
-  it.effect(
-    "refuses to place a student who graduated from the unit, in any period of it",
-    () =>
-      Effect.gen(function* () {
-        const fixture = yield* tenancyFixture;
-        const period = yield* sma(fixture);
-        const seventhA = yield* cohort(fixture, period.id, "7A");
-        yield* enrolInSma(fixture);
-        yield* fixture.run(
-          Effect.flatMap(DatabaseWriter, (writer) =>
-            Effect.gen(function* () {
-              const promotionId = yield* writer
-                .table("tenantPromotions")
-                .insert({
-                  copies: [],
-                  created: [],
-                  progress: {
-                    cursor: null,
-                    direction: null,
-                    done: [],
-                    failure: null,
-                    movedAt: 0,
-                    running: false,
-                    step: null,
-                  },
-                  returnReason: null,
-                  sourcePeriodId: period.id,
-                  sources: [],
-                  state: "opened",
-                  targetPeriodId: period.id,
-                  targets: [],
-                  tenantId: fixture.tenants.nf,
-                  unitId: fixture.units.sma,
-                });
-              yield* writer.table("tenantGraduates").insert({
-                personId: fixture.people.student.personId,
-                promotionId,
-                tenantId: fixture.tenants.nf,
-                unitId: fixture.units.sma,
-              });
-            })
-          )
-        );
-        const refusal = yield* placeAdmin(
-          fixture,
-          seventhA.id,
-          fixture.people.student.personId
-        ).pipe(Effect.flip);
-        expect(refusal).toMatchObject({ _tag: "PersonGraduated" });
-      })
-  );
 });
 
 describe("tenancy/placements move", () => {

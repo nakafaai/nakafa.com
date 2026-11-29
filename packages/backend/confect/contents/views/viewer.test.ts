@@ -11,7 +11,7 @@ import {
   readContentViewState as readViewState,
   seedMaterialViewer,
 } from "@repo/backend/test/content/view";
-import { Array as Arr, Option, Order } from "effect";
+import { Array as Arr, Option } from "effect";
 
 describe("contents/views/viewer", () => {
   beforeEach(() => {
@@ -22,7 +22,7 @@ describe("contents/views/viewer", () => {
     vi.useRealTimers();
   });
 
-  it("links an anonymous view to a user without duplicate popularity analytics", async () => {
+  it("links an anonymous view to the user who signs in on that device", async () => {
     const t = createConvexTestWithAuth();
     const identity = await t.mutation((ctx) =>
       seedMaterialViewer(ctx, "viewer")
@@ -53,7 +53,6 @@ describe("contents/views/viewer", () => {
       lastViewedAt: NOW + 1000,
       userId: identity.userId,
     });
-    expect(state.engagementQueue).toHaveLength(1);
     expect(state.recents).toMatchObject([
       {
         content_id: identity.contentId,
@@ -62,8 +61,6 @@ describe("contents/views/viewer", () => {
         userId: identity.userId,
       },
     ]);
-    expect(state.scheduledJobs).toHaveLength(1);
-    expect(state.viewerSignals).toHaveLength(1);
   });
 
   it("keeps view ownership separate for different signed-in users on one device", async () => {
@@ -145,8 +142,6 @@ describe("contents/views/viewer", () => {
         }),
       ])
     );
-    expect(state.engagementQueue).toHaveLength(2);
-    expect(state.viewerSignals).toHaveLength(2);
     // The events count the views but name no account.
     expect(state.contentViewEvents).toHaveLength(3);
     for (const event of state.contentViewEvents) {
@@ -154,7 +149,7 @@ describe("contents/views/viewer", () => {
     }
   });
 
-  it("records signed-in user views per device while deduplicating popularity", async () => {
+  it("records signed-in user views per device", async () => {
     const t = createConvexTestWithAuth();
     const identity = await t.mutation((ctx) =>
       seedMaterialViewer(ctx, "cross-device-viewer")
@@ -195,7 +190,6 @@ describe("contents/views/viewer", () => {
         }),
       ])
     );
-    expect(state.engagementQueue).toHaveLength(1);
     expect(state.recents).toMatchObject([
       {
         content_id: identity.contentId,
@@ -204,7 +198,6 @@ describe("contents/views/viewer", () => {
         userId: identity.userId,
       },
     ]);
-    expect(state.viewerSignals).toHaveLength(1);
   });
 
   it("treats a signed-out same-device repeat as deduped without mutating ownership", async () => {
@@ -238,13 +231,10 @@ describe("contents/views/viewer", () => {
       lastViewedAt: NOW,
       userId: identity.userId,
     });
-    expect(state.engagementQueue).toHaveLength(1);
-    expect(state.scheduledJobs).toHaveLength(1);
-    expect(state.viewerSignals).toHaveLength(1);
     expect(state.contentViewEvents).toHaveLength(1);
   });
 
-  it("does not add another same-day popularity signal after cross-device sign-out", async () => {
+  it("keeps a signed-out repeat on another device as already viewed", async () => {
     const t = createConvexTestWithAuth();
     const identity = await t.mutation((ctx) =>
       seedMaterialViewer(ctx, "cross-device-sign-out")
@@ -292,7 +282,6 @@ describe("contents/views/viewer", () => {
         }),
       ])
     );
-    expect(state.engagementQueue).toHaveLength(1);
     expect(state.recents).toMatchObject([
       {
         content_id: identity.contentId,
@@ -301,8 +290,6 @@ describe("contents/views/viewer", () => {
         userId: identity.userId,
       },
     ]);
-    expect(state.scheduledJobs).toHaveLength(1);
-    expect(state.viewerSignals).toHaveLength(1);
     expect(state.contentViewEvents).toHaveLength(2);
   });
 
@@ -358,15 +345,9 @@ describe("contents/views/viewer", () => {
     expect(state.recents).toMatchObject([
       { lastViewedAt: NOW + 2000, userId: identity.userId },
     ]);
-    expect(
-      Arr.sort(
-        Arr.map(state.viewerSignals, (signal) => signal.viewerKey),
-        Order.String
-      )
-    ).toEqual(["device:device-1", `user:${identity.userId}`]);
   });
 
-  it("adds a consented device row without a second same-day account signal", async () => {
+  it("adds a consented device row beside the account view", async () => {
     const t = createConvexTestWithAuth();
     const identity = await t.mutation((ctx) =>
       seedMaterialViewer(ctx, "later-consent")
@@ -400,7 +381,5 @@ describe("contents/views/viewer", () => {
         Arr.findFirst(state.views, (view) => view.deviceId === "device-1")
       )
     ).toMatchObject({ lastViewedAt: NOW + 1000, userId: identity.userId });
-    expect(state.engagementQueue).toHaveLength(1);
-    expect(state.viewerSignals).toHaveLength(1);
   });
 });

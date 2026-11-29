@@ -51,7 +51,6 @@ import connectorKeys from "./tables/connectorKeys";
 import connectorLinks from "./tables/connectorLinks";
 import connectorSecrets from "./tables/connectorSecrets";
 import connectorStates from "./tables/connectorStates";
-import contentAnalyticsPartitions from "./tables/contentAnalyticsPartitions";
 import contentArtifactFacts from "./tables/contentArtifactFacts";
 import contentArtifacts from "./tables/contentArtifacts";
 import contentBindings from "./tables/contentBindings";
@@ -114,11 +113,6 @@ import irtScaleItems from "./tables/irtScaleItems";
 import irtScaleVersions from "./tables/irtScaleVersions";
 import journalCursors from "./tables/journalCursors";
 import journalEntries from "./tables/journalEntries";
-import learningEngagementQueue from "./tables/learningEngagementQueue";
-import learningPopularityCounters from "./tables/learningPopularityCounters";
-import learningPopularityCycles from "./tables/learningPopularityCycles";
-import learningPopularitySignals from "./tables/learningPopularitySignals";
-import learningPopularityViewerSignals from "./tables/learningPopularityViewerSignals";
 import learningPreferences from "./tables/learningPreferences";
 import learningViews from "./tables/learningViews";
 import loginCards from "./tables/loginCards";
@@ -128,7 +122,6 @@ import ninaFiles from "./tables/ninaFiles";
 import ninaMemories from "./tables/ninaMemories";
 import ninaMemoryKeys from "./tables/ninaMemoryKeys";
 import ninaMemoryPortraits from "./tables/ninaMemoryPortraits";
-import ninaMemoryRestores from "./tables/ninaMemoryRestores";
 import ninaSummaries from "./tables/ninaSummaries";
 import ninaTurns from "./tables/ninaTurns";
 import ninaUploads from "./tables/ninaUploads";
@@ -158,14 +151,11 @@ import tenantAssignments from "./tables/tenantAssignments";
 import tenantCohortMembers from "./tables/tenantCohortMembers";
 import tenantCohorts from "./tables/tenantCohorts";
 import tenantDrafts from "./tables/tenantDrafts";
-import tenantGraduates from "./tables/tenantGraduates";
 import tenantGrants from "./tables/tenantGrants";
 import tenantInvites from "./tables/tenantInvites";
 import tenantKeys from "./tables/tenantKeys";
 import tenantPeople from "./tables/tenantPeople";
 import tenantPeriods from "./tables/tenantPeriods";
-import tenantPromotionMoves from "./tables/tenantPromotionMoves";
-import tenantPromotions from "./tables/tenantPromotions";
 import tenantUnits from "./tables/tenantUnits";
 import tenantVisits from "./tables/tenantVisits";
 import tenants from "./tables/tenants";
@@ -235,7 +225,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly connectorLinks: typeof connectorLinks;
   readonly connectorSecrets: typeof connectorSecrets;
   readonly connectorStates: typeof connectorStates;
-  readonly contentAnalyticsPartitions: typeof contentAnalyticsPartitions;
   readonly contentArtifactFacts: typeof contentArtifactFacts;
   readonly contentArtifacts: typeof contentArtifacts;
   readonly contentBindings: typeof contentBindings;
@@ -298,11 +287,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly irtScaleVersions: typeof irtScaleVersions;
   readonly journalCursors: typeof journalCursors;
   readonly journalEntries: typeof journalEntries;
-  readonly learningEngagementQueue: typeof learningEngagementQueue;
-  readonly learningPopularityCounters: typeof learningPopularityCounters;
-  readonly learningPopularityCycles: typeof learningPopularityCycles;
-  readonly learningPopularitySignals: typeof learningPopularitySignals;
-  readonly learningPopularityViewerSignals: typeof learningPopularityViewerSignals;
   readonly learningPreferences: typeof learningPreferences;
   readonly learningViews: typeof learningViews;
   readonly loginCards: typeof loginCards;
@@ -312,7 +296,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly ninaMemories: typeof ninaMemories;
   readonly ninaMemoryKeys: typeof ninaMemoryKeys;
   readonly ninaMemoryPortraits: typeof ninaMemoryPortraits;
-  readonly ninaMemoryRestores: typeof ninaMemoryRestores;
   readonly ninaSummaries: typeof ninaSummaries;
   readonly ninaTurns: typeof ninaTurns;
   readonly ninaUploads: typeof ninaUploads;
@@ -342,14 +325,11 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   readonly tenantCohortMembers: typeof tenantCohortMembers;
   readonly tenantCohorts: typeof tenantCohorts;
   readonly tenantDrafts: typeof tenantDrafts;
-  readonly tenantGraduates: typeof tenantGraduates;
   readonly tenantGrants: typeof tenantGrants;
   readonly tenantInvites: typeof tenantInvites;
   readonly tenantKeys: typeof tenantKeys;
   readonly tenantPeople: typeof tenantPeople;
   readonly tenantPeriods: typeof tenantPeriods;
-  readonly tenantPromotionMoves: typeof tenantPromotionMoves;
-  readonly tenantPromotions: typeof tenantPromotions;
   readonly tenantUnits: typeof tenantUnits;
   readonly tenantVisits: typeof tenantVisits;
   readonly tenants: typeof tenants;
@@ -418,7 +398,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   connectorLinks,
   connectorSecrets,
   connectorStates,
-  contentAnalyticsPartitions,
   contentArtifactFacts,
   contentArtifacts,
   contentBindings,
@@ -481,11 +460,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   irtScaleVersions,
   journalCursors,
   journalEntries,
-  learningEngagementQueue,
-  learningPopularityCounters,
-  learningPopularityCycles,
-  learningPopularitySignals,
-  learningPopularityViewerSignals,
   learningPreferences,
   learningViews,
   loginCards,
@@ -495,7 +469,6 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   ninaMemories,
   ninaMemoryKeys,
   ninaMemoryPortraits,
-  ninaMemoryRestores,
   ninaSummaries,
   ninaTurns,
   ninaUploads,
@@ -525,14 +498,11 @@ const databaseSchema: $DatabaseSchema.DatabaseSchema<{
   tenantCohortMembers,
   tenantCohorts,
   tenantDrafts,
-  tenantGraduates,
   tenantGrants,
   tenantInvites,
   tenantKeys,
   tenantPeople,
   tenantPeriods,
-  tenantPromotionMoves,
-  tenantPromotions,
   tenantUnits,
   tenantVisits,
   tenants,

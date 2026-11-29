@@ -17,7 +17,6 @@ import type { MutationCtx } from "@repo/backend/convex/_generated/server";
 import schema from "@repo/backend/convex/schema";
 import { MASCOT_CODE } from "@repo/backend/test/mascot";
 import { registerPostHog } from "@repo/backend/test/posthog";
-import type { TestConvex } from "convex-test";
 import { convexTest } from "convex-test";
 
 /** The lifetimes of a test session, as `auth/core` configures them. */
@@ -27,16 +26,6 @@ const TEST_SESSION_LIFETIMES = {
   sessionMaxLifetimeSeconds: 90 * 24 * 60 * 60,
 };
 
-/**
- * Registers the learning popularity ranking aggregate in tests that exercise
- * ranked counter writes or queries without booting the full app deployment.
- */
-export function registerLearningPopularityAggregate(
-  t: TestConvex<typeof schema>
-) {
-  aggregateTest.register(t, "learningPopularityRankings");
-}
-
 /** Builds a Convex test instance with the Convex Auth components registered. */
 export function createConvexTestWithAuth() {
   const t = convexTest(schema, convexModules);
@@ -44,7 +33,6 @@ export function createConvexTestWithAuth() {
   authGoogleTest.registerGoogleOauth(t);
   authPasswordTest.registerPassword(t);
   authUsernameTest.registerUsername(t);
-  registerLearningPopularityAggregate(t);
   aggregateTest.register(t, "tryoutSetRanks");
   rateLimiterTest.register(t, "agentRateLimiter");
   agentTest.register(t, "nina");

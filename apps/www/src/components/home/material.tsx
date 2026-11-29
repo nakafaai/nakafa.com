@@ -8,28 +8,21 @@ import { HomeRowText } from "@/components/home/row";
 import { AddressLink } from "@/lib/routing/public/link";
 
 /**
- * The fields one home list row renders.
- *
- * Continue Learning and Trending both extend the shared content-summary
- * contract, so one projection of it covers both and excludes the fields only
- * one ranked query returns.
+ * The fields one Continue learning row renders.
  */
-type RankedMaterial = Ref.Returns<
+type RecentMaterial = Ref.Returns<
   typeof contents.queries.recent.getRecentlyViewed
 >[number];
 
 type HomeMaterial = Pick<
-  RankedMaterial,
+  RecentMaterial,
   "content_id" | "contextKey" | "description" | "href" | "title"
 >;
 
 /**
- * Renders one home learning row.
- *
- * Continue Learning and Trending read the same row shape, so they share this
- * markup. The `look` is the icon and the turn that the list gave this row (see
- * `getMaterialLooks`), so that no two rows of one list share an icon or a
- * blend.
+ * Renders one home learning row. The `look` is the icon and the turn that the
+ * list gave this row (see `getMaterialLooks`), so that no two rows of the list
+ * share an icon or a blend.
  */
 export function MaterialRow({
   look,

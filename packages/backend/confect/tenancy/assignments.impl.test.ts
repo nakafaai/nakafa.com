@@ -5,6 +5,7 @@ import { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import {
   grantRole,
   journal,
+  newPerson,
   slugOf,
   tenancyFixture,
 } from "@repo/backend/test/tenancy";
@@ -84,11 +85,9 @@ describe("tenancy/assignments assign", () => {
       const fixture = yield* tenancyFixture;
       const period = yield* smpPeriod(fixture);
       const made = yield* cohort(fixture, period.id, "7A");
-      const second = yield* fixture
-        .as("admin")
-        .mutation(people.create, { name: "Guru Kedua", slug: nf });
+      const second = yield* newPerson(fixture, "Guru Kedua");
       yield* fixture.run(
-        grantRole(fixture.tenants.nf, second.id, "teacher", {
+        grantRole(fixture.tenants.nf, second, "teacher", {
           kind: "unit",
           unitId: fixture.units.smp,
         })
@@ -100,7 +99,7 @@ describe("tenancy/assignments assign", () => {
       });
       const refusal = yield* fixture
         .as("admin")
-        .mutation(assign, { cohortId: made.id, personId: second.id, slug: nf })
+        .mutation(assign, { cohortId: made.id, personId: second, slug: nf })
         .pipe(Effect.flip);
       expect(refusal).toMatchObject({ _tag: "CohortHasHomeroom" });
     })
@@ -113,11 +112,9 @@ describe("tenancy/assignments assign", () => {
         const fixture = yield* tenancyFixture;
         const period = yield* smpPeriod(fixture);
         const made = yield* cohort(fixture, period.id, "7A");
-        const second = yield* fixture
-          .as("admin")
-          .mutation(people.create, { name: "Guru Kedua", slug: nf });
+        const second = yield* newPerson(fixture, "Guru Kedua");
         yield* fixture.run(
-          grantRole(fixture.tenants.nf, second.id, "teacher", {
+          grantRole(fixture.tenants.nf, second, "teacher", {
             kind: "unit",
             unitId: fixture.units.smp,
           })
@@ -133,12 +130,12 @@ describe("tenancy/assignments assign", () => {
         });
         const replaced = yield* fixture.as("admin").mutation(assign, {
           cohortId: made.id,
-          personId: second.id,
+          personId: second,
           slug: nf,
         });
         expect(replaced).toMatchObject({
           kind: "homeroom",
-          personId: second.id,
+          personId: second,
         });
         const entries = yield* fixture.run(journal);
         const ofType = (type: string) =>
@@ -204,18 +201,16 @@ describe("tenancy/assignments assign", () => {
         const period = yield* smpPeriod(fixture);
         const first = yield* cohort(fixture, period.id, "7A");
         const second = yield* cohort(fixture, period.id, "7B");
-        const holder = yield* fixture
-          .as("admin")
-          .mutation(people.create, { name: "Guru Kedua", slug: nf });
+        const holder = yield* newPerson(fixture, "Guru Kedua");
         yield* fixture.run(
-          grantRole(fixture.tenants.nf, holder.id, "teacher", {
+          grantRole(fixture.tenants.nf, holder, "teacher", {
             kind: "unit",
             unitId: fixture.units.smp,
           })
         );
         yield* fixture.as("admin").mutation(assign, {
           cohortId: first.id,
-          personId: holder.id,
+          personId: holder,
           slug: nf,
         });
         yield* fixture.as("admin").mutation(assign, {

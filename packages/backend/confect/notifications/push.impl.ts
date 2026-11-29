@@ -75,31 +75,9 @@ const publicKey = FunctionImpl.make(
   })
 );
 
-/** Forgets the browser's subscription when the signed-in account holds it. */
-const unsubscribe = FunctionImpl.make(
-  databaseSchema,
-  spec,
-  "unsubscribe",
-  Effect.fn("notifications.push.unsubscribe")(function* ({ endpoint }) {
-    const { appUser } = yield* requireAuth();
-    const existing = Option.filter(
-      yield* byEndpoint(endpoint),
-      (found) => found.userId === appUser._id
-    );
-    if (Option.isSome(existing)) {
-      yield* (yield* DatabaseWriter)
-        .table("pushSubscriptions")
-        .delete(existing.value._id)
-        .pipe(Effect.orDie);
-    }
-    return null;
-  })
-);
-
 export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(publicKey),
   Layer.provide(subscribe),
-  Layer.provide(unsubscribe),
   Layer.provide(session),
   GroupImpl.finalize
 );

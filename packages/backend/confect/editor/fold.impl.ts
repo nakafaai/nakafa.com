@@ -14,8 +14,8 @@ import { Clock, Effect, Layer, Option } from "effect";
  * Folds every step that a document's snapshot lacks into the snapshot (ADR 0028). The fold
  * reads the snapshot and the steps after it, applies them in order as every editor applies
  * them, checks the result with the contract, and replaces the snapshot and its version in one
- * transaction. A submit checked this result already, so a refused fold means a stored step
- * that predates the rule, and the fold writes nothing for it. The steps are at most two reads
+ * transaction. A submit checked this result already, so the contract refuses a fold only for a
+ * step it no longer accepts, and the fold writes nothing for it. The steps are at most two reads
  * (`pendingRows`), so the fold never schedules another fold for its own backlog.
  */
 const fold = FunctionImpl.make(

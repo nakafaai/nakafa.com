@@ -26,8 +26,7 @@ import { Effect, Option } from "effect";
 /**
  * Checks that a Person may lead a cohort as its homeroom teacher. Returns the row of a
  * removed teacher that the new assignment replaces, if the cohort has one. It reads
- * only, so a step that writes several assignments checks them all before its first
- * write.
+ * only.
  */
 export const checkHomeroom = Effect.fn("tenancy.write.assignment.check")(
   function* (cohort: TenantCohortsDoc, person: TenantPeopleDoc) {

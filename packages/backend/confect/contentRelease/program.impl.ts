@@ -10,7 +10,6 @@ import {
   readProgramBuckets,
   readProgramSitemap,
 } from "@repo/backend/content/program/sitemap";
-import { readProgramSubjects } from "@repo/backend/content/program/subjects";
 import { Effect, Layer } from "effect";
 
 const catalog = FunctionImpl.make(
@@ -19,16 +18,6 @@ const catalog = FunctionImpl.make(
   "catalog",
   Effect.fn("contentRelease.program.catalog")(function* ({ appLocale }) {
     return yield* readProgramCatalog(appLocale).pipe(
-      Effect.provide(programLayer)
-    );
-  })
-);
-const subjects = FunctionImpl.make(
-  databaseSchema,
-  spec,
-  "subjects",
-  Effect.fn("contentRelease.program.subjects")(function* ({ appLocale }) {
-    return yield* readProgramSubjects(appLocale).pipe(
       Effect.provide(programLayer)
     );
   })
@@ -101,7 +90,6 @@ const sitemapPage = FunctionImpl.make(
 );
 export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(catalog),
-  Layer.provide(subjects),
   Layer.provide(placements),
   Layer.provide(path),
   Layer.provide(route),

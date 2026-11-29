@@ -1,7 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import {
-  checkCohorts,
+  checkCohort,
   gradeTaught,
   insertCohort,
 } from "@repo/backend/confect/tenancy/write/cohort";
@@ -13,7 +13,7 @@ const periods = refs.public.tenancy.periods;
 
 describe("tenancy/write cohort", () => {
   it.effect(
-    "refuses a name the period already has, and a batch past the period's limit",
+    "refuses a name the period already has, and a cohort past the period's limit",
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
@@ -37,7 +37,7 @@ describe("tenancy/write cohort", () => {
           insertCohort(actor, period, { grade: 7, name: "7A" })
         );
         const taken = yield* fixture.run(
-          checkCohorts(period, [{ grade: 8, name: "7a" }]).pipe(
+          checkCohort(period, { grade: 8, name: "7a" }).pipe(
             Effect.flip,
             Effect.map((error) => error._tag)
           )
@@ -55,7 +55,7 @@ describe("tenancy/write cohort", () => {
           )
         );
         const full = yield* fixture.run(
-          checkCohorts(period, [{ grade: 9, name: "Kelas 200" }]).pipe(
+          checkCohort(period, { grade: 9, name: "Kelas 200" }).pipe(
             Effect.flip,
             Effect.map((error) => error._tag)
           )

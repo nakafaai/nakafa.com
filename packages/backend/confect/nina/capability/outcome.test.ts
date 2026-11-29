@@ -3,7 +3,7 @@ import type {
   CapabilityArtifactSchema,
   CapabilityOutcomeSchema,
 } from "@repo/backend/client/nina/capability";
-import { readOutcome, settleOutcome } from "@repo/backend/client/nina/outcome";
+import { settleOutcome } from "@repo/backend/confect/nina/capability/outcome";
 import {
   MEMORY_CAPABILITY,
   NAKAFA_CAPABILITY,
@@ -99,18 +99,6 @@ it.each(settledWithCards)(
   }
 );
 
-it.each(settledWithCards)(
-  "reads a result the runner stored as the outcome it stored: %s",
-  (_name, cards, _reported, stored) => {
-    // The runner stores the settled outcome, or none when it settled none.
-    const result = {
-      artifacts: cards,
-      ...(stored ? { outcome: stored } : {}),
-    };
-    expect(readOutcome(result, NAKAFA_CAPABILITY)).toBe(stored ?? "done");
-  }
-);
-
 it.each<WithoutCards>([
   [
     "a run with no card and no stated outcome found nothing",
@@ -144,31 +132,4 @@ it("keeps a card that is still loading from making a run empty", () => {
   expect(
     settleOutcome(undefined, [loading], NAKAFA_CAPABILITY)
   ).toBeUndefined();
-});
-
-it("reads a stored result that holds evidence and no outcome as done", () => {
-  expect(readOutcome({ artifacts: [done] }, NAKAFA_CAPABILITY)).toBe("done");
-});
-
-it.each([
-  ["with prose", "I could not find a lesson about it."],
-  ["without prose", ""],
-])(
-  "reads a stored result with no card and no outcome as the runner would store a fresh one, %s",
-  (_name, text) => {
-    const stored = { artifacts: [], text };
-
-    expect(readOutcome(stored, NAKAFA_CAPABILITY)).toBe("empty");
-  }
-);
-
-it("reads a stored result of a text-only capability with no card and no outcome as done", () => {
-  expect(readOutcome({ artifacts: [] }, MEMORY_CAPABILITY)).toBe("done");
-});
-
-it("reads a stored result that lost evidence and states no outcome as the runner would settle it", () => {
-  expect(readOutcome({ artifacts: [done, lost] }, NAKAFA_CAPABILITY)).toBe(
-    "partial"
-  );
-  expect(readOutcome({ artifacts: [lost] }, NAKAFA_CAPABILITY)).toBe("failed");
 });

@@ -7,7 +7,6 @@ import {
   readMaterialBucket,
 } from "@repo/backend/content/material/discovery";
 import { readMaterialNavigation } from "@repo/backend/content/material/navigation";
-import { readMaterialPage } from "@repo/backend/content/material/page";
 import {
   readMaterialLesson,
   readMaterialModel,
@@ -111,19 +110,6 @@ const sitemapPage = FunctionImpl.make(
     );
   })
 );
-const publications = FunctionImpl.make(
-  databaseSchema,
-  spec,
-  "publications",
-  Effect.fn("contentRelease.material.publications")(function* (args) {
-    return yield* readMaterialPage(
-      args.appLocale,
-      args.expectedManifestHash,
-      args.expectedReleaseId,
-      args.paginationOpts
-    ).pipe(Effect.provide(materialLayer));
-  })
-);
 export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(lesson),
   Layer.provide(navigation),
@@ -132,6 +118,5 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(publication),
   Layer.provide(sitemapBuckets),
   Layer.provide(sitemapPage),
-  Layer.provide(publications),
   GroupImpl.finalize
 );

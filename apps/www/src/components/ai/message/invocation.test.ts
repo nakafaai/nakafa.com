@@ -70,27 +70,6 @@ describe("readInvocation", () => {
     });
   });
 
-  it.each([
-    ["with prose", "I could not find a lesson about it."],
-    ["without prose", ""],
-  ])(
-    "reads a stored result with no card and no outcome as empty, %s, as the runner stores a fresh one",
-    (_name, text) => {
-      expect(
-        readInvocation(settled({ artifacts: [], text }), true)
-      ).toMatchObject({ artifacts: [], capability: "math", state: "empty" });
-    }
-  );
-
-  it("reads a stored result that lost its only card and states no outcome as failed, as the runner settles a fresh one", () => {
-    expect(
-      readInvocation(
-        settled({ artifacts: [failedArtifact, loadingArtifact], text: "∞" }),
-        true
-      )
-    ).toMatchObject({ state: "failed" });
-  });
-
   it("keeps unfinished work running until its turn settles", () => {
     const pending: ToolUIPart = {
       input: { task: input.expression },

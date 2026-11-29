@@ -60,12 +60,14 @@ describe("Nina conversation turns", () => {
       usage: [
         {
           agent: "nina",
+          cached: 0,
           calls: 1,
           cost: 0.002,
           input: 1200,
           model: "model-one",
           output: 340,
           provider: "provider-one",
+          reasoning: 0,
         },
       ],
     } satisfies Partial<Docs["ninaTurns"]>;

@@ -8,10 +8,15 @@ const tenantId = Schema.decodeUnknownSync(Id("tenants"))("school");
 
 describe("spend/schema claims", () => {
   it("claims a turn for its school when its credits came from the school's pool", () => {
-    expect(turnClaim({ userId })).toEqual({ kind: "learner", userId });
+    expect(
+      turnClaim({ source: { _tag: "personal", lots: [] }, userId })
+    ).toEqual({ kind: "learner", userId });
     expect(
       turnClaim({
-        pool: { day: "2026-11-07", month: "2026-11", tenantId },
+        source: {
+          _tag: "pool",
+          draw: { day: "2026-11-07", month: "2026-11", tenantId },
+        },
         userId,
       })
     ).toEqual({ kind: "member", tenantId, userId });

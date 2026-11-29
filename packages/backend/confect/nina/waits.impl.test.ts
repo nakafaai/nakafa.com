@@ -382,10 +382,12 @@ describe("report of the waits of the newest turns", () => {
         turnId: first.turnId,
         usage: {
           agent,
+          cached: 0,
           input: 12,
           model: "gateway-model",
           output: 4,
           provider: "gateway",
+          reasoning: 0,
         },
       });
     }

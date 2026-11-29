@@ -10,7 +10,6 @@ import {
   stagePage,
   toyIn,
   wait,
-  world,
 } from "@repo/design-system/test/toy";
 import { Array as Arr, MutableList } from "effect";
 
@@ -41,24 +40,6 @@ describe("toys that no hand holds", () => {
     const offsets = flight(toy, 5000);
     expect(Arr.some(offsets, ({ x }) => x === 544)).toBe(true);
     expect(Arr.every(offsets, ({ x }) => x >= 0 && x <= 544)).toBe(true);
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("go home on a spring, and rest at their place", () => {
-    const { flock, toy } = lying();
-    flock.paint(toy, { ...REST, x: 120, y: -50 });
-    flock.home(toy);
-    wait(4000);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("go home at once for a person who asked for less motion", () => {
-    world.calm = true;
-    const { flock, toy } = lying();
-    flock.paint(toy, { ...REST, x: 120, y: -50 });
-    flock.home(toy);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
     expect(vi.getTimerCount()).toBe(0);
   });
 

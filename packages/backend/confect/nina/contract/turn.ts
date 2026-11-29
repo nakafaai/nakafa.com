@@ -159,9 +159,9 @@ export const NinaTurnFacts = Schema.Struct({
     })
   ),
   usage: Schema.Array(NinaUsageTotal).check(Schema.isMaxLength(32)),
-  /** The waits of the turn. Turns stored before this field have none. */
+  /** The waits of the turn, from the run that claims it on. A turn no run claimed has none. */
   timing: Schema.optionalKey(NinaTurnTiming),
-  /** The cost of the history the turn's prompt held. Turns stored before this field have none. */
+  /** The cost of the history the turn's prompt held. Only an answered turn keeps it. */
   history: Schema.optionalKey(NinaHistoryCost),
   suggestions: Schema.optionalKey(NinaSuggestions),
   /** Memories Nina saved or confirmed from this turn's message, when there are any. */

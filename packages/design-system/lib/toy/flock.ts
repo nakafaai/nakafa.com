@@ -1,9 +1,7 @@
-import { isCalm } from "@repo/design-system/lib/calm";
 import { boundsOf } from "@repo/design-system/lib/toy/dom";
 import type { Toy } from "@repo/design-system/lib/toy/flight";
 import {
   frameSeconds,
-  homeward,
   isMoving,
   REST,
   step,
@@ -13,7 +11,7 @@ import { Array as Arr, Equal, MutableHashMap, Option } from "effect";
 
 /**
  * The toys of a page that no hand holds: where each of them lies, and the
- * frames that carry the ones that fly or go home until they have stopped. Only
+ * frames that carry the ones that fly until they have stopped. Only
  * a toy that was moved has a state; every other toy lies at its place.
  */
 export function createFlock() {
@@ -65,7 +63,7 @@ export function createFlock() {
         ([, toy]) => toy.mode !== "held" && isMoving(toy)
       ),
       ([el, toy]) => ({
-        bounds: toy.mode === "home" ? Option.none() : boundsOf(el),
+        bounds: boundsOf(el),
         el,
         toy,
       })
@@ -86,15 +84,6 @@ export function createFlock() {
     paint,
     toyOf,
     wake,
-
-    /** Sends a toy back to its place on a soft spring, at once for a person who asked for less motion. */
-    home(el: HTMLElement) {
-      const next = homeward(toyOf(el), isCalm());
-      paint(el, next);
-      if (isMoving(next)) {
-        wake();
-      }
-    },
 
     /** Puts a toy back on its place at once, with no motion. */
     rest(el: HTMLElement) {

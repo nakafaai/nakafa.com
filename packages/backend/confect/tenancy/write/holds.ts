@@ -22,10 +22,6 @@ import type {
   Holder,
   PeriodHolder,
 } from "@repo/backend/confect/tenancy/hold";
-import {
-  promotionCohortHolder,
-  promotionPeriodHolder,
-} from "@repo/backend/confect/tenancy/promotion/hold";
 import { Effect, Option } from "effect";
 
 /** A student placed in the cohort. Their placement points at the cohort's period, which the cohort holds. */
@@ -75,7 +71,6 @@ export const cohortHolders: readonly CohortHolder[] = [
   sittingsHolder,
   reportsHolder,
   lettersHolder,
-  promotionCohortHolder,
 ];
 
 /** Every record that keeps a period in use, in the order a school would clear them. */
@@ -84,7 +79,6 @@ export const periodHolders: readonly PeriodHolder[] = [
   classPeriodHolder,
   gradesHolder,
   graduationsHolder,
-  promotionPeriodHolder,
   insightHolder,
 ];
 
@@ -107,7 +101,7 @@ const firstHold = <Subject, Hold>(
 
 /** The first record that keeps a cohort in use, or none for a cohort that holds nothing and may be deleted. */
 export const cohortHold = Effect.fn("tenancy.write.holds.cohort")(function* (
-  cohort: Pick<TenantCohortsDoc, "_id" | "periodId">
+  cohort: Pick<TenantCohortsDoc, "_id">
 ) {
   return yield* firstHold(cohortHolders, cohort);
 });

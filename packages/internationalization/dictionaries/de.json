@@ -977,7 +977,6 @@
       "person": {
         "claimed": "Konto übernommen",
         "created": "Person angelegt",
-        "graduated": "Schüler abgeschlossen",
         "invited": "Einladung gesendet",
         "moved": "Schüler in andere Klasse verschoben",
         "placed": "Schüler einer Klasse zugeordnet",
@@ -986,18 +985,6 @@
         "renamed": "Name geändert",
         "reactivated": "Person reaktiviert",
         "suspended": "Person gesperrt"
-      },
-      "promotion": {
-        "applied": "Versetzung angewendet",
-        "approved": "Versetzung genehmigt",
-        "cancelled": "Versetzung abgebrochen",
-        "created": "Versetzung begonnen",
-        "opened": "Versetzung geöffnet",
-        "planned": "Versetzung geplant",
-        "studentPlanned": "Versetzung eines Schülers geplant",
-        "submitted": "Versetzung eingereicht",
-        "returned": "Versetzung zurückgegeben",
-        "undone": "Versetzungsschritt zurückgenommen"
       },
       "sitting": {
         "schedule": "Prüfungstermin geplant",
@@ -1097,11 +1084,11 @@
     "role-description": {
       "owner": "Kann alles in dieser Schule tun.",
       "admin": "Verwaltet die Einstellungen, Personen, Einheiten, Zeiträume, Einladungen und Zugriffe der Schule.",
-      "principal": "Sieht die Pläne und Unterlagen der Schule und genehmigt Versetzungen.",
-      "deputy": "Sieht die Pläne, Personen und Versetzungen der Schule.",
+      "principal": "Sieht die Pläne und Unterlagen der Schule.",
+      "deputy": "Sieht die Pläne und Personen der Schule.",
       "teacher": "Bearbeitet die Prüfungen und Dokumente der Schule.",
       "counselor": "Sieht die Personen der Schule.",
-      "staff": "Sieht die Pläne, Personen und Versetzungen der Schule.",
+      "staff": "Sieht die Pläne und Personen der Schule.",
       "student": "Lernt in der Schule und beantwortet die eigenen Prüfungen.",
       "guardian": "Folgt dem verknüpften Schüler und erfasst Einwilligungen für ihn.",
       "proctor": "Leitet die Prüfungsräume der Schule: Token, Sperren, Zusatzzeit und Schließen.",
@@ -2963,10 +2950,6 @@
       "title": "Kein Schüler dieser Schule.",
       "description": "Nur Schülerinnen und Schüler dieser Schule kommen in eine Klasse."
     },
-    "school-refusal-graduated": {
-      "title": "Bereits abgeschlossen.",
-      "description": "Diese Person kann nicht erneut in eine Klasse."
-    },
     "school-refusal-not-operator": {
       "title": "Das können nur Nakafa-Mitarbeitende.",
       "description": "Melde dich mit einem Operator-Konto an."
@@ -3332,10 +3315,6 @@
       "title": "Diese Periode hat noch Kurse.",
       "description": "Archiviere die Periode, damit Kurse und Noten bleiben."
     },
-    "school-refusal-period-in-use-promotions": {
-      "title": "Eine Versetzung nutzt diese Periode.",
-      "description": "Archiviere die Periode, damit die Versetzung bleibt."
-    },
     "school-refusal-cohort-name-taken": {
       "title": "Diesen Namen gibt es schon.",
       "description": "Wähle für diese Periode einen anderen Namen."
@@ -3351,10 +3330,6 @@
     "school-refusal-cohort-in-use-members": {
       "title": "Diese Klasse hat noch Lernende.",
       "description": "Verschiebe zuerst die Lernenden, oder archiviere die Klasse."
-    },
-    "school-refusal-cohort-in-use-promotions": {
-      "title": "Eine Versetzung nutzt diese Klasse.",
-      "description": "Archiviere die Klasse, damit die Versetzung bleibt."
     },
     "school-refusal-cohort-in-use-homeroom": {
       "title": "Die Klasse hat noch eine Leitung.",
@@ -3415,10 +3390,6 @@
     "school-refusal-draft-refused": {
       "title": "Nina kann das jetzt nicht entwerfen.",
       "description": "Schalte Nina ein, oder warte auf neue Credits der Schule."
-    },
-    "school-refusal-promotion-state": {
-      "title": "Diese Periode öffnet noch nicht.",
-      "description": "Wende zuerst die Versetzung in diese Periode an."
     },
     "school-refusal-last-owner": {
       "title": "Der letzte Eigentümer bleibt.",

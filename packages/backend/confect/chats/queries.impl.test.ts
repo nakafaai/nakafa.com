@@ -13,7 +13,9 @@ import { sealedTitle } from "@repo/backend/test/seal";
 import { Array as Arr, Order, Schema } from "effect";
 
 const NOW = Date.UTC(2026, 4, 13, 12, 0, 0);
-const getChat = Ref.getFunctionReference(refs.public.chats.queries.getChat);
+const getConversation = Ref.getFunctionReference(
+  refs.public.nina.conversation.get
+);
 const getShareToken = Ref.getFunctionReference(
   refs.public.chats.queries.getShareToken
 );
@@ -44,7 +46,9 @@ describe("chats/queries", () => {
 
     // A reader is told what it takes to show the chat, and not which account
     // owns it. The owner is told that too.
-    expect(await t.query(getChat, { chatId, shareToken })).toEqual({
+    expect(
+      (await t.query(getConversation, { chatId, shareToken })).chat
+    ).toEqual({
       _creationTime: expect.any(Number),
       _id: chatId,
       threadId: "fixture-thread",
@@ -53,11 +57,13 @@ describe("chats/queries", () => {
       updatedAt: NOW,
       visibility: "public",
     });
-    expect(await owner.query(getChat, { chatId })).toMatchObject({
-      _id: chatId,
-      userId: identity.userId,
-    });
-    await expect(t.query(getChat, { chatId })).rejects.toThrow(
+    expect((await owner.query(getConversation, { chatId })).chat).toMatchObject(
+      {
+        _id: chatId,
+        userId: identity.userId,
+      }
+    );
+    await expect(t.query(getConversation, { chatId })).rejects.toThrow(
       "CHAT_NOT_FOUND"
     );
   });
@@ -345,10 +351,10 @@ it("gives a title to a chat's owner and never to a chat id alone, shared or priv
     await owner.query(api.chats.queries.getChatTitle, { chatId: "abc" })
   ).toBeNull();
   expect(
-    await owner.query(api.chats.queries.getChat, { chatId: fixture.privateId })
+    (await owner.query(getConversation, { chatId: fixture.privateId })).chat
   ).toMatchObject({ title: "Secret" });
   await expect(
-    t.query(api.chats.queries.getChat, { chatId: fixture.missingId })
+    t.query(getConversation, { chatId: fixture.missingId })
   ).rejects.toThrow("CHAT_NOT_FOUND");
 });
 
@@ -391,7 +397,7 @@ it("opens a sealed title with its owner's key for the readers the access rules a
   // A signed-out viewer reads the shared chat with its token, opened with the
   // owner's key, and gets no title from the chat id alone.
   expect(
-    await t.query(getChat, { chatId: publicId, shareToken })
+    (await t.query(getConversation, { chatId: publicId, shareToken })).chat
   ).toMatchObject({ title: "Belajar bersama" });
   expect(
     await t.query(api.chats.queries.getChatTitle, { chatId: publicId })
@@ -405,7 +411,7 @@ it("opens a sealed title with its owner's key for the readers the access rules a
       await viewer.query(api.chats.queries.getChatTitle, { chatId: privateId })
     ).toStrictEqual({ title: null });
     await expect(
-      viewer.query(api.chats.queries.getChat, { chatId: privateId })
+      viewer.query(getConversation, { chatId: privateId })
     ).rejects.toThrow("CHAT_NOT_FOUND");
   }
 });

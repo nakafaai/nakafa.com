@@ -977,7 +977,6 @@
       "person": {
         "claimed": "Account joined",
         "created": "Person added",
-        "graduated": "Student graduated",
         "invited": "Invite sent",
         "moved": "Student moved to another class",
         "placed": "Student placed in a class",
@@ -986,18 +985,6 @@
         "renamed": "Name changed",
         "reactivated": "Person reactivated",
         "suspended": "Person suspended"
-      },
-      "promotion": {
-        "applied": "Promotion applied",
-        "approved": "Promotion approved",
-        "cancelled": "Promotion cancelled",
-        "created": "Promotion started",
-        "opened": "Promotion opened",
-        "planned": "Promotion planned",
-        "studentPlanned": "Student promotion planned",
-        "submitted": "Promotion submitted",
-        "returned": "Promotion returned",
-        "undone": "Promotion step undone"
       },
       "sitting": {
         "schedule": "Exam sitting scheduled",
@@ -1097,11 +1084,11 @@
     "role-description": {
       "owner": "Can do everything in this school.",
       "admin": "Manages the school's settings, people, units, periods, invites, and access.",
-      "principal": "Reads the school's plans and records, and approves promotions.",
-      "deputy": "Reads the school's plans, people, and promotions.",
+      "principal": "Reads the school's plans and records.",
+      "deputy": "Reads the school's plans and people.",
       "teacher": "Edits the school's exams and documents.",
       "counselor": "Reads the school's people.",
-      "staff": "Reads the school's plans, people, and promotions.",
+      "staff": "Reads the school's plans and people.",
       "student": "Learns in the school and answers its own exams.",
       "guardian": "Follows the student it is linked to and records consent for them.",
       "proctor": "Runs the school's exam rooms: their token, locks, extra time and closing.",
@@ -2963,10 +2950,6 @@
       "title": "Not a student of this school.",
       "description": "Only a student of this school can be placed in a cohort."
     },
-    "school-refusal-graduated": {
-      "title": "Already graduated from this school.",
-      "description": "A graduated student cannot be placed in a cohort again."
-    },
     "school-refusal-not-operator": {
       "title": "Only Nakafa staff can do this.",
       "description": "Sign in with an operator account."
@@ -3332,10 +3315,6 @@
       "title": "This period still holds classes.",
       "description": "Archive the period to keep its classes and grades."
     },
-    "school-refusal-period-in-use-promotions": {
-      "title": "A promotion uses this period.",
-      "description": "Archive the period to keep its promotion."
-    },
     "school-refusal-cohort-name-taken": {
       "title": "This cohort name is already used.",
       "description": "Choose another name for this period."
@@ -3351,10 +3330,6 @@
     "school-refusal-cohort-in-use-members": {
       "title": "This cohort still holds students.",
       "description": "Move its students out first, or archive the cohort."
-    },
-    "school-refusal-cohort-in-use-promotions": {
-      "title": "A promotion uses this cohort.",
-      "description": "Archive the cohort to keep its promotion."
     },
     "school-refusal-cohort-in-use-homeroom": {
       "title": "This cohort has a homeroom teacher.",
@@ -3415,10 +3390,6 @@
     "school-refusal-draft-refused": {
       "title": "Nina cannot draft this now.",
       "description": "Turn Nina on for the school, or wait until the school's credits renew."
-    },
-    "school-refusal-promotion-state": {
-      "title": "This period cannot open yet.",
-      "description": "Apply the promotion into this period first."
     },
     "school-refusal-last-owner": {
       "title": "The last owner cannot be removed.",

@@ -14,7 +14,6 @@ import {
   personAccess,
   placementOf,
 } from "@repo/backend/confect/tenancy/authority";
-import { createPerson } from "@repo/backend/confect/tenancy/create";
 import {
   studentsOf,
   teachersOf,
@@ -148,17 +147,6 @@ const unplaced = FunctionImpl.make(
   })
 );
 
-/** Creates an unclaimed active member Person. An account claims it later, through an invite. */
-const create = FunctionImpl.make(
-  databaseSchema,
-  spec,
-  "create",
-  Effect.fn("tenancy.people.create")(function* ({ name }) {
-    const { person: actor, tenant } = yield* Member;
-    return view(yield* createPerson(personActor(actor), tenant._id, name));
-  })
-);
-
 /** Renames one Person. A name already held changes nothing. */
 const rename = FunctionImpl.make(
   databaseSchema,
@@ -196,7 +184,6 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
   Layer.provide(students),
   Layer.provide(teachers),
   Layer.provide(unplaced),
-  Layer.provide(create),
   Layer.provide(rename),
   Layer.provide(remove),
   Layer.provide(session),

@@ -121,8 +121,9 @@ export function failed(facts: typeof FailureFacts.Type, text: string) {
  *   note in its place. Answers that state an outcome are fixed lines and stay.
  *
  * A capability that publishes no card is not declared here. Its name is picked
- * in `TextOnlyCapabilitySchema` (`capability/spec.ts`), because the page reads
- * that fact too: a run of it without a card is not empty.
+ * in `TextOnlyCapabilitySchema` (`capability/spec.ts`), because the rule that
+ * settles a run's outcome reads that fact: a run of it without a card is not
+ * empty.
  */
 interface CapabilitySpec<Input, Requirements extends RunServices> {
   readonly continuation: string;

@@ -977,7 +977,6 @@
       "person": {
         "claimed": "Akaun menyertai",
         "created": "Ahli ditambah",
-        "graduated": "Pelajar tamat sekolah",
         "invited": "Jemputan dihantar",
         "moved": "Pelajar dipindahkan ke kelas lain",
         "placed": "Pelajar ditempatkan dalam kelas",
@@ -986,18 +985,6 @@
         "renamed": "Nama ditukar",
         "reactivated": "Ahli diaktifkan semula",
         "suspended": "Ahli digantung"
-      },
-      "promotion": {
-        "applied": "Kenaikan kelas dilaksanakan",
-        "approved": "Kenaikan kelas diluluskan",
-        "cancelled": "Kenaikan kelas dibatalkan",
-        "created": "Kenaikan kelas dimulakan",
-        "opened": "Kenaikan kelas dibuka",
-        "planned": "Kenaikan kelas dirancang",
-        "studentPlanned": "Kenaikan kelas pelajar dirancang",
-        "submitted": "Kenaikan kelas diserahkan",
-        "returned": "Kenaikan kelas dikembalikan",
-        "undone": "Langkah kenaikan kelas dibatalkan"
       },
       "sitting": {
         "schedule": "Sesi peperiksaan dijadualkan",
@@ -1097,11 +1084,11 @@
     "role-description": {
       "owner": "Boleh melakukan segala-galanya dalam sekolah ini.",
       "admin": "Mengurus tetapan, ahli, unit, penggal, jemputan dan akses sekolah.",
-      "principal": "Membaca rancangan dan rekod sekolah, dan meluluskan kenaikan kelas.",
-      "deputy": "Membaca rancangan, ahli dan kenaikan kelas sekolah.",
+      "principal": "Membaca rancangan dan rekod sekolah.",
+      "deputy": "Membaca rancangan dan ahli sekolah.",
       "teacher": "Menyunting peperiksaan dan dokumen sekolah.",
       "counselor": "Membaca maklumat ahli sekolah.",
-      "staff": "Membaca rancangan, ahli dan kenaikan kelas sekolah.",
+      "staff": "Membaca rancangan dan ahli sekolah.",
       "student": "Belajar di sekolah dan menjawab peperiksaannya sendiri.",
       "guardian": "Mengikuti pelajar yang dipautkan dan merekodkan persetujuan bagi pihaknya.",
       "proctor": "Mengendalikan bilik peperiksaan sekolah: token, kunci, masa tambahan dan penutupannya.",
@@ -2963,10 +2950,6 @@
       "title": "Bukan pelajar sekolah ini.",
       "description": "Hanya pelajar sekolah ini boleh ditempatkan dalam kumpulan kelas."
     },
-    "school-refusal-graduated": {
-      "title": "Sudah tamat sekolah ini.",
-      "description": "Pelajar yang tamat tidak boleh masuk kumpulan kelas lagi."
-    },
     "school-refusal-not-operator": {
       "title": "Hanya staf Nakafa boleh buat ini.",
       "description": "Log masuk dengan akaun operator."
@@ -3332,10 +3315,6 @@
       "title": "Penggal ini masih memegang kelas.",
       "description": "Arkibkan penggal untuk mengekalkan kelas dan markahnya."
     },
-    "school-refusal-period-in-use-promotions": {
-      "title": "Kenaikan kelas guna penggal ini.",
-      "description": "Arkibkan penggal untuk mengekalkan kenaikan kelasnya."
-    },
     "school-refusal-cohort-name-taken": {
       "title": "Nama kumpulan ini sudah digunakan.",
       "description": "Pilih nama lain untuk penggal ini."
@@ -3351,10 +3330,6 @@
     "school-refusal-cohort-in-use-members": {
       "title": "Kumpulan ini masih ada pelajar.",
       "description": "Pindahkan pelajarnya keluar dahulu, atau arkibkan kumpulan kelas."
-    },
-    "school-refusal-cohort-in-use-promotions": {
-      "title": "Kenaikan kelas guna kumpulan ini.",
-      "description": "Arkibkan kumpulan kelas untuk mengekalkan kenaikan kelasnya."
     },
     "school-refusal-cohort-in-use-homeroom": {
       "title": "Kumpulan ini ada guru kelas.",
@@ -3415,10 +3390,6 @@
     "school-refusal-draft-refused": {
       "title": "Nina tidak boleh buat draf sekarang.",
       "description": "Hidupkan Nina untuk sekolah, atau tunggu kredit diperbaharui."
-    },
-    "school-refusal-promotion-state": {
-      "title": "Penggal ini belum boleh dibuka.",
-      "description": "Laksanakan kenaikan kelas ke dalam penggal ini dahulu."
     },
     "school-refusal-last-owner": {
       "title": "Pemilik terakhir mesti kekal.",

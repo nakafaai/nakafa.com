@@ -588,9 +588,8 @@ with what the compiler enforces at each and what it leaves to the author.
    same way.
 4. Add its name to `LearningCapabilityNameSchema` in `capability/spec.ts`, and
    pick it in `TextOnlyCapabilitySchema` beside it when it publishes no card:
-   its answer is the text, so a run that ends without a card is not read as
-   empty, in the result it stores or on the page that shows it
-   (`client/nina/outcome.ts`), and keeps the outcome it states, or none. Add
+   its answer is the text, so a run that ends without a card is not stored as
+   empty (`capability/outcome.ts`), and keeps the outcome it states, or none. Add
    its definition to the end of the record in `capability/registry.ts`. The
    order is the order of the tool list and of the tool policy, so it is part of
    the prompt prefix that the provider caches. Enforced: the record is
@@ -703,10 +702,9 @@ real turn is checked by hand.
 
 ## Learning engagement
 
-Continue Learning and popularity use durable read models with bounded reads.
-Daily viewer keys expire after their UTC day. Daily signals remain through the
-seven-day window the homepage ranks by, and no total outlives it. Retention
-follows ADR 0008.
+Continue Learning uses durable read models with bounded reads. Nakafa keeps no
+popularity ranking: no page reads one, and ADR 0008 asks a reader before any
+counter is kept.
 
 ## References
 

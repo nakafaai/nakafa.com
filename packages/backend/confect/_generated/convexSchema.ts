@@ -52,7 +52,6 @@ import connectorKeys from "./tables/connectorKeys";
 import connectorLinks from "./tables/connectorLinks";
 import connectorSecrets from "./tables/connectorSecrets";
 import connectorStates from "./tables/connectorStates";
-import contentAnalyticsPartitions from "./tables/contentAnalyticsPartitions";
 import contentArtifactFacts from "./tables/contentArtifactFacts";
 import contentArtifacts from "./tables/contentArtifacts";
 import contentBindings from "./tables/contentBindings";
@@ -115,11 +114,6 @@ import irtScaleItems from "./tables/irtScaleItems";
 import irtScaleVersions from "./tables/irtScaleVersions";
 import journalCursors from "./tables/journalCursors";
 import journalEntries from "./tables/journalEntries";
-import learningEngagementQueue from "./tables/learningEngagementQueue";
-import learningPopularityCounters from "./tables/learningPopularityCounters";
-import learningPopularityCycles from "./tables/learningPopularityCycles";
-import learningPopularitySignals from "./tables/learningPopularitySignals";
-import learningPopularityViewerSignals from "./tables/learningPopularityViewerSignals";
 import learningPreferences from "./tables/learningPreferences";
 import learningViews from "./tables/learningViews";
 import loginCards from "./tables/loginCards";
@@ -129,7 +123,6 @@ import ninaFiles from "./tables/ninaFiles";
 import ninaMemories from "./tables/ninaMemories";
 import ninaMemoryKeys from "./tables/ninaMemoryKeys";
 import ninaMemoryPortraits from "./tables/ninaMemoryPortraits";
-import ninaMemoryRestores from "./tables/ninaMemoryRestores";
 import ninaSummaries from "./tables/ninaSummaries";
 import ninaTurns from "./tables/ninaTurns";
 import ninaUploads from "./tables/ninaUploads";
@@ -159,14 +152,11 @@ import tenantAssignments from "./tables/tenantAssignments";
 import tenantCohortMembers from "./tables/tenantCohortMembers";
 import tenantCohorts from "./tables/tenantCohorts";
 import tenantDrafts from "./tables/tenantDrafts";
-import tenantGraduates from "./tables/tenantGraduates";
 import tenantGrants from "./tables/tenantGrants";
 import tenantInvites from "./tables/tenantInvites";
 import tenantKeys from "./tables/tenantKeys";
 import tenantPeople from "./tables/tenantPeople";
 import tenantPeriods from "./tables/tenantPeriods";
-import tenantPromotionMoves from "./tables/tenantPromotionMoves";
-import tenantPromotions from "./tables/tenantPromotions";
 import tenantUnits from "./tables/tenantUnits";
 import tenantVisits from "./tables/tenantVisits";
 import tenants from "./tables/tenants";
@@ -236,7 +226,6 @@ export default $defineSchema({
   connectorLinks: $Table.tableDefinition(connectorLinks),
   connectorSecrets: $Table.tableDefinition(connectorSecrets),
   connectorStates: $Table.tableDefinition(connectorStates),
-  contentAnalyticsPartitions: $Table.tableDefinition(contentAnalyticsPartitions),
   contentArtifactFacts: $Table.tableDefinition(contentArtifactFacts),
   contentArtifacts: $Table.tableDefinition(contentArtifacts),
   contentBindings: $Table.tableDefinition(contentBindings),
@@ -299,11 +288,6 @@ export default $defineSchema({
   irtScaleVersions: $Table.tableDefinition(irtScaleVersions),
   journalCursors: $Table.tableDefinition(journalCursors),
   journalEntries: $Table.tableDefinition(journalEntries),
-  learningEngagementQueue: $Table.tableDefinition(learningEngagementQueue),
-  learningPopularityCounters: $Table.tableDefinition(learningPopularityCounters),
-  learningPopularityCycles: $Table.tableDefinition(learningPopularityCycles),
-  learningPopularitySignals: $Table.tableDefinition(learningPopularitySignals),
-  learningPopularityViewerSignals: $Table.tableDefinition(learningPopularityViewerSignals),
   learningPreferences: $Table.tableDefinition(learningPreferences),
   learningViews: $Table.tableDefinition(learningViews),
   loginCards: $Table.tableDefinition(loginCards),
@@ -313,7 +297,6 @@ export default $defineSchema({
   ninaMemories: $Table.tableDefinition(ninaMemories),
   ninaMemoryKeys: $Table.tableDefinition(ninaMemoryKeys),
   ninaMemoryPortraits: $Table.tableDefinition(ninaMemoryPortraits),
-  ninaMemoryRestores: $Table.tableDefinition(ninaMemoryRestores),
   ninaSummaries: $Table.tableDefinition(ninaSummaries),
   ninaTurns: $Table.tableDefinition(ninaTurns),
   ninaUploads: $Table.tableDefinition(ninaUploads),
@@ -343,14 +326,11 @@ export default $defineSchema({
   tenantCohortMembers: $Table.tableDefinition(tenantCohortMembers),
   tenantCohorts: $Table.tableDefinition(tenantCohorts),
   tenantDrafts: $Table.tableDefinition(tenantDrafts),
-  tenantGraduates: $Table.tableDefinition(tenantGraduates),
   tenantGrants: $Table.tableDefinition(tenantGrants),
   tenantInvites: $Table.tableDefinition(tenantInvites),
   tenantKeys: $Table.tableDefinition(tenantKeys),
   tenantPeople: $Table.tableDefinition(tenantPeople),
   tenantPeriods: $Table.tableDefinition(tenantPeriods),
-  tenantPromotionMoves: $Table.tableDefinition(tenantPromotionMoves),
-  tenantPromotions: $Table.tableDefinition(tenantPromotions),
   tenantUnits: $Table.tableDefinition(tenantUnits),
   tenantVisits: $Table.tableDefinition(tenantVisits),
   tenants: $Table.tableDefinition(tenants),

@@ -14,5 +14,4 @@ export default {
 ["publication"]: RegisteredConvexFunction.register({ ...definitions["publication"], handler: forward(definitions["publication"].handler) }),
 ["sitemapBuckets"]: RegisteredConvexFunction.register({ ...definitions["sitemapBuckets"], handler: forward(definitions["sitemapBuckets"].handler) }),
 ["sitemapPage"]: RegisteredConvexFunction.register({ ...definitions["sitemapPage"], handler: forward(definitions["sitemapPage"].handler) }),
-["publications"]: RegisteredConvexFunction.register({ ...definitions["publications"], handler: forward(definitions["publications"].handler) }),
 } as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../../contentRelease/material.spec")["default"]>;

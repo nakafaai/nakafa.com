@@ -24,7 +24,7 @@ const reactivateTenant = refs.public.operators.tenants.reactivate;
 const replaceOwner = refs.public.operators.tenants.replaceOwner;
 const listTenants = refs.public.operators.tenants.list;
 const requestVisit = refs.public.operators.visits.request;
-const createPerson = refs.public.tenancy.people.create;
+const renamePerson = refs.public.tenancy.people.rename;
 const viewer = refs.public.tenancy.viewer.get;
 const internalOpen = refs.internal.tenancy.provision.open;
 const replacement = Schema.decodeSync(Email)("baru@ganti.example.test");
@@ -140,13 +140,18 @@ describe("operators/tenants suspend", () => {
             subject: { id: fixture.tenants.nf, kind: "tenant" },
           },
         ]);
+        const rename = {
+          name: "Ditolak",
+          personId: fixture.people.student.personId,
+          slug: nf,
+        };
         const refusedAdmin = yield* fixture
           .as("admin")
-          .mutation(createPerson, { name: "Ditolak", slug: nf })
+          .mutation(renamePerson, rename)
           .pipe(Effect.flip);
         const refusedOwner = yield* fixture
           .as("owner")
-          .mutation(createPerson, { name: "Ditolak", slug: nf })
+          .mutation(renamePerson, rename)
           .pipe(Effect.flip);
         expect([refusedAdmin, refusedOwner]).toMatchObject([
           { _tag: "AccessDenied", reason: "condition" },
@@ -163,8 +168,9 @@ describe("operators/tenants suspend", () => {
           tenantId: fixture.tenants.nf,
         });
         expect(restored).toMatchObject({ status: "active" });
-        const written = yield* fixture.as("admin").mutation(createPerson, {
+        const written = yield* fixture.as("admin").mutation(renamePerson, {
           name: "Diterima",
+          personId: fixture.people.student.personId,
           slug: nf,
         });
         expect(written).toMatchObject({ name: "Diterima", status: "active" });
@@ -175,7 +181,7 @@ describe("operators/tenants suspend", () => {
             change: { type: "tenant.reactivated" },
             subject: { id: fixture.tenants.nf, kind: "tenant" },
           },
-          { change: { type: "person.created" } },
+          { change: { type: "person.renamed" } },
         ]);
       })
   );

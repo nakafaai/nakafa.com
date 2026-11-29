@@ -52,7 +52,6 @@ export type ConnectorKeysDoc = Document.Document<typeof schemaDefinition, "conne
 export type ConnectorLinksDoc = Document.Document<typeof schemaDefinition, "connectorLinks">;
 export type ConnectorSecretsDoc = Document.Document<typeof schemaDefinition, "connectorSecrets">;
 export type ConnectorStatesDoc = Document.Document<typeof schemaDefinition, "connectorStates">;
-export type ContentAnalyticsPartitionsDoc = Document.Document<typeof schemaDefinition, "contentAnalyticsPartitions">;
 export type ContentArtifactFactsDoc = Document.Document<typeof schemaDefinition, "contentArtifactFacts">;
 export type ContentArtifactsDoc = Document.Document<typeof schemaDefinition, "contentArtifacts">;
 export type ContentBindingsDoc = Document.Document<typeof schemaDefinition, "contentBindings">;
@@ -115,11 +114,6 @@ export type IrtScaleItemsDoc = Document.Document<typeof schemaDefinition, "irtSc
 export type IrtScaleVersionsDoc = Document.Document<typeof schemaDefinition, "irtScaleVersions">;
 export type JournalCursorsDoc = Document.Document<typeof schemaDefinition, "journalCursors">;
 export type JournalEntriesDoc = Document.Document<typeof schemaDefinition, "journalEntries">;
-export type LearningEngagementQueueDoc = Document.Document<typeof schemaDefinition, "learningEngagementQueue">;
-export type LearningPopularityCountersDoc = Document.Document<typeof schemaDefinition, "learningPopularityCounters">;
-export type LearningPopularityCyclesDoc = Document.Document<typeof schemaDefinition, "learningPopularityCycles">;
-export type LearningPopularitySignalsDoc = Document.Document<typeof schemaDefinition, "learningPopularitySignals">;
-export type LearningPopularityViewerSignalsDoc = Document.Document<typeof schemaDefinition, "learningPopularityViewerSignals">;
 export type LearningPreferencesDoc = Document.Document<typeof schemaDefinition, "learningPreferences">;
 export type LearningViewsDoc = Document.Document<typeof schemaDefinition, "learningViews">;
 export type LoginCardsDoc = Document.Document<typeof schemaDefinition, "loginCards">;
@@ -129,7 +123,6 @@ export type NinaFilesDoc = Document.Document<typeof schemaDefinition, "ninaFiles
 export type NinaMemoriesDoc = Document.Document<typeof schemaDefinition, "ninaMemories">;
 export type NinaMemoryKeysDoc = Document.Document<typeof schemaDefinition, "ninaMemoryKeys">;
 export type NinaMemoryPortraitsDoc = Document.Document<typeof schemaDefinition, "ninaMemoryPortraits">;
-export type NinaMemoryRestoresDoc = Document.Document<typeof schemaDefinition, "ninaMemoryRestores">;
 export type NinaSummariesDoc = Document.Document<typeof schemaDefinition, "ninaSummaries">;
 export type NinaTurnsDoc = Document.Document<typeof schemaDefinition, "ninaTurns">;
 export type NinaUploadsDoc = Document.Document<typeof schemaDefinition, "ninaUploads">;
@@ -159,14 +152,11 @@ export type TenantAssignmentsDoc = Document.Document<typeof schemaDefinition, "t
 export type TenantCohortMembersDoc = Document.Document<typeof schemaDefinition, "tenantCohortMembers">;
 export type TenantCohortsDoc = Document.Document<typeof schemaDefinition, "tenantCohorts">;
 export type TenantDraftsDoc = Document.Document<typeof schemaDefinition, "tenantDrafts">;
-export type TenantGraduatesDoc = Document.Document<typeof schemaDefinition, "tenantGraduates">;
 export type TenantGrantsDoc = Document.Document<typeof schemaDefinition, "tenantGrants">;
 export type TenantInvitesDoc = Document.Document<typeof schemaDefinition, "tenantInvites">;
 export type TenantKeysDoc = Document.Document<typeof schemaDefinition, "tenantKeys">;
 export type TenantPeopleDoc = Document.Document<typeof schemaDefinition, "tenantPeople">;
 export type TenantPeriodsDoc = Document.Document<typeof schemaDefinition, "tenantPeriods">;
-export type TenantPromotionMovesDoc = Document.Document<typeof schemaDefinition, "tenantPromotionMoves">;
-export type TenantPromotionsDoc = Document.Document<typeof schemaDefinition, "tenantPromotions">;
 export type TenantUnitsDoc = Document.Document<typeof schemaDefinition, "tenantUnits">;
 export type TenantVisitsDoc = Document.Document<typeof schemaDefinition, "tenantVisits">;
 export type TenantsDoc = Document.Document<typeof schemaDefinition, "tenants">;
@@ -236,7 +226,6 @@ export interface Docs {
   connectorLinks: ConnectorLinksDoc;
   connectorSecrets: ConnectorSecretsDoc;
   connectorStates: ConnectorStatesDoc;
-  contentAnalyticsPartitions: ContentAnalyticsPartitionsDoc;
   contentArtifactFacts: ContentArtifactFactsDoc;
   contentArtifacts: ContentArtifactsDoc;
   contentBindings: ContentBindingsDoc;
@@ -299,11 +288,6 @@ export interface Docs {
   irtScaleVersions: IrtScaleVersionsDoc;
   journalCursors: JournalCursorsDoc;
   journalEntries: JournalEntriesDoc;
-  learningEngagementQueue: LearningEngagementQueueDoc;
-  learningPopularityCounters: LearningPopularityCountersDoc;
-  learningPopularityCycles: LearningPopularityCyclesDoc;
-  learningPopularitySignals: LearningPopularitySignalsDoc;
-  learningPopularityViewerSignals: LearningPopularityViewerSignalsDoc;
   learningPreferences: LearningPreferencesDoc;
   learningViews: LearningViewsDoc;
   loginCards: LoginCardsDoc;
@@ -313,7 +297,6 @@ export interface Docs {
   ninaMemories: NinaMemoriesDoc;
   ninaMemoryKeys: NinaMemoryKeysDoc;
   ninaMemoryPortraits: NinaMemoryPortraitsDoc;
-  ninaMemoryRestores: NinaMemoryRestoresDoc;
   ninaSummaries: NinaSummariesDoc;
   ninaTurns: NinaTurnsDoc;
   ninaUploads: NinaUploadsDoc;
@@ -343,14 +326,11 @@ export interface Docs {
   tenantCohortMembers: TenantCohortMembersDoc;
   tenantCohorts: TenantCohortsDoc;
   tenantDrafts: TenantDraftsDoc;
-  tenantGraduates: TenantGraduatesDoc;
   tenantGrants: TenantGrantsDoc;
   tenantInvites: TenantInvitesDoc;
   tenantKeys: TenantKeysDoc;
   tenantPeople: TenantPeopleDoc;
   tenantPeriods: TenantPeriodsDoc;
-  tenantPromotionMoves: TenantPromotionMovesDoc;
-  tenantPromotions: TenantPromotionsDoc;
   tenantUnits: TenantUnitsDoc;
   tenantVisits: TenantVisitsDoc;
   tenants: TenantsDoc;

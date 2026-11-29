@@ -46,8 +46,8 @@ const TKA_SUBJECTS = [
  * the root of that curriculum lists twelve cards and eight tiles once every
  * class is published; today the corpus publishes only the three classes that
  * hold lessons. The other lists are shorter: seven sections in a UTBK-SNBT set,
- * six lessons in the trending list of the home page, and no more than five
- * cards, four of them tiles, in any other list of the corpus.
+ * and no more than five cards, four of them tiles, in any other list of the
+ * corpus.
  */
 const LONGEST_LIST = 8;
 

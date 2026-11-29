@@ -1,12 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
-import {
-  decodeMaterialPosition,
-  isMaterialPosition,
-  materialPosition,
-} from "@repo/backend/content/material/cursor";
 import { MaterialSource } from "@repo/backend/content/material/source";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
-import { Array as Arr, Effect, Layer, Option, Predicate } from "effect";
+import { Effect, Layer, Option } from "effect";
 
 /** Reads material identities and groups through their native ordered indexes. */
 export const materialLayer = Layer.merge(
@@ -118,58 +113,6 @@ export const materialLayer = Layer.merge(
               )
               .take(limit)
               .pipe(Effect.orDie);
-          }
-        ),
-        page: Effect.fn("material.database.page")(
-          function* (slot, appLocale, options) {
-            if (
-              options.cursor !== null &&
-              !isMaterialPosition(options.cursor)
-            ) {
-              return yield* database
-                .table("materialCatalog")
-                .index("by_slot_and_appLocale_and_publicPath", (index) =>
-                  index.eq("slot", slot).eq("appLocale", appLocale)
-                )
-                .paginate(options)
-                .pipe(Effect.orDie);
-            }
-            const position = yield* decodeMaterialPosition(
-              options.cursor,
-              slot,
-              appLocale
-            );
-            const stored = yield* database
-              .table("materialCatalog")
-              .index("by_slot_and_appLocale_and_publicPath", (index) => {
-                const scoped = index
-                  .eq("slot", slot)
-                  .eq("appLocale", appLocale);
-                return position === null
-                  ? scoped
-                  : scoped.gt("publicPath", position[2]);
-              })
-              .paginate({
-                ...options,
-                cursor: null,
-              })
-              .pipe(Effect.orDie);
-            const last = Arr.last(stored.page);
-            const split = Predicate.isNullish(stored.splitCursor)
-              ? undefined
-              : stored.page[Math.floor((stored.page.length - 1) / 2)];
-            return {
-              ...stored,
-              continueCursor: Option.match(last, {
-                onNone: () => options.cursor ?? "",
-                onSome: materialPosition,
-              }),
-              ...(split
-                ? {
-                    splitCursor: materialPosition(split),
-                  }
-                : {}),
-            };
           }
         ),
         partition: Effect.fn("material.database.partition")(function* (

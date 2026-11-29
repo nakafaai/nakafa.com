@@ -111,11 +111,15 @@ export class SpendRefused extends Schema.TaggedError<
  * held against the same payer as its credits.
  */
 export function turnClaim(
-  turn: Pick<typeof NinaCreditHold.Type, "pool" | "userId">
+  turn: Pick<typeof NinaCreditHold.Type, "source" | "userId">
 ): Claim {
-  return turn.pool === undefined
-    ? { kind: "learner", userId: turn.userId }
-    : { kind: "member", tenantId: turn.pool.tenantId, userId: turn.userId };
+  return turn.source._tag === "pool"
+    ? {
+        kind: "member",
+        tenantId: turn.source.draw.tenantId,
+        userId: turn.userId,
+      }
+    : { kind: "learner", userId: turn.userId };
 }
 
 /**

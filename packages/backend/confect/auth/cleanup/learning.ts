@@ -3,7 +3,6 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
-import { createPopularityViewerKey } from "@repo/backend/confect/contents/popularity";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Effect, flow } from "effect";
 
@@ -93,40 +92,6 @@ const cleanupLearningHistory = Effect.fn("auth.cleanup.cleanupLearningHistory")(
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
 );
 
-/** Deletes one bounded batch of per-view popularity queue rows. */
-const cleanupPopularityIdentity = Effect.fn(
-  "auth.cleanup.cleanupPopularityIdentity"
-)(
-  function* (userId: Id<"users">) {
-    const database = yield* DatabaseReader;
-    const writer = yield* DatabaseWriter;
-    const viewerKey = createPopularityViewerKey({ kind: "account", userId });
-    const queueRows = yield* database
-      .table("learningEngagementQueue")
-      .index("by_viewerKey", (query) => query.eq("viewerKey", viewerKey))
-      .take(HISTORY_BATCH_SIZE)
-      .pipe(Effect.orDie);
-    for (const row of queueRows) {
-      yield* writer.table("learningEngagementQueue").delete(row._id);
-    }
-    if (queueRows.length > 0) {
-      return true;
-    }
-    const signals = yield* database
-      .table("learningPopularityViewerSignals")
-      .index("by_viewer_content_day_scope_context", (query) =>
-        query.eq("viewerKey", viewerKey)
-      )
-      .take(HISTORY_BATCH_SIZE)
-      .pipe(Effect.orDie);
-    for (const signal of signals) {
-      yield* writer.table("learningPopularityViewerSignals").delete(signal._id);
-    }
-    return signals.length > 0;
-  },
-  Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
-);
-
 /** Deletes one bounded batch of personal learning and credit data. */
 export const cleanupUserLearningData = Effect.fn(
   "auth.cleanup.cleanupUserLearningData"
@@ -134,8 +99,5 @@ export const cleanupUserLearningData = Effect.fn(
   if (yield* cleanupAccountHistory(userId)) {
     return true;
   }
-  if (yield* cleanupLearningHistory(userId)) {
-    return true;
-  }
-  return yield* cleanupPopularityIdentity(userId);
+  return yield* cleanupLearningHistory(userId);
 });

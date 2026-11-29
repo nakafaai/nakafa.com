@@ -14,13 +14,15 @@ import type {
   BuiltinRole,
   GrantScope,
 } from "@repo/backend/confect/access/schema";
+import { systemActor } from "@repo/backend/confect/tenancy/actor";
+import { createPerson } from "@repo/backend/confect/tenancy/create";
 import type {
   Account,
   Email,
   InviteState,
   PersonStatus,
 } from "@repo/backend/confect/tenancy/schema";
-import { INVITE_TERM } from "@repo/backend/confect/tenancy/schema";
+import { INVITE_TERM, PersonName } from "@repo/backend/confect/tenancy/schema";
 import { TenantSlug } from "@repo/backend/confect/tenancy/slug";
 import {
   createConvexTestWithAuth,
@@ -270,6 +272,18 @@ export const tenancyFixture = Effect.gen(function* () {
     /** The convex-test instance, for the storage helpers of `logo.ts`. */
     convex: t,
   });
+});
+
+/** Adds one unclaimed, active member Person to the school `nf`, as the system does, and returns its ID. */
+export const newPerson = Effect.fn("test.tenancy.newPerson")(function* (
+  fixture: Effect.Success<typeof tenancyFixture>,
+  name: string
+) {
+  const personName = yield* Schema.decodeEffect(PersonName)(name);
+  const person = yield* fixture.run(
+    createPerson(systemActor, fixture.tenants.nf, personName)
+  );
+  return person._id;
 });
 
 /**

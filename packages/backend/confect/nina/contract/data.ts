@@ -207,7 +207,7 @@ export const DataPartSchema = Schema.Struct({
      * The sites the search was limited to, when the model named any. Every
      * card of the search carries them, in every state, so a card can show them
      * with its query and results of one site, or none at all, read as what they
-     * are. Answers stored before the field existed have none.
+     * are. A search the model did not limit has none.
      */
     sites: Schema.optional(Schema.Array(Schema.String).pipe(Schema.mutable)),
     sources: Schema.Array(

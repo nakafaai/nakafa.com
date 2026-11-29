@@ -15,7 +15,6 @@ import {
   cohort,
   period,
   person,
-  promotion,
   tenant,
   unit,
 } from "@repo/backend/confect/tenancy/kinds";
@@ -106,7 +105,6 @@ export const JournalEntry = Schema.Union([
   entryOf(integration, Kind.changes(entries, integration.kind)),
   entryOf(period, Kind.changes(entries, period.kind)),
   entryOf(person, Kind.changes(entries, person.kind)),
-  entryOf(promotion, Kind.changes(entries, promotion.kind)),
   entryOf(reportKind, Kind.changes(entries, reportKind.kind)),
   entryOf(resultKind, Kind.changes(entries, resultKind.kind)),
   entryOf(sittingKind, Kind.changes(entries, sittingKind.kind)),

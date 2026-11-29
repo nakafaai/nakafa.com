@@ -66,7 +66,10 @@ describe("Nina school pool", () => {
     const hold = await reserve();
     expect(hold).toMatchObject({
       credits: 50,
-      pool: { day: "2026-09-01", month: "2026-09", tenantId },
+      source: {
+        _tag: "pool",
+        draw: { day: "2026-09-01", month: "2026-09", tenantId },
+      },
     });
     await refundHold(t, hold, "settled-turn", 44);
     const result = await t.query(async (ctx) => ({
@@ -118,12 +121,12 @@ describe("Nina school pool", () => {
         validTo: Date.UTC(2099, 0, 1),
       })
     );
-    expect((await own.reserve()).pool).toBeUndefined();
+    expect((await own.reserve()).source._tag).toBe("personal");
     const contract = await creditFixture(5);
     await joinSchool(contract.t, contract.identity.userId, 0);
     const hold = await contract.reserve();
     expect(hold).toMatchObject({ credits: 5 });
-    expect(hold.pool).toBeUndefined();
+    expect(hold.source._tag).toBe("personal");
   });
 
   it("gives a deleted member's pool nothing back", async () => {

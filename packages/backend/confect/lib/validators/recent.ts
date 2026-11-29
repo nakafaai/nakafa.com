@@ -2,17 +2,6 @@ import { contentSearchSummaryValidator } from "@repo/backend/confect/contents/se
 import { materialDomainValidator } from "@repo/backend/confect/lib/validators/contents";
 import { Schema } from "effect";
 /**
- * Validator for graph-backed trending subject items.
- */
-export const trendingSubjectValidator = Schema.Struct({
-  ...contentSearchSummaryValidator.fields,
-  contextKey: Schema.String,
-  href: Schema.String,
-  materialDomain: materialDomainValidator,
-});
-export type TrendingSubject = typeof trendingSubjectValidator.Type;
-
-/**
  * Validator for graph-backed recently viewed subject items.
  */
 export const recentlyViewedSubjectValidator = Schema.Struct({
@@ -22,3 +11,4 @@ export const recentlyViewedSubjectValidator = Schema.Struct({
   lastViewedAt: Schema.Finite,
   materialDomain: materialDomainValidator,
 });
+export type RecentlyViewedSubject = typeof recentlyViewedSubjectValidator.Type;

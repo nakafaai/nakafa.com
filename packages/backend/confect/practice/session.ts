@@ -105,21 +105,11 @@ export const readPracticeSetSummary = Effect.fn("practice.session.summary")(
       )
       .take(PRACTICE_SET_SECTIONS_MAX)
       .pipe(Effect.orDie);
-    return yield* Effect.forEach(
-      sessions,
-      (session) =>
-        Effect.gen(function* () {
-          const checkedCount =
-            session.checkedCount ??
-            (yield* readPracticeAnswers(session)).length;
-          return {
-            checkedCount,
-            questionCount: session.questionCount,
-            sectionKey: session.sectionKey,
-          };
-        }),
-      { concurrency: "unbounded" }
-    );
+    return Arr.map(sessions, (session) => ({
+      checkedCount: session.checkedCount,
+      questionCount: session.questionCount,
+      sectionKey: session.sectionKey,
+    }));
   }
 );
 

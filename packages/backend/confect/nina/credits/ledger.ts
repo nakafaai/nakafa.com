@@ -112,7 +112,7 @@ const reservePool = Effect.fn("nina.credits.reservePool")(function* (
     credits,
     creditsResetAt: user.creditsResetAt,
     transactionId,
-    pool: draw,
+    source: { _tag: "pool", draw },
     ...Struct.pick(user, ["planCreditGrantId"]),
   };
   return reservation;
@@ -197,10 +197,13 @@ export const reserveCredits = Effect.fn("nina.credits.reserve")(
       credits: hold,
       creditsResetAt: state.creditsResetAt,
       transactionId,
-      lots: Arr.map(draws, (draw) => ({
-        lotId: draw.lot._id,
-        credits: draw.credits,
-      })),
+      source: {
+        _tag: "personal",
+        lots: Arr.map(draws, (draw) => ({
+          lotId: draw.lot._id,
+          credits: draw.credits,
+        })),
+      },
       ...Struct.pick(user, ["planCreditGrantId"]),
     };
     return reservation;
@@ -223,7 +226,10 @@ export const reserveCredits = Effect.fn("nina.credits.reserve")(
  * as the charge. A pack that ended keeps nothing back, so its share is lost.
  */
 const restoreLotDraws = Effect.fn("nina.credits.restoreLots")(function* (
-  draws: NonNullable<typeof NinaCreditHold.Type.lots>,
+  draws: Extract<
+    typeof NinaCreditHold.Type.source,
+    { readonly _tag: "personal" }
+  >["lots"],
   refund: number,
   reservationId: string,
   now: number
@@ -271,8 +277,8 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
       );
     if (user && !isAccountDeletionPending(user)) {
       // A hold from the school pool gives the pool its credits back; the member's own balance never moved.
-      if (turn.pool !== undefined) {
-        yield* movePool(turn.pool, turn.userId, -refund);
+      if (turn.source._tag === "pool") {
+        yield* movePool(turn.source.draw, turn.userId, -refund);
         yield* writer
           .table("creditTransactions")
           .insert({
@@ -280,13 +286,13 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
             amount: refund,
             type: "refund",
             balanceAfter: user.credits,
-            metadata: { pool: turn.pool.tenantId, reservationId },
+            metadata: { pool: turn.source.draw.tenantId, reservationId },
           })
           .pipe(Effect.orDie);
         return;
       }
       const restoredToLots = yield* restoreLotDraws(
-        turn.lots ?? [],
+        turn.source.lots,
         refund,
         reservationId,
         now

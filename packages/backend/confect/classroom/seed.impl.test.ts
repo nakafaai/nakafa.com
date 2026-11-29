@@ -1,19 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
+import { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import { teacherAssignment } from "@repo/backend/confect/classroom/teacher";
 import { Email } from "@repo/backend/confect/tenancy/schema";
-import {
-  nf,
-  openPeriod,
-  period,
-  writeClass,
-} from "@repo/backend/test/classroom";
+import type { Id } from "@repo/backend/convex/_generated/dataModel";
+import { openPeriod, period, writeClass } from "@repo/backend/test/classroom";
 import { archiveUnit } from "@repo/backend/test/exams";
 import { journal, slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Effect, Option, Schema } from "effect";
 
 const seedTeacher = refs.internal.classroom.seed.teacher;
-const classes = refs.public.classroom.classes;
 const teacherAddress = Schema.decodeSync(Email)(
   "kelas@acceptance.example.test"
 );
@@ -30,6 +26,17 @@ beforeEach(() => {
 afterEach(() => {
   vi.unstubAllEnvs();
 });
+
+/** The class the seed wrote, as it is stored. */
+const readClass = (
+  fixture: Effect.Success<typeof tenancyFixture>,
+  classId: Id<"classes">
+) =>
+  fixture.run(
+    Effect.flatMap(DatabaseReader, (reader) =>
+      reader.table("classes").get(classId).pipe(Effect.orDie)
+    )
+  );
 
 /** The seed's arguments for the school `nf`, with one class of the given subject. */
 const seedArguments = {
@@ -50,9 +57,7 @@ describe("classroom/seed teacher", () => {
           seedTeacher,
           seedArguments
         );
-        const made = yield* fixture
-          .as("admin")
-          .query(classes.get, { classId: seeded.classId, slug: nf });
+        const made = yield* readClass(fixture, seeded.classId);
         const taught = yield* fixture.run(
           teacherAssignment(seeded.classId, seeded.person).pipe(
             Effect.map(Option.isSome)
@@ -91,9 +96,7 @@ describe("classroom/seed teacher", () => {
           seedTeacher,
           seedArguments
         );
-        const made = yield* fixture
-          .as("admin")
-          .query(classes.get, { classId: seeded.classId, slug: nf });
+        const made = yield* readClass(fixture, seeded.classId);
         expect(made).toMatchObject({ slug: "fisika-x-1-2" });
       })
   );

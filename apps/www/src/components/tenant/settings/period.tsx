@@ -78,7 +78,7 @@ export function SchoolPeriodRestore({
 /**
  * What a period's Delete needs, for the menus that end in it: the copy, the period it removes in the confirmation's
  * body, and whether the menu offers it at all. Delete stands only for a period nothing holds, as the list reads it with
- * the server's own rule (the active period, or one that cohorts, classes, grades, a graduation or a promotion point at),
+ * the server's own rule (the active period, or one that cohorts, classes, grades, a graduation or Insight point at),
  * so a menu never offers a delete the server refuses. It takes the period out of the list at once.
  */
 function usePeriodDelete(period: Period, slug: TenantSlug) {

@@ -189,10 +189,6 @@ export function memoryTools(f: NinaTest) {
   const keys = () =>
     f.t.query((ctx) => ctx.db.query("ninaMemoryKeys").collect());
 
-  /** Every stored restore record, a deleted memory kept for its window. */
-  const restores = () =>
-    f.t.query((ctx) => ctx.db.query("ninaMemoryRestores").collect());
-
   /** One stored memory row as stored, or nothing when it is gone. */
   const rowOf = (id: Docs["ninaMemories"]["_id"]) =>
     f.t.query((ctx) => ctx.db.get("ninaMemories", id));
@@ -291,7 +287,6 @@ export function memoryTools(f: NinaTest) {
     keys,
     markCleared,
     openLesson,
-    restores,
     rowOf,
     seed,
     stored,

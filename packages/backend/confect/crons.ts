@@ -6,7 +6,6 @@ import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.s
 import commentsInternal from "@repo/backend/confect/_generated/refs/comments.server";
 import connectorsInternal from "@repo/backend/confect/_generated/refs/connectors.server";
 import contentReleaseInternal from "@repo/backend/confect/_generated/refs/contentRelease.server";
-import contentsInternal from "@repo/backend/confect/_generated/refs/contents.server";
 import creditsInternal from "@repo/backend/confect/_generated/refs/credits.server";
 import editorInternal from "@repo/backend/confect/_generated/refs/editor.server";
 import emailsInternal from "@repo/backend/confect/_generated/refs/emails.server";
@@ -29,7 +28,6 @@ import { Cron, Duration } from "effect";
 const BILLING_EVENT_CLEANUP_INTERVAL_HOURS = 24;
 const POLAR_RECONCILE_INTERVAL_HOURS = 24;
 const CONNECTOR_SYNC_INTERVAL_MINUTES = 10;
-const CONTENT_ANALYTICS_BACKSTOP_INTERVAL_HOURS = 1;
 const CONTENT_RELEASE_COMPACTION_INTERVAL_MINUTES = 10;
 const CREDIT_RESET_PERIOD_RECONCILE_INTERVAL_MINUTES = 10;
 const EMAIL_RETENTION_SWEEP_INTERVAL_HOURS = 1;
@@ -238,14 +236,6 @@ export default CronJobs.make()
     )
   )
   .add(
-    /** Recovers queued views whose immediate partition schedule was missed. */ CronJob.make(
-      "schedule content analytics partitions",
-      Duration.hours(CONTENT_ANALYTICS_BACKSTOP_INTERVAL_HOURS),
-      contentsInternal.mutations.analytics.scheduleContentAnalyticsPartitions,
-      {}
-    )
-  )
-  .add(
     /** Compacts unreachable content release history in persisted bounded pages. */ CronJob.make(
       "compact content release history",
       Duration.minutes(CONTENT_RELEASE_COMPACTION_INTERVAL_MINUTES),
@@ -261,57 +251,6 @@ export default CronJobs.make()
       "sweep retained email delivery data",
       Duration.hours(EMAIL_RETENTION_SWEEP_INTERVAL_HOURS),
       emailsInternal.retention.cleanupRetainedEmailData,
-      {}
-    )
-  )
-  .add(
-    /** Expires the one outgoing day from the seven-day popularity window. */ CronJob.make(
-      "expire learning popularity windows",
-      Cron.make({
-        minutes: [15],
-        hours: [0],
-        days: [],
-        months: [],
-        weekdays: [1, 2, 3, 4, 5, 6],
-      }),
-      contentsInternal.mutations.popularity.scheduleLearningPopularityExpiries,
-      {}
-    )
-  )
-  .add(
-    /** Recomputes each seven-day popularity counter weekly from its daily signals. */ CronJob.make(
-      "repair learning popularity windows",
-      Cron.make({
-        minutes: [15],
-        hours: [0],
-        days: [],
-        months: [],
-        weekdays: [0],
-      }),
-      contentsInternal.mutations.popularity.scheduleLearningPopularityRefreshes,
-      {}
-    )
-  )
-  .add(
-    /**
-     * Prunes expired popularity inputs in bounded pages, at minute 45 of every
-     * hour. The pass reads the maintenance row, when an expired daily signal
-     * exists, and never writes it. The daily expiry and the weekly repair start
-     * at minute 15 of hour 0 and rewrite that row on every page of their chain,
-     * and Convex runs the pass again when its read overlaps such a write.
-     * Starting 30 minutes from them keeps the pass out of any chain that ends
-     * within 30 minutes.
-     */
-    CronJob.make(
-      "prune expired popularity inputs",
-      Cron.make({
-        minutes: [45],
-        hours: [],
-        days: [],
-        months: [],
-        weekdays: [],
-      }),
-      contentsInternal.mutations.popularity.pruneLearningPopularity,
       {}
     )
   )

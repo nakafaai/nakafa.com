@@ -4,12 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
-import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import {
   toTryoutRuntimeError,
   tryoutRuntimeError,
 } from "@repo/backend/confect/tryouts/runtime/error";
-import { readOwnedAttemptById } from "@repo/backend/confect/tryouts/runtime/lookup";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Array as Arr, Effect, Option } from "effect";
 
@@ -99,16 +97,16 @@ export const rememberWorkingLanguage = Effect.fn(
 });
 
 /** Fails unless the section's questions are written in the language. */
-export const requireSectionLanguage = Effect.fn(
-  "tryouts.language.requireSection"
-)(function* (languages: readonly ContentLanguage[], language: ContentLanguage) {
-  if (!Arr.contains(languages, language)) {
-    return yield* tryoutRuntimeError(
-      "TRYOUT_QUESTION_LANGUAGE_UNAVAILABLE",
-      `The section's questions are not written in ${language}.`
-    );
+const requireSectionLanguage = Effect.fn("tryouts.language.requireSection")(
+  function* (languages: readonly ContentLanguage[], language: ContentLanguage) {
+    if (!Arr.contains(languages, language)) {
+      return yield* tryoutRuntimeError(
+        "TRYOUT_QUESTION_LANGUAGE_UNAVAILABLE",
+        `The section's questions are not written in ${language}.`
+      );
+    }
   }
-});
+);
 
 /**
  * Decides the language a section starts in. A language the learner confirmed on the section page is
@@ -142,52 +140,5 @@ export const chooseStartLanguage = Effect.fn("tryouts.language.chooseStart")(
       Option.filter(working, (language) => Arr.contains(languages, language)),
       () => Arr.headNonEmpty(languages)
     );
-  }
-);
-
-/**
- * Counts one look at a question in the other language of its section, for the authors: a question many
- * learners look up is a wording or translation to review. The look itself stays in the browser, so this
- * writes no row of the attempt, and a question of another learner counts nothing.
- */
-export const countQuestionLook = Effect.fn("tryouts.language.countLook")(
-  function* (input: {
-    readonly from: ContentLanguage;
-    readonly now: number;
-    readonly placementId: Id<"tryoutAttemptPlacements">;
-    readonly to: ContentLanguage;
-    readonly userId: Id<"users">;
-  }) {
-    const placement = yield* (yield* DatabaseReader)
-      .table("tryoutAttemptPlacements")
-      .get(input.placementId)
-      .pipe(
-        Effect.asSome,
-        Effect.catchTag("GetByIdFailure", () => Effect.succeedNone),
-        Effect.mapError(toTryoutRuntimeError)
-      );
-    if (Option.isNone(placement)) {
-      return;
-    }
-    const attempt = yield* readOwnedAttemptById(
-      placement.value.tryoutAttemptId,
-      input.userId
-    );
-    if (!attempt) {
-      return;
-    }
-    yield* captureProductEvent({
-      event: {
-        name: "tryout question looked at in other language",
-        properties: {
-          country_key: attempt.countryKey,
-          exam_key: attempt.examKey,
-          from: input.from,
-          item_family: placement.value.family,
-          to: input.to,
-        },
-      },
-      timestamp: input.now,
-    });
   }
 );

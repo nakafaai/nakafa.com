@@ -2,7 +2,7 @@ import { TOY_ATTRIBUTE } from "@repo/design-system/lib/toy/dom";
 import type { Reactions } from "@repo/design-system/lib/toy/drag";
 import { createDrag } from "@repo/design-system/lib/toy/drag";
 import { createFlock } from "@repo/design-system/lib/toy/flock";
-import { sendHome, still } from "@repo/design-system/lib/toy/hand";
+import { still } from "@repo/design-system/lib/toy/hand";
 import { Equal, MutableHashMap } from "effect";
 
 /**
@@ -51,13 +51,6 @@ export function createToys() {
         flock.stop();
         hand.stop();
       };
-    },
-
-    /** Sends a toy back to its place on a soft spring, at once for a person who asked for less motion. A toy in a hand goes when the hand lets go. */
-    home(el: HTMLElement) {
-      if (!hand.withHand(el, sendHome)) {
-        flock.home(el);
-      }
     },
 
     /** Puts a toy back on its place at once, with no motion. A toy in a hand keeps its place under it, upright. */

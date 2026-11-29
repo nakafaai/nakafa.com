@@ -11,11 +11,13 @@ type Usage = typeof NinaUsageTotal.Type;
 function usage(agent: Usage["agent"], fields: Partial<Usage> = {}): Usage {
   return {
     agent,
+    cached: 0,
     calls: 1,
     input: 1000,
     model: languageModel.id,
     output: 100,
     provider: providerId,
+    reasoning: 0,
     ...fields,
   };
 }
@@ -77,11 +79,11 @@ describe("the table of the release gate", () => {
     );
   });
 
-  it("prints zero for the cached and reasoning counts an old row lacks, and a dash for a missing cost", () => {
-    const old = usage("nina", { calls: 2, input: 800, output: 40 });
+  it("prints a dash for a missing cost", () => {
+    const unpriced = usage("nina", { calls: 2, input: 800, output: 40 });
 
     expect(
-      renderTable({ order: 0, state: healthy.state, usage: [old] }, [])
+      renderTable({ order: 0, state: healthy.state, usage: [unpriced] }, [])
     ).toBe(
       Arr.join(
         [

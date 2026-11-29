@@ -77,11 +77,10 @@ read again by every deploy, whether or not the release had changed: the article 
 alone made 1,337 calls (74.6 MB), and the five largest of them 147 MB of Database I/O. An operation that reads several values of one
 release passes the release it read first (`queryPinnedContentStore`), so the store keys
 each read by that release and fails with `PublishedReleaseMismatchError` instead of
-moving to another one, and the reader no longer compares releases itself. Five reads stay
+moving to another one, and the reader no longer compares releases itself. Four reads stay
 live, because their answer depends on more than the release: the content search (a free
-text query per visitor), the trending subjects (live analytics, kept an hour per isolate
-by their own entry), a try-out track's further set windows (the viewer's query, read as a
-visitor), the Quran identity that a stale snapshot is checked against, and the active
+text query per visitor), a try-out track's further set windows (the viewer's query, read
+as a visitor), the Quran identity that a stale snapshot is checked against, and the active
 release identity itself.
 
 Amended again on 8 November 2026, after Convex production stopped at the spending limit:

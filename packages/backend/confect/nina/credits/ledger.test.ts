@@ -288,10 +288,13 @@ describe("Nina credit packs", () => {
     const hold = await reserve();
     expect(hold).toMatchObject({
       credits: 50,
-      lots: [
-        { lotId: soon, credits: 30 },
-        { lotId: late, credits: 15 },
-      ],
+      source: {
+        _tag: "personal",
+        lots: [
+          { lotId: soon, credits: 30 },
+          { lotId: late, credits: 15 },
+        ],
+      },
     });
     const after = await t.query(async (ctx) => ({
       lateLot: await ctx.db.get(late),
@@ -330,7 +333,7 @@ describe("Nina credit packs", () => {
     );
     expect(hold).toMatchObject({
       credits: 10,
-      lots: [{ lotId: pack, credits: 10 }],
+      source: { _tag: "personal", lots: [{ lotId: pack, credits: 10 }] },
     });
     expect(hold.transactionId).toBe(ledger[0]?._id);
   });
@@ -409,14 +412,5 @@ describe("Nina credit packs", () => {
     expect(after.ended).toMatchObject({ remaining: 0, state: "expired" });
     expect(after.running).toMatchObject({ remaining: 30 });
     expect(after.user?.credits).toBe(0);
-  });
-
-  it("refunds a turn reserved before packs existed entirely to the allowance", async () => {
-    const { t, identity, reserve } = await creditFixture(5);
-    const hold = await reserve();
-    const { lots: _lots, ...legacyHold } = hold;
-    await refundHold(t, legacyHold, "turn_legacy", 4);
-    const user = await t.query((ctx) => ctx.db.get("users", identity.userId));
-    expect(user?.credits).toBe(4);
   });
 });

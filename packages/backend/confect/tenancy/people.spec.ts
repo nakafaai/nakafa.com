@@ -87,14 +87,6 @@ export default GroupSpec.make()
   )
   .addFunction(
     FunctionSpec.publicMutation({
-      name: "create",
-      args: () => ({ name: PersonName, slug: TenantSlug }),
-      returns: () => PersonView,
-      error: () => AccessDenied,
-    }).middleware(TenantAccess, { action: "person.manage" })
-  )
-  .addFunction(
-    FunctionSpec.publicMutation({
       name: "rename",
       args: () => ({
         name: PersonName,

@@ -1,6 +1,5 @@
 import type { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import type { PublicationRow } from "@repo/backend/content/publication/source";
-import type { PaginationOptions, PaginationResult } from "convex/server";
 import type { Effect, Option } from "effect";
 import { Context } from "effect";
 
@@ -49,11 +48,6 @@ export class MaterialSource extends Context.Service<
       appLocale: AppLocale,
       limit: number
     ) => Effect.Effect<readonly MaterialRow[], ReleaseError>;
-    readonly page: (
-      slot: Slot,
-      appLocale: AppLocale,
-      options: PaginationOptions
-    ) => Effect.Effect<PaginationResult<MaterialRow>, ReleaseError>;
     readonly partition: (
       slot: Slot,
       appLocale: AppLocale,

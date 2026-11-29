@@ -2,7 +2,6 @@ import { describe, expect, it } from "@effect/vitest";
 import type { Toy } from "@repo/design-system/lib/toy/flight";
 import {
   frameSeconds,
-  homeward,
   isMoving,
   REST,
   step,
@@ -92,19 +91,6 @@ describe("a toy in flight", () => {
     expect(squeezed).toMatchObject({ x: 0, y: 0 });
     expect(squeezed.vx).toBeLessThan(0);
     expect(squeezed.vy).toBeLessThan(0);
-  });
-});
-
-describe("a toy sent home", () => {
-  it("springs back to its place, overshoots as a spring does, and rests there exactly", () => {
-    const frames = fly(homeward({ ...REST, x: 180, y: -120 }, false), INSIDE);
-    expect(Arr.lastNonEmpty(frames)).toEqual(REST);
-    expect(Arr.some(frames, ({ x }) => x < 0)).toBe(true);
-    expect(Arr.every(Arr.take(frames, 5), ({ x }) => x !== 0)).toBe(true);
-  });
-
-  it("goes home at once for a person who asked for less motion", () => {
-    expect(homeward({ ...REST, x: 180, y: -120 }, true)).toBe(REST);
   });
 });
 

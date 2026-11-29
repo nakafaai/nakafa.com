@@ -10,8 +10,6 @@ import { FUNCTION_MATERIAL } from "@repo/backend/test/content/material";
 import {
   ARTICLE_VIEW_ID as ARTICLE_CONTENT_ID,
   ARTICLE_VIEW_ROUTE as ARTICLE_ROUTE,
-  canonicalViewContext as canonicalContext,
-  getContentViewPartition as getSignalPartition,
   insertContentViewArticle as insertArticle,
   insertContentViewMaterial as insertMaterial,
   makeArticleViewArgs,
@@ -20,7 +18,6 @@ import {
   readContentViewState as readViewState,
 } from "@repo/backend/test/content/view";
 import { convexTest } from "convex-test";
-import { Array as Arr } from "effect";
 
 describe("contents/views/impl", () => {
   beforeEach(() => {
@@ -31,7 +28,7 @@ describe("contents/views/impl", () => {
     vi.useRealTimers();
   });
 
-  it("records a first anonymous material view and schedules analytics", async () => {
+  it("records a first anonymous material view", async () => {
     const t = createConvexTestWithAuth();
     const material = await t.mutation((ctx) => insertMaterial(ctx));
     await expect(
@@ -74,35 +71,9 @@ describe("contents/views/impl", () => {
         section: "material",
       },
     ]);
-    expect(state.engagementQueue).toMatchObject([
-      {
-        assetId: material.contentId,
-        content_id: material.contentId,
-        contextKey: "canonical",
-        contextMode: "canonical",
-        locale: "en",
-        partition: getSignalPartition(material.contentId),
-        route: FUNCTION_MATERIAL.publicPath,
-        section: "material",
-        scopeMode: "global",
-        viewerKey: "device:device-1",
-        viewedAt,
-      },
-    ]);
-    expect(state.viewerSignals).toMatchObject([
-      {
-        ...canonicalContext,
-        content_id: material.contentId,
-        scopeMode: "global",
-        viewerKey: "device:device-1",
-      },
-    ]);
-    expect(Arr.map(state.scheduledJobs, (job) => job.args[0])).toEqual([
-      { partition: getSignalPartition(material.contentId) },
-    ]);
   });
 
-  it("records an article view without any popularity work", async () => {
+  it("records an article view", async () => {
     const t = createConvexTestWithAuth();
     const article = await t.mutation((ctx) => insertArticle(ctx));
 
@@ -125,13 +96,9 @@ describe("contents/views/impl", () => {
         section: "articles",
       },
     ]);
-    // No homepage ranking reads an article, so nothing is queued for one.
-    expect(state.engagementQueue).toEqual([]);
-    expect(state.viewerSignals).toEqual([]);
-    expect(state.scheduledJobs).toEqual([]);
   });
 
-  it("updates an existing device view without queuing duplicate analytics", async () => {
+  it("updates an existing device view", async () => {
     const t = createConvexTestWithAuth();
     await t.mutation((ctx) => insertMaterial(ctx));
     await t.mutation(
@@ -158,9 +125,6 @@ describe("contents/views/impl", () => {
       firstViewedAt: NOW,
       lastViewedAt: NOW + 1000,
     });
-    expect(state.engagementQueue).toHaveLength(1);
-    expect(state.scheduledJobs).toHaveLength(1);
-    expect(state.viewerSignals).toHaveLength(1);
   });
 
   it("records nothing for a signed-out view without a device identifier", async () => {
@@ -178,9 +142,6 @@ describe("contents/views/impl", () => {
       isNewView: false,
       success: false,
     });
-    expect(state.engagementQueue).toEqual([]);
-    expect(state.scheduledJobs).toEqual([]);
-    expect(state.viewerSignals).toEqual([]);
     expect(state.views).toEqual([]);
   });
 
@@ -214,9 +175,6 @@ describe("contents/views/impl", () => {
     });
 
     const state = await readViewState(t);
-    expect(state.engagementQueue).toEqual([]);
-    expect(state.scheduledJobs).toEqual([]);
-    expect(state.viewerSignals).toEqual([]);
     expect(state.views).toEqual([]);
   });
 

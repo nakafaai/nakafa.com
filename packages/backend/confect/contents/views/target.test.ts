@@ -13,12 +13,12 @@ import {
 } from "@nakafa/aksara-contracts/projection/material";
 import confectSchema from "@repo/backend/confect/_generated/schema";
 import type {
-  DurableContentViewTargetInput,
+  DurableMaterialTargetInput,
   IncomingContentViewTargetInput,
 } from "@repo/backend/confect/contents/views/target";
 import {
   decodeMaterialDomain,
-  hydrateDurableContentTarget,
+  hydrateMaterialTarget,
   validateIncomingContentTarget,
 } from "@repo/backend/confect/contents/views/target";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -52,14 +52,14 @@ function validateIncomingTarget(
   );
 }
 
-/** Runs one durable-identity hydration through the production Effect boundary. */
-function hydrateDurableTarget(
+/** Runs one durable material hydration through the production Effect boundary. */
+function hydrateMaterial(
   target: TestConvex<typeof schema>,
-  input: DurableContentViewTargetInput
+  input: DurableMaterialTargetInput
 ) {
   return target.query((ctx) =>
     Effect.runPromise(
-      hydrateDurableContentTarget(input).pipe(
+      hydrateMaterialTarget(input).pipe(
         Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
       )
     )
@@ -130,21 +130,14 @@ describe("contents/views/target", () => {
       sourcePath: expect.stringContaining(FUNCTION_MATERIAL.contentKey),
     });
   });
-  it.each(["articles", "material"] as const)(
-    "rejects durable %s reads without active signed ownership",
-    async (section) => {
-      const target = convexTest(schema, convexModules);
-      await expect(
-        hydrateDurableTarget(target, {
-          contentId: "missing-asset",
-          locale: "en",
-          section,
-        })
-      ).rejects.toMatchObject({
-        code: "CONTENT_VIEW_IO_FAILED",
-      });
-    }
-  );
+  it("rejects a durable material read without active signed ownership", async () => {
+    const target = convexTest(schema, convexModules);
+    await expect(
+      hydrateMaterial(target, { contentId: "missing-asset", locale: "en" })
+    ).rejects.toMatchObject({
+      code: "CONTENT_VIEW_IO_FAILED",
+    });
+  });
   it("returns null when durable content no longer has an active catalog row", async () => {
     const target = convexTest(schema, convexModules);
     await target.mutation((ctx) =>
@@ -157,20 +150,7 @@ describe("contents/views/target", () => {
       )
     );
     await expect(
-      hydrateDurableTarget(target, {
-        contentId: "retired-material",
-        locale: "en",
-        section: "material",
-      })
-    ).resolves.toBeNull();
-    const articles = convexTest(schema, convexModules);
-    await articles.mutation((ctx) => insertRuntimeArticles(ctx, 1));
-    await expect(
-      hydrateDurableTarget(articles, {
-        contentId: "retired-article",
-        locale: "en",
-        section: "articles",
-      })
+      hydrateMaterial(target, { contentId: "retired-material", locale: "en" })
     ).resolves.toBeNull();
   });
   it("returns null when an article binding outlives its catalog row", async () => {
@@ -193,52 +173,32 @@ describe("contents/views/target", () => {
       })
     ).resolves.toBeNull();
   });
-  it.each(["articles", "material"] as const)(
-    "fails closed when a durable %s catalog asset disagrees with its signed projection",
-    async (section) => {
-      const target = convexTest(schema, convexModules);
-      if (section === "articles") {
-        await target.mutation(async (ctx) => {
-          await insertRuntimeArticles(ctx, 1);
-          const row = await ctx.db.query("articleCatalog").unique();
-          if (!row) {
-            expect.fail("Expected the current article catalog row.");
-          }
-          await ctx.db.patch("articleCatalog", row._id, {
-            assetId: "corrupted-asset",
-          });
-        });
-      } else {
-        await target.mutation((ctx) =>
-          Effect.runPromise(
-            activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
-              Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
-              )
-            )
+  it("fails closed when a durable material catalog asset disagrees with its signed projection", async () => {
+    const target = convexTest(schema, convexModules);
+    await target.mutation((ctx) =>
+      Effect.runPromise(
+        activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
           )
-        );
-        await target.mutation(async (ctx) => {
-          const row = await ctx.db.query("materialCatalog").unique();
-          if (!row) {
-            expect.fail("Expected the current material catalog row.");
-          }
-          await ctx.db.patch("materialCatalog", row._id, {
-            assetId: "corrupted-asset",
-          });
-        });
+        )
+      )
+    );
+    await target.mutation(async (ctx) => {
+      const row = await ctx.db.query("materialCatalog").unique();
+      if (!row) {
+        expect.fail("Expected the current material catalog row.");
       }
-      await expect(
-        hydrateDurableTarget(target, {
-          contentId: "corrupted-asset",
-          locale: "en",
-          section,
-        })
-      ).rejects.toMatchObject({
-        code: "CONTENT_VIEW_IO_FAILED",
+      await ctx.db.patch("materialCatalog", row._id, {
+        assetId: "corrupted-asset",
       });
-    }
-  );
+    });
+    await expect(
+      hydrateMaterial(target, { contentId: "corrupted-asset", locale: "en" })
+    ).rejects.toMatchObject({
+      code: "CONTENT_VIEW_IO_FAILED",
+    });
+  });
   it("returns null for missing or mismatched current material bindings", async () => {
     const target = convexTest(schema, convexModules);
     await target.mutation((ctx) =>
@@ -288,10 +248,9 @@ describe("contents/views/target", () => {
       )
     );
     await expect(
-      hydrateDurableTarget(target, {
+      hydrateMaterial(target, {
         contentId: FUNCTION_MATERIAL.graph.assetId,
         locale: "en",
-        section: "material",
       })
     ).resolves.toMatchObject({
       content_id: FUNCTION_MATERIAL.graph.assetId,
@@ -327,18 +286,6 @@ describe("contents/views/target", () => {
       section: "articles",
       sourcePath: `packages/corpus/${projection.contentKey}/${projection.artifactLocale}.mdx`,
       title: projection.metadata.title,
-    });
-    await expect(
-      hydrateDurableTarget(target, {
-        contentId: projection.graph.assetId,
-        locale: "en",
-        section: "articles",
-      })
-    ).resolves.toMatchObject({
-      contentKey: projection.contentKey,
-      content_id: projection.graph.assetId,
-      route: projection.publicPath,
-      section: "articles",
     });
   });
   it("returns null for missing or mismatched current article bindings", async () => {

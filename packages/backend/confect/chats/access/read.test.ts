@@ -10,7 +10,9 @@ import { api } from "@repo/backend/convex/_generated/api";
 import { Option } from "effect";
 
 const now = Date.UTC(2026, 8, 1);
-const getChat = Ref.getFunctionReference(refs.public.chats.queries.getChat);
+const getConversation = Ref.getFunctionReference(
+  refs.public.nina.conversation.get
+);
 const getShareToken = Ref.getFunctionReference(
   refs.public.chats.queries.getShareToken
 );
@@ -84,10 +86,12 @@ describe("transcript read authorization", () => {
     const { t, asStranger, chatIds } = await fixture();
     for (const viewer of [t, asStranger]) {
       for (const chatId of [chatIds.private, chatIds.shared, chatIds.gone]) {
-        const failure = await refusal(viewer.query(getChat, { chatId }));
+        const failure = await refusal(
+          viewer.query(getConversation, { chatId })
+        );
         expect(failure).toEqual(notFound(chatId));
         const decoded = Ref.decodeErrorOption(
-          refs.public.chats.queries.getChat,
+          refs.public.nina.conversation.get,
           failure
         );
         assert(Option.isSome(decoded));
@@ -101,23 +105,25 @@ describe("transcript read authorization", () => {
     const chatId = chatIds.shared;
     const shareToken = await token();
     for (const viewer of [t, asStranger]) {
-      expect(await viewer.query(getChat, { chatId, shareToken })).toMatchObject(
-        { _id: chatId, visibility: "public" }
-      );
+      expect(
+        (await viewer.query(getConversation, { chatId, shareToken })).chat
+      ).toMatchObject({ _id: chatId, visibility: "public" });
       expect(
         await refusal(
-          viewer.query(getChat, { chatId, shareToken: WRONG_TOKEN })
+          viewer.query(getConversation, { chatId, shareToken: WRONG_TOKEN })
         )
       ).toEqual(notFound(chatId));
     }
     for (const owned of [{ chatId }, { chatId, shareToken: WRONG_TOKEN }]) {
-      expect(await asOwner.query(getChat, owned)).toMatchObject({
+      expect((await asOwner.query(getConversation, owned)).chat).toMatchObject({
         _id: chatId,
       });
     }
     // The token of one chat opens no other chat.
     expect(
-      await refusal(t.query(getChat, { chatId: chatIds.private, shareToken }))
+      await refusal(
+        t.query(getConversation, { chatId: chatIds.private, shareToken })
+      )
     ).toEqual(notFound(chatIds.private));
   });
 
@@ -127,17 +133,17 @@ describe("transcript read authorization", () => {
     const first = await token();
     await share("private");
     expect(
-      await refusal(t.query(getChat, { chatId, shareToken: first }))
+      await refusal(t.query(getConversation, { chatId, shareToken: first }))
     ).toEqual(notFound(chatId));
     expect(await asOwner.query(getShareToken, { chatId })).toBeNull();
     await share("public");
     const second = await token();
     expect(second).not.toBe(first);
     expect(
-      await refusal(t.query(getChat, { chatId, shareToken: first }))
+      await refusal(t.query(getConversation, { chatId, shareToken: first }))
     ).toEqual(notFound(chatId));
     expect(
-      await t.query(getChat, { chatId, shareToken: second })
+      (await t.query(getConversation, { chatId, shareToken: second })).chat
     ).toMatchObject({ _id: chatId });
   });
 
@@ -146,7 +152,7 @@ describe("transcript read authorization", () => {
     // The refusal names the argument that failed. Without the shape check the
     // read would go on and answer CHAT_NOT_FOUND, which names no argument.
     await expect(
-      t.query(getChat, { chatId: chatIds.shared, shareToken: "short" })
+      t.query(getConversation, { chatId: chatIds.shared, shareToken: "short" })
     ).rejects.toThrow('["shareToken"]');
   });
 });

@@ -83,7 +83,6 @@ describe("access/kind declarations", () => {
       "login.renamed",
       "person.placed",
       "person.moved",
-      "person.graduated",
       "invite.expired",
       "invite.resent",
       "invite.revoked",

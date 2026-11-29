@@ -24,11 +24,13 @@ type Usage = typeof NinaUsageTotal.Type;
 function usage(agent: Usage["agent"], fields: Partial<Usage> = {}): Usage {
   return {
     agent,
+    cached: 0,
     calls: 1,
     input: 1000,
     model: languageModel.id,
     output: 100,
     provider: providerId,
+    reasoning: 0,
     ...fields,
   };
 }

@@ -105,7 +105,7 @@ it("trims a renamed title, and refuses one that is empty or longer than 80 chara
 
   await rename(`  ${"x".repeat(80)}  `);
   expect(
-    await owner.query(api.chats.queries.getChat, { chatId })
+    (await owner.query(api.nina.conversation.get, { chatId })).chat
   ).toMatchObject({ title: "x".repeat(80) });
 });
 
@@ -135,7 +135,7 @@ it("stores a renamed title sealed and reads it back as the new title", async () 
     expect(await storedTitle()).toBeInstanceOf(ArrayBuffer);
     expect(showsText(await storedTitle(), title)).toBe(false);
     expect(
-      await owner.query(api.chats.queries.getChat, { chatId })
+      (await owner.query(api.nina.conversation.get, { chatId })).chat
     ).toMatchObject({ title });
   }
 });

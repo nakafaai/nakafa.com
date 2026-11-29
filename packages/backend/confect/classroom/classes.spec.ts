@@ -140,14 +140,6 @@ export default GroupSpec.make()
     }).middleware(TenantAccess, { action: "tenant.manage" })
   )
   .addFunction(
-    FunctionSpec.publicQuery({
-      name: "get",
-      args: () => ({ classId: Id("classes"), slug: TenantSlug }),
-      returns: () => ClassView,
-      error: () => AccessDenied,
-    }).middleware(ClassAccess, { action: "class.view", arg: "classId" })
-  )
-  .addFunction(
     FunctionSpec.publicPaginatedQuery({
       name: "list",
       args: () => ({ periodId: Id("tenantPeriods"), slug: TenantSlug }),

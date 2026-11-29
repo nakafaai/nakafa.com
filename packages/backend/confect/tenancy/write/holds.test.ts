@@ -3,21 +3,14 @@ import { DatabaseSchema } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import type { TableNames } from "@repo/backend/confect/_generated/id";
 import databaseSchema from "@repo/backend/confect/_generated/schema";
-import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
 import type { Reference } from "@repo/backend/confect/tenancy/hold";
-import { PROMOTION_SCAN } from "@repo/backend/confect/tenancy/promotion/hold";
 import {
   cohortHold,
   cohortHolders,
   periodHold,
   periodHolders,
 } from "@repo/backend/confect/tenancy/write/holds";
-import {
-  heldCohorts,
-  heldPeriods,
-  promotionRow,
-  term,
-} from "@repo/backend/test/holds";
+import { heldCohorts, heldPeriods } from "@repo/backend/test/holds";
 import { tenancyFixture } from "@repo/backend/test/tenancy";
 import type { SchemaAST } from "effect";
 import {
@@ -125,13 +118,10 @@ describe("tenancy/write/holds", () => {
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
-        const { cohorts, periodId } = yield* heldCohorts(fixture);
+        const cohorts = yield* heldCohorts(fixture);
         const holds = yield* fixture.run(
           Effect.forEach(cohorts, (cohortId) =>
-            Effect.map(
-              cohortHold({ _id: cohortId, periodId }),
-              Option.getOrNull
-            )
+            Effect.map(cohortHold({ _id: cohortId }), Option.getOrNull)
           )
         );
         expect(holds).toEqual([
@@ -142,61 +132,8 @@ describe("tenancy/write/holds", () => {
           "sittings",
           "reports",
           "letters",
-          "promotions",
-          "promotions",
           null,
         ]);
-      })
-  );
-
-  it.effect(
-    "lets a promotion undo the cohorts it created, and holds every cohort of a period past the scan",
-    () =>
-      Effect.gen(function* () {
-        const fixture = yield* tenancyFixture;
-        const source = yield* term(fixture, "archived", []);
-        const target = yield* term(fixture, "planned", ["8A"]);
-        const crowded = yield* term(fixture, "planned", ["9A"]);
-        yield* fixture.run(
-          Effect.gen(function* () {
-            const writer = yield* DatabaseWriter;
-            yield* writer
-              .table("tenantPromotions")
-              .insert(
-                promotionRow(
-                  fixture,
-                  source.periodId,
-                  target.periodId,
-                  [],
-                  target.cohorts,
-                  true
-                )
-              );
-            yield* Effect.forEach(
-              Arr.range(1, PROMOTION_SCAN),
-              () =>
-                writer
-                  .table("tenantPromotions")
-                  .insert(
-                    promotionRow(
-                      fixture,
-                      crowded.periodId,
-                      source.periodId,
-                      [],
-                      []
-                    )
-                  ),
-              { discard: true }
-            );
-          }).pipe(Effect.orDie)
-        );
-        const holds = yield* fixture.run(
-          Effect.all([
-            cohortHold({ _id: target.cohorts[0], periodId: target.periodId }),
-            cohortHold({ _id: crowded.cohorts[0], periodId: crowded.periodId }),
-          ]).pipe(Effect.map(Arr.map((hold) => Option.getOrNull(hold))))
-        );
-        expect(holds).toEqual([null, "promotions"]);
       })
   );
 
@@ -219,8 +156,6 @@ describe("tenancy/write/holds", () => {
           "classes",
           "grades",
           "graduations",
-          "promotions",
-          "promotions",
           "insight",
           "insight",
           "insight",
@@ -228,7 +163,7 @@ describe("tenancy/write/holds", () => {
         ]);
         const active = yield* fixture.run(
           Effect.map(
-            periodHold({ _id: periods[9], status: "active" }),
+            periodHold({ _id: periods[7], status: "active" }),
             Option.getOrNull
           )
         );

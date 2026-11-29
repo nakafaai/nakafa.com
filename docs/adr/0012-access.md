@@ -8,7 +8,7 @@ released grade, never a classmate's (ADR 0033). Amended on 13 October 2026 for
 the homeroom and guardian relations, the actions of the school roles, and the
 24-hour limit on operator visits. Amended on
 14 October 2026 for the cohort member and homeroom relations, which are live, for
-the period, cohort, people, invite, assignment, and promotion actions, and for
+the period, cohort, people, invite, and assignment actions, and for
 the operator visits and their transition access, which are live. Amended the same
 day for the integration client: `decide` takes the subject's tenant and judges a
 client principal, and the Integration role holds the roster reads (ADR 0029).
@@ -128,8 +128,7 @@ memoized relation checks:
    sitting. An attempt with undecided late records is in review and not ended,
    so this rule does not refuse the decision. A removed or suspended Person, an
    archived period, and an archived cohort are locked subjects, and an archived
-   school locks its periods and cohorts too. A promotion is locked once it is
-   opened, and when its school is archived. A role's write to a locked subject is
+   school locks its periods and cohorts too. A role's write to a locked subject is
    `condition` and never `role`. Deleting or restoring a cohort, a period, or a
    class, which ADR 0041 allows on a locked row, is the one exception: such a
    function decides its role at the school level, and the kind's `lifecycle`
@@ -171,10 +170,10 @@ The school roles also hold these actions:
 - The Teacher manages the membership of their own classes from the school roster,
   and creates no accounts. Inviting people to the school stays with the Admin.
   The Teacher releases the grades of their own tasks and exams.
-- The Principal approves report cards and promotion (kenaikan kelas). The Deputy
-  holds the Principal's actions, except approving report cards and promotion,
-  reading the audit journal, and seeing the quota. Both see the participant
-  dashboard of every exam sitting of their school and take no proctor action.
+- The Principal approves report cards. The Deputy holds the Principal's actions,
+  except approving report cards, reading the audit journal, and seeing the quota.
+  Both see the participant dashboard of every exam sitting of their school and take
+  no proctor action.
 - The Admin manages the organisation settings and the AI quota. The Admin, like
   every Owner, takes every proctor action of every exam sitting of their school,
   the decision on a late record included (ADR 0013). These actions do not let a
@@ -197,11 +196,6 @@ The school roles also hold these actions:
   `cohortMember` relation and nothing else. Only a student with an active
   student grant over the cohort's unit or the whole school may be placed.
 - The Admin assigns and ends the homeroom teacher of a cohort (`cohort.manage`).
-- The Admin prepares a promotion, sets its plan, submits it, and cancels it while
-  it is a draft or submitted (`promotion.prepare`), and applies it and undoes its
-  steps (`promotion.apply`). The Principal approves a submitted promotion or
-  returns it to draft (`promotion.approve`). The Admin, Principal, Deputy, Staff,
-  and Auditor read a promotion and its plan (`promotion.view`).
 - The Staff (Staf TU) prepares report cards and school documents and views
   people's data. The Counselor (Guru BK) views people's data and insight. The
   Auditor reads the journal, the settings, and people's data, and changes

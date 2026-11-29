@@ -24,7 +24,6 @@ import { encodeJsonText } from "@repo/utilities/json";
 import { utf8Bytes } from "@repo/utilities/text";
 import { Array as Arr, Effect } from "effect";
 
-const documents = refs.public.editor.documents;
 const steps = refs.public.editor.steps;
 const fold = refs.internal.editor.fold.fold;
 const deletion = refs.internal.editor.deletion;
@@ -171,7 +170,7 @@ describe("editor/fold", () => {
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: encodeJsonText({
             content: [
               {
@@ -183,17 +182,16 @@ describe("editor/fold", () => {
             type: "doc",
           }),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         // The submit refuses such a batch (`result.test.ts`), so only a planted step reaches the log.
-        yield* plantStep(fixture, made.id, {
+        yield* plantStep(fixture, made, {
           attr: "level",
           pos: 0,
           stepType: "attr",
           value: 4,
         });
         const refused = yield* fixture.internal
-          .mutation(fold, { documentId: made.id })
+          .mutation(fold, { documentId: made })
           .pipe(Effect.flip);
         expect(refused).toMatchObject({ _tag: "DocumentInvalid" });
         const [snapshot] = yield* fixture.run(snapshotRows);
@@ -279,20 +277,19 @@ describe("editor/fold", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const overhead = utf8Bytes(paragraphText(""));
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText(
             "a".repeat(MAX_DOCUMENT_BYTES - overhead - 100)
           ),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         yield* fixture.as("admin").mutation(steps.submit, {
           batch: yield* batchOf("grow", 0, [insertAt(1, "b".repeat(50))]),
-          documentId: made.id,
+          documentId: made,
           slug: nf,
         });
         const folded = yield* fixture.internal.mutation(fold, {
-          documentId: made.id,
+          documentId: made,
         });
         expect(folded).toEqual({ folded: 1, skipped: 0 });
         const [snapshot] = yield* fixture.run(snapshotRows);
@@ -307,15 +304,14 @@ describe("editor/fold", () => {
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
         const overhead = utf8Bytes(paragraphText(""));
-        const made = yield* fixture.as("admin").mutation(documents.create, {
+        const made = yield* newDocument(fixture, {
           content: paragraphText("a".repeat(MAX_DOCUMENT_BYTES - overhead)),
           scope: { kind: "tenant" },
-          slug: nf,
         });
         // The submit refuses this batch (`result.test.ts`), so only a planted step reaches the log.
-        yield* plantStep(fixture, made.id, insertAt(1, "b"));
+        yield* plantStep(fixture, made, insertAt(1, "b"));
         const refused = yield* fixture.internal
-          .mutation(fold, { documentId: made.id })
+          .mutation(fold, { documentId: made })
           .pipe(Effect.flip);
         expect(refused).toMatchObject({
           _tag: "DocumentTooLarge",

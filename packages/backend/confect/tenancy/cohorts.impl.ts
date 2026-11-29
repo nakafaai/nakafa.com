@@ -28,7 +28,7 @@ import { cohortMembers } from "@repo/backend/confect/tenancy/members";
 import { overview } from "@repo/backend/confect/tenancy/overview";
 import { restoreCohort } from "@repo/backend/confect/tenancy/restore";
 import {
-  checkCohorts,
+  checkCohort,
   gradeTaught,
   insertCohort,
 } from "@repo/backend/confect/tenancy/write/cohort";
@@ -152,7 +152,7 @@ const create = FunctionImpl.make(
     const { person } = yield* Member;
     const period = yield* Period;
     yield* gradeTaught(period.unitId, grade);
-    yield* checkCohorts(period, [{ grade, name }]);
+    yield* checkCohort(period, { grade, name });
     return cohortView(
       yield* insertCohort(personActor(person), period, { grade, name })
     );

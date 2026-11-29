@@ -93,8 +93,6 @@ export const checkPracticeAnswer = Effect.fn("practice.answer.check")(
       gradeAnswer(yield* readPlacedQuestion(question), response)
     );
     const writer = yield* DatabaseWriter;
-    const priorChecked =
-      session.checkedCount ?? (yield* readPracticeAnswers(session)).length;
     yield* writer
       .table("practiceAnswers")
       .insert({
@@ -108,7 +106,7 @@ export const checkPracticeAnswer = Effect.fn("practice.answer.check")(
     yield* writer
       .table("practiceSessions")
       .patch(session._id, {
-        checkedCount: priorChecked + 1,
+        checkedCount: session.checkedCount + 1,
         lastActivityAt: now,
       })
       .pipe(Effect.orDie);

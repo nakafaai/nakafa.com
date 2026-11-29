@@ -252,7 +252,7 @@ describe("contents/views/context", () => {
   );
 });
 it.effect(
-  "records a verified placement view in the global popularity scope only",
+  "reads a verified placement's context and records its view there",
   () =>
     Effect.gen(function* () {
       const target = convexTest(schema, convexModules);
@@ -294,19 +294,18 @@ it.effect(
           context: PLACEMENT,
         })
       );
-      const scopes = yield* Effect.promise(() =>
+      const modes = yield* Effect.promise(() =>
         target.query(async (ctx) =>
           Arr.map(
-            await ctx.db.query("learningEngagementQueue").collect(),
-            (row) => row.scopeMode
+            await ctx.db.query("learningViews").collect(),
+            (row) => row.contextMode
           )
         )
       );
-      // The homepage ranks every lesson once, whatever page it was reached from.
-      expect(Arr.sort(scopes, Order.String)).toEqual(["global"]);
+      expect(modes).toEqual(["placement"]);
     })
 );
-describe("contents/views/context popularity", () => {
+describe("contents/views/context views", () => {
   beforeEach(() => {
     vi.useFakeTimers({ now: CONTENT_VIEW_NOW });
   });
@@ -325,7 +324,7 @@ describe("contents/views/context popularity", () => {
       second: undefined,
     },
   ] as const)(
-    "counts a lesson once when one device reaches it $label on one day",
+    "keeps one view per page when one device reaches a lesson $label on one day",
     ({ first, second }) =>
       Effect.gen(function* () {
         const target = convexTest(schema, convexModules);
@@ -342,21 +341,13 @@ describe("contents/views/context popularity", () => {
         yield* view(second);
 
         const state = yield* Effect.promise(() => readContentViewState(target));
-        // The device has one view per page it reached the lesson from, but the
-        // homepage ranking counts the lesson for that device once.
+        // The device has one view per page it reached the lesson from.
         expect(
           Arr.sort(
             Arr.map(state.views, ({ contextMode }) => contextMode),
             Order.String
           )
         ).toEqual(["canonical", "placement"]);
-        expect(state.engagementQueue).toHaveLength(1);
-        expect(state.viewerSignals).toHaveLength(1);
-        expect(state.engagementQueue[0]).toMatchObject({
-          contextKey: "canonical",
-          scopeMode: "global",
-          viewerKey: "device:shared-device",
-        });
       })
   );
 });

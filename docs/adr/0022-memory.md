@@ -377,9 +377,8 @@ deletes its key rows with it:
 - A daily job deletes the situations whose end day has passed, 25 per call, and
   schedules itself again while a call is full.
 - Account deletion removes the learner's memories in bounded batches, and
-  their portrait and the records that keep a deleted memory for `restore`,
-  before the learner's vault key goes. Every pass looks for memories, the
-  portrait and the records first, so a capture still running when the deletion
+  their portrait, before the learner's vault key goes. Every pass looks for
+  memories and the portrait first, so a capture still running when the deletion
   starts is swept by the next pass, and one that lands after the key is gone
   seals nothing, because a deleted account gets no new key. The capture write
   needs no check of its own for a deleted account.
@@ -487,8 +486,7 @@ with it in the same transaction, the time included: `add`, `edit`, and the
 capture write (a new memory, and a confirmed memory, which gives its keys the
 time of the confirmation and its new words and topics). Every path that deletes
 a memory deletes its keys: `remove`, `clear`, the daily expiry, and account
-deletion. `remove` hands the keys it deletes to the restore record, and
-`restore` inserts the same rows again (see Implementation Contract).
+deletion.
 
 One function searches: `searchMemories` takes the learner, the text, the
 topics, a limit and the moment the learner last deleted all of it, if ever. It
@@ -665,19 +663,17 @@ nobody tries them again without a new reason.
   replaces the document with a `facts` array, and `ninaMemoryKeys` (index by
   user, key and confirmation time, index by memory) is its index. No table ties
   a memory to a chat, and the chats trigger touches no memory.
-- `nina/memory:list`, `state`, `add`, `edit`, `remove`, `restore`, `pause` and
-  `clear` are public, pass the session middleware, and act only on the
-  signed-in learner.
+- `nina/memory:list`, `state`, `add`, `edit`, `remove`, `pause` and `clear`
+  are public, pass the session middleware, and act only on the signed-in
+  learner.
   `list` is paginated, the most recently confirmed memory first, and holds at
   most 50 memories to a page; a visitor gets an empty page. `state` tells
   whether memory is paused. `add` and `edit` fail with `NinaMemoryRejected` for
   `empty` and `missing`. `empty` means the write holds neither a title nor
   words, and it is checked first, before the memory is read. A title of more
   than 80 characters, or of only spaces, never reaches the function: its
-  arguments refuse it. `restore` fails with `NinaMemoryRejected` and `missing`
-  (see the restore record below). `read`, `paused`, `known`, `lookup`,
-  `capture`, `drain`, `expire` and `purge` are internal. `paused` tells whether
-  the learner paused memory, and the capture asks it once, before it sends the
+  arguments refuse it. `read`, `paused`, `known`, `lookup`, `capture`, `drain`
+  and `expire` are internal. `paused` tells whether the learner paused memory, and the capture asks it once, before it sends the
   learner's message to any model and before it reads a memory. `known` reads
   the learner's memory state once more for the moment of the last Delete all,
   and the write reads it again as the authority.
@@ -817,12 +813,9 @@ nobody tries them again without a new reason.
   given a word creates nothing. A new memory that the learner deletes while its
   first save is on its way has a row from the moment that save goes out, and
   the row leaves the list at once; the memory is deleted when the server has
-  stored it. No page offers an Undo: a delete
-  asks first, with the design system's `ResponsiveDialog`. The `restore` mutation
-  below has no caller. Its deletion, with its restore record and the reads of that
-  record, is owner-pending, so the code keeps it until the owner decides. Words that
-  an open editor held and had not saved when the learner deleted the memory were
-  never part of it. They open in the editor again only when the server does not
+  stored it. A delete asks first, with the design system's `ResponsiveDialog`,
+  and cannot be taken back. Words that an open editor held and had not saved
+  when the learner deleted the memory were never part of it. They open in the editor again only when the server does not
   delete the memory. A paste that would take the Markdown past 2,000 characters is
   refused as a whole, and the page says so. The panel beside the page never
   takes the room the list needs: the list keeps a card of 20rem between its
@@ -858,48 +851,9 @@ nobody tries them again without a new reason.
   because the browser has no page of its own to change until then. A deleted
   memory leaves the page at once. When the server keeps it, the memory comes
   back, and an editor that was open on it reopens with the words it held.
-- `remove` keeps what it deletes for `MEMORY_UNDO`, and `restore` gives it back
-  as it was, for a web build from before the Undo toast went. The table
-  `ninaMemoryRestores` (index by user and the id the memory had, index by user
-  and confirmation time) holds one record for each memory the learner deleted
-  whose window has not ended. A record holds every
-  stored field of the memory, sealed as stored and never opened (author,
-  confirmation time, kind, topics, end day, words and title), the id the memory
-  had (`memoryId`), the keys it had in the memory index, and the moment its
-  window ends (`expiresAt`). `remove` writes it in the transaction that deletes the
-  memory and its keys, and schedules the internal `purge` for that moment, which
-  deletes the record if it is still there. The window is `MEMORY_UNDO`, 5
-  seconds, in `memory.spec`, and a call that arrives after it answers `missing`.
-  `restore({ id })` takes the id the memory had. It fails with
-  `NinaMemoryRejected` and `missing` when the learner has no record under it:
-  the id is another learner's, the window ended, the memory was put back
-  already, or "Delete all" took the memory (it was confirmed at or before the
-  moment the learner last deleted every memory, which every reader would hide
-  and no batch might delete). A "Delete all" counts the newest record in its
-  moment as it counts the newest memory, so a memory deleted before the learner
-  asked is refused even when the clock had not moved on since the memory was
-  written. Otherwise it inserts the stored fields back as they were, so a
-  situation keeps its end day, a memory Nina saved keeps Nina as its author, and
-  the memory keeps its confirmation time and so its place in the list. It
-  inserts the same key rows, deletes the record, asks for a build of the
-  portrait from scratch (the memory returns with a confirmation time older than
-  the moment a build reads on from, which such a build would never meet), and
-  returns the memory as the Memory page shows it. Only what Convex gives a
-  document differs: a new id and a new creation time. Nothing is sealed or
-  computed again, and a record is used once. A situation whose end day passed
-  meanwhile is put back and then ends as any ended situation does (`hasEnded`):
-  the daily job deletes it. No other deletion is taken back: "Delete all", the
-  daily expiry and account deletion keep no record, and account deletion deletes
-  the learner's records with their memories, before the key goes. A deleted
-  memory's words therefore stay on the server, sealed for the learner, for the
-  window and until the job that deletes the record at its end has run, and only
-  for a memory the learner deleted one at a time (`restore` refuses the record
-  from the end of the window, whether or not the job has run). The words stay
-  because `add` cannot give a memory back: it takes no kind, no end day and no
-  author, so only `restore` gives back a situation with its end day, or a memory
-  Nina saved with Nina as its author. The Memory page never calls `restore` now:
-  it stays for a web build from before the Undo toast went, until the follow-up
-  named at its seam in `memory.impl.ts` deletes it.
+- `remove` deletes the memory and its key rows in one transaction and keeps no
+  copy of them. No deletion is taken back: not one memory the learner deleted,
+  not "Delete all", and not the daily expiry or account deletion.
 - `read` gives a turn the account profile, the portrait when the learner has
   one, and the at most 8 memories that the learner's words and the topics of
   the open page recall. `known` gives the capture call the account profile and

@@ -553,22 +553,6 @@ export declare const api: {
       >;
     };
     queries: {
-      getChat: FunctionReference<
-        "query",
-        "public",
-        { chatId: Id<"chats">; shareToken?: string },
-        {
-          _creationTime: number;
-          _id: Id<"chats">;
-          activeTurnId?: Id<"ninaTurns">;
-          threadId: string;
-          title?: string;
-          type: "study";
-          updatedAt: number;
-          userId?: Id<"users">;
-          visibility: "private" | "public";
-        }
-      >;
       getChatTitle: FunctionReference<
         "query",
         "public",
@@ -651,20 +635,6 @@ export declare const api: {
         "mutation",
         "public",
         { cohortId: Id<"tenantCohorts">; slug: string; subject?: string },
-        {
-          cohortId: Id<"tenantCohorts">;
-          id: Id<"classes">;
-          name: string;
-          periodId: Id<"tenantPeriods">;
-          slug: string;
-          status: "active" | "archived";
-          subject?: string;
-        }
-      >;
-      get: FunctionReference<
-        "query",
-        "public",
-        { classId: Id<"classes">; slug: string },
         {
           cohortId: Id<"tenantCohorts">;
           id: Id<"classes">;
@@ -3362,37 +3332,6 @@ export declare const api: {
           sourceRevision: string | null;
         }
       >;
-      publications: FunctionReference<
-        "query",
-        "public",
-        {
-          appLocale: "en" | "id" | "de" | "ms";
-          expectedManifestHash: string | null;
-          expectedReleaseId: string | null;
-          paginationOpts: {
-            cursor: string | null;
-            endCursor?: string | null;
-            id?: number;
-            maximumBytesRead?: number;
-            maximumRowsRead?: number;
-            numItems: number;
-          };
-        },
-        {
-          activeManifestHash: string | null;
-          activeReleaseId: string | null;
-          managed: boolean;
-          result: {
-            continueCursor: string;
-            isDone: boolean;
-            page: Array<string>;
-            pageStatus?: "SplitRecommended" | "SplitRequired" | null;
-            splitCursor?: string | null;
-          };
-          sourceRevision: string | null;
-          stale: boolean;
-        }
-      >;
       sitemapBuckets: FunctionReference<
         "query",
         "public",
@@ -3514,12 +3453,6 @@ export declare const api: {
         "public",
         { appLocale: "en" | "id" | "de" | "ms"; bucket: string },
         null | { routes: Array<{ publicPath: string }> }
-      >;
-      subjects: FunctionReference<
-        "query",
-        "public",
-        { appLocale: "en" | "id" | "de" | "ms" },
-        { managed: boolean; routeJson: Array<string> }
       >;
     };
     quran: {
@@ -4916,46 +4849,10 @@ export declare const api: {
           }
         >;
       };
-      trending: {
-        getTrendingSubjects: FunctionReference<
-          "query",
-          "public",
-          { locale: "en" | "id" | "de" | "ms" },
-          Array<{
-            alignmentId: string;
-            assetId: string;
-            conceptId: string;
-            content_id: string;
-            contextKey: string;
-            description: string;
-            href: string;
-            learningObjectId: string;
-            lensId: string;
-            locale: "en" | "id" | "de" | "ms";
-            markdown_url?: string;
-            materialDomain: string;
-            route: string;
-            section: "articles" | "material" | "tryout" | "quran";
-            title: string;
-            url: string;
-          }>
-        >;
-      };
     };
   };
   editor: {
     documents: {
-      create: FunctionReference<
-        "mutation",
-        "public",
-        {
-          content: string;
-          scope:
-            { kind: "tenant" } | { kind: "unit"; unitId: Id<"tenantUnits"> };
-          slug: string;
-        },
-        { id: Id<"editorDocuments"> }
-      >;
       open: FunctionReference<
         "query",
         "public",
@@ -11752,10 +11649,6 @@ export declare const api: {
             | "period.view"
             | "cohort.manage"
             | "cohort.view"
-            | "promotion.apply"
-            | "promotion.approve"
-            | "promotion.prepare"
-            | "promotion.view"
             | "grant.revoke"
             | "grant.view"
             | "integration.manage"
@@ -11885,10 +11778,6 @@ export declare const api: {
               | "period.view"
               | "cohort.manage"
               | "cohort.view"
-              | "promotion.apply"
-              | "promotion.approve"
-              | "promotion.prepare"
-              | "promotion.view"
               | "grant.revoke"
               | "grant.view"
               | "integration.manage"
@@ -12022,10 +11911,6 @@ export declare const api: {
             | "period.view"
             | "cohort.manage"
             | "cohort.view"
-            | "promotion.apply"
-            | "promotion.approve"
-            | "promotion.prepare"
-            | "promotion.view"
             | "grant.revoke"
             | "grant.view"
             | "integration.manage"
@@ -12135,10 +12020,6 @@ export declare const api: {
             | "period.view"
             | "cohort.manage"
             | "cohort.view"
-            | "promotion.apply"
-            | "promotion.approve"
-            | "promotion.prepare"
-            | "promotion.view"
             | "grant.revoke"
             | "grant.view"
             | "integration.manage"
@@ -12380,10 +12261,6 @@ export declare const api: {
               | "period.view"
               | "cohort.manage"
               | "cohort.view"
-              | "promotion.apply"
-              | "promotion.approve"
-              | "promotion.prepare"
-              | "promotion.view"
               | "grant.revoke"
               | "grant.view"
               | "integration.manage"
@@ -12741,7 +12618,6 @@ export declare const api: {
                   to: Id<"tenantCohorts">;
                   type: "person.moved";
                 }
-              | { promotion: Id<"tenantPromotions">; type: "person.graduated" }
               | { invite: Id<"tenantInvites">; type: "invite.expired" }
               | { invite: Id<"tenantInvites">; type: "invite.resent" }
               | { invite: Id<"tenantInvites">; type: "invite.revoked" }
@@ -12783,22 +12659,6 @@ export declare const api: {
               | { type: "person.reactivated" }
               | { type: "person.suspended" }
               | { type: "roster.set" }
-              | { type: "promotion.applied" }
-              | { type: "promotion.approved" }
-              | { type: "promotion.cancelled" }
-              | { type: "promotion.created" }
-              | { type: "promotion.opened" }
-              | { type: "promotion.planned" }
-              | { person: Id<"tenantPeople">; type: "promotion.studentPlanned" }
-              | { type: "promotion.submitted" }
-              | {
-                  reason: "cohorts" | "students" | "homeroom" | "other";
-                  type: "promotion.returned";
-                }
-              | {
-                  step: "archive" | "cohorts" | "place" | "homeroom";
-                  type: "promotion.undone";
-                }
               | { hash: string; type: "report.locked" }
               | { type: "exam.results.released" }
               | {
@@ -12939,7 +12799,6 @@ export declare const api: {
               | { id: Id<"tenantPeople">; kind: "person" }
               | { id: Id<"tenantPeriods">; kind: "period" }
               | { id: Id<"tenantCohorts">; kind: "cohort" }
-              | { id: Id<"tenantPromotions">; kind: "promotion" }
               | { id: Id<"tenantGrants">; kind: "grant" }
               | { id: Id<"integrationClients">; kind: "integration" }
               | { id: Id<"connectorConnections">; kind: "connection" }
@@ -13097,14 +12956,14 @@ export declare const api: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
           } | null;
         }
@@ -13166,14 +13025,14 @@ export declare const api: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
           }>;
           pageStatus?: "SplitRecommended" | "SplitRequired" | null;
@@ -13238,20 +13097,6 @@ export declare const api: {
         "public",
         { id: Id<"ninaMemories"> },
         null
-      >;
-      restore: FunctionReference<
-        "mutation",
-        "public",
-        { id: Id<"ninaMemories"> },
-        {
-          author: "nina" | "learner";
-          confirmedAt: number;
-          createdAt: number;
-          id: Id<"ninaMemories">;
-          text: string;
-          title?: string;
-          validUntil?: number;
-        }
       >;
       state: FunctionReference<
         "query",
@@ -13468,7 +13313,6 @@ export declare const api: {
                   | { id: Id<"tenantPeople">; kind: "person" }
                   | { id: Id<"tenantPeriods">; kind: "period" }
                   | { id: Id<"tenantCohorts">; kind: "cohort" }
-                  | { id: Id<"tenantPromotions">; kind: "promotion" }
                   | { id: Id<"tenantGrants">; kind: "grant" }
                   | { id: Id<"integrationClients">; kind: "integration" }
                   | { id: Id<"connectorConnections">; kind: "connection" }
@@ -13562,7 +13406,6 @@ export declare const api: {
               | { id: Id<"tenantPeople">; kind: "person" }
               | { id: Id<"tenantPeriods">; kind: "period" }
               | { id: Id<"tenantCohorts">; kind: "cohort" }
-              | { id: Id<"tenantPromotions">; kind: "promotion" }
               | { id: Id<"tenantGrants">; kind: "grant" }
               | { id: Id<"integrationClients">; kind: "integration" }
               | { id: Id<"connectorConnections">; kind: "connection" }
@@ -13710,12 +13553,6 @@ export declare const api: {
         "mutation",
         "public",
         { auth: string; endpoint: string; p256dh: string },
-        null
-      >;
-      unsubscribe: FunctionReference<
-        "mutation",
-        "public",
-        { endpoint: string },
         null
       >;
     };
@@ -15297,7 +15134,6 @@ export declare const api: {
             | "homeroom"
             | "letters"
             | "members"
-            | "promotions"
             | "reports"
             | "sittings"
             | null;
@@ -15526,18 +15362,6 @@ export declare const api: {
       >;
     };
     people: {
-      create: FunctionReference<
-        "mutation",
-        "public",
-        { name: string; slug: string },
-        {
-          account: "claimed" | "unclaimed";
-          id: Id<"tenantPeople">;
-          kind: "member" | "operator";
-          name: string;
-          status: "active" | "suspended" | "removed";
-        }
-      >;
       list: FunctionReference<
         "query",
         "public",
@@ -15759,7 +15583,6 @@ export declare const api: {
               | "grades"
               | "graduations"
               | "insight"
-              | "promotions"
               | null;
             id: Id<"tenantPeriods">;
             name: string;
@@ -15846,586 +15669,6 @@ export declare const api: {
         } | null
       >;
       refusal: FunctionReference<"query", "public", { slug: string }, boolean>;
-    };
-    promotion: {
-      apply: {
-        apply: FunctionReference<
-          "mutation",
-          "public",
-          { promotionId: Id<"tenantPromotions">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-      };
-      draft: {
-        create: FunctionReference<
-          "mutation",
-          "public",
-          {
-            periodId: Id<"tenantPeriods">;
-            slug: string;
-            targetPeriodId: Id<"tenantPeriods">;
-          },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-        get: FunctionReference<
-          "query",
-          "public",
-          { periodId: Id<"tenantPeriods">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          } | null
-        >;
-        plan: FunctionReference<
-          "mutation",
-          "public",
-          {
-            promotionId: Id<"tenantPromotions">;
-            slug: string;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            targets: Array<{ grade: number; name: string }>;
-          },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-      };
-      moves: {
-        moves: FunctionReference<
-          "query",
-          "public",
-          {
-            paginationOpts: {
-              cursor: string | null;
-              endCursor?: string | null;
-              id?: number;
-              maximumBytesRead?: number;
-              maximumRowsRead?: number;
-              numItems: number;
-            };
-            promotionId: Id<"tenantPromotions">;
-            slug: string;
-          },
-          {
-            continueCursor: string;
-            isDone: boolean;
-            page: Array<{
-              personId: Id<"tenantPeople">;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            pageStatus?: "SplitRecommended" | "SplitRequired" | null;
-            splitCursor?: string | null;
-          }
-        >;
-        setMove: FunctionReference<
-          "mutation",
-          "public",
-          {
-            personId: Id<"tenantPeople">;
-            promotionId: Id<"tenantPromotions">;
-            slug: string;
-            to:
-              | { kind: "cohort"; name: string }
-              | { kind: "graduate" }
-              | { kind: "stay" }
-              | null;
-          },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-      };
-      review: {
-        approve: FunctionReference<
-          "mutation",
-          "public",
-          { promotionId: Id<"tenantPromotions">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-        cancel: FunctionReference<
-          "mutation",
-          "public",
-          { promotionId: Id<"tenantPromotions">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-        returnToDraft: FunctionReference<
-          "mutation",
-          "public",
-          {
-            promotionId: Id<"tenantPromotions">;
-            reason: "cohorts" | "students" | "homeroom" | "other";
-            slug: string;
-          },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-        submit: FunctionReference<
-          "mutation",
-          "public",
-          { promotionId: Id<"tenantPromotions">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-      };
-      undo: {
-        undo: FunctionReference<
-          "mutation",
-          "public",
-          { promotionId: Id<"tenantPromotions">; slug: string },
-          {
-            id: Id<"tenantPromotions">;
-            progress: {
-              cursor: string | null;
-              direction: "apply" | "undo" | null;
-              done: Array<"archive" | "cohorts" | "place" | "homeroom">;
-              failure:
-                | "AccessDenied"
-                | "CohortHasHomeroom"
-                | "CohortLimit"
-                | "CohortNameTaken"
-                | "PeriodActive"
-                | "PersonAlreadyPlaced"
-                | "PersonGraduated"
-                | "PersonNotStudent"
-                | "PersonNotTeacher"
-                | "PersonPlacementLimit"
-                | "PromotionCohortOccupied"
-                | "PromotionPlanInvalid"
-                | "SourcePeriodInvalid"
-                | "TeacherHasHomeroom"
-                | null;
-              movedAt: number;
-              running: boolean;
-              step: "archive" | "cohorts" | "place" | "homeroom" | null;
-            };
-            returnReason: "cohorts" | "students" | "homeroom" | "other" | null;
-            sourcePeriodId: Id<"tenantPeriods">;
-            sources: Array<{
-              cohortId: Id<"tenantCohorts">;
-              homeroom: boolean;
-              to:
-                | { kind: "cohort"; name: string }
-                | { kind: "graduate" }
-                | { kind: "stay" };
-            }>;
-            state:
-              | "draft"
-              | "submitted"
-              | "approved"
-              | "applied"
-              | "opened"
-              | "cancelled";
-            targetPeriodId: Id<"tenantPeriods">;
-            targets: Array<{ grade: number; name: string }>;
-          }
-        >;
-      };
     };
     roster: {
       invite: FunctionReference<
@@ -16969,31 +16212,11 @@ export declare const api: {
         >;
       };
       sections: {
-        chooseQuestionLanguage: FunctionReference<
-          "mutation",
-          "public",
-          {
-            attemptId: Id<"tryoutAttempts">;
-            language: string;
-            sectionKey: string;
-          },
-          null
-        >;
         complete: FunctionReference<
           "mutation",
           "public",
           { attemptId: Id<"tryoutAttempts">; sectionKey: string },
           { kind: "completed" }
-        >;
-        countQuestionLook: FunctionReference<
-          "mutation",
-          "public",
-          {
-            from: string;
-            placementId: Id<"tryoutAttemptPlacements">;
-            to: string;
-          },
-          null
         >;
         start: FunctionReference<
           "mutation",
@@ -18460,12 +17683,6 @@ export declare const api: {
             };
           }
         >;
-        getWorkingLanguage: FunctionReference<
-          "query",
-          "public",
-          { countryKey: string; examKey: string },
-          string | null
-        >;
       };
       sets: {
         list: FunctionReference<
@@ -18878,26 +18095,6 @@ export declare const internal: {
                 };
               }
             | {
-                name: "tryout question language changed";
-                properties: {
-                  country_key: string;
-                  exam_key: string;
-                  from: string;
-                  section_key: string;
-                  to: string;
-                };
-              }
-            | {
-                name: "tryout question looked at in other language";
-                properties: {
-                  country_key: string;
-                  exam_key: string;
-                  from: string;
-                  item_family: string;
-                  to: string;
-                };
-              }
-            | {
                 name: "tryout attempt completed";
                 properties: {
                   attempt_number: number;
@@ -19295,26 +18492,6 @@ export declare const internal: {
                     score_status: "provisional" | "official";
                     set_key: string;
                     track_key: string;
-                  };
-                }
-              | {
-                  name: "tryout question language changed";
-                  properties: {
-                    country_key: string;
-                    exam_key: string;
-                    from: string;
-                    section_key: string;
-                    to: string;
-                  };
-                }
-              | {
-                  name: "tryout question looked at in other language";
-                  properties: {
-                    country_key: string;
-                    exam_key: string;
-                    from: string;
-                    item_family: string;
-                    to: string;
                   };
                 }
               | {
@@ -21607,97 +20784,6 @@ export declare const internal: {
     };
   };
   contents: {
-    mutations: {
-      analytics: {
-        processContentAnalyticsPartition: FunctionReference<
-          "mutation",
-          "internal",
-          { leaseVersion: number; partition: number },
-          {
-            hasMore: boolean;
-            partition: number;
-            processed: number;
-            skipped: boolean;
-          }
-        >;
-        scheduleContentAnalyticsPartition: FunctionReference<
-          "mutation",
-          "internal",
-          { partition: number },
-          { createdPartition: boolean; scheduled: boolean }
-        >;
-        scheduleContentAnalyticsPartitions: FunctionReference<
-          "mutation",
-          "internal",
-          {},
-          { enqueuedPartitions: number }
-        >;
-      };
-      popularity: {
-        expireLearningPopularityWindowPage: FunctionReference<
-          "mutation",
-          "internal",
-          {
-            cursor?: string;
-            day: number;
-            scopeMode: "global";
-            windowKey: "7d";
-          },
-          {
-            continueCursor: string;
-            expiredCounters: number;
-            isDone: boolean;
-            removedCounters: number;
-            repairedCounters: number;
-            skipped: boolean;
-          }
-        >;
-        pruneLearningPopularity: FunctionReference<
-          "mutation",
-          "internal",
-          {},
-          {
-            hasMore: boolean;
-            signalsDeleted: number;
-            viewersDeleted: number;
-            waitingForMaintenance: boolean;
-          }
-        >;
-        refreshLearningPopularityWindowPage: FunctionReference<
-          "mutation",
-          "internal",
-          {
-            cursor?: string;
-            day: number;
-            scopeMode: "global";
-            windowKey: "7d";
-          },
-          {
-            continueCursor: string;
-            isDone: boolean;
-            refreshedCounters: number;
-            removedCounters: number;
-            skipped: boolean;
-          }
-        >;
-        scheduleLearningPopularityExpiries: FunctionReference<
-          "mutation",
-          "internal",
-          {},
-          {
-            expiryWindows: number;
-            repairWindows: number;
-            skippedWindows: number;
-          }
-        >;
-        scheduleLearningPopularityRefreshes: FunctionReference<
-          "mutation",
-          "internal",
-          {},
-          { scheduledWindows: number }
-        >;
-      };
-    };
     sections: {
       build: {
         run: FunctionReference<
@@ -22892,7 +21978,6 @@ export declare const internal: {
             creditsResetAt: number;
             fingerprint: string;
             history?: { tokens: number; turns: number; unread?: number };
-            lots?: Array<{ credits: number; lotId: Id<"creditLots"> }>;
             order: number;
             page: {
               locale: "en" | "id" | "de" | "ms";
@@ -22932,12 +22017,20 @@ export declare const internal: {
             };
             phase: "active";
             planCreditGrantId?: Id<"creditTransactions">;
-            pool?: { day: string; month: string; tenantId: Id<"tenants"> };
             promptMessageId: string;
             promptedAt?: number;
             remembered?: number;
             requestId: string;
             retryOf?: number;
+            source:
+              | {
+                  _tag: "personal";
+                  lots: Array<{ credits: number; lotId: Id<"creditLots"> }>;
+                }
+              | {
+                  _tag: "pool";
+                  draw: { day: string; month: string; tenantId: Id<"tenants"> };
+                };
             state:
               { status: "queued" } | { startedAt: number; status: "running" };
             suggestions?: Array<string>;
@@ -22961,14 +22054,14 @@ export declare const internal: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
             user: {
               curriculumPreference?: {
@@ -23075,14 +22168,14 @@ export declare const internal: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
             user?: {
               curriculumPreference?: {
@@ -23113,7 +22206,6 @@ export declare const internal: {
             creditsResetAt: number;
             fingerprint: string;
             history?: { tokens: number; turns: number; unread?: number };
-            lots?: Array<{ credits: number; lotId: Id<"creditLots"> }>;
             order: number;
             page: {
               locale: "en" | "id" | "de" | "ms";
@@ -23153,12 +22245,20 @@ export declare const internal: {
             };
             phase: "active";
             planCreditGrantId?: Id<"creditTransactions">;
-            pool?: { day: string; month: string; tenantId: Id<"tenants"> };
             promptMessageId: string;
             promptedAt?: number;
             remembered?: number;
             requestId: string;
             retryOf?: number;
+            source:
+              | {
+                  _tag: "personal";
+                  lots: Array<{ credits: number; lotId: Id<"creditLots"> }>;
+                }
+              | {
+                  _tag: "pool";
+                  draw: { day: string; month: string; tenantId: Id<"tenants"> };
+                };
             state:
               { status: "queued" } | { startedAt: number; status: "running" };
             suggestions?: Array<string>;
@@ -23182,14 +22282,14 @@ export declare const internal: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
             user: {
               curriculumPreference?: {
@@ -23296,14 +22396,14 @@ export declare const internal: {
                 | "title"
                 | "nina-repair"
                 | "memory";
-              cached?: number;
+              cached: number;
               calls: number;
               cost?: number;
               input: number;
               model: string;
               output: number;
               provider: string;
-              reasoning?: number;
+              reasoning: number;
             }>;
             user?: {
               curriculumPreference?: {
@@ -23443,12 +22543,6 @@ export declare const internal: {
         "internal",
         { userId: Id<"users"> },
         boolean
-      >;
-      purge: FunctionReference<
-        "mutation",
-        "internal",
-        { id: Id<"ninaMemoryRestores"> },
-        null
       >;
     };
     phase: {
@@ -23648,13 +22742,13 @@ export declare const internal: {
               | "title"
               | "nina-repair"
               | "memory";
-            cached?: number;
+            cached: number;
             cost?: number;
             input: number;
             model: string;
             output: number;
             provider: string;
-            reasoning?: number;
+            reasoning: number;
           };
         },
         null
@@ -24018,16 +23112,6 @@ export declare const internal: {
         null
       >;
     };
-    promotion: {
-      run: {
-        run: FunctionReference<
-          "mutation",
-          "internal",
-          { actorId: Id<"tenantPeople">; promotionId: Id<"tenantPromotions"> },
-          null
-        >;
-      };
-    };
     provision: {
       invite: FunctionReference<
         "mutation",
@@ -24157,43 +23241,6 @@ export declare const internal: {
         >;
         sweep: FunctionReference<"mutation", "internal", {}, null>;
       };
-      repin: {
-        page: FunctionReference<
-          "mutation",
-          "internal",
-          {
-            batchSize?: number;
-            cursor?: string | null;
-            fromSnapshotId: string;
-            phase?: "attempts" | "sessions";
-          },
-          {
-            cursor: string | null;
-            done: boolean;
-            phase: "attempts" | "sessions";
-            repinnedAttempts: number;
-            repinnedSessions: number;
-            skippedAttempts: number;
-            skippedSessions: number;
-            targetSnapshotId: string;
-          }
-        >;
-        run: FunctionReference<
-          "action",
-          "internal",
-          { batchSize?: number; fromSnapshotId: string; maxPages?: number },
-          {
-            cursor: string | null;
-            done: boolean;
-            phase: "attempts" | "sessions";
-            repinnedAttempts: number;
-            repinnedSessions: number;
-            skippedAttempts: number;
-            skippedSessions: number;
-            targetSnapshotId: string;
-          }
-        >;
-      };
     };
     reminders: {
       delivery: {
@@ -24294,6 +23341,5 @@ export declare const components: {
   workflow: import("@convex-dev/workflow/_generated/component.js").ComponentApi<"workflow">;
   resend: import("@convex-dev/resend/_generated/component.js").ComponentApi<"resend">;
   posthog: import("@posthog/convex/_generated/component.js").ComponentApi<"posthog">;
-  learningPopularityRankings: import("@convex-dev/aggregate/_generated/component.js").ComponentApi<"learningPopularityRankings">;
   tryoutSetRanks: import("@convex-dev/aggregate/_generated/component.js").ComponentApi<"tryoutSetRanks">;
 };

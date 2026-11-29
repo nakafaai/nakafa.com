@@ -15,7 +15,6 @@ import {
   tiltOf,
   toyIn,
   wait,
-  world,
 } from "@repo/design-system/test/toy";
 import { Array as Arr, MutableList, Predicate, Result } from "effect";
 
@@ -76,26 +75,7 @@ describe("a toy taken in and out", () => {
   });
 });
 
-describe("a toy sent home", () => {
-  it("springs back to its place and rests there", () => {
-    const { toy, toys } = play();
-    throwToy(toy, 20, 20);
-    wait(2000);
-    expect(offsetOf(toy)).not.toEqual({ x: 0, y: 0 });
-    toys.home(toy);
-    wait(4000);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("goes home at once for a person who asked for less motion", () => {
-    world.calm = true;
-    const { toy, toys } = play();
-    put(toy, 60);
-    toys.home(toy);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
-  });
-
+describe("a toy put at rest", () => {
   it("is put back at once when told to rest", () => {
     const { toy, toys } = play();
     put(toy, 60);
@@ -104,7 +84,7 @@ describe("a toy sent home", () => {
   });
 });
 
-describe("a toy sent home or put at rest while a hand holds it", () => {
+describe("a toy put at rest while a hand holds it", () => {
   /** Takes a toy and drags it 80 pixels to the right, then answers it. */
   function dragged() {
     const held = play();
@@ -114,31 +94,6 @@ describe("a toy sent home or put at rest while a hand holds it", () => {
     return held;
   }
 
-  it("stays under the hand when it is sent home, and goes home when the hand lets go", () => {
-    const { toy, toys } = dragged();
-    toys.home(toy);
-    wait(10 * FRAME);
-    expect(offsetOf(toy)).toEqual({ x: 80, y: 0 });
-    point(toy, "pointermove", 500, 300);
-    expect(offsetOf(toy)).toEqual({ x: 100, y: 0 });
-    wait(96);
-    point(toy, "pointerup", 500, 300);
-    expect(offsetOf(toy)).toEqual({ x: 100, y: 0 });
-    wait(4000);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
-    expect(vi.getTimerCount()).toBe(0);
-  });
-
-  it("goes home at once when the hand lets go, for a person who asked for less motion", () => {
-    world.calm = true;
-    const { toy, toys } = dragged();
-    toys.home(toy);
-    expect(offsetOf(toy)).toEqual({ x: 80, y: 0 });
-    wait(96);
-    point(toy, "pointerup", 480, 300);
-    expect(offsetOf(toy)).toEqual({ x: 0, y: 0 });
-  });
-
   it("keeps its place under the hand and loses its lean when it is put at rest", () => {
     const { toy, toys } = dragged();
     expect(tiltOf(toy)).not.toBe(0);
@@ -147,16 +102,6 @@ describe("a toy sent home or put at rest while a hand holds it", () => {
     expect(tiltOf(toy)).toBe(0);
     point(toy, "pointermove", 490, 300);
     expect(offsetOf(toy)).toEqual({ x: 90, y: 0 });
-  });
-
-  it("forgets that it was sent home when it is put at rest", () => {
-    const { toy, toys } = dragged();
-    toys.home(toy);
-    toys.rest(toy);
-    wait(96);
-    point(toy, "pointerup", 480, 300);
-    wait(4000);
-    expect(offsetOf(toy)).toEqual({ x: 80, y: 0 });
   });
 });
 

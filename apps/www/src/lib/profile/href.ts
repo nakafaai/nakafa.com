@@ -74,9 +74,8 @@ export function profileTabTarget(
 
 /**
  * Where a person goes to see their own chats: the chat tab of their profile, or
- * the page of a new chat while the account holds no username. The schema keeps
- * `username` optional, and an account made before usernames has none until the
- * migration names it, so it has no profile address to go to.
+ * the page of a new chat while the account holds no username, which leaves it
+ * no profile address to go to.
  */
 export function ownChatsTarget(username: string | undefined): LinkTarget {
   return username === undefined

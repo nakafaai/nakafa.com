@@ -28,12 +28,6 @@ function useToysContext() {
   return toys;
 }
 
-/** What a page can ask of its toys: to send one home on a spring, or to put it back at once. */
-export function useToys() {
-  const { home, rest } = useToysContext();
-  return { home, rest };
-}
-
 /**
  * A place where anything given to a `Toy` below it can be picked up, thrown and
  * left where it lands. Its toys are positioned against it, so it is the wall
@@ -76,7 +70,7 @@ export function Toys({
  * toys. Use it inside `Toys`.
  */
 export function Scatter({ children }: { children: ReactNode }) {
-  const { rest } = useToys();
+  const { rest } = useToysContext();
   const [scatter] = useState(() => createScatter(rest));
   const layer = useRef<HTMLDivElement>(null);
   useEffect(() => {
@@ -104,7 +98,7 @@ export function Scatter({ children }: { children: ReactNode }) {
  * `onGrab` and `onRelease` tell when the toy is taken and let go, and `onDrop`
  * where the hand let go in the window, after a drag. A press that never moved
  * is a click on the toy itself, because the toy keeps the pointer while it is
- * pressed. The toy's `ref` is the element, which `useToys` sends home.
+ * pressed. The toy's `ref` is the element.
  */
 export function Toy({
   children,
