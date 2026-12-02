@@ -43,7 +43,11 @@ describe("createTryoutHead", () => {
       ...page,
       indexable: true,
       jsonLd: [],
-      title: ["General Knowledge and Understanding", "Set 1", "SNBT 2027 UTBK"],
+      title: [
+        "General Knowledge and Understanding",
+        "Set 1",
+        "SNBT 2027 UTBK Indonesia",
+      ],
     });
 
     expect(head.meta).toContainEqual({

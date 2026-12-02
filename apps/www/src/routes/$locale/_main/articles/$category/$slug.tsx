@@ -187,6 +187,7 @@ export const Route = createFileRoute("/$locale/_main/articles/$category/$slug")(
           jsonLd: [
             makeArticleJsonLd({
               authors: metadata.authors,
+              citations: loaderData.references,
               dates: metadata,
               description: metadata.description,
               headline: metadata.title,
