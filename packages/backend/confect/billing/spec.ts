@@ -1,3 +1,4 @@
+import { checkoutInitiatedEventSchema } from "@repo/analytics/posthog/funnel";
 import { Id as IdSchema } from "@repo/backend/confect/_generated/id";
 import { productAnalyticsEventValidator } from "@repo/backend/confect/analytics/events";
 import { accountUnavailableCode } from "@repo/backend/confect/auth/spec";
@@ -130,6 +131,7 @@ export const topupCheckoutRequestInputValidator = Schema.Struct({
  */
 export const checkoutAdmissionArgsValidator = Schema.Struct({
   event: productAnalyticsEventValidator,
+  initiated: checkoutInitiatedEventSchema,
   requiresPro: Schema.Boolean,
   timestamp: Schema.optionalKey(Schema.Finite),
   userId: IdSchema("users"),

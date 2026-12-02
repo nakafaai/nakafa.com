@@ -83,13 +83,14 @@ const admitCheckout = FunctionImpl.make(
       return { kind: "unavailable" as const };
     }
     return yield* admitCheckoutProgram({
-      captureEvent: () =>
-        captureProductEvent({
-          event: args.event,
-          ...(args.timestamp === undefined
-            ? {}
-            : { timestamp: args.timestamp }),
-        }),
+      captureEvent: () => {
+        const timing =
+          args.timestamp === undefined ? {} : { timestamp: args.timestamp };
+        return Effect.all([
+          captureProductEvent({ event: args.event, ...timing }),
+          captureProductEvent({ event: args.initiated, ...timing }),
+        ]).pipe(Effect.asVoid);
+      },
       loadUser: Effect.fn("billing.checkout.loadAdmissionUser")(
         function* () {
           return yield* reader

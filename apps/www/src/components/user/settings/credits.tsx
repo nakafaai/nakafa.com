@@ -56,6 +56,7 @@ export function UserSettingsCredits({
     billing.openTopupCheckout({
       locale,
       source: "settings-topup",
+      surface: "settings",
     });
   };
 

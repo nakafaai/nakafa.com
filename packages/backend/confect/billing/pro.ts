@@ -95,11 +95,15 @@ export const generateCheckoutLink = FunctionImpl.make(
         appUserId: appUser._id,
         locale: request.locale,
         offer: args.offer,
+        plan: "pro",
         successUrl: request.successUrl,
       });
     }
     return yield* createLearnerCheckout({
+      amountMinor: route.amount,
       appUserId: appUser._id,
+      currency: route.currency,
+      plan: "pro",
       productIds: Arr.map(PRO_CHECKOUT_OFFERS, (offer) =>
         polarProductIdFor(offer, request.server)
       ),

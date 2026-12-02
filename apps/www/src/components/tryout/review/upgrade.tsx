@@ -69,7 +69,11 @@ export function TryoutReviewCheckout() {
           if (!isActiveLocale(locale)) {
             return;
           }
-          billing.openCheckout({ locale, source: "tryout-review-checkout" });
+          billing.openCheckout({
+            locale,
+            source: "tryout-review-checkout",
+            surface: "tryout-review",
+          });
         }}
         onFocus={() => billing.warmCheckout({})}
         onPointerEnter={() => billing.warmCheckout({})}

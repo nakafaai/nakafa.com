@@ -1,5 +1,6 @@
 import { QueryResult, useQuery } from "@confect/react";
 import { Diamond02Icon } from "@hugeicons/core-free-icons";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import billingRefs from "@repo/backend/confect/_generated/refs/billing";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Spinner } from "@repo/design-system/components/ui/spinner";
@@ -9,7 +10,7 @@ import { useNavigate } from "@tanstack/react-router";
 import type { ConvexReactClient } from "convex/react";
 import { ConvexProvider, useConvex } from "convex/react";
 import { Effect, Option } from "effect";
-import { useEffect, useEffectEvent, useTransition } from "react";
+import { useEffect, useEffectEvent, useRef, useTransition } from "react";
 import { useLocale, useTranslations } from "use-intl";
 import { ProOfferDialog } from "@/components/billing/offers";
 import {
@@ -20,6 +21,11 @@ import { reportClientException } from "@/lib/analytics/client";
 import { googleReturnAddress } from "@/lib/auth/return";
 import { startGoogleSignIn } from "@/lib/auth/signin";
 import { useBillingNavigation } from "@/lib/billing/checkout";
+import {
+  PRICING_PRO_INTENT_PATH,
+  readCheckoutIntent,
+  stripCheckoutIntent,
+} from "@/lib/billing/intent";
 import { isActiveLocale } from "@/lib/i18n/active";
 import { useViewer } from "@/lib/identity/client";
 
@@ -51,6 +57,8 @@ function BillingAction() {
   const billing = useBillingNavigation();
   const [isAuthPending, startAuthTransition] = useTransition();
   const { hold, isHeld, release } = usePricingPress();
+  const resumedIntent = useRef(false);
+  const surface = variant === "default" ? "pricing" : "landing-pricing";
 
   const overview = useQuery(
     billingRefs.queries.overview,
@@ -64,7 +72,7 @@ function BillingAction() {
   const holdsPass = overviewResolved && overview.value.pass !== null;
   const billingReady = !currentUser || overviewResolved;
 
-  const handleBilling = () => {
+  const openBillingFlow = () => {
     if (!isActiveLocale(locale)) {
       return;
     }
@@ -75,7 +83,7 @@ function BillingAction() {
           startGoogleSignIn(
             convex,
             googleReturnAddress({
-              intent: "/pricing",
+              intent: PRICING_PRO_INTENT_PATH,
               locale,
               origin: window.location.origin,
               school: Option.none(),
@@ -117,7 +125,18 @@ function BillingAction() {
       locale,
       passesOnly: holdsPass,
       source: "pricing-checkout",
+      surface,
     });
+  };
+  const handleBilling = () => {
+    if (!isActiveLocale(locale)) {
+      return;
+    }
+    captureFunnelEvent({
+      name: "marketing cta clicked",
+      properties: { cta: "pro-upgrade", locale, surface },
+    });
+    openBillingFlow();
   };
   // A signed-in learner without a plan reads the offers as soon as they point at the button.
   const warmBilling = () => {
@@ -138,6 +157,29 @@ function BillingAction() {
       answerPress();
     }
   }, [isHeld, isWaiting]);
+  const resumeCheckout = useEffectEvent(() => {
+    window.history.replaceState(
+      window.history.state,
+      "",
+      stripCheckoutIntent(window.location.href)
+    );
+    openBillingFlow();
+  });
+  // A visitor who signed in from "Get Pro" returns to `/pricing?checkout=pro` and resumes checkout at once.
+  useEffect(() => {
+    if (
+      variant !== "default" ||
+      resumedIntent.current ||
+      isWaiting ||
+      !currentUser
+    ) {
+      return;
+    }
+    if (Option.isSome(readCheckoutIntent(window.location.search))) {
+      resumedIntent.current = true;
+      resumeCheckout();
+    }
+  }, [currentUser, isWaiting, variant]);
 
   return (
     <>

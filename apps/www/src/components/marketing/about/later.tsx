@@ -75,6 +75,11 @@ export const homeSections = {
  * the page; the schools and the questions wait here.
  */
 export const pricingSections = {
+  closing: laterCode(() =>
+    import("@/components/marketing/about/closing").then(
+      (module) => module.Closing
+    )
+  ),
   faq: laterCode(() =>
     import("@/components/marketing/about/faq/landing").then(
       (module) => module.Faq
@@ -90,6 +95,7 @@ export const pricingSections = {
 /** Loads the code of the pricing page's later sections, as `openHomeSections` does for the home page. */
 export function openPricingSections() {
   return Promise.all([
+    openLaterCode(pricingSections.closing),
     openLaterCode(pricingSections.faq),
     openLaterCode(pricingSections.schools),
   ]);

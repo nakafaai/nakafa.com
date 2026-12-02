@@ -1,4 +1,11 @@
 import { ContentLanguageSchema } from "@nakafa/aksara-contracts/locale";
+import {
+  checkoutInitiatedEventSchema,
+  checkoutOfferOpenedEventSchema,
+  marketingCtaClickedEventSchema,
+  ninaPaywallClickedEventSchema,
+  ninaPaywallViewedEventSchema,
+} from "@repo/analytics/posthog/funnel";
 import { BillingOfferRailSchema } from "@repo/backend/confect/billing/catalog";
 import {
   checkoutLocaleValidator,
@@ -149,4 +156,9 @@ export const productAnalyticsEventValidator = Schema.Union([
       previous_plan: userPlanValidator,
     }),
   }),
+  marketingCtaClickedEventSchema,
+  checkoutOfferOpenedEventSchema,
+  ninaPaywallViewedEventSchema,
+  ninaPaywallClickedEventSchema,
+  checkoutInitiatedEventSchema,
 ]);

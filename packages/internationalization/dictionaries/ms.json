@@ -2410,7 +2410,9 @@
     "international-relations": "Hubungan Antarabangsa",
     "bachelor": "Sarjana Muda",
     "master": "Sarjana",
-    "phd": "PhD"
+    "phd": "PhD",
+    "lesson-next-title": "Teruskan berlatih",
+    "lesson-next-description": "Uji kefahaman kamu melalui latihan cubaan, atau tanya Nina tentang bahagian yang masih kurang jelas."
   },
   "Articles": {
     "description": "Baca artikel pendidikan dengan konteks, data dan rujukan yang jelas.",

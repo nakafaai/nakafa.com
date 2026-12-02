@@ -23,6 +23,7 @@ const ProOffers = Schema.Array(
     /** `month` renews by itself; `pass` is paid once for `months` months. */
     interval: Schema.Literals(["month", "pass", "year"]),
     months: Schema.Int,
+    rail: BillingRail,
   })
 );
 
