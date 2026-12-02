@@ -20,13 +20,10 @@ import {
 } from "@/components/marketing/shared/hero";
 import { LaterSection } from "@/components/marketing/shared/later";
 import {
-  ProofCard,
   ProofContainer,
   ProofGrid,
   ProofHeader,
-  ProofLabel,
-  ProofNote,
-  ProofValue,
+  ProofItems,
 } from "@/components/marketing/shared/proof";
 import { MarketingSection } from "@/components/marketing/shared/section";
 import {
@@ -207,13 +204,7 @@ function ParentsFeaturePage() {
               titleId="parents-proof-title"
             />
             <ProofGrid columns={4}>
-              {Arr.map(proofs, (item) => (
-                <ProofCard key={item.key}>
-                  <ProofValue>{item.value}</ProofValue>
-                  <ProofLabel>{item.label}</ProofLabel>
-                  <ProofNote>{item.note}</ProofNote>
-                </ProofCard>
-              ))}
+              <ProofItems items={proofs} />
             </ProofGrid>
           </ProofContainer>
         </MarketingSection>

@@ -118,8 +118,7 @@ const ROOT_RULES: { readonly [Root in ApplicationRoot]: RootRule } = {
   comment: (segments) => segments.length === 1,
   contributor: isRootPage,
   features: (segments) =>
-    segments.length === 1 &&
-    Arr.contains(CONSUMER_FEATURE_SLUGS, segments[0] ?? ""),
+    Arr.contains(CONSUMER_FEATURE_SLUGS, Arr.join(segments, "/")),
   home: isRootPage,
   notifications: isRootPage,
   onboarding: isRootPage,

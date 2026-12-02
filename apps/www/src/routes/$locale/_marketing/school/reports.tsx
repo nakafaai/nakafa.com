@@ -10,12 +10,12 @@ import { Array as Arr } from "effect";
 import { useLocale, useMessages, useTimeZone } from "use-intl";
 import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
+import { SchoolTrialActions } from "@/components/marketing/school/actions";
 import { schoolSections } from "@/components/marketing/school/later";
 import { openLaterCode } from "@/components/marketing/shared/code";
 import { MarketingFaq } from "@/components/marketing/shared/faq";
 import { PageField } from "@/components/marketing/shared/field";
 import {
-  HeroActions,
   HeroCopy,
   HeroEyebrow,
   HeroLead,
@@ -25,13 +25,10 @@ import {
 } from "@/components/marketing/shared/hero";
 import { LaterSection } from "@/components/marketing/shared/later";
 import {
-  ProofCard,
   ProofContainer,
   ProofGrid,
   ProofHeader,
-  ProofLabel,
-  ProofNote,
-  ProofValue,
+  ProofItems,
 } from "@/components/marketing/shared/proof";
 import { MarketingSection } from "@/components/marketing/shared/section";
 import {
@@ -211,30 +208,11 @@ function SchoolReportsPage() {
             <HeroEyebrow>{copy.eyebrow}</HeroEyebrow>
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
-            <HeroActions>
-              <Link
-                className={buttonVariants({ size: "lg" })}
-                to="/$locale/school/new"
-              >
-                {copy.primaryCta}
-              </Link>
-              <Link
-                className={buttonVariants({ size: "lg", variant: "outline" })}
-                to="/$locale/school/pricing"
-              >
-                {copy.secondaryCta}
-              </Link>
-            </HeroActions>
+            <SchoolTrialActions page="reports" />
           </HeroCopy>
           <HeroMedia>
             <ProofGrid columns={3}>
-              {Arr.map(proofs, (item) => (
-                <ProofCard key={item.key}>
-                  <ProofValue>{item.value}</ProofValue>
-                  <ProofLabel>{item.label}</ProofLabel>
-                  <ProofNote>{item.note}</ProofNote>
-                </ProofCard>
-              ))}
+              <ProofItems items={proofs} />
             </ProofGrid>
           </HeroMedia>
         </MarketingHero>

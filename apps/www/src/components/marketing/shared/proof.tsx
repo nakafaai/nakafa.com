@@ -1,7 +1,17 @@
 import { Card } from "@repo/design-system/components/ui/card";
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
+import { Array as Arr, Schema } from "effect";
 import type { ReactNode } from "react";
+
+const ProofEntrySchema = Schema.Struct({
+  key: Schema.String,
+  label: Schema.String,
+  note: Schema.String,
+  value: Schema.String,
+});
+
+type ProofEntry = typeof ProofEntrySchema.Type;
 
 const proofGridVariants = cva("grid w-full gap-4", {
   defaultVariants: { columns: 3 },
@@ -52,34 +62,23 @@ export function ProofGrid({
   return <div className={proofGridVariants({ columns })}>{children}</div>;
 }
 
-/** One factual metric or capability card with flat borders and monospace value. */
-export function ProofCard({ children }: { children: ReactNode }) {
+/** Renders a list of factual proof cards with flat borders and monospace figures. */
+export function ProofItems({ items }: { items: readonly ProofEntry[] }) {
   return (
-    <Card className="min-w-0">
-      <div className="grid gap-2 px-(--card-spacing)">{children}</div>
-    </Card>
-  );
-}
-
-/** Monospace figure or crisp factual value inside a `ProofCard`. */
-export function ProofValue({ children }: { children: ReactNode }) {
-  return (
-    <p className="font-mono text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
-      {children}
-    </p>
-  );
-}
-
-/** Primary title or short label under a `ProofValue`. */
-export function ProofLabel({ children }: { children: ReactNode }) {
-  return <h3 className="text-base font-medium text-balance">{children}</h3>;
-}
-
-/** Supporting factual note or methodology explanation inside a `ProofCard`. */
-export function ProofNote({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
-      {children}
-    </p>
+    <>
+      {Arr.map(items, (item) => (
+        <Card className="min-w-0" key={item.key}>
+          <div className="grid gap-2 px-(--card-spacing)">
+            <p className="font-mono text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
+              {item.value}
+            </p>
+            <h3 className="text-base font-medium text-balance">{item.label}</h3>
+            <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
+              {item.note}
+            </p>
+          </div>
+        </Card>
+      ))}
+    </>
   );
 }
