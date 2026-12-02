@@ -11,6 +11,7 @@ import {
 import { createIsomorphicFn } from "@tanstack/react-start";
 import { Schema } from "effect";
 import { Page } from "@/components/shared/page/frame";
+import { TryoutTrackGuide } from "@/components/tryout/catalog/guide";
 import {
   CATALOG_QUERY_DEFAULTS,
   CatalogQuery,
@@ -167,6 +168,7 @@ function TryoutTrackFrame() {
           suppressHydrationWarning
         />
         <TryoutSetTable
+          after={<TryoutTrackGuide guide={route.guide} />}
           bootstrap={route.list}
           key={`${locale}:${route.page.track.publicPath}`}
         >

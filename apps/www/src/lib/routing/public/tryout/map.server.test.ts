@@ -31,7 +31,6 @@ const SECTION = `${SET}/penalaran-umum`;
 /** A release's map: Indonesian with SNBT's one year, track, set and section, and English, whose SNBT exam the catalog answers with its country. */
 const MAP: typeof TryoutMapJson.Type = {
   id: {
-    countries: [{ countryCode: "ID", publicPath: "try-out/indonesia" }],
     exams: {
       [SNBT]: {
         exam: { groupAxis: "year" },
@@ -44,7 +43,6 @@ const MAP: typeof TryoutMapJson.Type = {
     sections: [SECTION],
   },
   en: {
-    countries: [{ countryCode: "ID", publicPath: "try-out/indonesia" }],
     exams: {},
     groups: {},
     localized: { [SNBT]: "try-out/indonesia" },
@@ -79,9 +77,6 @@ describe("the try-out map in the Worker", () => {
     Effect.gen(function* () {
       const map = yield* Effect.promise(freshReader);
 
-      expect(yield* map.readMappedHubPage({ appLocale: "id" })).toEqual({
-        countries: MAP.id?.countries,
-      });
       expect(
         yield* map.readMappedExamPage({ appLocale: "id", publicPath: SNBT })
       ).toEqual(MAP.id?.exams[SNBT]);
@@ -161,9 +156,6 @@ describe("the try-out map in the Worker", () => {
             targetAppLocale: "id",
           })
         ).toBe(null);
-        expect(yield* map.readMappedHubPage({ appLocale: "de" })).toEqual({
-          countries: [],
-        });
       })
   );
 

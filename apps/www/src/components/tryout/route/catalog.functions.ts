@@ -36,7 +36,7 @@ export const readTryoutHubFn = createServerFn({ method: "GET" })
   .validator(Schema.toStandardSchemaV1(LocaleInput))
   .handler(async (options) => {
     const { readTryoutHubHandler } = await import(
-      "@/components/tryout/route/catalog.server"
+      "@/components/tryout/route/hub.server"
     );
     return readTryoutHubHandler(options);
   });

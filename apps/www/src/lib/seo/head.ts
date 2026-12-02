@@ -25,9 +25,18 @@ const TWITTER_CARD = "summary_large_image";
  */
 const ROBOTS_INDEXABLE = "index,follow,max-snippet:-1,max-image-preview:large";
 
+/** The robots rule of a public page kept out of search results while crawlers still follow its links. */
+const ROBOTS_NOINDEX_FOLLOW = "noindex,follow";
+
+/** The robots rule of a private or personal page that crawlers neither index nor follow. */
+const ROBOTS_PRIVATE = "noindex,nofollow";
+
 /** The googlebot rule of a page that search engines may index, with the image and snippet limits they read. */
 const GOOGLEBOT_INDEXABLE =
   "index,follow,max-video-preview:-1,max-image-preview:large,max-snippet:-1";
+
+/** The googlebot rule of a public page kept out of search results while crawlers still follow its links. */
+const GOOGLEBOT_NOINDEX_FOLLOW = "noindex,follow,noimageindex";
 
 /** The googlebot rule of a page that no search engine may index, its image included. */
 const GOOGLEBOT_PRIVATE = "noindex,nofollow,noimageindex";
@@ -55,9 +64,17 @@ const SeoHead = Schema.Struct({
   alternates: Schema.Array(HeadAlternate),
   canonical: Schema.optionalKey(Schema.String),
   description: Schema.String,
-  googlebot: Schema.Literals([GOOGLEBOT_INDEXABLE, GOOGLEBOT_PRIVATE]),
+  googlebot: Schema.Literals([
+    GOOGLEBOT_INDEXABLE,
+    GOOGLEBOT_NOINDEX_FOLLOW,
+    GOOGLEBOT_PRIVATE,
+  ]),
   jsonLd: Schema.Array(JsonLdDocument),
-  robots: Schema.Literals([ROBOTS_INDEXABLE, "noindex,nofollow"]),
+  robots: Schema.Literals([
+    ROBOTS_INDEXABLE,
+    ROBOTS_NOINDEX_FOLLOW,
+    ROBOTS_PRIVATE,
+  ]),
   social: Schema.Record(Schema.String, Schema.String),
   title: Schema.String,
 });
@@ -77,19 +94,44 @@ const PageFacts = Schema.Struct({
   kind: PageKind,
   locale: LocaleSchema,
   parts: Schema.String.pipe(Schema.UndefinedOr, Schema.Array),
+  /** When `indexable` is false, true emits `noindex,follow` so crawlers still follow links to parent hubs. */
+  robotsFollow: Schema.optionalKey(Schema.Boolean),
   type: SocialOpenGraphType,
 });
 
 type PageFacts = typeof PageFacts.Type;
+
+/** Resolves the robots and googlebot directives of one page from its indexing flags. */
+function resolveRobotsDirectives(
+  indexable: boolean,
+  robotsFollow: boolean | undefined
+) {
+  if (indexable) {
+    return {
+      googlebot: GOOGLEBOT_INDEXABLE,
+      robots: ROBOTS_INDEXABLE,
+    } as const;
+  }
+  if (robotsFollow === true) {
+    return {
+      googlebot: GOOGLEBOT_NOINDEX_FOLLOW,
+      robots: ROBOTS_NOINDEX_FOLLOW,
+    } as const;
+  }
+  return {
+    googlebot: GOOGLEBOT_PRIVATE,
+    robots: ROBOTS_PRIVATE,
+  } as const;
+}
 
 /**
  * Builds the head of one page from its facts. The title is the site's title
  * budget unless the page names an absolute one. The canonical address comes from
  * the route map, and the alternates are the page's own counterparts when it names
  * them, or else the route map's. An unindexable page says so in its robots and
- * googlebot rules. The social card carries one image, its alt text and its size,
- * for Open Graph and Twitter alike, and the Twitter entries name the site account
- * as both site and creator.
+ * googlebot rules, following links when `robotsFollow` is true. The social card
+ * carries one image, its alt text and its size, for Open Graph and Twitter alike,
+ * and the Twitter entries name the site account as both site and creator.
  */
 export function createSeoHead(facts: PageFacts): SeoHead {
   const title =
@@ -98,6 +140,10 @@ export function createSeoHead(facts: PageFacts): SeoHead {
   const canonical = new URL(toPublicPath(facts.canonicalPath), SITE_ORIGIN)
     .href;
   const description = createSEODescription([facts.description]);
+  const directives = resolveRobotsDirectives(
+    facts.indexable,
+    facts.robotsFollow
+  );
   const image = {
     alt: title,
     height: String(SOCIAL_IMAGE_SIZE.height),
@@ -113,9 +159,9 @@ export function createSeoHead(facts: PageFacts): SeoHead {
       })),
     canonical,
     description,
-    googlebot: facts.indexable ? GOOGLEBOT_INDEXABLE : GOOGLEBOT_PRIVATE,
+    googlebot: directives.googlebot,
     jsonLd: [...facts.jsonLd],
-    robots: facts.indexable ? ROBOTS_INDEXABLE : "noindex,nofollow",
+    robots: directives.robots,
     social: {
       "og:description": description,
       "og:image": image.url,

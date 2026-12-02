@@ -52,26 +52,29 @@ export const Route = createFileRoute(
     }
     return route;
   },
-  head: ({ loaderData, match, params }) =>
-    loaderData === undefined
-      ? {}
-      : createTryoutHead({
-          alternates: loaderData.head.alternates,
-          canonicalPath: loaderData.head.canonicalPath,
-          description: loaderData.head.description,
-          image: loaderData.head.image,
-          // A URL bound to one attempt is personal, and one that names a view or a question repeats the page,
-          // so only the bare address is indexed.
-          indexable:
-            loaderData.head.indexable &&
-            match.search.attemptId === undefined &&
-            match.search.mode === undefined &&
-            match.search.question === undefined &&
-            match.search.view === undefined,
-          jsonLd: [],
-          locale: params.locale,
-          title: loaderData.head.title,
-        }),
+  head: ({ loaderData, match, params }) => {
+    if (loaderData === undefined) {
+      return {};
+    }
+    const isBareAddress =
+      match.search.attemptId === undefined &&
+      match.search.mode === undefined &&
+      match.search.question === undefined &&
+      match.search.view === undefined;
+    return createTryoutHead({
+      alternates: loaderData.head.alternates,
+      canonicalPath: loaderData.head.canonicalPath,
+      description: loaderData.head.description,
+      image: loaderData.head.image,
+      // Bare section addresses stay playable at HTTP 200 with noindex,follow; personal attempt and query
+      // views stay noindex,nofollow.
+      indexable: loaderData.head.indexable && isBareAddress,
+      jsonLd: [],
+      locale: params.locale,
+      robotsFollow: isBareAddress,
+      title: loaderData.head.title,
+    });
+  },
   component: TryoutSectionPage,
 });
 
