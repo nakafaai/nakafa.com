@@ -2412,7 +2412,17 @@
     "master": "Magister",
     "phd": "Doktor",
     "lesson-next-title": "Lanjut berlatih",
-    "lesson-next-description": "Uji pemahamanmu lewat try out, atau tanya Nina tentang bagian yang masih membingungkan."
+    "lesson-next-description": "Uji pemahamanmu lewat try out, atau tanya Nina tentang bagian yang masih membingungkan.",
+    "lesson-links-title": "Lainnya di topik ini",
+    "lesson-links-description": "Jelajahi panduan lengkap {topic} dan pelajaran terkait secara berurutan.",
+    "lesson-links-topic": "Semua pelajaran {topic}",
+    "lesson-links-curricula": "Bagian dari kurikulum",
+    "topic-lesson-count": "{count} Pelajaran",
+    "topic-description": "Pelajari {topic} di {context} lewat {count} pelajaran, termasuk {sample}.",
+    "topic-curricula-title": "Ada di kurikulum",
+    "topic-curricula-description": "Buka jalur kurikulum yang memuat topik ini.",
+    "topic-practice-title": "Latihan lewat try out",
+    "topic-practice-description": "Terapkan yang kamu pelajari di topik ini lewat latihan ujian berwaktu."
   },
   "Articles": {
     "description": "Baca artikel edukatif dengan konteks, data, dan rujukan yang jelas.",

@@ -255,6 +255,34 @@ describe("projected public html route rejection", () => {
       expect(mockReadRuntimeContentReference).not.toHaveBeenCalled();
     })
   );
+  it.effect("uses signed topic references for material topic hub routes", () =>
+    Effect.gen(function* () {
+      const pathname = "/en/subjects/mathematics/circle";
+      mockReadRuntimeContentReference
+        .mockReturnValueOnce(
+          Effect.succeed({
+            content_id: "material-topic:circle",
+          })
+        )
+        .mockReturnValueOnce(Effect.succeed(null));
+
+      expect(yield* readRejection(pathname)).toBeNull();
+
+      activateTestRelease("release-topic-removed");
+      expect(yield* readRejection(pathname)).toBe("en");
+      expect(mockReadRuntimeContentReference).toHaveBeenCalledWith(
+        expect.anything(),
+        {
+          input: {
+            appLocale: "en",
+            kind: "route",
+            publicPath: "subjects/mathematics/circle",
+          },
+        }
+      );
+      expect(mockReadActiveContentRoute).not.toHaveBeenCalled();
+    })
+  );
   it.effect(
     "uses active ownership for new routes and permanent tombstones",
     () =>

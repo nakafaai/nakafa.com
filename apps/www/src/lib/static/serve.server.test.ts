@@ -44,6 +44,10 @@ vi.mock("@/lib/content/material/lesson.functions", () => ({
   readMaterialFn: { url: "/_serverFn/test-material" },
 }));
 
+vi.mock("@/lib/content/material/topic.functions", () => ({
+  readMaterialTopicFn: { url: "/_serverFn/test-material-topic" },
+}));
+
 vi.mock("@/lib/content/page/read.functions", () => ({
   readLegalPageFn: { url: "/_serverFn/test-legal-page" },
 }));
@@ -228,6 +232,7 @@ describe("answerStaticFunction", () => {
           "/_serverFn/test-curriculum-index",
           "/_serverFn/test-legal-page",
           "/_serverFn/test-material",
+          "/_serverFn/test-material-topic",
           "/_serverFn/test-quran-index",
         ]) {
           const data = { locale: "en" };

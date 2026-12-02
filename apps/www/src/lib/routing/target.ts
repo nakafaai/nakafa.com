@@ -151,10 +151,11 @@ export function curriculumPublicPathTarget(
 
 /**
  * The typed target of one material public path, such as
- * `subjects/mathematics/algebra/lesson`. The first segment is the materials
- * namespace of a locale, the second the subject, the third the topic, and the rest
- * the lesson, which the catch-all route takes as its splat. The optional context
- * hint rides in the search of the route. A path outside the namespace has no target.
+ * `subjects/mathematics/algebra` (a topic pillar hub) or
+ * `subjects/mathematics/algebra/lesson` (a lesson page). The first segment is
+ * the materials namespace of a locale, the second the subject, the third the
+ * topic, and any remaining segments the lesson splat. The optional context hint
+ * rides in the search of a lesson route. A path outside the namespace has no target.
  */
 function materialPublicPathTarget(
   publicPath: string,
@@ -163,6 +164,13 @@ function materialPublicPathTarget(
   const [, subject, topic, ...lesson] = publicPath.split("/");
   if (!(subject && topic)) {
     return Option.none();
+  }
+  if (lesson.length === 0) {
+    return Option.some({
+      from: LOCALE_ROUTE,
+      params: { subject, topic },
+      to: "/$locale/materials/$subject/$topic",
+    } satisfies LinkTarget);
   }
   const search =
     context === undefined ? {} : { [MATERIAL_CONTEXT_QUERY_PARAM]: context };

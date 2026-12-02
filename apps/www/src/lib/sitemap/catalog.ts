@@ -17,6 +17,7 @@ import type { SitemapPage } from "@/lib/sitemap/identity";
 import {
   formatPagePage,
   formatQuranPage,
+  formatTopicPage,
   formatTryoutPage,
   SITEMAP_BASE_ID,
 } from "@/lib/sitemap/identity";
@@ -81,6 +82,14 @@ export const readSitemapPageDescriptors = Effect.fn(
       MutableList.append(descriptors, {
         id: formatPagePage(locale),
         kind: "page",
+        locale,
+      });
+    }
+
+    if (materialBuckets.buckets.length > 0) {
+      MutableList.append(descriptors, {
+        id: formatTopicPage(locale),
+        kind: "topic",
         locale,
       });
     }
