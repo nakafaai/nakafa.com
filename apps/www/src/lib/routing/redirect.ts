@@ -22,6 +22,7 @@ import {
   readRequestHostname,
   readRequestHostRole,
 } from "@/lib/routing/school/host";
+import { renderPrivateRobotsTxt, renderRobotsTxt } from "@/lib/seo/robots";
 
 /**
  * The answer to a retired public address, as a Response, or none. The
@@ -183,17 +184,49 @@ export function readGoneAddressLocale(request: Request) {
   );
 }
 
-/** The Response of one redirect decision: its location, its status, and its Vary field when it has one. */
+/**
+ * Answers `/robots.txt` per host role: the main site serves the production
+ * crawler policy (`renderRobotsTxt`), while every school, product, and refused
+ * subdomain disallows crawling (`renderPrivateRobotsTxt`) so private school
+ * hosts never advertise the main sitemap.
+ */
+export function readRobotsResponse(request: Request): Option.Option<Response> {
+  const url = new URL(request.url);
+  if (
+    url.pathname !== "/robots.txt" ||
+    (request.method !== "GET" && request.method !== "HEAD")
+  ) {
+    return Option.none();
+  }
+  const body =
+    readRequestHostRole(request.headers)._tag === "Main"
+      ? renderRobotsTxt()
+      : renderPrivateRobotsTxt();
+  return Option.some(
+    new Response(request.method === "HEAD" ? null : body, {
+      headers: {
+        "cache-control": "public, max-age=3600",
+        "content-type": "text/plain; charset=utf-8",
+      },
+    })
+  );
+}
+
+/** The Response of one redirect decision: its location, status, optional Vary, and optional Cache-Control. */
 function toRedirectResponse(decision: {
+  readonly cacheControl?: string;
   readonly location: string;
   readonly status: 307 | 308;
   readonly vary?: string;
 }) {
   return new Response(null, {
-    headers:
-      decision.vary === undefined
-        ? { location: decision.location }
-        : { location: decision.location, vary: decision.vary },
+    headers: {
+      location: decision.location,
+      ...(decision.vary === undefined ? {} : { vary: decision.vary }),
+      ...(decision.cacheControl === undefined
+        ? {}
+        : { "cache-control": decision.cacheControl }),
+    },
     status: decision.status,
   });
 }

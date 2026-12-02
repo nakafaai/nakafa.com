@@ -25,6 +25,10 @@ describe("readMovedRedirect", () => {
       location: "/en/about",
       status: 308,
     });
+    expect(Option.getOrThrow(readAt("/informasi-perusahaan"))).toEqual({
+      location: "/id/informasi-perusahaan",
+      status: 308,
+    });
     expect(Option.getOrThrow(readAt("/sitemap.txt"))).toEqual({
       location: "/sitemap.xml",
       status: 308,

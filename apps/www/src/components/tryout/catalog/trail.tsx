@@ -20,7 +20,7 @@ import {
 import { saveTryoutPreference } from "@/components/tryout/catalog/preference";
 import { getTryoutPublicPathTarget } from "@/components/tryout/route/path";
 import type { TryoutTrail } from "@/components/tryout/route/trail";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 import { useSetPreferredTryoutMutation } from "@/lib/tryout/mutation";
 
 /** The page's trail, its labels and its title, which both variants of the header read. */
@@ -232,7 +232,7 @@ function TrailHeader({
   return (
     <BreadcrumbHeader
       value={{
-        home: HOME_TARGET,
+        home: LANDING_TARGET,
         homeLabel: labels.home,
         // The country leads the path: "Try out" is no page of its own (its address opens one country), so a
         // crumb to it would lead away from every other country's page and from the trail the page publishes.

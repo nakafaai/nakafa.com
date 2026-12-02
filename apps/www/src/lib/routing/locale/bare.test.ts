@@ -82,6 +82,8 @@ describe("readBareAddress", () => {
     ],
     ["https://nakafa.com/school/enter", "en", "/en/school/enter"],
     ["https://nakafa.com/school/new", "fr-FR", "/id/school/new"],
+    ["https://nakafa.com/privacy-policy", "de-DE", "/de/privacy-policy"],
+    ["https://nakafa.com/kurikulum/merdeka", "en-US", "/id/kurikulum/merdeka"],
   ])("opens %s for %s at %s", (address, language, location) => {
     expect(locationOf(address, { language })).toStrictEqual(
       Option.some(location)
@@ -142,6 +144,9 @@ describe("readBareAddress", () => {
     "https://nakafa.com/.well-known/agent-skills/index.json",
     "https://nakafa.com/school/harapan",
     "https://nakafa.com/school/pricing/extra",
+    "https://nakafa.com/nonexistent-page",
+    "https://nakafa.com/materi/only-one-segment",
+    "https://nakafa.com/blog/random-post",
     "https://harapan.nakafa.com/exams",
     "https://harapan.nakafa.com/school/pricing",
   ])("leaves %s to the other answers", (address) => {

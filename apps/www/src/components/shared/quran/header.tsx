@@ -5,7 +5,7 @@ import { useTranslations } from "use-intl";
 import { BreadcrumbHeaderPath } from "@/components/shared/breadcrumb/header";
 import { PageActions, PageHeader } from "@/components/shared/page/header";
 import { PanelSheetTrigger } from "@/components/sidebar/sheet";
-import { HOME_TARGET, QURAN_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET, QURAN_TARGET } from "@/lib/routing/target";
 
 /**
  * A surah's header, as every page's: its path, Home, the Quran and the surah, then
@@ -46,7 +46,7 @@ export function QuranSurahHeader({
         </span>
       </h1>
       <BreadcrumbHeaderPath
-        home={HOME_TARGET}
+        home={LANDING_TARGET}
         homeLabel={tCommon("home")}
         items={[{ label: quranLabel, target: QURAN_TARGET }, { label: title }]}
       />

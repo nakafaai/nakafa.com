@@ -21,6 +21,21 @@ type MovedRedirect = typeof MovedRedirectSchema.Type;
 /** The addresses that moved without a locale, as the reference site answered them. */
 const BARE_ADDRESSES: readonly MovedAddress[] = [
   { destination: "/en/about", permanent: true, source: "/about" },
+  { destination: "/de/ueber-uns", permanent: true, source: "/ueber-uns" },
+  { destination: "/id/tentang", permanent: true, source: "/tentang" },
+  { destination: "/ms/tentang-kami", permanent: true, source: "/tentang-kami" },
+  { destination: "/de/impressum", permanent: true, source: "/impressum" },
+  { destination: "/en/legal-notice", permanent: true, source: "/legal-notice" },
+  {
+    destination: "/id/informasi-perusahaan",
+    permanent: true,
+    source: "/informasi-perusahaan",
+  },
+  {
+    destination: "/ms/maklumat-syarikat",
+    permanent: true,
+    source: "/maklumat-syarikat",
+  },
   { destination: "/sitemap.xml", permanent: true, source: "/sitemap.txt" },
   {
     destination: "/.well-known/agent-skills/index.json",
