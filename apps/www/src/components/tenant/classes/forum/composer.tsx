@@ -184,7 +184,7 @@ export function ForumComposer() {
   };
 
   return (
-    <form action={submit} className="flex w-full min-w-0 flex-col gap-2">
+    <div className="flex w-full min-w-0 flex-col gap-2">
       {Option.isSome(unsent) ? (
         <div className="text-destructive flex items-center justify-between gap-2 text-sm">
           <span>{t("send-failed")}</span>
@@ -272,9 +272,10 @@ export function ForumComposer() {
           <InputGroupButton
             className="rounded-full"
             disabled={!ready}
+            onClick={submit}
             size="icon"
             tooltip={tCommon("send")}
-            type="submit"
+            type="button"
             variant="secondary"
           >
             <HugeIcons icon={ArrowUp02Icon} />
@@ -283,6 +284,6 @@ export function ForumComposer() {
       </InputGroup>
       {picker.popup}
       <NewPoll onSend={sendPoll} open={polling} setOpen={setPolling} />
-    </form>
+    </div>
   );
 }

@@ -60,6 +60,14 @@ const closeThread = async (page: Page, width: number) => {
   if (width >= BESIDE_FROM) {
     await page.getByRole("button", { exact: true, name: "Close" }).click();
   } else {
+    // A mouse pointer parked over a button inside the sheet can open its tooltip, which would take the first Escape.
+    await page.mouse.move(0, 0);
+    if (
+      (await page.locator('[data-slot="tooltip-content"][data-open]').count()) >
+      0
+    ) {
+      await page.keyboard.press("Escape");
+    }
     await page.keyboard.press("Escape");
   }
   await expect(page.locator("[data-slot=discussion]")).toHaveCount(0);
