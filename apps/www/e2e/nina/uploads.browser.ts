@@ -95,7 +95,7 @@ test.describe("Uploads of a composer at 390px", () => {
         const released = yield* uploadsReleasedBy(changes);
         yield* Effect.sync(() => {
           expect(released).toHaveLength(2);
-          expect(HashSet.size(HashSet.fromIterable(released))).toBe(2);
+          HashSet.fromIterable(released).pipe(HashSet.size, expect).toBe(2);
         });
       })
     );

@@ -17,7 +17,7 @@ export default GroupSpec.make().addFunction(
   FunctionSpec.publicAction({
     name: "questions",
     args: () => ({ formId: Schema.String }),
-    returns: () => Schema.NullOr(Schema.Array(PlacedQuestion)),
+    returns: () => PlacedQuestion.pipe(Schema.Array, Schema.NullOr),
     error: () => Schema.Union([AuthFailure, ConnectorOff, GoogleFailed]),
   }).middleware(Session)
 );

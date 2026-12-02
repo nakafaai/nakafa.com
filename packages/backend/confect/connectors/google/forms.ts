@@ -40,7 +40,7 @@ const FormItem = Schema.Struct({
 
 /** What `forms.get` answers for a form that has items. */
 const FormAnswer = Schema.fromJsonString(
-  Schema.Struct({ items: Schema.optionalKey(Schema.Array(FormItem)) })
+  Schema.Struct({ items: FormItem.pipe(Schema.Array, Schema.optionalKey) })
 );
 
 /** One question of a form as an import places it: a choice takes its options and key, and any other shows as left out. */

@@ -232,7 +232,7 @@ export const releaseSnapshotTransitionsValidator = Schema.Record(
 /** Completed publication evidence stored and returned without body replay. */
 export const publicationReceiptValidator = Schema.Struct({
   activatedHeads: Schema.Finite,
-  activeAppLocales: Schema.mutable(Schema.Array(appLocaleValidator)),
+  activeAppLocales: appLocaleValidator.pipe(Schema.Array, Schema.mutable),
   deletedHeads: Schema.Finite,
   manifestHash: Schema.String,
   projectionDigest: Schema.String,
@@ -361,6 +361,6 @@ export const headPageValidator = Schema.Struct({
   cursor: Schema.Union([Schema.String, Schema.Null]),
   done: Schema.Boolean,
   family: contentFamilyValidator,
-  heads: Schema.mutable(Schema.Array(contentHeadValidator)),
+  heads: contentHeadValidator.pipe(Schema.Array, Schema.mutable),
   nextCursor: Schema.Union([Schema.String, Schema.Null]),
 });

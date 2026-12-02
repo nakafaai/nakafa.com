@@ -68,7 +68,7 @@ export function followClientSession(convex: AuthConvex): SessionFeed {
     subscribe: (listener) => {
       const fiber = Effect.runFork(reportSession(convex, listener));
       return () => {
-        Effect.runFork(Fiber.interrupt(fiber));
+        fiber.pipe(Fiber.interrupt, Effect.runFork);
       };
     },
   };

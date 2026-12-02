@@ -20,8 +20,9 @@ import {
 } from "@repo/backend/content/tryout/spec";
 import { Schema } from "effect";
 
-const groupsValidator = Schema.mutable(
-  Schema.Array(publicTryoutGroupChoiceValidator)
+const groupsValidator = publicTryoutGroupChoiceValidator.pipe(
+  Schema.Array,
+  Schema.mutable
 );
 const sectionPageFields = {
   exam: publicTryoutExamValidator,
@@ -59,8 +60,9 @@ export default GroupSpec.make()
       args: () => tryoutHubArgsValidator.fields,
       returns: () =>
         Schema.Struct({
-          countries: Schema.mutable(
-            Schema.Array(publicTryoutCountryWithExamCountValidator)
+          countries: publicTryoutCountryWithExamCountValidator.pipe(
+            Schema.Array,
+            Schema.mutable
           ),
           sourceRevision: Schema.Union([Schema.String, Schema.Null]),
         }),
@@ -76,8 +78,9 @@ export default GroupSpec.make()
           Schema.Null,
           Schema.Struct({
             country: publicTryoutCountryValidator,
-            exams: Schema.mutable(
-              Schema.Array(publicTryoutCountryExamValidator)
+            exams: publicTryoutCountryExamValidator.pipe(
+              Schema.Array,
+              Schema.mutable
             ),
             sourceRevision: Schema.Union([Schema.String, Schema.Null]),
           }),
@@ -113,7 +116,10 @@ export default GroupSpec.make()
             exam: publicTryoutExamValidator,
             group: publicTryoutGroupValidator,
             groups: groupsValidator,
-            tracks: Schema.mutable(Schema.Array(publicTryoutTrackValidator)),
+            tracks: publicTryoutTrackValidator.pipe(
+              Schema.Array,
+              Schema.mutable
+            ),
           }),
         ]),
       error: () => ReleaseError,
@@ -149,8 +155,9 @@ export default GroupSpec.make()
             entrySection: publicTryoutSectionValidator,
             group: publicTryoutGroupValidator,
             set: publicTryoutSetValidator,
-            sections: Schema.mutable(
-              Schema.Array(publicTryoutSectionValidator)
+            sections: publicTryoutSectionValidator.pipe(
+              Schema.Array,
+              Schema.mutable
             ),
             track: publicTryoutTrackValidator,
           }),

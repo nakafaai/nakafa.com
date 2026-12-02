@@ -15,7 +15,7 @@ const QuranSurahPicker = lazy(() =>
 
 /** Starts the load on intent. A load that fails here is the press's to meet, through the lazy picker. */
 const warmJump = () =>
-  Effect.runPromise(Effect.ignore(Effect.tryPromise(loadJump)));
+  Effect.tryPromise(loadJump).pipe(Effect.ignore, Effect.runPromise);
 
 /**
  * The search of a surah page's header, beside its actions: a field on a wide

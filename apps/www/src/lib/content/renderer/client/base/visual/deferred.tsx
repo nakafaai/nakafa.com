@@ -49,7 +49,7 @@ export function DeferredMathScene(props: MathSceneProps) {
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(wait));
+      wait.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 

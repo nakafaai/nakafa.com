@@ -213,10 +213,10 @@ const verifyRollback = Effect.fn("NakafaE2E.verifyPlayerRollback")(function* (
       (url) => url.pathname.startsWith(SERVER_FUNCTION_PATH),
       (route) =>
         route.request().method() === "POST"
-          ? Effect.runPromiseWith(services)(
-              Deferred.await(failSave).pipe(
-                Effect.andThen(() => Effect.promise(() => route.abort()))
-              )
+          ? failSave.pipe(
+              Deferred.await,
+              Effect.andThen(() => Effect.promise(() => route.abort())),
+              Effect.runPromiseWith(services)
             )
           : route.continue()
     )

@@ -175,8 +175,8 @@ test("two teachers type fast into one prompt at once, one at each end, and both 
     ).toHaveText(whole, { timeout: readinessTimeoutMilliseconds });
     await expect(page.locator("[data-slot=toast]")).toHaveCount(0);
   }
-  expect(MutableRef.get(ownerRefusals)).toBe(0);
-  expect(MutableRef.get(teacherRefusals)).toBe(0);
+  ownerRefusals.pipe(MutableRef.get, expect).toBe(0);
+  teacherRefusals.pipe(MutableRef.get, expect).toBe(0);
 
   // The server holds the same words: a fresh page opens the prompt with all of them.
   await teacher.reload();

@@ -27,7 +27,10 @@ export const welcomeEmailIntentValidator = Schema.Union([
     ...commonFields,
     componentEmailId: Schema.Opaque<EmailId>()(Schema.String),
     phase: Schema.Literal("enqueued"),
-    workflowId: Schema.optionalKey(Schema.Opaque<WorkflowId>()(Schema.String)),
+    workflowId: Schema.String.pipe(
+      Schema.Opaque<WorkflowId>(),
+      Schema.optionalKey
+    ),
   }),
 ]);
 export const welcomeIntentInputValidator = Schema.Union([

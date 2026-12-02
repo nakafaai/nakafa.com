@@ -22,10 +22,10 @@ export const holdPageData = Effect.fn("NakafaE2E.holdPageData")(function* (
         url.pathname.startsWith(SERVER_FUNCTION_PATH) ||
         url.pathname.startsWith(STATIC_DATA_PATH),
       (route) =>
-        Effect.runPromiseWith(services)(
-          Effect.sleep(HOLD).pipe(
-            Effect.andThen(Effect.promise(() => route.continue()))
-          )
+        HOLD.pipe(
+          Effect.sleep,
+          Effect.andThen(Effect.promise(() => route.continue())),
+          Effect.runPromiseWith(services)
         )
     )
   );

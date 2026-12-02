@@ -13,7 +13,7 @@ const rowPageValidator = Schema.Struct({
   done: Schema.Boolean,
   firstIndex: Schema.Finite,
   nextBatchIndex: Schema.Finite,
-  rowJson: Schema.mutable(Schema.Array(Schema.String)),
+  rowJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   snapshotId: Schema.String,
 });
 export default GroupSpec.make()

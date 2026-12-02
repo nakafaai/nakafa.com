@@ -78,9 +78,9 @@ export const Timing = Schema.Union([
  * Only email may hold a Chosen time, because the inbox and push always send.
  */
 const Route = Schema.Struct({
-  email: Schema.optionalKey(Schema.NonEmptyArray(Timing)),
+  email: Timing.pipe(Schema.NonEmptyArray, Schema.optionalKey),
   inbox: Schema.NonEmptyArray(Timing),
-  push: Schema.optionalKey(Schema.NonEmptyArray(Timing)),
+  push: Timing.pipe(Schema.NonEmptyArray, Schema.optionalKey),
   relation: Relation,
 });
 
@@ -113,7 +113,7 @@ const chosenOnlyInEmail = (routes: readonly (typeof Route.Type)[]): boolean =>
  * and the channels that stay on, because no preference can switch them off.
  */
 const NoticeRule = Schema.Struct({
-  alwaysSent: Schema.optionalKey(Schema.Array(Channel)),
+  alwaysSent: Channel.pipe(Schema.Array, Schema.optionalKey),
   routes: Schema.Array(Route).check(
     Schema.makeFilter(hasOneRoutePerRelation, {
       message: "A kind holds one route for each relation.",

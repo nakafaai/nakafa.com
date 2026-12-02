@@ -70,7 +70,7 @@ export const makeClock = Effect.fn("player.clock.make")(function* ({
 
   return createStore<ClockStore>()((set, get, api) => {
     const tick = Effect.sync(() => set({ now: read(get().offset) }));
-    const ticks = Effect.forever(Effect.andThen(Effect.sleep(TICK), tick));
+    const ticks = TICK.pipe(Effect.sleep, Effect.andThen(tick), Effect.forever);
     const now = read(offset);
 
     return {
@@ -90,7 +90,7 @@ export const makeClock = Effect.fn("player.clock.make")(function* ({
           unsubscribe();
           watchers -= 1;
           if (watchers === 0 && ticker !== null) {
-            fork(Fiber.interrupt(ticker));
+            ticker.pipe(Fiber.interrupt, fork);
             ticker = null;
           }
         };

@@ -39,8 +39,9 @@ export default GroupSpec.makeNode()
       args: () => ({
         manifestHash: Schema.String,
         releaseId: Schema.String,
-        snapshotProofs: Schema.mutable(
-          Schema.Array(familySnapshotProofValidator)
+        snapshotProofs: familySnapshotProofValidator.pipe(
+          Schema.Array,
+          Schema.mutable
         ),
         verifiedArtifacts: Schema.Finite,
       }),

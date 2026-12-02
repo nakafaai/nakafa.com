@@ -32,26 +32,26 @@ export async function failedStepLogs(
     []
   );
   const failure = await t.action((ctx) =>
-    Effect.runPromise(
-      Effect.flip(runStep(input)).pipe(
-        Effect.map(({ _tag, message }) => ({ _tag, message })),
-        Effect.provide(
-          Layer.mergeAll(
-            GatewayIsolated,
-            RegisteredFunction.actionLayer(confectSchema, ctx),
-            Logger.layer([
-              Logger.formatStructured.pipe(
-                Logger.map(({ annotations, level, message }) =>
-                  MutableRef.update(
-                    logged,
-                    Arr.append({ annotations, level, message })
-                  )
+    runStep(input).pipe(
+      Effect.flip,
+      Effect.map(({ _tag, message }) => ({ _tag, message })),
+      Effect.provide(
+        Layer.mergeAll(
+          GatewayIsolated,
+          RegisteredFunction.actionLayer(confectSchema, ctx),
+          Logger.layer([
+            Logger.formatStructured.pipe(
+              Logger.map(({ annotations, level, message }) =>
+                MutableRef.update(
+                  logged,
+                  Arr.append({ annotations, level, message })
                 )
-              ),
-            ])
-          )
+              )
+            ),
+          ])
         )
-      )
+      ),
+      Effect.runPromise
     )
   );
   return { failure, logs: MutableRef.get(logged) };

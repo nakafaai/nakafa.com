@@ -14,8 +14,9 @@ import { learnerUnder, memory, schoolUnder } from "@repo/backend/test/owner";
 import { TEST_ROOT_KEYS, withRoots } from "@repo/backend/test/vault";
 import { Array as Arr, Effect, Schema } from "effect";
 
-const Learners = Schema.mutable(
-  Schema.Array(Schema.Struct({ sealed: Sealed, userId: Id("users") }))
+const Learners = Schema.Struct({ sealed: Sealed, userId: Id("users") }).pipe(
+  Schema.Array,
+  Schema.mutable
 );
 const Moved = Schema.Struct({
   learners: Learners,

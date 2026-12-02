@@ -10,7 +10,7 @@ export default GroupSpec.make()
       name: "stageItemBatch",
       args: () => ({
         batchIndex: Schema.Finite,
-        itemJson: Schema.mutable(Schema.Array(Schema.String)),
+        itemJson: Schema.String.pipe(Schema.Array, Schema.mutable),
         releaseId: Schema.String,
       }),
       returns: () => stageReceiptValidator,
@@ -22,7 +22,7 @@ export default GroupSpec.make()
       name: "stageProjectionBatch",
       args: () => ({
         batchIndex: Schema.Finite,
-        projectionJson: Schema.mutable(Schema.Array(Schema.String)),
+        projectionJson: Schema.String.pipe(Schema.Array, Schema.mutable),
         releaseId: Schema.String,
       }),
       returns: () => stageReceiptValidator,

@@ -24,7 +24,7 @@ import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 const CurriculumParams = Schema.Struct({
   curriculum: Schema.String,
   locale: Schema.String,
-  path: Schema.optional(Schema.Array(Schema.String)),
+  path: Schema.String.pipe(Schema.Array, Schema.optional),
 });
 type CurriculumParams = typeof CurriculumParams.Type;
 

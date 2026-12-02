@@ -209,7 +209,7 @@ export const DataPartSchema = Schema.Struct({
      * with its query and results of one site, or none at all, read as what they
      * are. A search the model did not limit has none.
      */
-    sites: Schema.optional(Schema.Array(Schema.String).pipe(Schema.mutable)),
+    sites: Schema.String.pipe(Schema.Array, Schema.mutable, Schema.optional),
     sources: Schema.Array(
       Schema.Struct({
         citation: Schema.String,

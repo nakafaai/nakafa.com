@@ -53,11 +53,13 @@ interface ReportSuite {
   readonly suites?: readonly ReportSuite[];
 }
 const ReportSuite: Schema.Codec<ReportSuite> = Schema.Struct({
-  specs: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ file: Schema.String, ok: Schema.Boolean }))
+  specs: Schema.Struct({ file: Schema.String, ok: Schema.Boolean }).pipe(
+    Schema.Array,
+    Schema.optionalKey
   ),
-  suites: Schema.optionalKey(
-    Schema.Array(Schema.suspend((): Schema.Codec<ReportSuite> => ReportSuite))
+  suites: Schema.suspend((): Schema.Codec<ReportSuite> => ReportSuite).pipe(
+    Schema.Array,
+    Schema.optionalKey
   ),
 });
 

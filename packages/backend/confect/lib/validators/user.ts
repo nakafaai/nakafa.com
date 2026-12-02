@@ -7,7 +7,7 @@ export const userDataValidator = Schema.Struct({
   _id: IdSchema("users"),
   name: Schema.String,
   email: Schema.String,
-  image: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  image: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   mascot: MascotCode,
   picture: Schema.optionalKey(UserPicture),
 });

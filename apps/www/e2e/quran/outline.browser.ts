@@ -23,10 +23,10 @@ const verifyOutlineHydration = Effect.fn("NakafaE2E.verifyOutlineHydration")(
     const services = yield* Effect.context<never>();
     yield* Effect.promise(() =>
       page.route(APP_SCRIPT_PATTERN, (route) =>
-        Effect.runPromiseWith(services)(
-          Effect.sleep(Duration.millis(heldScriptMilliseconds)).pipe(
-            Effect.andThen(() => Effect.promise(() => route.continue()))
-          )
+        Duration.millis(heldScriptMilliseconds).pipe(
+          Effect.sleep,
+          Effect.andThen(() => Effect.promise(() => route.continue())),
+          Effect.runPromiseWith(services)
         )
       )
     );

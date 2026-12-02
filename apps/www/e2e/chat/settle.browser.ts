@@ -43,7 +43,10 @@ test("keeps the open chat in the sheet while the session confirms", async ({
           timeout: readinessTimeoutMilliseconds,
         });
         await page.route(SESSION_READ, async (route) => {
-          await Effect.runPromiseWith(services)(Effect.sleep(SESSION_DELAY));
+          await SESSION_DELAY.pipe(
+            Effect.sleep,
+            Effect.runPromiseWith(services)
+          );
           await route.continue();
         });
         await page.goto(LESSON_PATH, { waitUntil: "load" });

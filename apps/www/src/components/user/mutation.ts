@@ -133,8 +133,9 @@ export function useUpdateUsernameMutation() {
       const current = Option.getOrUndefined(
         localStore.getQuery(auth.queries.getCurrentUser, {})
       );
-      const stored = Option.getOrUndefined(
-        Result.getSuccess(readUsername(username))
+      const stored = readUsername(username).pipe(
+        Result.getSuccess,
+        Option.getOrUndefined
       );
       if (!current || stored === undefined) {
         return;
@@ -158,7 +159,10 @@ export function useUpdateBioMutation() {
       const current = Option.getOrUndefined(
         localStore.getQuery(auth.queries.getCurrentUser, {})
       );
-      const stored = Option.getOrUndefined(Result.getSuccess(readBio(bio)));
+      const stored = readBio(bio).pipe(
+        Result.getSuccess,
+        Option.getOrUndefined
+      );
       if (!current || stored === undefined) {
         return;
       }

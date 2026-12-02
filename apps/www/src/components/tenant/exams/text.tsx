@@ -72,7 +72,7 @@ const replaceWaiting = (
   const previous = waiting.current;
   waiting.current = Effect.runFork(round);
   if (previous !== null) {
-    Effect.runFork(Fiber.interrupt(previous));
+    previous.pipe(Fiber.interrupt, Effect.runFork);
   }
 };
 

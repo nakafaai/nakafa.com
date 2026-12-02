@@ -56,8 +56,9 @@ export const ConnectorKey = Schema.Struct({
  */
 export const VaultField = Schema.Struct({
   field: Schema.String,
-  row: Schema.optionalKey(
-    Schema.Array(Schema.Union([Schema.String, Schema.Finite]))
+  row: Schema.Union([Schema.String, Schema.Finite]).pipe(
+    Schema.Array,
+    Schema.optionalKey
   ),
   table: Schema.String,
 });

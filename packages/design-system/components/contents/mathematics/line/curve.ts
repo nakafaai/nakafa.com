@@ -66,8 +66,8 @@ export class CurveError extends Schema.TaggedError<
  * because a label anchor names a grid sample only.
  */
 const CurveBranchSchema = Schema.Struct({
-  indices: Schema.Array(Schema.UndefinedOr(Schema.Int)),
-  points: Schema.mutable(Schema.Array(Point3Schema)),
+  indices: Schema.Int.pipe(Schema.UndefinedOr, Schema.Array),
+  points: Point3Schema.pipe(Schema.Array, Schema.mutable),
 });
 
 /** One drawn branch of a curve. */

@@ -143,7 +143,7 @@ function amountOf(
     ]),
     BigDecimal.fromBigInt(BigInt(share.days))
   );
-  return BigDecimal.toNumberUnsafe(BigDecimal.round(exact));
+  return exact.pipe(BigDecimal.round, BigDecimal.toNumberUnsafe);
 }
 
 /** The accounts a school adds with a plan: none, or any whole number up to the limit. */

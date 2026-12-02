@@ -25,7 +25,7 @@ const latest = MutableRef.make<Option.Option<ReturnType<typeof useLongAction>>>(
 
 /** The hook as the page's last render left it. */
 function hook() {
-  return Option.getOrThrow(MutableRef.get(latest));
+  return latest.pipe(MutableRef.get, Option.getOrThrow);
 }
 
 /** A page that holds the hook and draws nothing. */

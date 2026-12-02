@@ -172,8 +172,10 @@ describe("searchFirecrawl", () => {
     () =>
       Effect.gen(function* () {
         fetcher.mockImplementation(never);
-        const fiber = yield* inBackground(
-          Effect.flip(searchFirecrawl("kurikulum merdeka").pipe(overFetch))
+        const fiber = yield* searchFirecrawl("kurikulum merdeka").pipe(
+          overFetch,
+          Effect.flip,
+          inBackground
         );
 
         yield* TestClock.adjust("11999 millis");
@@ -195,11 +197,11 @@ describe("searchFirecrawl", () => {
     () =>
       Effect.gen(function* () {
         fetcher.mockImplementation(never);
-        const fiber = yield* inBackground(
-          Effect.flip(searchFirecrawl("kurikulum merdeka")).pipe(
-            overFetch,
-            withTimeLeft("3 seconds")
-          )
+        const fiber = yield* searchFirecrawl("kurikulum merdeka").pipe(
+          Effect.flip,
+          overFetch,
+          withTimeLeft("3 seconds"),
+          inBackground
         );
 
         yield* TestClock.adjust("2999 millis");
@@ -265,8 +267,10 @@ describe("searchFirecrawl", () => {
     () =>
       Effect.gen(function* () {
         fetcher.mockImplementation(refused);
-        const fiber = yield* inBackground(
-          Effect.flip(searchFirecrawl("kurikulum merdeka").pipe(overFetch))
+        const fiber = yield* searchFirecrawl("kurikulum merdeka").pipe(
+          overFetch,
+          Effect.flip,
+          inBackground
         );
         yield* TestClock.adjust("1 second");
         expect((yield* Fiber.join(fiber)).status).toBe(429);

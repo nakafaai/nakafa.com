@@ -29,15 +29,11 @@ describe("sidebar state boundary", () => {
     const cause = new Error("Cookies are disabled.");
 
     expect(() =>
-      runSidebarStateProgram(
-        Effect.fail(
-          new SidebarStatePersistenceError({
-            cause,
-            cookieName: "sidebar_state",
-            message: "Failed to persist sidebar state in sidebar_state.",
-          })
-        )
-      )
+      new SidebarStatePersistenceError({
+        cause,
+        cookieName: "sidebar_state",
+        message: "Failed to persist sidebar state in sidebar_state.",
+      }).pipe(Effect.fail, runSidebarStateProgram)
     ).not.toThrow();
     expect(captureExceptionMock).toHaveBeenCalledExactlyOnceWith(cause, {
       cookie_name: "sidebar_state",

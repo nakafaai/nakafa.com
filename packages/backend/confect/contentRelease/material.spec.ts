@@ -10,7 +10,7 @@ import { publicHeadValidator } from "@repo/backend/content/publication/spec";
 import { Schema, Struct } from "effect";
 
 const materialSummaryValidator = Schema.Struct({
-  authors: Schema.mutable(Schema.Array(ContentAuthorSchema)),
+  authors: ContentAuthorSchema.pipe(Schema.Array, Schema.mutable),
   // Aksara's date fields add calendar checks, which a return must not add.
   dateModified: Schema.optionalKey(Schema.String),
   datePublished: Schema.String,
@@ -22,34 +22,30 @@ const materialSummaryValidator = Schema.Struct({
 const materialDiscoveryValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   managed: Schema.Boolean,
-  materials: Schema.mutable(Schema.Array(materialSummaryValidator)),
+  materials: materialSummaryValidator.pipe(Schema.Array, Schema.mutable),
 });
 const materialBucketValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   managed: Schema.Boolean,
   materials: Schema.Union([
-    Schema.mutable(Schema.Array(materialSummaryValidator)),
+    materialSummaryValidator.pipe(Schema.Array, Schema.mutable),
     Schema.Null,
   ]),
 });
 const materialBucketsValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
-  buckets: Schema.mutable(Schema.Array(Schema.String)),
+  buckets: Schema.String.pipe(Schema.Array, Schema.mutable),
   managed: Schema.Boolean,
   materialCount: Schema.Finite,
 });
 const materialSitemapValidator = Schema.Union([
   Schema.Null,
   Schema.Struct({
-    routes: Schema.mutable(
-      Schema.Array(
-        Schema.Struct({
-          contentKey: Schema.String,
-          lastModified: Schema.String,
-          publicPath: Schema.String,
-        })
-      )
-    ),
+    routes: Schema.Struct({
+      contentKey: Schema.String,
+      lastModified: Schema.String,
+      publicPath: Schema.String,
+    }).pipe(Schema.Array, Schema.mutable),
   }),
 ]);
 
@@ -134,7 +130,7 @@ export default GroupSpec.make()
       name: "sitemapPage",
       args: () => ({
         appLocale: appLocaleValidator,
-        bucket: Schema.mutable(Schema.Array(Schema.String)),
+        bucket: Schema.String.pipe(Schema.Array, Schema.mutable),
       }),
       returns: () => materialSitemapValidator,
       error: () => ReleaseError,

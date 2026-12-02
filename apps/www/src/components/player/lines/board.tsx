@@ -81,8 +81,9 @@ export function LinesProvider({
     }
     const box = element.getBoundingClientRect();
     store.getState().place(
-      Rec.fromEntries(
-        Arr.map(Arr.fromIterable(store.getState().anchors), ([id, dot]) => {
+      store.getState().anchors.pipe(
+        Arr.fromIterable,
+        Arr.map(([id, dot]) => {
           const rect = dot.getBoundingClientRect();
           return [
             id,
@@ -92,7 +93,8 @@ export function LinesProvider({
               element.offsetWidth
             ),
           ] as const;
-        })
+        }),
+        Rec.fromEntries
       )
     );
   });

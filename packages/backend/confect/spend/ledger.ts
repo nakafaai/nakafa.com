@@ -48,10 +48,10 @@ const VENDOR_ROWS = 4;
 
 /** The calendar month (UTC) of `now`, `YYYY-MM`. */
 export function monthOf(now: number) {
-  return Str.slice(
-    0,
-    "YYYY-MM".length
-  )(DateTime.formatIsoDateUtc(DateTime.makeUnsafe(now)));
+  return DateTime.makeUnsafe(now).pipe(
+    DateTime.formatIsoDateUtc,
+    Str.slice(0, "YYYY-MM".length)
+  );
 }
 
 /**

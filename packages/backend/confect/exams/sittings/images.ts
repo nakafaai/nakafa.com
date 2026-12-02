@@ -34,7 +34,7 @@ export const images = Effect.fn("exams.sittings.images")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   return yield* addressesOf(live.sitting.exam._id, args.assets);

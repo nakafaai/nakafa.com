@@ -32,7 +32,7 @@ const categoryValidator = Schema.Struct({
 });
 const articleSummaryValidator = Schema.Struct({
   articleSlug: Schema.String,
-  authors: Schema.mutable(Schema.Array(ContentAuthorSchema)),
+  authors: ContentAuthorSchema.pipe(Schema.Array, Schema.mutable),
   category: Schema.String,
   categoryTitle: Schema.String,
   // Aksara's date fields add calendar checks, which a return must not add.
@@ -53,39 +53,35 @@ const categoryPageValidator = releasePageValidator(categoryValidator);
 const sitemapBucketsValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   articleCount: Schema.Finite,
-  buckets: Schema.mutable(Schema.Array(Schema.String)),
+  buckets: Schema.String.pipe(Schema.Array, Schema.mutable),
   managed: Schema.Boolean,
 });
 const articleDiscoveryValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
-  articles: Schema.mutable(Schema.Array(articleSummaryValidator)),
+  articles: articleSummaryValidator.pipe(Schema.Array, Schema.mutable),
   managed: Schema.Boolean,
 });
 const articleBucketValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   articles: Schema.Union([
-    Schema.mutable(Schema.Array(articleSummaryValidator)),
+    articleSummaryValidator.pipe(Schema.Array, Schema.mutable),
     Schema.Null,
   ]),
   managed: Schema.Boolean,
 });
 const sitemapPageValidator = Schema.Union([
   Schema.Struct({
-    routes: Schema.mutable(
-      Schema.Array(
-        Schema.Struct({
-          lastModified: Schema.optionalKey(Schema.String),
-          publicPath: Schema.String,
-        })
-      )
-    ),
+    routes: Schema.Struct({
+      lastModified: Schema.optionalKey(Schema.String),
+      publicPath: Schema.String,
+    }).pipe(Schema.Array, Schema.mutable),
   }),
   Schema.Null,
 ]);
 const articleModelValidator = Schema.Struct({
-  activeAppLocales: Schema.mutable(Schema.Array(appLocaleValidator)),
+  activeAppLocales: appLocaleValidator.pipe(Schema.Array, Schema.mutable),
   activeReleaseId: Schema.String,
-  alternateJson: Schema.mutable(Schema.Array(Schema.String)),
+  alternateJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   projectionJson: Schema.Union([Schema.String, Schema.Null]),
 });
 

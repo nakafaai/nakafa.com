@@ -60,7 +60,7 @@ function ExamReadAgain({
       Effect.sleep(READ_AGAIN).pipe(Effect.andThen(Effect.sync(onAgain)))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(wait));
+      wait.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [onAgain]);
   if (isLostAccess(error)) {

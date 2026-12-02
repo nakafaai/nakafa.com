@@ -8,7 +8,7 @@ import { Schema } from "effect";
  * being the one a learner starts in, and its time limit from the profile's template.
  */
 export const tryoutSectionValidator = Schema.Struct({
-  languages: Schema.mutable(Schema.NonEmptyArray(ContentLanguageSchema)),
+  languages: ContentLanguageSchema.pipe(Schema.NonEmptyArray, Schema.mutable),
   publicPath: Schema.optionalKey(Schema.String),
   questionCount: Schema.Finite,
   sectionKey: tryoutRouteKeyValidator,

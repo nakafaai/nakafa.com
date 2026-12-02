@@ -4,7 +4,7 @@ import { Schema } from "effect";
 export const pageCatalogValidator = Schema.Struct({
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   managed: Schema.Boolean,
-  projectionJson: Schema.mutable(Schema.Array(Schema.String)),
+  projectionJson: Schema.String.pipe(Schema.Array, Schema.mutable),
 });
 
 /** Returns every verified locale-equivalent Page projection in one release. */

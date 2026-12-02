@@ -106,10 +106,10 @@ const verifyKeptRow = Effect.fn("NakafaE2E.verifyKeptRow")(function* (
   yield* Effect.promise(() =>
     page.route(SESSION_READ, (route) => {
       held.count += 1;
-      return Effect.runPromiseWith(services)(
-        Deferred.await(released).pipe(
-          Effect.andThen(() => Effect.promise(() => route.continue()))
-        )
+      return released.pipe(
+        Deferred.await,
+        Effect.andThen(() => Effect.promise(() => route.continue())),
+        Effect.runPromiseWith(services)
       );
     })
   );

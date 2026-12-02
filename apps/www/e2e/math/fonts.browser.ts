@@ -35,9 +35,9 @@ const verifyServedLessonFonts = Effect.fn("NakafaE2E.verifyServedLessonFonts")(
 
     yield* Effect.sync(() => {
       expect(fonts.preloaded.length).toBeGreaterThan(0);
-      expect(HashSet.size(HashSet.fromIterable(fonts.preloaded))).toBe(
-        fonts.preloaded.length
-      );
+      HashSet.fromIterable(fonts.preloaded)
+        .pipe(HashSet.size, expect)
+        .toBe(fonts.preloaded.length);
       // The stylesheet's request reuses each preload instead of fetching again.
       expect(Arr.sort(fonts.fetched, Order.String)).toEqual(
         Arr.sort(

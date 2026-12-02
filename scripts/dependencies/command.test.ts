@@ -39,10 +39,15 @@ function scriptedSpawner(
     ChildProcessSpawner.make((command) =>
       Ref.update(spawned, Arr.append(command)).pipe(
         Effect.andThen(process),
-        Effect.map(({ exitCode, stderr, stdout }) =>
-          ChildProcessSpawner.makeHandle({
+        Effect.map(({ exitCode, stderr, stdout }) => {
+          const code = Effect.map(exitCode, ChildProcessSpawner.ExitCode);
+          return ChildProcessSpawner.makeHandle({
             all: Stream.merge(stdout, stderr),
-            exitCode: Effect.map(exitCode, ChildProcessSpawner.ExitCode),
+            exitCode: code,
+            exitStatus: Effect.map(code, (exit) => ({
+              _tag: "Exited" as const,
+              code: exit,
+            })),
             getInputFd: () => Sink.drain,
             getOutputFd: () => Stream.empty,
             isRunning: Effect.succeed(false),
@@ -52,8 +57,8 @@ function scriptedSpawner(
             stdin: Sink.drain,
             stdout,
             unref: Effect.succeed(Effect.void),
-          })
-        )
+          });
+        })
       )
     )
   );

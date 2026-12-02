@@ -116,6 +116,6 @@ export const watchLabels = (part: Locator) =>
 
 /** Each set of button words that `watchLabels` saw its part show, in order. */
 export const shownLabels = async (page: Page) =>
-  Schema.decodeUnknownSync(Schema.Array(Schema.Array(Schema.String)))(
+  Schema.decodeUnknownSync(Schema.String.pipe(Schema.Array, Schema.Array))(
     await page.evaluate((key) => Reflect.get(window, key), LABELS)
   );

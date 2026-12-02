@@ -11,7 +11,7 @@ import { Config, Effect, Redacted, Schema } from "effect";
 const postHogIngestionHostnameSuffix = /\.i\.posthog\.com$/u;
 const postHogProjectIdPattern = /^[1-9]\d*$/u;
 const PostHogBulkEraseResponseSchema = Schema.Struct({
-  deletion_errors: Schema.optional(Schema.Array(Schema.Unknown)),
+  deletion_errors: Schema.Unknown.pipe(Schema.Array, Schema.optional),
   events_queued_for_deletion: Schema.Boolean,
   persons_deleted: Schema.Finite.check(Schema.isInt()).check(
     Schema.isGreaterThanOrEqualTo(0)

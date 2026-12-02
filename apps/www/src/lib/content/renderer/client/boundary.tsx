@@ -21,7 +21,7 @@ interface ScreenWait {
 /** A wait that the visual's box completes once it nears the screen. */
 function makeScreenWait(): ScreenWait {
   const near = Deferred.makeUnsafe<void>();
-  return { near, reached: Effect.runPromise(Deferred.await(near)) };
+  return { near, reached: near.pipe(Deferred.await, Effect.runPromise) };
 }
 
 /**
@@ -116,7 +116,7 @@ export function withHydrationBoundary<P extends object>(
         )
       );
       return () => {
-        Effect.runFork(Fiber.interrupt(watching));
+        watching.pipe(Fiber.interrupt, Effect.runFork);
       };
     }, [wait]);
 

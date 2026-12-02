@@ -270,8 +270,9 @@ describe("the connection a Nina call waits on", () => {
     () =>
       Effect.gen(function* () {
         vi.spyOn(navigator, "onLine", "get").mockReturnValue(true);
-        const fiber = yield* Effect.forkChild(
-          Effect.flip(requireNinaConnection(connection(false)))
+        const fiber = yield* requireNinaConnection(connection(false)).pipe(
+          Effect.flip,
+          Effect.forkChild
         );
 
         yield* TestClock.adjust("5 seconds");

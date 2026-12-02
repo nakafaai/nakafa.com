@@ -20,15 +20,11 @@ export default Table.make(() =>
      * exam, written by every explicit choice: on a section page and in a running section. A section
      * of the exam opens on it when its questions are written in it. Absent means no choice yet.
      */
-    questionLanguages: Schema.optionalKey(
-      Schema.Array(
-        Schema.Struct({
-          countryKey: Schema.String,
-          examKey: Schema.String,
-          language: ContentLanguageSchema,
-        })
-      )
-    ),
+    questionLanguages: Schema.Struct({
+      countryKey: Schema.String,
+      examKey: Schema.String,
+      language: ContentLanguageSchema,
+    }).pipe(Schema.Array, Schema.optionalKey),
     updatedAt: Schema.Finite,
     userId: IdSchema("users"),
   })

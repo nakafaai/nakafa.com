@@ -76,7 +76,7 @@ export function useHeartbeat<E>({
       document.removeEventListener("visibilitychange", onVisibility);
       window.removeEventListener("pagehide", onPageHide);
       window.removeEventListener("pageshow", onPageShow);
-      Effect.runFork(Fiber.interrupt(running));
+      running.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [isOpen, latestJoin, leave, source]);
 }

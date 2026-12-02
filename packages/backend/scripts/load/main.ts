@@ -19,8 +19,8 @@ const main = Effect.gen(function* () {
   return yield* runLoadCommand(root, Arr.drop(process.argv, 2));
 });
 
-runMain(
-  withTerminal(main).pipe(
-    Effect.provide(Layer.mergeAll(layer, layerSecureRandom, FetchClient))
-  )
+main.pipe(
+  withTerminal,
+  Effect.provide(Layer.mergeAll(layer, layerSecureRandom, FetchClient)),
+  runMain
 );

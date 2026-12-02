@@ -12,7 +12,7 @@ const latest = MutableRef.make<Option.Option<Dialogs>>(Option.none());
 
 /** The hook as the menu's last render left it. */
 function dialogs() {
-  return Option.getOrThrow(MutableRef.get(latest));
+  return latest.pipe(MutableRef.get, Option.getOrThrow);
 }
 
 /** A menu that holds the hook and draws nothing. */

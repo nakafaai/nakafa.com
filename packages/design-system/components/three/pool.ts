@@ -79,8 +79,10 @@ function toRecord(
 
 /** Counts how many entries currently hold an active WebGL context lease. */
 function countActive(entries: HashMap.HashMap<string, PoolEntry>): number {
-  return Arr.length(
-    Arr.filter(HashMap.values(entries), (entry) => entry.active)
+  return entries.pipe(
+    HashMap.values,
+    Arr.filter((entry) => entry.active),
+    Arr.length
   );
 }
 
@@ -89,11 +91,12 @@ function countOtherActiveNear(
   entries: HashMap.HashMap<string, PoolEntry>,
   excludeId: string
 ): number {
-  return Arr.length(
+  return entries.pipe(
+    HashMap.values,
     Arr.filter(
-      HashMap.values(entries),
       (entry) => entry.active && entry.nearViewport && entry.id !== excludeId
-    )
+    ),
+    Arr.length
   );
 }
 
@@ -193,7 +196,7 @@ export function createContextPool(options: {
     }
     const updated: PoolEntry = { ...existing.value, nearViewport: false };
     entries = HashMap.set(entries, id, updated);
-    const hasWaiting = Option.isSome(selectWaitingNearEntry(entries));
+    const hasWaiting = entries.pipe(selectWaitingNearEntry, Option.isSome);
     if (
       updated.active &&
       (hasWaiting ||

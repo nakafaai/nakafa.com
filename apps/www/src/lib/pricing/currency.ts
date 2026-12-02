@@ -161,7 +161,7 @@ export function pricingCurrencyScript(): string {
     CURRENCY_BY_TIME_ZONE
   ).replace(/</gu, "\\u003c");
   const supported = Schema.encodeSync(
-    Schema.fromJsonString(Schema.Array(PricingCurrencySchema))
+    PricingCurrencySchema.pipe(Schema.Array, Schema.fromJsonString)
   )(PricingCurrencySchema.literals);
   const cookiePrefix = `${PRICING_CURRENCY_COOKIE}=`;
   return Arr.join(

@@ -65,7 +65,7 @@ export function MaterialPlacementProvider({
   useLayoutEffect(() => {
     const placement = findPlacement(value.placements, hint);
     keepPlacement(value.store, placement);
-    paintPlacement(Option.getOrNull(Option.map(placement, placementHint)));
+    placement.pipe(Option.map(placementHint), Option.getOrNull, paintPlacement);
     return () => paintPlacement(null);
   }, [hint, value]);
 

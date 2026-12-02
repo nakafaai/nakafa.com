@@ -56,7 +56,7 @@ export const reportCardValidator = Schema.Struct({
   personId: Id("tenantPeople"),
   state: ReportState,
   fileId: Schema.optionalKey(Id("bucketFiles")),
-  subjects: Schema.optionalKey(Schema.Array(ReportSubject)),
+  subjects: ReportSubject.pipe(Schema.Array, Schema.optionalKey),
   tenantId: Id("tenants"),
   updatedAt: Schema.Finite,
 });
@@ -167,5 +167,5 @@ export const ReportCohort = Schema.Struct({
 export const LedgerRow = Schema.Struct({
   name: PersonName,
   nisn: Schema.NullOr(Nisn),
-  subjects: Schema.NullOr(Schema.Array(ReportSubject)),
+  subjects: ReportSubject.pipe(Schema.Array, Schema.NullOr),
 });

@@ -58,7 +58,7 @@ const FormulaShapeSchema = Schema.Union([
     ...ShapeFields,
     grid: Schema.Struct({
       columns: Schema.Int,
-      points: Schema.Array(Schema.Option(SpacePointSchema)),
+      points: SpacePointSchema.pipe(Schema.Option, Schema.Array),
       rows: Schema.Int,
     }),
     kind: Schema.Literal("surface"),
@@ -252,7 +252,7 @@ export function labelPoint(
     return Option.some(at);
   }
   // The guard decodes each coordinate as formula text, which always compiles.
-  return Option.flatten(Result.getSuccess(planeFormulaPoint(at, scope)));
+  return planeFormulaPoint(at, scope).pipe(Result.getSuccess, Option.flatten);
 }
 
 /** The value of each readout at the sliders' current values, none where it is not finite. */

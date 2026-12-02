@@ -115,11 +115,11 @@ it.effect(
   () =>
     Effect.gen(function* () {
       const convex = client();
-      const fiber = yield* Effect.forkChild(
-        Effect.scoped(
-          awaitServerAnswer(convex, chats.queries.getShareToken, { chatId })
-        )
-      );
+      const fiber = yield* awaitServerAnswer(
+        convex,
+        chats.queries.getShareToken,
+        { chatId }
+      ).pipe(Effect.scoped, Effect.forkChild);
       yield* Effect.yieldNow;
       expect(convex.open()).toBe(1);
 

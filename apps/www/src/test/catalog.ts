@@ -77,16 +77,15 @@ export function serveTryoutCatalog(
       publicPath: string;
       targetAppLocale: AppLocaleCode;
     }) =>
-      Effect.succeed(
-        Option.getOrNull(
-          Option.flatMap(
-            Arr.findFirst(
-              routes,
-              (route) => route[input.currentAppLocale] === input.publicPath
-            ),
-            (route) => Option.fromNullishOr(route[input.targetAppLocale])
-          )
-        )
+      Arr.findFirst(
+        routes,
+        (route) => route[input.currentAppLocale] === input.publicPath
+      ).pipe(
+        Option.flatMap((route) =>
+          Option.fromNullishOr(route[input.targetAppLocale])
+        ),
+        Option.getOrNull,
+        Effect.succeed
       )
   );
   // A group enters at its one track's table, or at its own page of track cards, as the catalog's depth rule does.
@@ -103,26 +102,26 @@ export function serveTryoutCatalog(
     });
   mocks.exam.mockImplementation(
     (input: { appLocale: AppLocaleCode; publicPath: string }) =>
-      Effect.succeed(
-        Option.getOrNull(
-          Option.map(findRow(exams, input), (exam) => ({
-            exam: { groupAxis: exam.groupAxis },
-            groups: Arr.map(exam.groups, (group) => ({
-              ...group,
-              entryPath: entryOf(input.appLocale, group),
-            })),
-          }))
-        )
+      findRow(exams, input).pipe(
+        Option.map((exam) => ({
+          exam: { groupAxis: exam.groupAxis },
+          groups: Arr.map(exam.groups, (group) => ({
+            ...group,
+            entryPath: entryOf(input.appLocale, group),
+          })),
+        })),
+        Option.getOrNull,
+        Effect.succeed
       )
   );
   mocks.group.mockImplementation(
     (input: { appLocale: AppLocaleCode; publicPath: string }) =>
-      Effect.succeed(
-        Option.getOrNull(
-          Option.map(findRow(groups, input), (group) => ({
-            tracks: group.tracks,
-          }))
-        )
+      findRow(groups, input).pipe(
+        Option.map((group) => ({
+          tracks: group.tracks,
+        })),
+        Option.getOrNull,
+        Effect.succeed
       )
   );
   mocks.section.mockImplementation(

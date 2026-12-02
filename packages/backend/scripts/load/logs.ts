@@ -25,18 +25,14 @@ import { ChildProcess } from "effect/process";
  */
 const Completion = Schema.Struct({
   cachedResult: Schema.optionalKey(Schema.Boolean),
-  componentPath: Schema.optionalKey(Schema.NullOr(Schema.String)),
-  error: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  componentPath: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+  error: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   executionTime: Schema.Finite,
   identifier: Schema.String,
   kind: Schema.Literal("Completion"),
-  occInfo: Schema.optionalKey(
-    Schema.NullOr(
-      Schema.Struct({
-        tableName: Schema.optionalKey(Schema.NullOr(Schema.String)),
-      })
-    )
-  ),
+  occInfo: Schema.Struct({
+    tableName: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+  }).pipe(Schema.NullOr, Schema.optionalKey),
   udfType: Schema.String,
   usageStats: Schema.Struct({
     databaseReadBytes: Schema.Finite,

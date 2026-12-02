@@ -123,7 +123,7 @@ export function Mermaid({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(renderFiber));
+      renderFiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [chart, config, renderId, renderKey, theme]);
   const hasCurrentRender = renderState.renderKey === renderKey;

@@ -65,7 +65,7 @@ export function useSearchQuery({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [key, locale, normalizedQuery, shouldSearch]);
 

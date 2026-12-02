@@ -29,9 +29,9 @@ const ResolvedLineFieldsSchema = Schema.Struct({
   endpoints: Schema.optionalKey(LineEndpointsSchema),
   lineWidth: Schema.optionalKey(Schema.Finite),
   /** Original authored samples that retain visible point markers. */
-  pointIndices: Schema.optionalKey(Schema.Array(Schema.Finite)),
+  pointIndices: Schema.Finite.pipe(Schema.Array, Schema.optionalKey),
   /** The WebGL line component declares its points as a mutable array. */
-  points: Schema.mutable(Schema.Array(Point3Schema)),
+  points: Point3Schema.pipe(Schema.Array, Schema.mutable),
   showPoints: Schema.optionalKey(Schema.Boolean),
   smooth: Schema.optionalKey(Schema.Boolean),
 });

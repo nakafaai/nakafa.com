@@ -158,7 +158,7 @@ export default GroupSpec.make()
       args: () => ({
         answers: Schema.NonEmptyArray(InteractionSchema),
         examId: Id("exams"),
-        key: Schema.NullOr(Schema.NonEmptyArray(InteractionKeySchema)),
+        key: InteractionKeySchema.pipe(Schema.NonEmptyArray, Schema.NullOr),
         questionId: Id("examQuestions"),
         revision: Schema.Natural,
         slug: TenantSlug,

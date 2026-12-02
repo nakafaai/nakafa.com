@@ -126,11 +126,10 @@ describe("immutable publication projections", () => {
           Struct.omit(fixture.head, ["rendererDomain"]),
           Struct.omit(fixture.head, ["sourcePath"]),
         ];
+        const source = HashMap.fromIterable(fixture.source);
         for (const head of heads) {
           const runtime = yield* createTestPublication(
-            HashMap.set(HashMap.fromIterable(fixture.source), "contentHeads", [
-              head,
-            ])
+            HashMap.set(source, "contentHeads", [head])
           );
           yield* runtime.run(
             Effect.gen(function* () {
@@ -147,7 +146,7 @@ describe("immutable publication projections", () => {
           );
         }
         const runtime = yield* createTestPublication(
-          HashMap.set(HashMap.fromIterable(fixture.source), "contentHeads", [
+          HashMap.set(source, "contentHeads", [
             Struct.omit(fixture.head, ["projectionJson"]),
           ])
         );

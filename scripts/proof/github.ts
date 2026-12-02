@@ -161,15 +161,11 @@ const Scope = Schema.Struct({ gate: Schema.Boolean, full: Schema.Boolean });
 type Scope = typeof Scope.Type;
 
 /** What `gh run list --json databaseId,displayTitle,conclusion` prints: a run in progress has no conclusion yet. */
-const ConcludedRunListJson = Schema.fromJsonString(
-  Schema.Array(
-    Schema.Struct({
-      conclusion: Schema.String,
-      databaseId: Schema.Int,
-      displayTitle: Schema.String,
-    })
-  )
-);
+const ConcludedRunListJson = Schema.Struct({
+  conclusion: Schema.String,
+  databaseId: Schema.Int,
+  displayTitle: Schema.String,
+}).pipe(Schema.Array, Schema.fromJsonString);
 
 /** No dispatched run carries this name yet. */
 class RunMissing extends Schema.TaggedError<

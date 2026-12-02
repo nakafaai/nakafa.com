@@ -66,7 +66,7 @@ export const taskValidator = Schema.Struct({
   createdAt: Schema.Finite,
   deadline: Schema.Finite,
   handedIn: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
-  jobs: Schema.optionalKey(Schema.Array(Id("_scheduled_functions"))),
+  jobs: Id("_scheduled_functions").pipe(Schema.Array, Schema.optionalKey),
   latePolicy: LatePolicy,
   points: TaskPoints,
   sealedText: Sealed,

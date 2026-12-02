@@ -72,16 +72,15 @@ export function RosterExport() {
     startExporting(() =>
       runSchoolWrite(
         schoolCall(() =>
-          Effect.runPromise(
-            Effect.result(
-              Effect.fromOption(unit).pipe(
-                Effect.flatMap((found) => activePeriodOf(slug, found.id)),
-                Effect.flatMap((periodId) =>
-                  Effect.tryPromise(() => exportLines({ periodId, slug }))
-                ),
-                Effect.flatMap(Effect.fromResult)
-              )
-            )
+          unit.pipe(
+            Effect.fromOption,
+            Effect.flatMap((found) => activePeriodOf(slug, found.id)),
+            Effect.flatMap((periodId) =>
+              Effect.tryPromise(() => exportLines({ periodId, slug }))
+            ),
+            Effect.flatMap(Effect.fromResult),
+            Effect.result,
+            Effect.runPromise
           )
         ),
         {

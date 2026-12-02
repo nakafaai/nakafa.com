@@ -51,11 +51,10 @@ export const gh = (args: readonly string[]) =>
   );
 
 /** What `gh run list --json databaseId,displayTitle` prints. */
-export const RunListJson = Schema.fromJsonString(
-  Schema.Array(
-    Schema.Struct({ databaseId: Schema.Int, displayTitle: Schema.String })
-  )
-);
+export const RunListJson = Schema.Struct({
+  databaseId: Schema.Int,
+  displayTitle: Schema.String,
+}).pipe(Schema.Array, Schema.fromJsonString);
 
 /** The exact head of main now. */
 export const mainHead = gh([

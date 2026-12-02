@@ -124,12 +124,10 @@ function validateResponse(
   ) {
     return Effect.fail(new PreviewEventError({ stage: "response" }));
   }
-  return Effect.succeed(
-    sanitizeStream(
-      response.stream.pipe(
-        Stream.mapError(() => new PreviewEventError({ stage: "response" }))
-      )
-    )
+  return response.stream.pipe(
+    Stream.mapError(() => new PreviewEventError({ stage: "response" })),
+    sanitizeStream,
+    Effect.succeed
   );
 }
 /** Opens the private provider stream and returns sanitized updates and heartbeats. */

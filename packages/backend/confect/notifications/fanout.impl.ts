@@ -58,7 +58,7 @@ const Notice = Schema.Struct({
     }),
   ]),
   named: Schema.Array(Id("tenantPeople")),
-  only: Schema.NullOr(Schema.Array(Id("tenantPeople"))),
+  only: Id("tenantPeople").pipe(Schema.Array, Schema.NullOr),
 });
 
 /** Where the next run of a fan-out starts: the phase, and the page of it. */

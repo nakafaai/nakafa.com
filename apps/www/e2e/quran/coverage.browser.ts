@@ -274,9 +274,9 @@ const verifyQuranLocaleCoverage = Effect.fn(
     expect(
       Arr.every(interpretationNames, (name) => name?.includes(": ") === true)
     ).toBe(true);
-    expect(HashSet.size(HashSet.fromIterable(interpretationNames))).toBe(
-      interpretationNames.length
-    );
+    HashSet.fromIterable(interpretationNames)
+      .pipe(HashSet.size, expect)
+      .toBe(interpretationNames.length);
   });
 
   const translationNotes = page.locator(
@@ -313,9 +313,9 @@ const verifyQuranLocaleCoverage = Effect.fn(
       )
     );
     yield* Effect.sync(() =>
-      expect(HashSet.size(HashSet.fromIterable(landmarkNames))).toBe(
-        landmarkNames.length
-      )
+      HashSet.fromIterable(landmarkNames)
+        .pipe(HashSet.size, expect)
+        .toBe(landmarkNames.length)
     );
     const visibleTranslations = yield* Effect.promise(() =>
       page

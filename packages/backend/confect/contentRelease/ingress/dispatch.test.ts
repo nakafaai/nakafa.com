@@ -51,8 +51,9 @@ const ReleaseJsonSchema = Schema.fromJsonString(SignedContentReleaseSchema);
 const RendererJsonSchema = Schema.fromJsonString(
   RendererManifestEnvelopeSchema
 );
-const ResponsesJsonSchema = Schema.fromJsonString(
-  Schema.Array(PublicationResponseSchema)
+const ResponsesJsonSchema = PublicationResponseSchema.pipe(
+  Schema.Array,
+  Schema.fromJsonString
 );
 
 describe("content publication Node dispatch", () => {

@@ -53,10 +53,10 @@ export async function settled(t: Deployment["t"]) {
 
 /** The settled turn of the fixture at `order`, as the drain's test reads it. */
 export async function turnAt(t: Deployment["t"], order: number) {
-  return Effect.runPromise(
-    Effect.fromOption(
-      Arr.findFirst(await settled(t), (turn) => turn.order === order)
-    ).pipe(Effect.orDie)
+  return Arr.findFirst(await settled(t), (turn) => turn.order === order).pipe(
+    Effect.fromOption,
+    Effect.orDie,
+    Effect.runPromise
   );
 }
 

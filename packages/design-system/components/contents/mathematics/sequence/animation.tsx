@@ -163,7 +163,7 @@ function TableChairsContent({
     );
 
     return () => {
-      Effect.runFork(Fiber.interrupt(interval));
+      interval.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [deferredAnimating, maxTables, speed]);
 

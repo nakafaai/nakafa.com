@@ -107,16 +107,9 @@ describe("getTileGradient", () => {
   });
 
   it("keeps a white icon at 3:1 wherever the icon sits, on every hue pair", () => {
-    const pairs = Arr.fromIterable(
-      HashMap.values(
-        HashMap.fromIterable(
-          Arr.map(
-            TILES,
-            (tile) => [`${tile.hue}:${tile.beside}`, tile] as const
-          )
-        )
-      )
-    );
+    const pairs = HashMap.fromIterable(
+      Arr.map(TILES, (tile) => [`${tile.hue}:${tile.beside}`, tile] as const)
+    ).pipe(HashMap.values, Arr.fromIterable);
 
     expect(pairs).toHaveLength(720);
 

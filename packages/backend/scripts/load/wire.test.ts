@@ -162,7 +162,7 @@ describe("load wire", () => {
         () => undefined
       );
       Arr.forEach(listeners(), (listener) => listener.onError(notInSitting));
-      expect(yield* Effect.flip(Deferred.await(first))).toMatchObject({
+      expect(yield* first.pipe(Deferred.await, Effect.flip)).toMatchObject({
         _tag: "NotInSitting",
       });
     }).pipe(Effect.scoped)

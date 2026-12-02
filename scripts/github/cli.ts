@@ -5,6 +5,7 @@ import {
   Option,
   pipe,
   Record as Rec,
+  Result,
   Schema,
 } from "effect";
 import { Yaml } from "effect/encoding";
@@ -50,15 +51,15 @@ type WorkflowJob = typeof WorkflowJobSchema.Type;
 const WorkflowJobJson = Schema.fromJsonString(WorkflowJobSchema);
 
 const SETUP_NODE_ACTION =
-  "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1";
+  "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce";
 const UPLOAD_ACTION =
   "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9";
-/** Digest of the decoded publish job after a complete OIDC boundary review, at Node 26.13.1 with setup-node v7.1.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
+/** Digest of the decoded publish job after a complete OIDC boundary review, at Node 26.14.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
 const TRUSTED_PUBLISH_SHA256 =
-  "234a52757f47546c1a44213f4e8f63fed1c2feeaae104b6973847ace487bb0a4";
-/** Digest of the decoded verification job after a complete execution review, at Node 26.13.1 with setup-node v7.1.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
+  "7114b976c520ee56bc5e1a96b132bc7635851b08383e2bf696d8ded36751a184";
+/** Digest of the decoded verification job after a complete execution review, at Node 26.14.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
 const TRUSTED_VERIFY_SHA256 =
-  "5cb48af42240defae9a98a295eb6a9955ad922300b45394f69856e47ca7590b3";
+  "b7d346dcf16aabc3c9e9d646eac42c0ae39b0066d182ea0cdfa9b6f3518e2807";
 const REQUIRED_BUILD_SOURCE = [
   "bun run test:scripts",
   "bun --filter @nakafa/cli typecheck",
@@ -161,11 +162,9 @@ function hasRerunnableArtifacts(build: WorkflowJob) {
   );
 }
 
-const parseWorkflowText = Option.liftThrowable(Yaml.parse);
-
 function decodeWorkflow(source: string) {
   return Option.flatMap(
-    parseWorkflowText(source),
+    Result.getSuccess(Yaml.parse(source)),
     Schema.decodeUnknownOption(CliWorkflowSchema)
   );
 }

@@ -18,8 +18,9 @@ export const publicRequestValidator = Schema.Struct({
   appLocale: appLocaleValidator,
   publicPath: Schema.String,
 });
-export const publicBatchResultValidator = Schema.mutable(
-  Schema.Array(publicResultValidator)
+export const publicBatchResultValidator = publicResultValidator.pipe(
+  Schema.Array,
+  Schema.mutable
 );
 /** Stored active public row returned only to the authenticated HTTP adapter. */
 export type PublicRuntimeRow = typeof publicResultValidator.Type;

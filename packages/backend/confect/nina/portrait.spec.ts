@@ -22,7 +22,7 @@ import { Schema } from "effect";
  */
 const NinaPortraitClaim = Schema.NullOr(
   Schema.Struct({
-    memories: Schema.mutable(Schema.Array(NinaMemoryNote)).check(
+    memories: NinaMemoryNote.pipe(Schema.Array, Schema.mutable).check(
       Schema.isMaxLength(PORTRAIT_MEMORY_LIMIT)
     ),
     more: Schema.Boolean,
@@ -58,7 +58,7 @@ export default GroupSpec.make()
       name: "save",
       args: () => ({
         expected: Schema.Finite,
-        memories: Schema.mutable(Schema.Array(NinaMemorySeen)).check(
+        memories: NinaMemorySeen.pipe(Schema.Array, Schema.mutable).check(
           Schema.isMaxLength(PORTRAIT_MEMORY_LIMIT)
         ),
         more: Schema.Boolean,

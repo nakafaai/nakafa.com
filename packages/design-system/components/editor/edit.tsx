@@ -288,7 +288,7 @@ export function FormulaEdit({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(loading));
+      loading.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [mathlive, open]);
 

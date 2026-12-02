@@ -53,7 +53,7 @@ const setPageValidator = Schema.Struct({
   entrySection: publicTryoutSectionValidator,
   group: publicTryoutGroupValidator,
   set: publicTryoutSetValidator,
-  sections: Schema.mutable(Schema.Array(publicTryoutSectionValidator)),
+  sections: publicTryoutSectionValidator.pipe(Schema.Array, Schema.mutable),
   track: publicTryoutTrackValidator,
 });
 const sectionPageValidator = Schema.Struct({

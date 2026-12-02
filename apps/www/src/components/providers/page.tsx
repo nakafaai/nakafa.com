@@ -121,7 +121,7 @@ export function PageProviders({
       })
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(starting));
+      starting.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [store]);
   useSignedInHint(store);

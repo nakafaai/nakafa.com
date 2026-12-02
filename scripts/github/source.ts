@@ -48,11 +48,11 @@ const readYamlActionUses = Effect.fnUntraced(function* (
             policyError(`Unable to read ${relativePath}.`, cause)
           )
         );
-      const document = yield* Effect.try({
-        try: () => Yaml.parse(source),
-        catch: (cause) =>
-          policyError(`Unable to decode ${relativePath}.`, cause),
-      });
+      const document = yield* Effect.fromResult(Yaml.parse(source)).pipe(
+        Effect.mapError((cause) =>
+          policyError(`Unable to decode ${relativePath}.`, cause)
+        )
+      );
       return collectActionUses(document, relativePath);
     })
   );

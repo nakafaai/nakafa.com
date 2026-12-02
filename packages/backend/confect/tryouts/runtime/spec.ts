@@ -47,15 +47,19 @@ export const tryoutAttemptStateValidator = Schema.Struct({
   activeSectionKey: Schema.Union([tryoutRouteKeyValidator, Schema.Null]),
   attemptId: IdSchema("tryoutAttempts"),
   attemptNumber: Schema.Finite,
-  completedSectionKeys: Schema.mutable(Schema.Array(tryoutRouteKeyValidator)),
+  completedSectionKeys: tryoutRouteKeyValidator.pipe(
+    Schema.Array,
+    Schema.mutable
+  ),
   expiresAt: Schema.Finite,
   resumeSectionPublicPath: Schema.Union([Schema.String, Schema.Null]),
   resumeSectionKey: Schema.Union([tryoutRouteKeyValidator, Schema.Null]),
   score: Schema.Union([tryoutScoreResultValidator, Schema.Null]),
   section: Schema.Union([tryoutCurrentSectionValidator, Schema.Null]),
   /** Published score of each scored section of this attempt. */
-  sectionScores: Schema.mutable(
-    Schema.Array(tryoutSectionScoreSummaryValidator)
+  sectionScores: tryoutSectionScoreSummaryValidator.pipe(
+    Schema.Array,
+    Schema.mutable
   ),
   startedAt: Schema.Finite,
   /** Count of section attempts started in this attempt; zero while the learner has only opened the lobby. */
@@ -85,7 +89,7 @@ const runtimeQuestionValidator = Schema.Struct({
 const tryoutSectionRuntimeValidator = Schema.Struct({
   attemptId: IdSchema("tryoutAttempts"),
   expiresAt: Schema.Finite,
-  questions: Schema.mutable(Schema.Array(runtimeQuestionValidator)),
+  questions: runtimeQuestionValidator.pipe(Schema.Array, Schema.mutable),
   section: tryoutCurrentSectionValidator,
 });
 export const tryoutRuntimeStateValidator = Schema.Struct({
@@ -103,7 +107,7 @@ export const tryoutRuntimeStateValidator = Schema.Struct({
 export const TryoutQuestionBodySchema = Schema.Struct({
   explanation: Schema.optionalKey(ContentDocumentSchema),
   interactions: Schema.NonEmptyArray(InteractionSchema),
-  keys: Schema.optionalKey(Schema.NonEmptyArray(InteractionKeySchema)),
+  keys: InteractionKeySchema.pipe(Schema.NonEmptyArray, Schema.optionalKey),
   prompt: AssessmentDocumentSchema,
   stimulus: Schema.optionalKey(ContentDocumentSchema),
 });
@@ -124,19 +128,14 @@ export const TryoutQuestionBodyText = Schema.fromJsonString(
  */
 const tryoutQuestionContentValidator = Schema.Struct({
   placementId: IdSchema("tryoutAttemptPlacements"),
-  versions: Schema.mutable(
-    Schema.NonEmptyArray(
-      Schema.Struct({
-        body: Schema.String,
-        hash: Sha256HashSchema,
-        language: ContentLanguageSchema,
-      })
-    )
-  ),
+  versions: Schema.Struct({
+    body: Schema.String,
+    hash: Sha256HashSchema,
+    language: ContentLanguageSchema,
+  }).pipe(Schema.NonEmptyArray, Schema.mutable),
 });
 
 /** The questions of one section that a learner may read now, in question order; none when it may read none. */
-export const tryoutSectionContentValidator = Schema.mutable(
-  Schema.Array(tryoutQuestionContentValidator)
-);
+export const tryoutSectionContentValidator =
+  tryoutQuestionContentValidator.pipe(Schema.Array, Schema.mutable);
 export type TryoutSectionContent = typeof tryoutSectionContentValidator.Type;

@@ -224,8 +224,9 @@ describe("Nakafa Agent execution", () => {
     expect(model.doGenerateCalls[0]?.toolChoice).toEqual(forcedRead);
     expect(model.doGenerateCalls[1]?.toolChoice).toEqual(forcedRead);
     // The second step asks only for the address the first one left.
-    const secondAsk = encodeJsonText(
-      Option.getOrThrow(Arr.last(model.doGenerateCalls[1]?.prompt ?? []))
+    const secondAsk = Arr.last(model.doGenerateCalls[1]?.prompt ?? []).pipe(
+      Option.getOrThrow,
+      encodeJsonText
     );
     expect(secondAsk).toContain(`- ${verses}`);
     expect(secondAsk).not.toContain(lesson);

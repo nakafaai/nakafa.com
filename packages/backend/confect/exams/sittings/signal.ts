@@ -38,7 +38,7 @@ export const signal = Effect.fn("exams.sittings.signal")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   yield* (yield* DatabaseWriter)

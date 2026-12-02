@@ -53,8 +53,9 @@ const share = Effect.fn("test.chats.share.token")(function* (
   chat: Docs["chats"]
 ) {
   yield* startSharing(chat);
-  return yield* openShareToken(
-    Option.getOrThrow(Option.fromNullishOr(yield* findShare(chat._id)))
+  return yield* Option.fromNullishOr(yield* findShare(chat._id)).pipe(
+    Option.getOrThrow,
+    openShareToken
   );
 });
 

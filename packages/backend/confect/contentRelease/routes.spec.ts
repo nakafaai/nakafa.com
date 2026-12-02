@@ -10,7 +10,7 @@ export default GroupSpec.make().addFunction(
     args: () => ({
       batchIndex: Schema.Finite,
       releaseId: Schema.String,
-      routeJson: Schema.mutable(Schema.Array(Schema.String)),
+      routeJson: Schema.String.pipe(Schema.Array, Schema.mutable),
     }),
     returns: () => stageReceiptValidator,
     error: () => ReleaseError,

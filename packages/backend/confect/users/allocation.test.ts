@@ -97,7 +97,7 @@ const allocate = (
       source === undefined
         ? accounts.pipe(Random.withSeed("allocation"))
         : accounts.pipe(Effect.provideService(Random.Random, source)),
-      Schema.mutable(Schema.Array(Account))
+      Account.pipe(Schema.Array, Schema.mutable)
     );
   });
 

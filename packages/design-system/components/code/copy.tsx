@@ -45,7 +45,7 @@ export function CodeBlockCopyButton({
     () => () => {
       const fiber = copyFiberRef.current;
       if (fiber) {
-        Effect.runFork(Fiber.interrupt(fiber));
+        fiber.pipe(Fiber.interrupt, Effect.runFork);
       }
     },
     []

@@ -27,10 +27,10 @@ const RouteSchema = Schema.Struct({
 const HelixSchema = Schema.Struct({
   from: PointSchema,
   kind: Schema.Literal("helix"),
-  lead: Schema.optionalKey(Schema.Array(PointSchema)),
+  lead: PointSchema.pipe(Schema.Array, Schema.optionalKey),
   phase: Schema.optionalKey(Schema.Finite),
   radius: Schema.Finite,
-  tail: Schema.optionalKey(Schema.Array(PointSchema)),
+  tail: PointSchema.pipe(Schema.Array, Schema.optionalKey),
   to: PointSchema,
   turns: Schema.Finite,
 });

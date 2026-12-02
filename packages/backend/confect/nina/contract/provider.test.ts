@@ -38,7 +38,7 @@ function requireValidator<A>(value: A | undefined) {
 
 /** Reads the provider schema of a fixture that must convert. */
 function compatibleSchema<A, I>(schema: Schema.Codec<A, I, never, never>) {
-  return Result.getOrThrow(providerCompatibleObjectSchema(schema));
+  return schema.pipe(providerCompatibleObjectSchema, Result.getOrThrow);
 }
 
 /** Adapts one fixture as the tool input schema the AI SDK receives. */

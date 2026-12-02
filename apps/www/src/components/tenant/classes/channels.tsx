@@ -179,7 +179,7 @@ function ChatTime({ at }: { at: number }) {
   const written = DateTime.toDateUtc(DateTime.makeUnsafe(at));
   const dayOf = (moment: Date) => format.dateTime(moment, "date");
   const today =
-    dayOf(written) === dayOf(DateTime.toDateUtc(DateTime.nowUnsafe()));
+    dayOf(written) === DateTime.nowUnsafe().pipe(DateTime.toDateUtc, dayOf);
 
   return (
     <time

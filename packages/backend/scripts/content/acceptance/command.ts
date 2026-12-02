@@ -19,7 +19,7 @@ const AcceptanceCommandSchema = Schema.Struct({
   ),
   operation: Schema.String,
   reportStderr: Schema.optionalKey(Schema.Boolean),
-  sensitiveValues: Schema.optionalKey(Schema.Array(Schema.String)),
+  sensitiveValues: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   stderrPath: Schema.String,
   stdin: Schema.optionalKey(Schema.String),
   stdoutPath: Schema.String,

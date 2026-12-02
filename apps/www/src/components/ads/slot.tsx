@@ -50,7 +50,7 @@ export function AdSlot({ unit }: { unit: AdUnit }) {
       }).pipe(Effect.andThen(Effect.sync(() => setOpen(true))))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(opening));
+      opening.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 

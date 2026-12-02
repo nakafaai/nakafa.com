@@ -39,7 +39,7 @@ export const flag = Effect.fn("exams.sittings.flag")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   yield* setAssessmentFlag({

@@ -60,7 +60,7 @@ export const answer = Effect.fn("exams.sittings.answer")(function* (args: {
     })
     .pipe(
       Effect.catchTags({
-        AttemptRefused: (refusal) => Effect.fail(toSittingError(refusal)),
+        AttemptRefused: (refusal) => refusal.pipe(toSittingError, Effect.fail),
         Stale: () => Effect.fail(new StaleAnswer()),
       })
     );

@@ -66,32 +66,29 @@ export function ChatSharing({
     if (visibility === chat.visibility) {
       return;
     }
-    Effect.runFork(
-      Effect.asVoid(
-        Effect.tryPromise(() =>
-          updateChatVisibility({
-            chatId: chat._id,
-            visibility,
-          })
-        ).pipe(Effect.flatMap(Effect.fromResult))
-      ).pipe(
-        Effect.matchEffect({
-          onSuccess: () => Effect.void,
-          onFailure: (error) =>
-            reportClientException(error, {
-              source: "components/ai/chat/sharing",
-            }).pipe(
-              Effect.andThen(
-                Effect.sync(() => {
-                  toast.error({
-                    description: "action-error.description",
-                    title: "action-error.title",
-                  });
-                })
-              )
-            ),
-        })
-      )
+    Effect.tryPromise(() =>
+      updateChatVisibility({
+        chatId: chat._id,
+        visibility,
+      })
+    ).pipe(
+      Effect.flatMap(Effect.fromResult),
+      Effect.asVoid,
+      Effect.catch((error) =>
+        reportClientException(error, {
+          source: "components/ai/chat/sharing",
+        }).pipe(
+          Effect.andThen(
+            Effect.sync(() => {
+              toast.error({
+                description: "action-error.description",
+                title: "action-error.title",
+              });
+            })
+          )
+        )
+      ),
+      Effect.runFork
     );
   };
 

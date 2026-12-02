@@ -51,7 +51,7 @@ export function HeldPaper({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(limit));
+      limit.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [store]);
 

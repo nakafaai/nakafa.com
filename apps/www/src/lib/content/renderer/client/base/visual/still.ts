@@ -133,7 +133,7 @@ type StillStroke = typeof StillStrokeSchema.Type;
 const StillAreaSchema = Schema.Struct({
   appearance: MathAppearanceSchema,
   id: Schema.String,
-  rings: Schema.Array(Schema.Array(LinePointSchema)),
+  rings: LinePointSchema.pipe(Schema.Array, Schema.Array),
 });
 type StillArea = typeof StillAreaSchema.Type;
 

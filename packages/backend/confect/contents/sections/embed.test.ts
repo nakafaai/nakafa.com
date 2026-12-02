@@ -192,8 +192,9 @@ describe("section embedding", () => {
     () =>
       Effect.gen(function* () {
         const model = embedder(() => failures.unavailable);
-        const fiber = yield* Effect.forkChild(
-          Effect.flip(embed([draft("abc")]))
+        const fiber = yield* embed([draft("abc")]).pipe(
+          Effect.flip,
+          Effect.forkChild
         );
         // The waits are 5, 10, 20, and 40 seconds for the text, and as much for the probe text.
         yield* pass(75_000);

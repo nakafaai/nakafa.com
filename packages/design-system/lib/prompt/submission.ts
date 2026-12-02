@@ -6,7 +6,7 @@ import {
 import { Effect, Schema } from "effect";
 
 const PromptInputMessageSchema = Schema.Struct({
-  files: Schema.optionalKey(Schema.Array(PromptInputFileSchema)),
+  files: PromptInputFileSchema.pipe(Schema.Array, Schema.optionalKey),
   text: Schema.optionalKey(Schema.String),
 });
 /** A submitted prompt and its browser-ready attachments. */

@@ -32,7 +32,7 @@ export const SearchEntry = Schema.Struct({
   flag: Schema.optionalKey(Schema.String),
   kind: SearchKind,
   path: Schema.String,
-  terms: Schema.optionalKey(Schema.Array(Schema.String)),
+  terms: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   title: Schema.String,
   trail: Schema.Array(Schema.String),
 });

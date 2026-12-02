@@ -18,7 +18,7 @@ export default GroupSpec.make()
         locale: localeValidator,
       }),
       returns: () =>
-        Schema.mutable(Schema.Array(curriculumProgramOptionValidator)),
+        curriculumProgramOptionValidator.pipe(Schema.Array, Schema.mutable),
       error: () => Schema.Union([ReleaseError, CurriculumPreferenceError]),
     })
   )

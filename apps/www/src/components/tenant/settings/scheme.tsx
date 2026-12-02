@@ -102,7 +102,7 @@ export function SchemeVersionDialog({
       return;
     }
     setOpen(false);
-    const now = DateTime.toEpochMillis(Effect.runSync(DateTime.now));
+    const now = DateTime.now.pipe(Effect.runSync, DateTime.toEpochMillis);
     startTransition(() =>
       Option.match(editing, {
         onNone: () =>

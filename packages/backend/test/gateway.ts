@@ -203,7 +203,7 @@ export function decidesLast(
           await Effect.runPromise(othersFinished.await);
         }
         MutableRef.update(finished, Arr.append(request));
-        if (Arr.length(MutableRef.get(finished)) === count - 1) {
+        if (finished.pipe(MutableRef.get, Arr.length) === count - 1) {
           othersFinished.openUnsafe();
         }
         return answered(request, probabilityOf);

@@ -28,7 +28,7 @@ const Cell = Schema.Union([
 
 /** One sheet of a workbook: its name, which a spreadsheet shows on its tab, and its rows. */
 export const Sheet = Schema.Struct({
-  data: Schema.Array(Schema.Array(Cell)),
+  data: Cell.pipe(Schema.Array, Schema.Array),
   sheet: Schema.String,
 });
 

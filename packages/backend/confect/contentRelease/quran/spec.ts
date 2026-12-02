@@ -130,31 +130,23 @@ export const quranReadingSourcesValidator = Schema.Union([
 
 /** Semantic source-note relationship for one translated Quran verse. */
 export const quranTranslationDocumentValidator = Schema.Struct({
-  notes: Schema.mutable(
-    Schema.Array(
-      Schema.Struct({
-        number: Schema.Finite,
-        referenceOffset: Schema.Finite,
-        text: Schema.String,
-      })
-    )
-  ),
-  segments: Schema.mutable(
-    Schema.Array(
-      Schema.Union([
-        Schema.Struct({
-          kind: Schema.Literal("text"),
-          offset: Schema.Finite,
-          value: Schema.String,
-        }),
-        Schema.Struct({
-          kind: Schema.Literal("note"),
-          number: Schema.Finite,
-          offset: Schema.Finite,
-        }),
-      ])
-    )
-  ),
+  notes: Schema.Struct({
+    number: Schema.Finite,
+    referenceOffset: Schema.Finite,
+    text: Schema.String,
+  }).pipe(Schema.Array, Schema.mutable),
+  segments: Schema.Union([
+    Schema.Struct({
+      kind: Schema.Literal("text"),
+      offset: Schema.Finite,
+      value: Schema.String,
+    }),
+    Schema.Struct({
+      kind: Schema.Literal("note"),
+      number: Schema.Finite,
+      offset: Schema.Finite,
+    }),
+  ]).pipe(Schema.Array, Schema.mutable),
 });
 
 /** Narrow signed Tafsir access projected to Quran page consumers. */

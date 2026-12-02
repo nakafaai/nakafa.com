@@ -229,15 +229,15 @@ export function useChatState(
           turnOrder: now.turn?.order,
         })
       );
-      return Effect.runPromise(
-        Fiber.join(admission).pipe(
-          Effect.ensuring(
-            Effect.sync(() => {
-              setDraft(null);
-              setPending(false);
-            })
-          )
-        )
+      return admission.pipe(
+        Fiber.join,
+        Effect.ensuring(
+          Effect.sync(() => {
+            setDraft(null);
+            setPending(false);
+          })
+        ),
+        Effect.runPromise
       );
     },
   }));

@@ -83,9 +83,10 @@ function retryAfter(error: unknown) {
 /** The gateway's error body. Only its type and code are read; its message and parameters never are. */
 const ErrorBody = Schema.Struct({
   error: Schema.Struct({
-    type: Schema.optionalKey(Schema.NullOr(Schema.String)),
-    code: Schema.optionalKey(
-      Schema.NullOr(Schema.Union([Schema.String, Schema.Finite]))
+    type: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+    code: Schema.Union([Schema.String, Schema.Finite]).pipe(
+      Schema.NullOr,
+      Schema.optionalKey
     ),
   }),
 });

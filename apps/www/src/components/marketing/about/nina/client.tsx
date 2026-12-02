@@ -95,18 +95,18 @@ function NinaComposerInput() {
   /** Holds a send pressed while the session loads, until the session is known. */
   function hold(message: PromptInputMessage) {
     setHeld(message);
-    Effect.runPromise(Deferred.await(sessionKnown)).then(() =>
-      follow.current?.()
-    );
+    sessionKnown
+      .pipe(Deferred.await, Effect.runPromise)
+      .then(() => follow.current?.());
     return false;
   }
 
   /** Holds an attach pressed before the live composer loaded, until the session is known. */
   function holdAttach() {
     setAttachHeld(true);
-    Effect.runPromise(Deferred.await(sessionKnown)).then(() =>
-      follow.current?.()
-    );
+    sessionKnown
+      .pipe(Deferred.await, Effect.runPromise)
+      .then(() => follow.current?.());
   }
 
   function signIn() {

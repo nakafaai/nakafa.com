@@ -4,7 +4,7 @@ import { OpenContentCopyError } from "@/components/shared/content/error";
 const COPY_SOURCE_TIMEOUT = "10 seconds";
 const OpenContentCopySourceSchema = Schema.Struct({
   content: Schema.optionalKey(Schema.String),
-  copySourceUrl: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  copySourceUrl: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
 });
 type OpenContentCopySource = typeof OpenContentCopySourceSchema.Type;
 /**

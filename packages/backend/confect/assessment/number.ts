@@ -23,7 +23,7 @@ export const canonicalDecimal = (typed: string): Option.Option<string> =>
   Option.flatMap(readNumberAnswer(typed), (number) =>
     number.fraction
       ? Option.none()
-      : Option.some(BigDecimal.format(number.numerator))
+      : number.numerator.pipe(BigDecimal.format, Option.some)
   );
 
 /** The contract's number key that a numeric entry's key and the entry's rule on fractions make together. */

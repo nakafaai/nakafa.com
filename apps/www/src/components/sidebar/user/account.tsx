@@ -85,8 +85,9 @@ export function NavUserAccount({ user }: { user: CurrentUser }) {
    * so, because the account is still signed in.
    */
   async function handleSignOut() {
-    const result = await Effect.runPromise(
-      Effect.result(signOutAccountBrowserIdentity())
+    const result = await signOutAccountBrowserIdentity().pipe(
+      Effect.result,
+      Effect.runPromise
     );
     if (Result.isSuccess(result)) {
       Effect.runSync(clearAiDraftText);

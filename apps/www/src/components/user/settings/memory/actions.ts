@@ -116,7 +116,7 @@ export function useMemoryActions() {
     const now = DateTime.toEpochMillis(DateTime.nowUnsafe());
     const memory = learnerMemory(
       draft,
-      pendingId(Effect.runSync(randomUuid)),
+      randomUuid.pipe(Effect.runSync, pendingId),
       now
     );
 

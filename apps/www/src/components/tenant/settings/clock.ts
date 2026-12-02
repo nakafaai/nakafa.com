@@ -28,19 +28,13 @@ function writeSchoolTime(
   if (locale === undefined) {
     return undefined;
   }
-  return Option.getOrUndefined(
-    Effect.runSync(
-      Effect.option(
-        formatSchoolTime({
-          format,
-          instant: DateTime.makeUnsafe(request.at),
-          locale,
-          now: DateTime.nowUnsafe(),
-          timeZone: request.timeZone,
-        })
-      )
-    )
-  );
+  return formatSchoolTime({
+    format,
+    instant: DateTime.makeUnsafe(request.at),
+    locale,
+    now: DateTime.nowUnsafe(),
+    timeZone: request.timeZone,
+  }).pipe(Effect.option, Effect.runSync, Option.getOrUndefined);
 }
 
 /** Writes one moment as a time on the school's clock, in the reader's language: all a row of one day needs. */

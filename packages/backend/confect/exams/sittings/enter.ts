@@ -195,7 +195,7 @@ export const enter = Effect.fn("exams.sittings.enter")(function* (args: {
     })
     .pipe(
       Effect.catchTags({
-        AttemptRefused: (refusal) => Effect.fail(toSittingError(refusal)),
+        AttemptRefused: (refusal) => refusal.pipe(toSittingError, Effect.fail),
         TokenRefused: () => Effect.succeed(refused("TokenRefused")),
         TooManyTries: () => Effect.succeed(refused("TooManyTries")),
       })

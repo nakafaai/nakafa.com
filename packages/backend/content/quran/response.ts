@@ -28,7 +28,7 @@ export const quranInterpretationValidator = Schema.Struct({
 });
 const quranPassageFields = {
   ...quranSourceFields,
-  chunkJson: Schema.mutable(Schema.Array(Schema.String)),
+  chunkJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   fromVerse: Schema.Finite,
   searchJson: Schema.Union([Schema.String, Schema.Null]),
   sources: Schema.Union([quranReadingSourcesValidator, Schema.Null]),
@@ -82,6 +82,6 @@ export const quranViewValidator = Schema.Struct({
   sources: Schema.Union([quranReadingSourcesValidator, Schema.Null]),
   surah: Schema.Union([quranViewSurahValidator, Schema.Null]),
   tafsirAccess: Schema.Union([quranTafsirAccessValidator, Schema.Null]),
-  verses: Schema.mutable(Schema.Array(quranViewVerseValidator)),
+  verses: quranViewVerseValidator.pipe(Schema.Array, Schema.mutable),
 });
 export type QuranView = typeof quranViewValidator.Type;

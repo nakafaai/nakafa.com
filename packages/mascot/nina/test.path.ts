@@ -38,8 +38,8 @@ const PenSchema = Schema.Struct({
   control: Schema.NullOr(
     Schema.Struct({ cubic: Schema.Boolean, at: PlaceSchema })
   ),
-  done: Schema.Array(Schema.Array(PlaceSchema)),
-  piece: Schema.Array(Schema.Array(PlaceSchema)),
+  done: PlaceSchema.pipe(Schema.Array, Schema.Array),
+  piece: PlaceSchema.pipe(Schema.Array, Schema.Array),
 });
 
 type Pen = typeof PenSchema.Type;

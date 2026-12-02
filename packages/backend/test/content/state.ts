@@ -44,7 +44,10 @@ export type TestIdentity = typeof TestIdentitySchema.Type;
 
 const TestReleaseEnvelopeSchema = Schema.Struct({
   ...TestIdentitySchema.fields,
-  activeAppLocales: Schema.optional(Schema.Array(ActiveAppLocaleCodeSchema)),
+  activeAppLocales: ActiveAppLocaleCodeSchema.pipe(
+    Schema.Array,
+    Schema.optional
+  ),
   base: Schema.optional(TestIdentitySchema),
   originKind: Schema.optional(Schema.Literals(["git", "rollback"])),
   originReleaseId: Schema.optional(Schema.String),
@@ -67,7 +70,7 @@ type TestReleaseOptions = typeof TestReleaseOptionsSchema.Type;
 const TestStateOptionsSchema = Schema.Struct({
   active: Schema.optional(TestIdentitySchema),
   /** Omitted means current when an active release is set; null leaves the generation unrecorded. */
-  generation: Schema.optional(Schema.NullOr(contentGenerationValidator)),
+  generation: contentGenerationValidator.pipe(Schema.NullOr, Schema.optional),
   article: Schema.optional(TestIdentitySchema),
   articleSlot: Schema.optional(modelSlotValidator),
   candidate: Schema.optional(TestIdentitySchema),

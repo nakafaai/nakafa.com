@@ -66,10 +66,8 @@ function loadedFile(file: string, specifier: string) {
       `${BACKEND_FOLDER}${specifier.slice(BACKEND_SPECIFIER.length)}.ts`
     );
   }
-  return Option.fromNullishOr(
-    Result.getOrUndefined(
-      Result.map(resolveSpecifier(file, specifier), (key) => `${key}.ts`)
-    )
+  return Result.getSuccess(resolveSpecifier(file, specifier)).pipe(
+    Option.map((key) => `${key}.ts`)
   );
 }
 

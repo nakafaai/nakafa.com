@@ -11,7 +11,7 @@ export const catalogCursorValidator = Schema.Struct({
 });
 export const catalogPageValidator = Schema.Struct({
   done: Schema.Boolean,
-  heads: Schema.mutable(Schema.Array(contentHeadValidator)),
+  heads: contentHeadValidator.pipe(Schema.Array, Schema.mutable),
   nextCursor: Schema.Union([catalogCursorValidator, Schema.Null]),
 });
 export default GroupSpec.make().addFunction(

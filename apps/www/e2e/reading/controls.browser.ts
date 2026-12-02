@@ -422,10 +422,10 @@ const verifyReadingControlsHydrateInPlace = Effect.fn(
   const services = yield* Effect.context<never>();
   yield* Effect.promise(() =>
     page.route(APP_SCRIPT_PATTERN, (route) =>
-      Effect.runPromiseWith(services)(
-        Deferred.await(released).pipe(
-          Effect.andThen(() => Effect.promise(() => route.continue()))
-        )
+      released.pipe(
+        Deferred.await,
+        Effect.andThen(() => Effect.promise(() => route.continue())),
+        Effect.runPromiseWith(services)
       )
     )
   );

@@ -26,8 +26,9 @@ const StoredInteraction = Schema.Struct({
  */
 export const placedQuestionFields = {
   ...StoredInteraction.fields,
-  laterInteractions: Schema.optionalKey(
-    Schema.NonEmptyArray(StoredInteraction)
+  laterInteractions: StoredInteraction.pipe(
+    Schema.NonEmptyArray,
+    Schema.optionalKey
   ),
 };
 

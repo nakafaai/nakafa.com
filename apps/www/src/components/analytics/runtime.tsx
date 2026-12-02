@@ -109,7 +109,7 @@ export function AnalyticsRuntime({
       untilPageRead.pipe(Effect.andThen(startConsent))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(consent));
+      consent.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [isPreviewChild]);
 
@@ -141,7 +141,7 @@ export function AnalyticsRuntime({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(runtime));
+      runtime.pipe(Fiber.interrupt, Effect.runFork);
       suspendBrowserAnalyticsIdentity();
     };
   }, [analytics, isAccountPending, isPreviewChild, plan, role, userId]);

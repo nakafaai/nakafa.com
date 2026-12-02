@@ -265,7 +265,7 @@ describe("retryVisitRead", () => {
   it.effect("answers from the try after a lost request", () =>
     Effect.gen(function* () {
       const { read, tried } = failing(2);
-      const fiber = yield* Effect.forkChild(retryVisitRead(read));
+      const fiber = yield* read.pipe(retryVisitRead, Effect.forkChild);
       yield* TestClock.adjust("2 seconds");
       expect(yield* Fiber.join(fiber)).toBe("frame");
       expect(tried()).toBe(3);
@@ -275,7 +275,7 @@ describe("retryVisitRead", () => {
   it.effect("fails once the network has failed every try", () =>
     Effect.gen(function* () {
       const { read, tried } = failing(9);
-      const fiber = yield* Effect.forkChild(retryVisitRead(read));
+      const fiber = yield* read.pipe(retryVisitRead, Effect.forkChild);
       yield* TestClock.adjust("2 seconds");
       expect(Exit.isFailure(yield* Fiber.await(fiber))).toBe(true);
       expect(tried()).toBe(3);

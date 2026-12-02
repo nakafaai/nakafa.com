@@ -122,7 +122,7 @@ const executeCli = Effect.fn("NakafaCli.execute")(function* (
     Effect.matchEffect({
       onFailure: (error) =>
         CliError.isCliError(error)
-          ? Effect.fail(makeInvocationError(error))
+          ? error.pipe(makeInvocationError, Effect.fail)
           : Effect.fail(error),
       onSuccess: () => flushMessages,
     })

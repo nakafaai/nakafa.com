@@ -43,7 +43,7 @@ export function massTex(id: MoleculeId, format: MathNumber) {
 
 /** The atoms a shape reading measures, and the angle it reads when it has one. */
 const ShapeSourceSchema = Schema.Struct({
-  angle: Schema.optional(Schema.UndefinedOr(AngleSchema)),
+  angle: AngleSchema.pipe(Schema.UndefinedOr, Schema.optional),
   atoms: Schema.Array(AtomSchema),
 });
 

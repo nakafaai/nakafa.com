@@ -20,7 +20,7 @@ const attributionValidator = Schema.Struct({
 });
 const surahCatalogValidator = Schema.Struct({
   ...quranSourceFields,
-  rowJson: Schema.mutable(Schema.Array(Schema.String)),
+  rowJson: Schema.String.pipe(Schema.Array, Schema.mutable),
 });
 
 /** Returns the visible signed source attribution for active Quran content. */

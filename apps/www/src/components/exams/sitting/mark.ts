@@ -68,7 +68,7 @@ export function useFlagQuestion(sitting: {
         questionId: question.id,
       }).pipe(
         Effect.flatMap((failure) =>
-          sittingCallFailures(Option.toArray(failure))
+          failure.pipe(Option.toArray, sittingCallFailures)
         )
       )
     );

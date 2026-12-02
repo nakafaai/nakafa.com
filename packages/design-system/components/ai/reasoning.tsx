@@ -125,7 +125,7 @@ export const Reasoning = memo(
         );
 
         return () => {
-          Effect.runFork(Fiber.interrupt(timer));
+          timer.pipe(Fiber.interrupt, Effect.runFork);
         };
       }
     }, [isStreaming, isOpen, defaultOpen, setIsOpen]);

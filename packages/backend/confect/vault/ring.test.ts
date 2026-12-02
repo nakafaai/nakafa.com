@@ -27,7 +27,7 @@ describe("vault root keys", () => {
         expect(ring.current.id).toBe("new1");
         expect(ring.retired).toEqual(["old1", "old0"]);
         expect(
-          Arr.sort(Arr.fromIterable(HashMap.keys(ring.keys)), Order.String)
+          Arr.sort(ring.keys.pipe(HashMap.keys, Arr.fromIterable), Order.String)
         ).toEqual(["new1", "old0", "old1"]);
         expect((yield* read(`only:${key(1)}`)).retired).toEqual([]);
       })

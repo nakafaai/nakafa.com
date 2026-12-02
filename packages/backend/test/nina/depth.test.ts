@@ -25,12 +25,13 @@ describe("the levels Convex counts", () => {
 
   it("builds the deepest value a schema admits and counts it", () => {
     const schema = Schema.Struct({
-      list: Schema.optionalKey(
-        Schema.Array(Schema.Struct({ names: Schema.Array(Schema.String) }))
+      list: Schema.Struct({ names: Schema.Array(Schema.String) }).pipe(
+        Schema.Array,
+        Schema.optionalKey
       ),
       pick: Schema.Union([
         Schema.String,
-        Schema.Array(Schema.Array(Schema.Finite)),
+        Schema.Finite.pipe(Schema.Array, Schema.Array),
       ]),
     });
     const value = deepest(SchemaAST.toType(schema.ast));

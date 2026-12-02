@@ -99,7 +99,7 @@ function ReaderLoad({
         Effect.matchEffect({
           onFailure: (error) =>
             Effect.sync(() => {
-              setAnswer(Option.some(Result.fail(error)));
+              setAnswer(error.pipe(Result.fail, Option.some));
             }),
           onSuccess: (read) =>
             Effect.sync(() => {
@@ -109,7 +109,7 @@ function ReaderLoad({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [chatId, shareToken]);
 

@@ -63,7 +63,10 @@ function useUsernameAnswer(typed: string, current: string | undefined) {
     current,
     typed,
   });
-  const stored = Option.getOrUndefined(Result.getSuccess(readUsername(typed)));
+  const stored = readUsername(typed).pipe(
+    Result.getSuccess,
+    Option.getOrUndefined
+  );
   const [lastAnswer, setLastAnswer] = useState(reply.message);
   if (reply.message !== undefined && reply.message !== lastAnswer) {
     setLastAnswer(reply.message);

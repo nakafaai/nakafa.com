@@ -53,14 +53,14 @@ function usePaperTab(attemptId: GenericId.GenericId<"examAttempts">) {
           if (lock !== null) {
             return hold();
           }
-          Effect.runPromise(
-            Effect.sleep(HANDOVER).pipe(
-              Effect.andThen(
-                Effect.sync(() =>
-                  setTab((now) => (now === "held" ? now : "elsewhere"))
-                )
+          HANDOVER.pipe(
+            Effect.sleep,
+            Effect.andThen(
+              Effect.sync(() =>
+                setTab((now) => (now === "held" ? now : "elsewhere"))
               )
-            )
+            ),
+            Effect.runPromise
           );
           return navigator.locks.request(
             name,

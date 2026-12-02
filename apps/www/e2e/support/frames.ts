@@ -55,7 +55,7 @@ export const SentSchema = Schema.Union([
     modifications: Schema.Array(
       Schema.Struct({
         /** What an added query is called with: one record of arguments. */
-        args: Schema.optionalKey(Schema.Array(Schema.Unknown)),
+        args: Schema.Unknown.pipe(Schema.Array, Schema.optionalKey),
         queryId: Schema.Finite,
         type: Schema.String,
         udfPath: Schema.optionalKey(Schema.String),
@@ -93,7 +93,7 @@ export const GivenSchema = Schema.Union([
     requestId: Schema.Finite,
     result: Schema.optionalKey(Schema.Unknown),
     success: Schema.Boolean,
-    ts: Schema.optionalKey(Schema.NullOr(Schema.Uint8ArrayFromBase64)),
+    ts: Schema.Uint8ArrayFromBase64.pipe(Schema.NullOr, Schema.optionalKey),
     type: Schema.Literal("MutationResponse"),
   }),
   Schema.Struct({

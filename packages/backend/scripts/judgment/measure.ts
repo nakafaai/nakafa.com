@@ -46,7 +46,7 @@ const Item = Schema.Struct({
  */
 const Shape = Schema.Struct({
   items: Schema.NonEmptyArray(Item),
-  names: Schema.mutable(Schema.NonEmptyArray(JudgmentName)),
+  names: JudgmentName.pipe(Schema.NonEmptyArray, Schema.mutable),
   noun: Schema.String,
 });
 

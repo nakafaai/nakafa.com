@@ -16,7 +16,7 @@ import {
 /** What one save writes: the answers, the key, and the template of a question. */
 const QuestionWriteSchema = Schema.Struct({
   answers: Schema.NonEmptyArray(InteractionSchema),
-  key: Schema.NullOr(Schema.NonEmptyArray(InteractionKeySchema)),
+  key: InteractionKeySchema.pipe(Schema.NonEmptyArray, Schema.NullOr),
   template: QuestionTemplate,
 });
 

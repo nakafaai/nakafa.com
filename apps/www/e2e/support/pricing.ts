@@ -20,7 +20,7 @@ type PricingGeometry = typeof PricingGeometrySchema.Type;
 
 // The page's observer writes these fields in place, so they stay mutable.
 const PricingTransitionObservationSchema = Schema.Struct({
-  after: Schema.mutableKey(Schema.NullOr(PricingGeometrySchema)),
+  after: PricingGeometrySchema.pipe(Schema.NullOr, Schema.mutableKey),
   layoutShift: Schema.mutableKey(Schema.Finite),
 });
 

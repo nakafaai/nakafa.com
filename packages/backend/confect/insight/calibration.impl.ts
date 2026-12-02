@@ -23,7 +23,7 @@ const SCORE_BATCH = 200;
 
 /** A month's name as a calendar writes it, `YYYY-MM`. */
 const monthOf = (day: DateTime.Utc) =>
-  Str.slice(0, "YYYY-MM".length)(DateTime.formatIsoDateUtc(day));
+  day.pipe(DateTime.formatIsoDateUtc, Str.slice(0, "YYYY-MM".length));
 
 /** Counts one page of the scores before this month, and writes the month's verdict after the last. */
 const run = FunctionImpl.make(

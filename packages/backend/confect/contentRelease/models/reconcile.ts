@@ -178,9 +178,11 @@ export const reconcileModel = Effect.fn("contentRelease.reconcileModel")(
       Stream.runForEachWhile(
         Effect.fn("contentRelease.consumeModelRow")(function* (entry) {
           // Callers provide direct indexed streams without filtering rows.
-          const row = yield* Effect.fromNullishOr(
-            Option.getOrUndefined(entry.doc)
-          ).pipe(Effect.orDie);
+          const row = yield* entry.doc.pipe(
+            Option.getOrUndefined,
+            Effect.fromNullishOr,
+            Effect.orDie
+          );
           const key = input.position(row);
           if (position && (position[0] !== key[0] || position[1] !== key[1])) {
             yield* reconcileIdentity(input, source, target);

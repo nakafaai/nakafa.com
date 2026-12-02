@@ -56,7 +56,7 @@ const admitted = Effect.fn("exams.sittings.paper.admitted")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   return live;

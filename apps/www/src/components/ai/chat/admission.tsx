@@ -198,7 +198,7 @@ export function useChatAdmission({
     }
     const answer = Deferred.makeUnsafe<boolean>();
     held.current = { answer, draft, submittedBy };
-    return Effect.runPromise(Deferred.await(answer));
+    return answer.pipe(Deferred.await, Effect.runPromise);
   }
 
   /**

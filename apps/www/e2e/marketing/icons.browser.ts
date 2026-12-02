@@ -25,7 +25,7 @@ test("the plans draw every feature with its own icon", async ({ page }) => {
 
   const icons = await iconsOf(features);
   expect(icons.length).toBe(await features.count());
-  expect(HashSet.size(HashSet.fromIterable(icons))).toBe(icons.length);
+  HashSet.fromIterable(icons).pipe(HashSet.size, expect).toBe(icons.length);
 });
 
 test("a content page's outside links draw only the icon that names them", async ({

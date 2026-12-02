@@ -118,31 +118,29 @@ function GraduationActions({
 
   // Each call issues one batch; the next starts at its cursor until the class group is done.
   const issueAll = () =>
-    Effect.runPromise(
-      Effect.result(
-        Stream.paginate(Option.none<string>(), (cursor) =>
-          Effect.tryPromise(() =>
-            issue({
-              cohortId: overview.cohort.id,
-              cursor: Option.getOrNull(cursor),
-              slug,
-            })
-          ).pipe(
-            Effect.flatMap(Effect.fromResult),
-            Effect.map((batch) =>
-              Tuple.make(
-                [batch.issued],
-                batch.isDone
-                  ? Option.none()
-                  : Option.some(Option.some(batch.continueCursor))
-              )
-            )
+    Stream.paginate(Option.none<string>(), (cursor) =>
+      Effect.tryPromise(() =>
+        issue({
+          cohortId: overview.cohort.id,
+          cursor: Option.getOrNull(cursor),
+          slug,
+        })
+      ).pipe(
+        Effect.flatMap(Effect.fromResult),
+        Effect.map((batch) =>
+          Tuple.make(
+            [batch.issued],
+            batch.isDone
+              ? Option.none()
+              : Option.some(Option.some(batch.continueCursor))
           )
-        ).pipe(
-          Stream.runCollect,
-          Effect.map((counts) => Arr.reduce(counts, 0, (a, b) => a + b))
         )
       )
+    ).pipe(
+      Stream.runCollect,
+      Effect.map((counts) => Arr.reduce(counts, 0, (a, b) => a + b)),
+      Effect.result,
+      Effect.runPromise
     );
 
   const issueLetters = () =>

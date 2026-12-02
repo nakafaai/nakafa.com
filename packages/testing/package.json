@@ -22,7 +22,7 @@
   "devDependencies": {
     "@effect/vitest": "catalog:",
     "@repo/typescript-config": "workspace:*",
-    "@vitejs/plugin-react": "^6.3.0",
+    "@vitejs/plugin-react": "6.3.1",
     "@vitest/coverage-istanbul": "catalog:",
     "vitest": "catalog:"
   }

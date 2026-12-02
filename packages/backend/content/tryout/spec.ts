@@ -30,7 +30,7 @@ export const tryoutMetadataReturnValidator = Schema.Struct({
   route: Schema.Union([
     Schema.Null,
     Schema.Struct({
-      alternates: Schema.mutable(Schema.Array(tryoutAlternateValidator)),
+      alternates: tryoutAlternateValidator.pipe(Schema.Array, Schema.mutable),
       description: Schema.optionalKey(Schema.String),
       /** Whether a link lands on this route's own page; the breadcrumb names only pages. */
       page: Schema.Boolean,

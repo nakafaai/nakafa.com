@@ -14,7 +14,7 @@ type CurriculumSocialImageRoute = Pick<
 /** The design of one card, and the locales whose label it reads when not all of the design's readers do. */
 const CurriculumCardArtworkSchema = Schema.Struct({
   identity: Schema.String,
-  locales: Schema.optionalKey(Schema.Array(Schema.String)),
+  locales: Schema.String.pipe(Schema.Array, Schema.optionalKey),
 });
 
 const MATHEMATICS = { identity: "subject/mathematics" } as const;

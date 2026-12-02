@@ -80,7 +80,7 @@ export function LaterSection<Props extends object>({
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(opening));
+      opening.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [code]);
 

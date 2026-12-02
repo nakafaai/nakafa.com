@@ -31,7 +31,7 @@ export function followGoogleFailure(convex: AuthConvex) {
     subscribe: (listener: (failed: boolean) => void) => {
       const fiber = Effect.runFork(reportFailure(convex, listener));
       return () => {
-        Effect.runFork(Fiber.interrupt(fiber));
+        fiber.pipe(Fiber.interrupt, Effect.runFork);
       };
     },
   };

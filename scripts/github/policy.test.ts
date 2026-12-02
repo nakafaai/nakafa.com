@@ -22,10 +22,7 @@ const readRepositoryFile = Effect.fn("GithubPolicyTest.readRepositoryFile")(
 
 const parseWorkflow = Effect.fn("GithubPolicyTest.parseWorkflow")(
   (source: string) =>
-    Effect.try({
-      try: () => Yaml.parse(source),
-      catch: (cause) => String(cause),
-    })
+    Effect.fromResult(Yaml.parse(source)).pipe(Effect.mapError(String))
 );
 
 function validActionUses(): GithubActionUse[] {

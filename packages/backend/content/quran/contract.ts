@@ -92,6 +92,6 @@ export const quranMarkdownValidator = Schema.Struct({
   surah: Schema.Union([quranMarkdownSurahValidator, Schema.Null]),
   tafsirAccess: Schema.Union([quranTafsirAccessValidator, Schema.Null]),
   toVerse: Schema.Finite,
-  verses: Schema.mutable(Schema.Array(quranMarkdownVerseValidator)),
+  verses: quranMarkdownVerseValidator.pipe(Schema.Array, Schema.mutable),
 });
 export type QuranMarkdown = typeof quranMarkdownValidator.Type;

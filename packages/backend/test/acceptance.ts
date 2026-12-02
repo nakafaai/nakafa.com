@@ -131,8 +131,9 @@ export function anonymousConvexCommand(
 export const ticking = Effect.fn("AcceptanceTest.ticking")(function* <A, E, R>(
   operation: Effect.Effect<A, E, R>
 ) {
-  const ticker = yield* Effect.forkChild(
-    Effect.forever(TestClock.adjust("10 millis"))
+  const ticker = yield* TestClock.adjust("10 millis").pipe(
+    Effect.forever,
+    Effect.forkChild
   );
   return yield* operation.pipe(Effect.ensuring(Fiber.interrupt(ticker)));
 });
@@ -161,6 +162,10 @@ export const brewPrefixAnswer = (prefix: string) =>
   ChildProcessSpawner.makeHandle({
     all: Stream.empty,
     exitCode: Effect.succeed(ChildProcessSpawner.ExitCode(0)),
+    exitStatus: Effect.succeed({
+      _tag: "Exited",
+      code: ChildProcessSpawner.ExitCode(0),
+    }),
     getInputFd: () => Sink.drain,
     getOutputFd: () => Stream.empty,
     isRunning: Effect.succeed(false),
@@ -253,7 +258,7 @@ export const localConvexDouble = (
         MutableList.append(calls, { call, operation, sensitiveValues });
         return Arr.contains(failing, call.path)
           ? Effect.fail(acceptanceRuntimeError(`${operation} failed`))
-          : Effect.succeed(Option.getOrNull(Rec.get(answers, call.path)));
+          : Rec.get(answers, call.path).pipe(Option.getOrNull, Effect.succeed);
       }),
   });
   return {

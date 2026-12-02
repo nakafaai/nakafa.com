@@ -136,9 +136,10 @@ function noticeConversations(
 
 /** Whether the page has read a page of messages, which a stream must update. */
 const readsMessages = (asked: AskedQueries) =>
-  Arr.some(
-    Arr.fromIterable(MutableHashMap.values(asked)),
-    (query) => query.kind === "page"
+  asked.pipe(
+    MutableHashMap.values,
+    Arr.fromIterable,
+    Arr.some((query) => query.kind === "page")
   );
 
 /**
@@ -245,8 +246,10 @@ export const serveConversation = Effect.fn("NakafaE2E.serveConversation")(
         }
         const { asked: queries, socket: open, version: current } = live.value;
         MutableRef.set(shown, messages);
-        const modifications = Arr.getSomes(
-          Arr.map(Arr.fromIterable(MutableHashMap.keys(queries)), (queryId) =>
+        const modifications = queries.pipe(
+          MutableHashMap.keys,
+          Arr.fromIterable,
+          Arr.map((queryId) =>
             Option.map(MutableHashMap.get(queries, queryId), (query) => ({
               journal: null,
               logLines: [],
@@ -254,7 +257,8 @@ export const serveConversation = Effect.fn("NakafaE2E.serveConversation")(
               type: "QueryUpdated",
               value: answerTo(query, messages, NOTHING_WRITTEN),
             }))
-          )
+          ),
+          Arr.getSomes
         );
         open.send(
           encodeTransition({

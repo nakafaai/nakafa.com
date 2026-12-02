@@ -70,7 +70,7 @@ const verifyComposer = Effect.fn("NakafaE2E.verifyNinaComposer")(function* (
       return;
     }
     expect(geometry.widths).toEqual([36, 36]);
-    expect(HashSet.size(HashSet.fromIterable(geometry.rows))).toBe(1);
+    HashSet.fromIterable(geometry.rows).pipe(HashSet.size, expect).toBe(1);
     expect(geometry.attachInset).toBeCloseTo(13, 1);
     expect(geometry.sendInset).toBeCloseTo(13, 1);
     expect(geometry.bottomInset).toBeCloseTo(13, 1);
@@ -180,7 +180,7 @@ for (const surface of EARLY_SURFACES) {
         const run = Effect.runPromiseWith(yield* Effect.context<never>());
         yield* Effect.promise(() =>
           page.route(SESSION_ANSWER, async (route) => {
-            await run(Deferred.await(answered));
+            await answered.pipe(Deferred.await, run);
             await route.continue();
           })
         );

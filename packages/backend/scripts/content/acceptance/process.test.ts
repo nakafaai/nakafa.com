@@ -104,7 +104,7 @@ const spawner = Effect.fn("ProcessTest.spawner")(function* (
   const service = ChildProcessSpawner.make((command) =>
     Effect.gen(function* () {
       if (command._tag === "StandardCommand" && command.command === "brew") {
-        return brewPrefixAnswer(MutableRef.get(nodePrefix));
+        return nodePrefix.pipe(MutableRef.get, brewPrefixAnswer);
       }
       MutableList.append(commands, command);
       const tmpdir =
@@ -124,15 +124,18 @@ const spawner = Effect.fn("ProcessTest.spawner")(function* (
         }).pipe(Effect.orDie)
       );
       const deploying = isDeploy(command);
+      const exitCode = deploying
+        ? Effect.succeed(ChildProcessSpawner.ExitCode(options.deployExit ?? 0))
+        : (options.exit ?? Effect.never);
       return ChildProcessSpawner.makeHandle({
         all: deploying
           ? Stream.empty
           : Stream.succeed(new TextEncoder().encode(options.output ?? "")),
-        exitCode: deploying
-          ? Effect.succeed(
-              ChildProcessSpawner.ExitCode(options.deployExit ?? 0)
-            )
-          : (options.exit ?? Effect.never),
+        exitCode,
+        exitStatus: Effect.map(exitCode, (code) => ({
+          _tag: "Exited" as const,
+          code,
+        })),
         getInputFd: () => Sink.drain,
         getOutputFd: () => Stream.empty,
         isRunning: options.running ?? Effect.succeed(true),

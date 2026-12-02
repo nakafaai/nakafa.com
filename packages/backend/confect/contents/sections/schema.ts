@@ -196,7 +196,7 @@ export const knownInputValidator = Schema.Struct({
 /** A section to store, with its vector when its text changed. */
 export const storedSectionValidator = Schema.Struct({
   ...sectionDraftValidator.fields,
-  embedding: Schema.optionalKey(Schema.Array(Schema.Finite)),
+  embedding: Schema.Finite.pipe(Schema.Array, Schema.optionalKey),
 });
 
 /** The sections of one document to store for one release, and the source they were made from. */
