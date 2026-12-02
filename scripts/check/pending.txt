@@ -122,7 +122,6 @@ packages/design-system/components/contents/chemistry/orbital
 packages/design-system/components/contents/chemistry/oxide
 packages/design-system/components/contents/chemistry/periodic-properties
 packages/design-system/components/contents/chemistry/quotient
-packages/design-system/components/contents/chemistry/rate
 packages/design-system/components/contents/chemistry/recovery
 packages/design-system/components/contents/chemistry/rubber
 packages/design-system/components/contents/chemistry/scattering

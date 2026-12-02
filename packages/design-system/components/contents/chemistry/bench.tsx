@@ -20,9 +20,6 @@ import type { ReactNode, Ref } from "react";
 import { useEffect, useImperativeHandle, useMemo, useRef } from "react";
 import { ExtrudeGeometry, Shape } from "three";
 
-/** How thick the wall of laboratory borosilicate glassware is, about 1.8 mm. */
-export const GLASS_WALL = 0.0018;
-
 /**
  * A school chemistry bench at real size, in metres: a speckled dark phenolic
  * epoxy worktop 0.9 m deep with beveled edge and stainless backsplash rail on

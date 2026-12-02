@@ -104,12 +104,13 @@ export function GasRateLab({
         className={threeSceneFrameVariants()}
         render={<section />}
       >
-        <ScienceStage floor={0} frameloop="always" reach={0.8} setting="lab">
+        <ScienceStage floor={0} reach={0.8} setting="lab">
           <Suspense fallback={null}>
             <CameraControls
-              cameraPosition={[0, 0.34, 1.05]}
-              cameraTarget={[0, 0.17, 0]}
+              cameraPosition={[-0.04, 0.27, 1.15]}
+              cameraTarget={[-0.04, 0.19, 0]}
               fov={36}
+              framing="content"
               maxDistance={2}
               minDistance={0.3}
             />
