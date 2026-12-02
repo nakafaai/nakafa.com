@@ -61,7 +61,7 @@ describe("bespoke marketing feature helpers", () => {
     expect(idFacts.monthlyFormatted).toContain("79.000");
 
     const msFacts = readConsumerFactsForLocale("ms");
-    expect(msFacts.monthlyFormatted).toContain("19.90");
+    expect(msFacts.monthlyFormatted).toContain("24.90");
 
     const deFacts = readConsumerFactsForLocale("de");
     expect(deFacts.monthlyFormatted).toContain("8,99");
