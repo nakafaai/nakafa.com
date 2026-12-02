@@ -49,13 +49,16 @@ function Thumbscrew() {
  */
 function Clamp({
   height,
+  level,
   radius,
   reach,
 }: {
   readonly height: number;
+  readonly level: boolean;
   readonly radius: number;
   readonly reach: number;
 }) {
+  const jaws = level ? 0 : Math.PI / 2;
   const yoke = reach - radius - 0.016;
 
   return (
@@ -116,7 +119,7 @@ function Clamp({
         >
           <Thumbscrew />
         </group>
-        <mesh castShadow rotation={[Math.PI / 2, 0, GAP / 2]}>
+        <mesh castShadow rotation={[jaws, 0, GAP / 2]}>
           <torusGeometry
             args={[radius + 0.0042, 0.0032, 12, 40, Math.PI * 2 - GAP]}
           />
@@ -128,7 +131,7 @@ function Clamp({
             surface="cast"
           />
         </mesh>
-        <mesh rotation={[Math.PI / 2, 0, GAP / 2]}>
+        <mesh rotation={[jaws, 0, GAP / 2]}>
           <torusGeometry
             args={[radius + 0.0009, 0.0018, 10, 40, Math.PI * 2 - GAP]}
           />
@@ -150,14 +153,16 @@ function Clamp({
  * base, a plated rod screwed into it behind a hexagon nut, and at each
  * height it `holds` something a bosshead and a clamp whose cork-lined jaws
  * close round the glass. The stand turns to face what it holds, and each
- * arm is as long as the rod and the glass are apart.
+ * arm is as long as the rod and the glass are apart. The jaws close round
+ * upright glass such as a burette, or round glass that `lies` level across
+ * the arm, such as a gas syringe.
  *
  * @example
  * <Stand at={[-0.11, -0.04]} height={0.9} holds={[{ at: [0, 0.62, 0.05], radius: 0.0065 }]} />
  *
  * @param at - Where the rod stands on the bench, as x and z
  * @param height - How tall the rod is
- * @param holds - What it grips: the place of each grip and the radius of the glass there
+ * @param holds - What it grips: the place of each grip, the radius of the glass there, and whether the glass lies level
  */
 export function Stand({
   at,
@@ -168,6 +173,7 @@ export function Stand({
   readonly height: number;
   readonly holds: Arr.NonEmptyReadonlyArray<{
     readonly at: readonly [number, number, number];
+    readonly lies?: "level";
     readonly radius: number;
   }>;
 }) {
@@ -215,6 +221,7 @@ export function Stand({
         <Clamp
           height={hold.at[1]}
           key={hold.at[1]}
+          level={hold.lies === "level"}
           radius={hold.radius}
           reach={armOf(at, hold.at).reach}
         />
