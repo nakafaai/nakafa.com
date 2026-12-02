@@ -145,9 +145,10 @@ describe("content store entries", () => {
         value: "text",
       });
 
-      expect(writeBuildEntry).toHaveBeenCalledExactlyOnceWith(lastKey(), {
-        value: "text",
-      });
+      expect(writeBuildEntry).toHaveBeenCalledExactlyOnceWith(
+        lastKey(),
+        '{"value":"text"}'
+      );
     })
   );
 

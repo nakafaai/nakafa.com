@@ -73,7 +73,7 @@ describe("writeBuildEntry", () => {
     Effect.gen(function* () {
       fetcher.mockResolvedValueOnce(new Response(null, { status: 204 }));
 
-      yield* writeBuildEntry(KEY, { value: "lesson" });
+      yield* writeBuildEntry(KEY, '{"value":"lesson"}');
 
       expect(sentRequest()).toEqual({
         method: "PUT",
@@ -88,7 +88,7 @@ describe("writeBuildEntry", () => {
       Effect.gen(function* () {
         fetcher.mockRejectedValueOnce(new TypeError("fetch failed"));
 
-        yield* writeBuildEntry(KEY, { value: "lesson" });
+        yield* writeBuildEntry(KEY, '{"value":"lesson"}');
 
         expect(fetcher).toHaveBeenCalledOnce();
       })
@@ -98,7 +98,7 @@ describe("writeBuildEntry", () => {
     Effect.gen(function* () {
       vi.stubEnv("NAKAFA_BUILD_STORE", undefined);
 
-      yield* writeBuildEntry(KEY, { value: "lesson" });
+      yield* writeBuildEntry(KEY, '{"value":"lesson"}');
 
       expect(fetcher).not.toHaveBeenCalled();
     })

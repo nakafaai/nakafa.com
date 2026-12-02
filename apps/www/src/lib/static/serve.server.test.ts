@@ -27,16 +27,40 @@ vi.mock("cloudflare:workers", () => ({
   },
 }));
 
+vi.mock("@/lib/auth/legal.functions", () => ({
+  readAuthLegalFn: { url: "/_serverFn/test-auth-legal" },
+}));
+
+vi.mock("@/lib/content/quran/surah.functions", () => ({
+  readSurahFn: { url: "/_serverFn/test-surah" },
+}));
+
 vi.mock("@/lib/i18n/messages.functions", () => ({
   readRouteMessages: { url: "/_serverFn/test-route-messages" },
+}));
+
+vi.mock("@/lib/marketing/home.functions", () => ({
+  readHomeCurriculaFn: { url: "/_serverFn/test-home-curricula" },
+}));
+
+vi.mock("@/lib/marketing/shell.functions", () => ({
+  readMarketingShellFn: { url: "/_serverFn/test-marketing-shell" },
 }));
 
 vi.mock("@/lib/curriculum/node.functions", () => ({
   readCurriculumRoute: { url: "/_serverFn/test-curriculum-node" },
 }));
 
+vi.mock("@/components/tryout/route/attempt.functions", () => ({
+  readTryoutSectionFn: { url: "/_serverFn/test-tryout-section" },
+  readTryoutSetFn: { url: "/_serverFn/test-tryout-set" },
+}));
+
 vi.mock("@/components/tryout/route/catalog.functions", () => ({
   readTryoutCountryFn: { url: "/_serverFn/test-tryout-country" },
+  readTryoutGroupFn: { url: "/_serverFn/test-tryout-group" },
+  readTryoutHubFn: { url: "/_serverFn/test-tryout-hub" },
+  readTryoutTrackFn: { url: "/_serverFn/test-tryout-track" },
 }));
 
 /** JSON text, as Start's client writes a call's payload. */

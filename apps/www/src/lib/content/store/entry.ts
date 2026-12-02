@@ -76,18 +76,23 @@ const warnUnavailable = (error: ContentStoreUnavailableError) =>
     Cause.fail(error.cause)
   );
 
+/** Shared UTF-8 encoder for entry byte-budget checks. */
+const UTF8_ENCODER = new TextEncoder();
+
 /** The UTF-8 length of a text. */
 function byteLength(text: string) {
-  return new TextEncoder().encode(text).byteLength;
+  return UTF8_ENCODER.encode(text).byteLength;
 }
 
-/** Refuses one entry before it is kept when it is over the entry limit. */
-const checkStoreLimit = Effect.fn("www.content.store.limit")(function* (
+/** Encodes one entry to JSON text once and refuses values over the entry limit. */
+const encodeWithinLimit = Effect.fn("www.content.store.limit")(function* (
   entry: unknown
 ) {
-  if (byteLength(encodeJsonText(entry)) > MAX_ENTRY_BYTES) {
+  const text = encodeJsonText(entry);
+  if (byteLength(text) > MAX_ENTRY_BYTES) {
     return yield* new ContentStoreLimitError({ limit: "entry-bytes" });
   }
+  return text;
 });
 
 /**
@@ -144,7 +149,7 @@ export const writeStoreEntry = Effect.fn("www.content.store.writeEntry")(
       }).pipe(
         Effect.mapError((cause) => new ContentStoreUnavailableError({ cause }))
       );
-      yield* checkStoreLimit(entry);
+      const text = yield* encodeWithinLimit(entry);
       const now = yield* Clock.currentTimeMillis;
       runtimeCache.set(key, entry, {
         expiresAt: now + Duration.toMillis(input.ttl),
@@ -152,7 +157,7 @@ export const writeStoreEntry = Effect.fn("www.content.store.writeEntry")(
         tags: input.tags,
       });
       if (input.lasting) {
-        yield* writeBuildEntry(key, entry);
+        yield* writeBuildEntry(key, text);
       }
     });
     yield* write.pipe(

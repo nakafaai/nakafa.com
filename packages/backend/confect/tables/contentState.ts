@@ -1,13 +1,23 @@
 import { Table } from "@confect/core";
 import { contentGenerationValidator } from "@repo/backend/confect/contentRelease/generation";
 import { modelSlotValidator } from "@repo/backend/confect/contentRelease/models/slot";
+import {
+  activeOriginValidator,
+  activeSnapshotsValidator,
+  appLocaleValidator,
+} from "@repo/backend/confect/contentRelease/spec";
 import { Schema } from "effect";
 export default Table.make(() =>
   Schema.Struct({
+    activeAppLocales: Schema.optionalKey(
+      appLocaleValidator.pipe(Schema.Array, Schema.mutable)
+    ),
     activeContentGeneration: Schema.optionalKey(contentGenerationValidator),
     activeManifestHash: Schema.optionalKey(Schema.String),
+    activeOrigin: Schema.optionalKey(activeOriginValidator),
     activeReleaseId: Schema.optionalKey(Schema.String),
     activeSequence: Schema.optionalKey(Schema.Finite),
+    activeSnapshots: Schema.optionalKey(activeSnapshotsValidator),
     articleManifestHash: Schema.optionalKey(Schema.String),
     articleReleaseId: Schema.optionalKey(Schema.String),
     articleSequence: Schema.optionalKey(Schema.Finite),

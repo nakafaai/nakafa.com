@@ -112,19 +112,48 @@ const ASSET_HEADER_RULE: HeaderRule = {
 };
 
 /**
+ * Public 3D models, HDRI environments, textures, and brand logos keep stable paths
+ * across releases: browsers keep them for a day and the CDN for a week with stale
+ * revalidation, without carrying document-only security or agent-discovery headers.
+ */
+const STATIC_MEDIA_CACHE_CONTROL =
+  "public, max-age=86400, s-maxage=604800, stale-while-revalidate=2592000";
+
+const STATIC_MEDIA_PATHS: readonly string[] = [
+  "/models/*",
+  "/environments/*",
+  "/textures/*",
+  "/logos/*",
+];
+
+const STATIC_MEDIA_RULES: readonly HeaderRule[] = Arr.map(
+  STATIC_MEDIA_PATHS,
+  (path) => ({
+    detach: DOCUMENT_ONLY_HEADERS,
+    headers: [{ key: "Cache-Control", value: STATIC_MEDIA_CACHE_CONTROL }],
+    path,
+  })
+);
+
+/**
  * The headers of the files that the build writes, one rule per address pattern.
  * The Worker answers none of these addresses, so the static assets carry the
  * content type and the cache policy that each answer had.
  */
 export const STATIC_HEADER_RULES: readonly HeaderRule[] = [
   ASSET_HEADER_RULE,
+  ...STATIC_MEDIA_RULES,
   { path: "/sitemap.xml", headers: SITEMAP_HEADERS },
   { path: "/sitemap/*", headers: SITEMAP_HEADERS },
   { path: "/rss.xml", headers: RSS_HEADERS },
   { path: "/llms.txt", headers: LLMS_HEADERS },
   { path: "/*.md", headers: MARKDOWN_TWIN_HEADERS },
   { path: "/manifest.webmanifest", headers: MANIFEST_HEADERS },
-  { path: "/_data/*", headers: STATIC_ANSWER_HEADERS },
+  {
+    detach: DOCUMENT_ONLY_HEADERS,
+    headers: STATIC_ANSWER_HEADERS,
+    path: "/_data/*",
+  },
   { path: SHELL_PATH, headers: SHELL_HEADERS },
   { path: `${schoolEntryPath("")}*`, headers: SHELL_HEADERS },
   ...SOCIAL_IMAGE_RULES,

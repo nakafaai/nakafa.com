@@ -128,6 +128,25 @@ export const deliveryValidator = Schema.Literals([
 /** Application locales owned by public routes and localized read models. */
 export const appLocaleValidator = Schema.Literals([...APP_LOCALE_CODES]);
 
+/** Compact origin provenance copied from the active signed release manifest. */
+export const activeOriginValidator = Schema.Union([
+  Schema.Struct({
+    kind: Schema.Literal("git"),
+    sha: Schema.String,
+  }),
+  Schema.Struct({
+    kind: Schema.Literal("rollback"),
+    releaseId: Schema.String,
+  }),
+]);
+
+/** Compact structured-family snapshot ids copied from the active signed release manifest. */
+export const activeSnapshotsValidator = Schema.Struct({
+  assessment: Schema.NullOr(Schema.String),
+  program: Schema.NullOr(Schema.String),
+  quran: Schema.NullOr(Schema.String),
+});
+
 /** Artifact locales owned by immutable compiled-content identities. */
 export const artifactLocaleValidator = Schema.Literals([...APP_LOCALE_CODES]);
 

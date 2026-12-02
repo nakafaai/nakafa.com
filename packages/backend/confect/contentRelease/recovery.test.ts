@@ -124,6 +124,24 @@ describe("contentRelease/recovery", () => {
         assert.deepStrictEqual(yield* Effect.promise(pending), [
           [{ releaseId: RECOVERY.releaseId }],
         ]);
+        const recoveredState = yield* Effect.promise(() =>
+          t.run((ctx) => ctx.db.query("contentState").unique())
+        );
+        assert.deepStrictEqual(recoveredState?.activeOrigin, {
+          kind: "rollback",
+          releaseId: CANDIDATE.releaseId,
+        });
+        assert.deepStrictEqual(recoveredState?.activeSnapshots, {
+          assessment: null,
+          program: null,
+          quran: null,
+        });
+        assert.deepStrictEqual(recoveredState?.activeAppLocales, [
+          "en",
+          "id",
+          "de",
+          "ms",
+        ]);
         // Activating the same recovery again finds it completed and queues nothing.
         yield* Effect.promise(() =>
           t.mutation(activateRecovery, {

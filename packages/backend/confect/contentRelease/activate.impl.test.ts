@@ -129,9 +129,12 @@ describe("contentRelease/activate", () => {
     ]);
     expect(completed.build).toBeNull();
     expect(completed.state).toMatchObject({
+      activeAppLocales: ["en", "id", "de", "ms"],
       activeManifestHash: CANDIDATE.manifestHash,
+      activeOrigin: { kind: "git", sha: expect.any(String) },
       activeReleaseId: CANDIDATE.releaseId,
       activeSequence: CANDIDATE.sequence,
+      activeSnapshots: { assessment: null, program: null, quran: null },
       articleReleaseId: CANDIDATE.releaseId,
       articleSlot: "green",
       materialReleaseId: CANDIDATE.releaseId,
