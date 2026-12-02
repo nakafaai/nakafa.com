@@ -1,296 +1,274 @@
-import { ColumnLiquid } from "@repo/design-system/components/contents/chemistry/bench";
-import {
-  BROMINE_ORIGIN,
-  buildMolecularRig,
-  createBromineTubeGeometry,
-  createDropperGeometry,
-  createPlinthGeometry,
-  MODEL_ORIGIN,
-} from "@repo/design-system/components/contents/chemistry/isomer/geometry";
 import type { IsomerCompound } from "@repo/design-system/components/contents/chemistry/isomer/model";
 import {
-  GlassMaterial,
-  LiquidMaterial,
-  MetalMaterial,
-} from "@repo/design-system/components/three/physical";
+  moleculeOf,
+  stemTarget,
+} from "@repo/design-system/components/contents/chemistry/isomer/model";
+import {
+  Borosilicate,
+  Liquid,
+} from "@repo/design-system/components/three/apparatus/vessel";
+import { Sweep, Turn } from "@repo/design-system/components/three/form/part";
+import type { Path } from "@repo/design-system/components/three/form/path";
+import { Matter } from "@repo/design-system/components/three/matter/material";
+import { MoleculeModel } from "@repo/design-system/components/three/molecule/kit";
 import { BENCH_COLORS } from "@repo/design-system/lib/material/bench";
-import { CAR_COLORS } from "@repo/design-system/lib/material/car";
-import { INSTRUMENT_COLORS } from "@repo/design-system/lib/material/instrument";
+import { LABWARE_COLORS } from "@repo/design-system/lib/material/labware";
 import { ORGANIC_COLORS } from "@repo/design-system/lib/material/organic";
 import { Array as Arr } from "effect";
-import { useEffect, useMemo } from "react";
+import { useMemo } from "react";
 
-/** Dark anodised rectangular specimen plinth with brass swivel base and nameplate. */
+/** Where the molecular specimen plinth stands on the bench. */
+export const MODEL_ORIGIN = [-0.06, 0, 0.01] as const;
+
+/** Where the bromine-water test station stands on the bench. */
+export const BROMINE_ORIGIN = [0.14, 0, 0.012] as const;
+
+/** How high the middle of the molecular model sits above the bench, in metres. */
+export const MODEL_HEIGHT = 0.128;
+
+/** How long one angstrom of the molecular model is in scene metres. */
+export const ANGSTROM = 0.043;
+
+/** Where the brass turret meets the model's vertical support stem. */
+const STEM_FOOT = 0.031;
+
+/** Turned stepped anodised aluminium specimen plinth resting flush on y = 0. */
+const PLINTH_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.068, 0],
+  [0.071, 0.003],
+  [0.071, 0.012],
+  [0.066, 0.017],
+  [0.056, 0.018],
+  [0.053, 0.02],
+  [0, 0.02],
+];
+
+/** Turned brushed brass swivel collar seated on top of the specimen plinth. */
+const TURRET_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0.02],
+  [0.027, 0.02],
+  [0.025, 0.027],
+  [0.019, 0.028],
+  [0.018, 0.032],
+  [0.005, 0.033],
+  [0, 0.033],
+];
+
+/** Turned oak test-tube block resting flush on y = 0 with a recessed rim. */
+const OAK_BLOCK_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0],
+  [0.033, 0],
+  [0.035, 0.003],
+  [0.035, 0.034],
+  [0.032, 0.037],
+  [0.019, 0.037],
+  [0.017, 0.035],
+  [0.017, 0.009],
+  [0, 0.009],
+];
+
+/** Rubber socket gasket where the test tube enters the oak block. */
+const SOCKET_RING_OUTLINE: readonly (readonly [number, number])[] = [
+  [0.0166, 0.0355],
+  [0.0198, 0.0355],
+  [0.0204, 0.0378],
+  [0.019, 0.0392],
+  [0.0166, 0.0384],
+  [0.0166, 0.0355],
+];
+
+/** Slim chrome stand post rising from the oak block and bending to hold the dropper. */
+const DROPPER_STAND_PATH: Path = {
+  bend: 0.009,
+  kind: "route",
+  points: [
+    [0.023, 0.034, -0.016],
+    [0.023, 0.228, -0.016],
+    [0.006, 0.228, -0.004],
+  ],
+};
+
+/** Rubber collar gripping the pipette neck at the end of the stand arm. */
+const CLAMP_COLLAR_OUTLINE: readonly (readonly [number, number])[] = [
+  [0.0057, 0.223],
+  [0.0092, 0.223],
+  [0.0096, 0.228],
+  [0.0092, 0.233],
+  [0.0057, 0.233],
+  [0.0057, 0.223],
+];
+
+/** Round-bottom borosilicate test tube outside profile (y = 0.010..0.168). */
+const TUBE_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0.01],
+  ...Arr.makeBy(10, (index): readonly [number, number] => {
+    const theta = ((index + 1) / 10) * (Math.PI / 2);
+    return [Math.sin(theta) * 0.0165, 0.0265 - Math.cos(theta) * 0.0165];
+  }),
+  [0.0165, 0.162],
+  [0.019, 0.1665],
+  [0.0185, 0.168],
+];
+
+/** Liquid body inside the test tube, following its round base up to the concave meniscus. */
+const TUBE_LIQUID_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0.0124],
+  ...Arr.makeBy(8, (index): readonly [number, number] => {
+    const theta = ((index + 1) / 8) * (Math.PI / 2);
+    return [Math.sin(theta) * 0.0145, 0.0265 - Math.cos(theta) * 0.0141];
+  }),
+  [0.0145, 0.104],
+  [0.0145, 0.1076],
+  [0.013, 0.1068],
+  [0.0105, 0.1062],
+  [0, 0.106],
+];
+
+/** Borosilicate dropper outside profile (local y = 0..0.066). */
+const DROPPER_OUTLINE: readonly (readonly [number, number])[] = [
+  [0.0014, 0],
+  [0.0021, 0.011],
+  [0.0049, 0.026],
+  [0.0057, 0.062],
+  [0.007, 0.066],
+];
+
+/** Bromine water column held inside the glass pipette dropper. */
+const DROPPER_LIQUID_OUTLINE: readonly (readonly [number, number])[] = [
+  [0, 0.021],
+  [0.0033, 0.025],
+  [0.0042, 0.056],
+  [0.0036, 0.0554],
+  [0, 0.055],
+];
+
+/** Moulded rubber bulb seated over the top rim of the glass dropper. */
+const BULB_OUTLINE: readonly (readonly [number, number])[] = [
+  [0.0056, 0.061],
+  [0.0078, 0.064],
+  [0.0082, 0.072],
+  [0.0076, 0.086],
+  [0.0056, 0.094],
+  [0.0026, 0.0975],
+  [0, 0.0985],
+];
+
+/**
+ * Dark anodised turned specimen plinth with a brushed brass swivel turret,
+ * resting flush on the laboratory bench.
+ */
 export function SpecimenPlinth() {
-  const plinthGeo = useMemo(createPlinthGeometry, []);
-  useEffect(() => () => plinthGeo.dispose(), [plinthGeo]);
-
   return (
     <group position={MODEL_ORIGIN}>
-      <mesh castShadow geometry={plinthGeo} receiveShadow>
-        <meshPhysicalMaterial
-          clearcoat={0.28}
-          clearcoatRoughness={0.35}
-          color={BENCH_COLORS.balanceBezel}
-          metalness={0.45}
-          roughness={0.38}
-        />
+      <mesh castShadow receiveShadow>
+        <Turn profile={PLINTH_OUTLINE} />
+        <Matter color={BENCH_COLORS.balanceBezel} of="anodised" />
       </mesh>
-      {/* Front brushed brass plaque accent */}
-      <mesh position={[0, 0.011, 0.0592]}>
-        <boxGeometry args={[0.072, 0.0085, 0.0014]} />
-        <MetalMaterial color={INSTRUMENT_COLORS.brass} roughness={0.28} />
-      </mesh>
-      {/* Brushed brass central swivel turret */}
-      <mesh castShadow position={[0, 0.025, 0]}>
-        <cylinderGeometry args={[0.026, 0.03, 0.009, 32]} />
-        <MetalMaterial color={INSTRUMENT_COLORS.brass} roughness={0.28} />
-      </mesh>
-      <mesh position={[0, 0.031, 0]}>
-        <cylinderGeometry args={[0.02, 0.022, 0.004, 28]} />
-        <MetalMaterial color={INSTRUMENT_COLORS.brass} roughness={0.24} />
+      <mesh castShadow receiveShadow>
+        <Turn profile={TURRET_OUTLINE} />
+        <Matter finish="brushed" of="brass" />
       </mesh>
     </group>
   );
 }
 
-/** Genuine 3D ball-and-stick C4 hydrocarbon molecule mounted on twin brass support forks. */
-export function MoleculeModel({
+/**
+ * One C4 isomer as a ball-and-stick model kit on its stand: black carbons and
+ * white hydrogens at real bond lengths and angles, supported from below by a
+ * brass stem that enters a carbon atom cleanly with no gap.
+ */
+export function IsomerModel({
   compound,
 }: {
   readonly compound: IsomerCompound;
 }) {
-  const rig = useMemo(() => buildMolecularRig(compound), [compound]);
+  const molecule = useMemo(() => moleculeOf(compound), [compound]);
+  const stem = useMemo<Path>(() => {
+    const [tx, ty, tz] = stemTarget(compound);
+    const topX = tx * ANGSTROM;
+    const topY = MODEL_HEIGHT + ty * ANGSTROM;
+    const topZ = tz * ANGSTROM;
+    return {
+      bend: 0.014,
+      kind: "route",
+      points: [
+        [0, STEM_FOOT, 0],
+        [0, STEM_FOOT + 0.036, 0],
+        [topX, topY - 0.022, topZ],
+        [topX, topY, topZ],
+      ],
+    };
+  }, [compound]);
 
   return (
     <group>
-      {/* Twin brushed brass support forks cradling the molecular backbone */}
-      {Arr.map(rig.supports, (fork) => (
-        <mesh
-          castShadow
-          key={fork.id}
-          position={fork.midpoint}
-          quaternion={fork.quaternion}
-        >
-          <cylinderGeometry args={[0.0024, 0.0028, fork.length, 12]} />
-          <MetalMaterial color={INSTRUMENT_COLORS.brass} roughness={0.26} />
-        </mesh>
-      ))}
-
-      {/* Carbon backbone spheres */}
-      {Arr.map(rig.carbons, (carbon) => (
-        <mesh
-          castShadow
-          key={carbon.id}
-          position={[carbon.pos.x, carbon.pos.y, carbon.pos.z]}
-        >
-          <sphereGeometry args={[0.0185, 24, 18]} />
-          <meshPhysicalMaterial
-            clearcoat={0.62}
-            clearcoatRoughness={0.16}
-            color={ORGANIC_COLORS.carbonDark}
-            roughness={0.26}
-          />
-        </mesh>
-      ))}
-
-      {/* C-C single bonds and twin parallel golden C=C double bonds */}
-      {Arr.map(rig.ccBonds, (bond) =>
-        bond.isDouble ? (
-          <group key={bond.id}>
-            {Arr.map([-1, 1] as const, (sign) => (
-              <mesh
-                castShadow
-                key={`${bond.id}-${sign}`}
-                position={[
-                  bond.midpoint[0] + bond.perpOffset[0] * sign,
-                  bond.midpoint[1] + bond.perpOffset[1] * sign,
-                  bond.midpoint[2] + bond.perpOffset[2] * sign,
-                ]}
-                quaternion={bond.quaternion}
-              >
-                <cylinderGeometry args={[0.0038, 0.0038, bond.length, 14]} />
-                <meshPhysicalMaterial
-                  clearcoat={0.6}
-                  color={ORGANIC_COLORS.doubleBondGold}
-                  emissive={ORGANIC_COLORS.doubleBondGold}
-                  emissiveIntensity={0.42}
-                  metalness={0.5}
-                  roughness={0.22}
-                />
-              </mesh>
-            ))}
-          </group>
-        ) : (
-          <mesh
-            castShadow
-            key={bond.id}
-            position={bond.midpoint}
-            quaternion={bond.quaternion}
-          >
-            <cylinderGeometry args={[0.0044, 0.0044, bond.length, 14]} />
-            <MetalMaterial color={BENCH_COLORS.panSteel} roughness={0.28} />
-          </mesh>
-        )
-      )}
-
-      {/* C-H bond cylinders and glossy white hydrogen spheres */}
-      {Arr.map(rig.hydrogens, (hAtom) => (
-        <group key={hAtom.id}>
-          <mesh
-            castShadow
-            position={hAtom.bondMidpoint}
-            quaternion={hAtom.bondQuaternion}
-          >
-            <cylinderGeometry args={[0.0026, 0.0026, hAtom.bondLength, 10]} />
-            <MetalMaterial color={BENCH_COLORS.probeSteel} roughness={0.3} />
-          </mesh>
-          <mesh castShadow position={hAtom.position}>
-            <sphereGeometry args={[0.011, 16, 14]} />
-            <meshPhysicalMaterial
-              clearcoat={0.55}
-              clearcoatRoughness={0.18}
-              color={ORGANIC_COLORS.hydrogenWhite}
-              roughness={0.2}
-            />
-          </mesh>
-        </group>
-      ))}
+      <mesh castShadow>
+        <Sweep ends="flat" path={stem} radius={0.0022} />
+        <Matter finish="brushed" of="brass" />
+      </mesh>
+      <group position={[0, MODEL_HEIGHT, 0]} scale={ANGSTROM}>
+        <MoleculeModel molecule={molecule} style="sticks" />
+      </group>
     </group>
   );
 }
 
-/** Oak mini test-tube block, borosilicate bromine-water tube, and hovering bromine dropper. */
+/**
+ * Turned oak test-tube block, borosilicate bromine-water test tube with
+ * Beer-Lambert liquid absorption, chrome support arm, and hovering dropper.
+ */
 export function BromineStation({
   unsaturated,
 }: {
   readonly unsaturated: boolean;
 }) {
-  const { dropperGeo, tubeGeo } = useMemo(
-    () => ({
-      dropperGeo: createDropperGeometry(),
-      tubeGeo: createBromineTubeGeometry(),
-    }),
-    []
-  );
-
-  useEffect(
-    () => () => {
-      dropperGeo.dispose();
-      tubeGeo.dispose();
-    },
-    [dropperGeo, tubeGeo]
-  );
-
-  const liquidColor = unsaturated
-    ? BENCH_COLORS.glass
-    : ORGANIC_COLORS.bromineBrown;
-  const liquidOpacity = unsaturated ? 0.28 : 0.88;
-
   return (
     <group position={BROMINE_ORIGIN}>
-      {/* Compact oak mini test-tube block resting directly on LabBench y = 0 */}
-      <mesh castShadow position={[0, 0.018, 0]} receiveShadow>
-        <boxGeometry args={[0.068, 0.036, 0.068]} />
-        <meshStandardMaterial color={INSTRUMENT_COLORS.oak} roughness={0.68} />
+      <mesh castShadow receiveShadow>
+        <Turn profile={OAK_BLOCK_OUTLINE} />
+        <Matter of="oak" />
       </mesh>
-      <mesh position={[0, 0.0362, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.0175, 0.0018, 8, 28]} />
-        <meshStandardMaterial color={INSTRUMENT_COLORS.hair} roughness={0.78} />
-      </mesh>
-
-      {/* Slim chrome stand post and clamp arm for hovering dropper */}
-      <mesh castShadow position={[0.024, 0.132, -0.024]}>
-        <cylinderGeometry args={[0.0028, 0.0028, 0.228, 14]} />
-        <MetalMaterial color={CAR_COLORS.chrome} roughness={0.22} />
-      </mesh>
-      <mesh
-        castShadow
-        position={[0.012, 0.226, -0.012]}
-        rotation={[0, Math.PI / 4, Math.PI / 2]}
-      >
-        <cylinderGeometry args={[0.0022, 0.0022, 0.036, 12]} />
-        <MetalMaterial color={CAR_COLORS.chrome} roughness={0.24} />
-      </mesh>
-      <mesh position={[0, 0.226, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.007, 0.0022, 10, 22]} />
-        <meshStandardMaterial color={CAR_COLORS.dashboard} roughness={0.82} />
+      <mesh receiveShadow>
+        <Turn profile={SOCKET_RING_OUTLINE} />
+        <Matter of="rubber" />
       </mesh>
 
-      {/* Bromine water column inside test tube (rich reddish-brown for alkanes, clear for alkenes) */}
-      {unsaturated ? (
-        <>
-          <mesh position={[0, 0.0265, 0]}>
-            <sphereGeometry
-              args={[0.0144, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]}
-            />
-            <LiquidMaterial color={liquidColor} opacity={liquidOpacity} />
-          </mesh>
-          <ColumnLiquid
-            bottom={0.0265}
-            color={liquidColor}
-            level={0.106}
-            opacity={liquidOpacity}
-            radius={0.0144}
-          />
-        </>
-      ) : (
-        <>
-          <mesh position={[0, 0.0265, 0]}>
-            <sphereGeometry
-              args={[0.0144, 32, 16, 0, Math.PI * 2, Math.PI / 2, Math.PI / 2]}
-            />
-            <meshPhysicalMaterial
-              clearcoat={0.72}
-              clearcoatRoughness={0.12}
-              color={ORGANIC_COLORS.bromineBrown}
-              emissive={ORGANIC_COLORS.bromineBrown}
-              emissiveIntensity={0.28}
-              opacity={0.95}
-              roughness={0.16}
-              transparent
-            />
-          </mesh>
-          <mesh position={[0, (0.0265 + 0.106) / 2, 0]}>
-            <cylinderGeometry args={[0.0144, 0.0144, 0.106 - 0.0265, 44]} />
-            <meshPhysicalMaterial
-              clearcoat={0.72}
-              clearcoatRoughness={0.12}
-              color={ORGANIC_COLORS.bromineBrown}
-              emissive={ORGANIC_COLORS.bromineBrown}
-              emissiveIntensity={0.28}
-              opacity={0.95}
-              roughness={0.16}
-              transparent
-            />
-          </mesh>
-        </>
-      )}
-
-      {/* Turned borosilicate test tube wall and rim */}
-      <mesh castShadow geometry={tubeGeo} renderOrder={2}>
-        <GlassMaterial color={BENCH_COLORS.glass} opacity={0.13} />
+      <mesh castShadow>
+        <Sweep ends="round" path={DROPPER_STAND_PATH} radius={0.0022} />
+        <Matter finish="polished" of="chrome" />
       </mesh>
-      <mesh position={[0, 0.168, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[0.019, 0.001, 10, 40]} />
-        <GlassMaterial color={BENCH_COLORS.glassEdge} opacity={0.62} />
+      <mesh castShadow>
+        <Turn profile={CLAMP_COLLAR_OUTLINE} />
+        <Matter of="rubber" />
       </mesh>
 
-      {/* Hovering borosilicate bromine dropper */}
+      <Liquid
+        color={unsaturated ? LABWARE_COLORS.glass : ORGANIC_COLORS.bromineBrown}
+        outline={TUBE_LIQUID_OUTLINE}
+        strength={unsaturated ? 3 : 85}
+        width={0.028}
+      />
+
+      <mesh castShadow renderOrder={2}>
+        <Turn profile={TUBE_OUTLINE} wall={[0.0016, 0.0022]} />
+        <Borosilicate />
+      </mesh>
+
       <group position={[0, 0.194, 0]}>
-        <ColumnLiquid
-          bottom={0.024}
+        <Liquid
           color={ORGANIC_COLORS.bromineBrown}
-          level={0.056}
-          opacity={0.86}
-          radius={0.0038}
+          outline={DROPPER_LIQUID_OUTLINE}
+          strength={95}
+          width={0.007}
         />
-        <mesh castShadow geometry={dropperGeo} renderOrder={2}>
-          <GlassMaterial color={BENCH_COLORS.glass} opacity={0.32} />
+        <mesh castShadow renderOrder={2}>
+          <Turn profile={DROPPER_OUTLINE} wall={0.001} />
+          <Borosilicate />
         </mesh>
-        <mesh castShadow position={[0, 0.078, 0]}>
-          <capsuleGeometry args={[0.0078, 0.014, 10, 20]} />
-          <meshStandardMaterial color={CAR_COLORS.dashboard} roughness={0.72} />
+        <mesh castShadow>
+          <Turn profile={BULB_OUTLINE} />
+          <Matter of="rubber" />
         </mesh>
       </group>
     </group>

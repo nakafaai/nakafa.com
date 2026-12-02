@@ -4427,7 +4427,17 @@
     "master": "Master",
     "phd": "Promotion",
     "lesson-next-title": "Weiter üben",
-    "lesson-next-description": "Teste das Gelernte in einer Probeprüfung oder frag Nina, wenn noch etwas unklar ist."
+    "lesson-next-description": "Teste das Gelernte in einer Probeprüfung oder frag Nina, wenn noch etwas unklar ist.",
+    "lesson-links-title": "Mehr zu diesem Thema",
+    "lesson-links-description": "Entdecke die komplette Übersicht zu {topic} und passende Lektionen in Reihenfolge.",
+    "lesson-links-topic": "Alle Lektionen zu {topic}",
+    "lesson-links-curricula": "Teil dieser Lehrpläne",
+    "topic-lesson-count": "{count, plural, one {# Lektion} other {# Lektionen}}",
+    "topic-description": "Lerne {topic} in {context} mit {count, plural, one {# Lektion} other {# Lektionen}}, darunter {sample}.",
+    "topic-curricula-title": "In Lehrplänen enthalten",
+    "topic-curricula-description": "Öffne den Lehrplan, in dem dieses Thema vorkommt.",
+    "topic-practice-title": "Mit einer Probeprüfung üben",
+    "topic-practice-description": "Wende das Gelernte aus diesem Thema in einer zeitgesteuerten Probeprüfung an."
   },
   "Toast": {
     "offline-move": {

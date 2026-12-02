@@ -139,6 +139,7 @@ export function TitrationLab({
               cameraPosition={[0.1, 0.44, 1.32]}
               cameraTarget={[-0.01, 0.37, 0.05]}
               fov={38}
+              framing="content"
               maxDistance={2.4}
               minDistance={0.3}
             />
@@ -158,17 +159,24 @@ export function TitrationLab({
           <VisualFact
             label={labels.titrant}
             value={
-              <InlineMath
-                math={`${number(titrant.concentration)}\\text{ mol dm}^{-3}\\ ${SOLUTE_FORMULA[titrant.solute]}`}
-              />
+              <>
+                <InlineMath
+                  math={`${number(titrant.concentration)}\\text{ mol dm}^{-3}`}
+                />{" "}
+                <InlineMath math={SOLUTE_FORMULA[titrant.solute]} />
+              </>
             }
           />
           <VisualFact
             label={labels.analyte}
             value={
-              <InlineMath
-                math={`${number(analyte.volume)}\\text{ cm}^3,\\ ${number(analyte.concentration)}\\text{ mol dm}^{-3}\\ ${SOLUTE_FORMULA[analyte.solute]}`}
-              />
+              <>
+                <InlineMath math={`${number(analyte.volume)}\\text{ cm}^3`} />,{" "}
+                <InlineMath
+                  math={`${number(analyte.concentration)}\\text{ mol dm}^{-3}`}
+                />{" "}
+                <InlineMath math={SOLUTE_FORMULA[analyte.solute]} />
+              </>
             }
           />
           {showEndPoint ? (

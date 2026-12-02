@@ -149,6 +149,13 @@ const closeThread = async (page: Page, width: number) => {
   await expect(
     page.getByRole("dialog").getByRole("button", { exact: true, name: "Close" })
   ).toHaveCount(0);
+  // A mouse pointer parked over a button inside the sheet can open its tooltip, which would take the first Escape.
+  await page.mouse.move(0, 0);
+  if (
+    (await page.locator('[data-slot="tooltip-content"][data-open]').count()) > 0
+  ) {
+    await page.keyboard.press("Escape");
+  }
   await page.keyboard.press("Escape");
   await waitForPopupsGone(page);
 };
@@ -235,6 +242,7 @@ for (const viewport of SCREENS) {
     await shot("hide");
     await page.keyboard.press("Escape");
     await expect(hide).toBeHidden();
+    await waitForPopupsGone(page);
     await reachMessage(sixth);
     await sixth.getByRole("button", { name: "React" }).click();
     const chooser = page.locator("[data-slot=emoji-panel]");
@@ -244,6 +252,7 @@ for (const viewport of SCREENS) {
     await shot("emoji");
     await page.keyboard.press("Escape");
     await expect(chooser).toBeHidden();
+    await waitForPopupsGone(page);
     expect(await removedMessages(page)).toBe(0);
 
     // Reply in thread opens the pane at once, drawn from the message, and the chat stays as it was.

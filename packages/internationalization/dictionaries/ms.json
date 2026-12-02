@@ -4427,7 +4427,17 @@
     "master": "Sarjana",
     "phd": "PhD",
     "lesson-next-title": "Teruskan berlatih",
-    "lesson-next-description": "Uji kefahaman kamu melalui latihan cubaan, atau tanya Nina tentang bahagian yang masih kurang jelas."
+    "lesson-next-description": "Uji kefahaman kamu melalui latihan cubaan, atau tanya Nina tentang bahagian yang masih kurang jelas.",
+    "lesson-links-title": "Lagi dalam topik ini",
+    "lesson-links-description": "Terokai panduan lengkap {topic} dan pelajaran berkaitan mengikut urutan.",
+    "lesson-links-topic": "Semua pelajaran {topic}",
+    "lesson-links-curricula": "Sebahagian daripada kurikulum",
+    "topic-lesson-count": "{count} Pelajaran",
+    "topic-description": "Pelajari {topic} dalam {context} melalui {count} pelajaran, termasuk {sample}.",
+    "topic-curricula-title": "Terdapat dalam kurikulum",
+    "topic-curricula-description": "Buka laluan kurikulum yang memuatkan topik ini.",
+    "topic-practice-title": "Berlatih dengan latihan cubaan",
+    "topic-practice-description": "Gunakan apa yang kamu pelajari dalam topik ini melalui latihan ujian bermasa."
   },
   "Toast": {
     "offline-move": {

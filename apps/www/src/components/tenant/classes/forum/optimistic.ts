@@ -6,12 +6,13 @@ import type {
 import type { Id } from "@repo/backend/confect/_generated/id";
 import classroom from "@repo/backend/confect/_generated/refs/classroom";
 import { ReadPlace } from "@repo/backend/confect/classroom/forum/read";
-import { Number as Num, Option, Schema } from "effect";
+import { Array as Arr, Number as Num, Option, Schema } from "effect";
 import { withReplier } from "@/components/tenant/classes/forum/repliers";
 import {
   changeLoaded,
   changeRows,
   dropRows,
+  findLoaded,
   withPage,
 } from "@/lib/data/loaded";
 
@@ -185,25 +186,49 @@ export const hideUpdate: OptimisticUpdate<
   }));
 };
 
-/** Takes the discussion at `number` out of every list of the class's discussions that holds it. */
-const leaveThreads = (
+/**
+ * Moves the discussion at `number` between the class's active and archived thread lists at once, so
+ * switching views before the server answers never flashes an empty list.
+ */
+const moveThread = (
   localStore: LocalStore.OptimisticLocalStore,
   classId: Id<"classes">,
-  number: number
+  number: number,
+  archived: boolean
 ) => {
-  changeLoaded(localStore, threadList, (value, args) =>
-    args.classId === classId
-      ? dropRows(value, (row) => row.discussion.number === number)
+  const moved = findLoaded(localStore, threadList, (value, args) =>
+    args.classId === classId && Boolean(args.archived) !== archived
+      ? Arr.findFirst(value.page, (row) => row.discussion.number === number)
       : Option.none()
   );
+  changeLoaded(localStore, threadList, (value, args) => {
+    if (args.classId !== classId) {
+      return Option.none();
+    }
+    if (Boolean(args.archived) !== archived) {
+      return dropRows(value, (row) => row.discussion.number === number);
+    }
+    if (
+      args.paginationOpts.cursor !== null ||
+      Option.isNone(moved) ||
+      Arr.some(value.page, (row) => row.discussion.number === number)
+    ) {
+      return Option.none();
+    }
+    return Option.some(
+      withPage(value, (rows) => [{ ...moved.value, archived }, ...rows])
+    );
+  });
 };
 
-/** Takes an archived discussion out of the class's list at once; a refusal brings it back. */
+/** Moves an archived discussion to the class's archived list at once; a refusal brings it back. */
 export const archiveThreadUpdate: OptimisticUpdate<
   typeof classroom.forum.threads.archive
-> = (localStore, args) => leaveThreads(localStore, args.classId, args.number);
+> = (localStore, args) =>
+  moveThread(localStore, args.classId, args.number, true);
 
-/** Takes a restored discussion out of the archived list at once; a refusal brings it back. */
+/** Moves a restored discussion back to the class's active list at once; a refusal puts it back. */
 export const restoreThreadUpdate: OptimisticUpdate<
   typeof classroom.forum.threads.restore
-> = (localStore, args) => leaveThreads(localStore, args.classId, args.number);
+> = (localStore, args) =>
+  moveThread(localStore, args.classId, args.number, false);

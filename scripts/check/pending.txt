@@ -106,7 +106,6 @@ packages/design-system/components/contents/chemistry/fraction
 packages/design-system/components/contents/chemistry/haber
 packages/design-system/components/contents/chemistry/halogen
 packages/design-system/components/contents/chemistry/indicator
-packages/design-system/components/contents/chemistry/isomer
 packages/design-system/components/contents/chemistry/kettle
 packages/design-system/components/contents/chemistry/lattice
 packages/design-system/components/contents/chemistry/lechatelier
@@ -131,7 +130,6 @@ packages/design-system/components/contents/chemistry/silicate
 packages/design-system/components/contents/chemistry/spectrometer
 packages/design-system/components/contents/chemistry/subatomic-particles
 packages/design-system/components/contents/chemistry/subatomic-particles-properties
-packages/design-system/components/contents/chemistry/titration
 packages/design-system/components/contents/chemistry/tracks
 packages/design-system/components/contents/mathematics
 packages/design-system/components/contents/mathematics/abacus

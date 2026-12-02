@@ -36,8 +36,16 @@ vi.mock("@/lib/content/article/listing.functions", () => ({
   readArticleIndexFn: { url: "/_serverFn/test-article-index" },
 }));
 
+vi.mock("@/lib/content/article/read.functions", () => ({
+  readArticleFn: { url: "/_serverFn/test-article" },
+}));
+
 vi.mock("@/lib/content/material/lesson.functions", () => ({
   readMaterialFn: { url: "/_serverFn/test-material" },
+}));
+
+vi.mock("@/lib/content/material/topic.functions", () => ({
+  readMaterialTopicFn: { url: "/_serverFn/test-material-topic" },
 }));
 
 vi.mock("@/lib/content/page/read.functions", () => ({
@@ -218,11 +226,13 @@ describe("answerStaticFunction", () => {
     () =>
       Effect.gen(function* () {
         for (const endpoint of [
+          "/_serverFn/test-article",
           "/_serverFn/test-article-category",
           "/_serverFn/test-article-index",
           "/_serverFn/test-curriculum-index",
           "/_serverFn/test-legal-page",
           "/_serverFn/test-material",
+          "/_serverFn/test-material-topic",
           "/_serverFn/test-quran-index",
         ]) {
           const data = { locale: "en" };

@@ -21,6 +21,7 @@ export const PRERENDERED_ROUTE_TEMPLATES = [
   "/$locale/features/for-parents",
   "/$locale/features/practice",
   "/$locale/features/tryout",
+  "/$locale/materials/$subject/$topic",
   "/$locale/materials/$subject/$topic/$",
   "/$locale/pricing",
   "/$locale/quran",

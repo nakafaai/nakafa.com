@@ -177,6 +177,18 @@ jobs:
           NAKAFA_URL_LEDGER: ${{ github.workspace }}/.cache/urls/published.txt
         run: bun scripts/urls.ts check
 
+      # Notify IndexNow of published sitemap URLs once the live production site passes its
+      # address check. Kept non-blocking so an external IndexNow outage never fails a live deploy.
+      - name: Notify IndexNow of published URLs
+        if: env.NAKAFA_DEPLOY_STAGE == 'prod' && steps.record.outcome == 'success'
+        continue-on-error: true
+        working-directory: apps/www
+        env:
+          NAKAFA_BUILD_STORE: http://127.0.0.1:4179
+          VITE_CONVEX_SITE_URL: ${{ vars.VITE_CONVEX_SITE_URL }}
+          VITE_CONVEX_URL: ${{ vars.VITE_CONVEX_URL }}
+        run: bun scripts/indexnow.ts
+
       # A build that finished drops the entries it did not use, such as the answers of an
       # earlier release, so the store holds one build's reads. A failed or cancelled deploy
       # drops nothing and keeps what it added: each entry is one answer of Convex, so the

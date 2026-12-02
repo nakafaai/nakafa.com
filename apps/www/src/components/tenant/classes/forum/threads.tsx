@@ -291,26 +291,27 @@ function ThreadShelf({ row }: { row: typeof ThreadRow.Type }) {
             {row.archived ? (
               <DropdownMenuItem
                 icon={ArrowTurnBackwardIcon}
-                onSelect={() =>
+                onSelect={() => {
+                  // Optimistic writes apply at once, so returning void closes the menu instead of holding it pending.
                   runSchoolWrite(
                     schoolCall(() =>
                       restore.withOptimisticUpdate(restoreThreadUpdate)(args)
                     )
-                  )
-                }
+                  );
+                }}
               >
                 {common("restore")}
               </DropdownMenuItem>
             ) : (
               <DropdownMenuItem
                 icon={Archive02Icon}
-                onSelect={() =>
+                onSelect={() => {
                   runSchoolWrite(
                     schoolCall(() =>
                       archive.withOptimisticUpdate(archiveThreadUpdate)(args)
                     )
-                  )
-                }
+                  );
+                }}
               >
                 {common("archive")}
               </DropdownMenuItem>

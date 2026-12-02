@@ -1,6 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { Effect } from "effect";
-import { pressInPopup } from "@/e2e/support/popup";
+import { saved, trackChanges } from "@/e2e/support/changes";
+import { reachMessage } from "@/e2e/support/message";
+import { pressInPopup, waitForPopupsGone } from "@/e2e/support/popup";
 import {
   createSchool,
   hostAddress,
@@ -83,11 +85,13 @@ for (const viewport of [
     const send = page.getByRole("button", { exact: true, name: "Send" });
     await expect(send).toBeEnabled({ timeout: readinessTimeoutMilliseconds });
     await send.click();
+    await expect(field).toHaveValue("");
+    const chat = page.getByRole("region", { name: "Messages" });
     await expect(
-      page.getByRole("button", { name: "Open papan.png" })
+      chat.getByRole("button", { name: "Open papan.png" })
     ).toBeVisible();
     await expect(
-      page.getByText("Foto papan tulis", { exact: true })
+      chat.getByText("Foto papan tulis", { exact: true })
     ).toBeVisible();
 
     // A document goes out alone, and shows as a row that opens it.
@@ -114,6 +118,7 @@ for (const viewport of [
     await dialog.getByRole("textbox", { name: "Choice 1" }).fill("Senin");
     await dialog.getByRole("textbox", { name: "Choice 2" }).fill("Selasa");
     await dialog.getByRole("button", { name: "Send poll" }).click();
+    await waitForPopupsGone(page);
     const monday = page.getByRole("button", { name: "Senin" });
     await expect(monday).toBeVisible();
     await expect(monday).toBeEnabled({ timeout: readinessTimeoutMilliseconds });
@@ -126,21 +131,26 @@ for (const viewport of [
     const row = page.locator('[data-slot="message"]').filter({
       hasText: "Foto papan tulis",
     });
-    await row.hover();
+    await reachMessage(row);
     await row.getByRole("button", { name: "React" }).click();
     // The chooser offers the six quick emoji at once, and finds the rest by their words in Indonesian, English and German.
     const chooser = page.locator("[data-slot=emoji-panel]");
-    await expect(
-      chooser.getByRole("searchbox", { name: "Search emoji" })
-    ).toBeFocused();
-    await page.getByRole("button", { exact: true, name: "👍" }).first().click();
+    const search = chooser.getByRole("searchbox", { name: "Search emoji" });
+    const touch = await page.evaluate(
+      () => matchMedia("(pointer: coarse)").matches
+    );
+    await (touch ? expect(search).toBeVisible() : expect(search).toBeFocused());
+    await pressInPopup(
+      page.getByRole("button", { exact: true, name: "👍" }).first()
+    );
+    await waitForPopupsGone(page);
     const chip = row.getByRole("button", { name: "👍, 1" });
     await expect(chip).toHaveAttribute("aria-pressed", "true");
     await chip.click();
     await expect(chip).toHaveCount(0);
 
     // Any message starts a thread, titled by its first line.
-    await row.hover();
+    await reachMessage(row);
     await row.getByRole("button", { name: "Reply in thread" }).click();
     await expect(page).toHaveURL(THREAD_PATH, {
       timeout: readinessTimeoutMilliseconds,
@@ -164,6 +174,7 @@ test("a teacher archives a chat, which keeps its messages and takes no new one, 
     signInClassTeacher(context, school.slug, address("/"))
   );
   const page = await context.newPage();
+  const changes = await Effect.runPromise(trackChanges(page, []));
   await page.goto(address("/classes/fisika-x-1/forum"));
   const add = page.getByRole("button", { name: "Add chat" });
   await waitUntilTakenOver(add);
@@ -192,6 +203,7 @@ test("a teacher archives a chat, which keeps its messages and takes no new one, 
   });
   await menu().click();
   await pressInPopup(page.getByRole("menuitem", { name: "Archive chat" }));
+  await waitForPopupsGone(page);
   await expect(chat).toBeHidden();
   await expect(
     page.getByText("This chat is archived, so it takes no new messages.")
@@ -205,6 +217,7 @@ test("a teacher archives a chat, which keeps its messages and takes no new one, 
   // Restored, it is back in the list, and the filter that showed it leaves.
   await menu().click();
   await pressInPopup(page.getByRole("menuitem", { name: "Restore chat" }));
+  await waitForPopupsGone(page);
   await expect(page.getByRole("button", { name: "Archived" })).toHaveCount(0);
   await expect(chat).toBeVisible();
   await expect(
@@ -215,12 +228,15 @@ test("a teacher archives a chat, which keeps its messages and takes no new one, 
 
   await menu().click();
   await pressInPopup(page.getByRole("menuitem", { name: "Delete chat" }));
+  const sentBefore = changes.sent;
   await page
     .getByRole("dialog")
     .getByRole("button", { name: "Delete chat" })
     .click();
   await expect(chat).toBeHidden();
   await page.waitForURL(FORUM_PATH);
+  // The server holds the delete once it answered it: a reload drops a delete still on its way.
+  await saved(changes, sentBefore);
   await page.reload();
   await expect(rail.getByRole("link", { name: "General" })).toBeVisible({
     timeout: readinessTimeoutMilliseconds,

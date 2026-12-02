@@ -14,6 +14,9 @@ import { waitUntilTakenOver } from "@/e2e/support/window";
 /** The address of a channel of the seeded class, as its list links it. */
 const CHANNEL_PATH = /\/classes\/fisika-x-1\/forum\?channel=/u;
 
+/** The body's padding under the card of a list page, from `pageRhythmVariants`. */
+const BODY_PADDING = 24;
+
 for (const viewport of [
   { height: 844, width: 390 },
   { height: 900, width: 1440 },
@@ -166,8 +169,10 @@ test("every class page draws its content in the browser, without an error state 
         bottom: element.getBoundingClientRect().bottom,
         viewport: window.innerHeight,
       }));
-      // The card reaches the page's 16 px gutter above the screen's bottom.
-      expect(placed.bottom, path).toBeGreaterThanOrEqual(placed.viewport - 17);
+      // The card reaches the page's 24 px bottom rhythm above the screen's bottom.
+      expect(placed.bottom, path).toBeGreaterThanOrEqual(
+        placed.viewport - BODY_PADDING - 1
+      );
     }
   }
   // The list of chats keeps its search above its rows, and it keeps the chats whose name holds its text.

@@ -4427,7 +4427,17 @@
     "master": "Master",
     "phd": "PhD",
     "lesson-next-title": "Keep practicing",
-    "lesson-next-description": "Test what you learned with a practice exam, or ask Nina about anything that still feels unclear."
+    "lesson-next-description": "Test what you learned with a practice exam, or ask Nina about anything that still feels unclear.",
+    "lesson-links-title": "More in this topic",
+    "lesson-links-description": "Explore the full {topic} guide and related lessons in sequence.",
+    "lesson-links-topic": "All {topic} lessons",
+    "lesson-links-curricula": "Part of these curricula",
+    "topic-lesson-count": "{count, plural, one {# Lesson} other {# Lessons}}",
+    "topic-description": "Study {topic} in {context} across {count, plural, one {# lesson} other {# lessons}}, including {sample}.",
+    "topic-curricula-title": "Included in curricula",
+    "topic-curricula-description": "Open the curriculum track where this topic appears.",
+    "topic-practice-title": "Practice with a try-out",
+    "topic-practice-description": "Apply what you learn in this topic with timed exam practice."
   },
   "Toast": {
     "offline-move": {

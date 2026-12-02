@@ -50,6 +50,12 @@ const pageArgs = (channelId: typeof general, cursor: string | null) => ({
   slug,
 });
 
+/** A loaded, single-page query result as the local store holds it. */
+const loaded = <A, T>(args: A, page: T[], isDone = true) => ({
+  args,
+  value: Option.some({ isDone, page }),
+});
+
 /** A store that holds the given pages, each with its arguments, and records what is written. */
 const storeOf = (pages: unknown[]) => {
   const getAllQueries = vi.fn();
@@ -66,18 +72,9 @@ describe("sendUpdate", () => {
     const old = message("old", "Halo");
     const sent = message("sent", "Tugas dikumpulkan Jumat.");
     const { localStore, setQuery } = storeOf([
-      {
-        args: pageArgs(general, null),
-        value: Option.some({ isDone: false, page: [old] }),
-      },
-      {
-        args: pageArgs(general, "older"),
-        value: Option.some({ isDone: true, page: [] }),
-      },
-      {
-        args: pageArgs(topic, null),
-        value: Option.some({ isDone: true, page: [] }),
-      },
+      loaded(pageArgs(general, null), [old], false),
+      loaded(pageArgs(general, "older"), []),
+      loaded(pageArgs(topic, null), []),
       { args: pageArgs(general, null), value: Option.none() },
     ]);
 
@@ -106,14 +103,8 @@ describe("editUpdate and hideUpdate", () => {
     const first = message("first", "Halo");
     const second = message("second", "Apa kabar?");
     const pages = [
-      {
-        args: pageArgs(general, null),
-        value: Option.some({ isDone: false, page: [first, second] }),
-      },
-      {
-        args: pageArgs(general, "older"),
-        value: Option.some({ isDone: true, page: [message("x", "Lama")] }),
-      },
+      loaded(pageArgs(general, null), [first, second], false),
+      loaded(pageArgs(general, "older"), [message("x", "Lama")]),
       { args: pageArgs(general, null), value: Option.none() },
     ];
     const edited = storeOf(pages);
@@ -203,10 +194,7 @@ describe("openUpdate", () => {
     const old = message("old", "Halo");
     const opened = opening("opened", 1);
     const { localStore, setQuery } = storeOf([
-      {
-        args: pageArgs(general, null),
-        value: Option.some({ isDone: true, page: [old] }),
-      },
+      loaded(pageArgs(general, null), [old]),
     ]);
 
     openUpdate(opened)(localStore, {
@@ -237,18 +225,9 @@ describe("replyUpdate", () => {
       [
         classroom.forum.threads.replies,
         [
-          {
-            args: repliesArgs(1, null),
-            value: Option.some({ isDone: true, page: [] }),
-          },
-          {
-            args: repliesArgs(1, "older"),
-            value: Option.some({ isDone: true, page: [] }),
-          },
-          {
-            args: repliesArgs(2, null),
-            value: Option.some({ isDone: true, page: [] }),
-          },
+          loaded(repliesArgs(1, null), []),
+          loaded(repliesArgs(1, "older"), []),
+          loaded(repliesArgs(2, null), []),
           { args: repliesArgs(1, null), value: Option.none() },
         ],
       ],
@@ -269,14 +248,8 @@ describe("replyUpdate", () => {
       [
         classroom.forum.messages.page,
         [
-          {
-            args: pageArgs(general, null),
-            value: Option.some({ isDone: true, page: [plain, own, other] }),
-          },
-          {
-            args: pageArgs(topic, null),
-            value: Option.some({ isDone: true, page: [plain] }),
-          },
+          loaded(pageArgs(general, null), [plain, own, other]),
+          loaded(pageArgs(topic, null), [plain]),
           { args: pageArgs(general, null), value: Option.none() },
         ],
       ],
@@ -434,9 +407,9 @@ describe("markUpdate", () => {
 });
 
 describe("archiveThreadUpdate and restoreThreadUpdate", () => {
-  it("take a discussion out of the class's list it leaves, and leave other lists as they were", () => {
-    const discussion = (number: number) => ({
-      archived: false,
+  it("move a discussion between active and archived lists without touching other pages or classes", () => {
+    const row = (number: number, archived = false) => ({
+      archived,
       channelId: general,
       discussion: {
         lastReplyAt: null,
@@ -446,51 +419,65 @@ describe("archiveThreadUpdate and restoreThreadUpdate", () => {
         unread: false,
       },
     });
-    const listArgs = {
-      classId,
-      paginationOpts: { cursor: null, numItems: 20 },
+    const listArgs = (
+      archived: boolean,
+      cursor: string | null = null,
+      owner = classId
+    ) => ({
+      ...(archived ? { archived: true } : {}),
+      classId: owner,
+      paginationOpts: { cursor, numItems: 20 },
       slug,
+    });
+    const active = listArgs(false);
+    const archived = listArgs(true);
+    const older = listArgs(true, "older");
+    const other = listArgs(
+      false,
+      null,
+      Schema.decodeUnknownSync(Id("classes"))("class-2")
+    );
+    const written = (args: typeof active, rows: ReturnType<typeof row>[]) => [
+      classroom.forum.threads.list,
+      args,
+      Option.some({ isDone: true, page: rows }),
+    ];
+
+    const run = (
+      update: typeof archiveThreadUpdate,
+      number: number,
+      entries: unknown[]
+    ) => {
+      const store = storeOf(entries);
+      update(store.localStore, { classId, number, slug });
+      return store.setQuery.mock.calls;
     };
-    const lists = () =>
-      storeOf([
-        {
-          args: listArgs,
-          value: Option.some({
-            isDone: true,
-            page: [discussion(2), discussion(1)],
-          }),
-        },
-        {
-          args: {
-            ...listArgs,
-            classId: Schema.decodeUnknownSync(Id("classes"))("class-2"),
-          },
-          value: Option.some({ isDone: true, page: [discussion(1)] }),
-        },
-        { args: listArgs, value: Option.none() },
-      ]);
-    const archived = lists();
-    archiveThreadUpdate(archived.localStore, { classId, number: 1, slug });
-    const restored = lists();
-    restoreThreadUpdate(restored.localStore, { classId, number: 2, slug });
+
     expect([
-      archived.setQuery.mock.calls,
-      restored.setQuery.mock.calls,
+      run(archiveThreadUpdate, 1, [
+        loaded(active, [row(2), row(1)]),
+        loaded(archived, []),
+        loaded(older, []),
+        loaded(other, [row(1)]),
+        { args: active, value: Option.none() },
+      ]),
+      run(restoreThreadUpdate, 2, [
+        loaded(archived, [row(2, true), row(1, true)]),
+        loaded(active, [row(3)]),
+      ]),
+      run(archiveThreadUpdate, 1, [
+        loaded(active, [row(1)]),
+        loaded(archived, [row(1, true)]),
+      ]),
+      run(archiveThreadUpdate, 9, [
+        loaded(active, [row(2)]),
+        loaded(archived, []),
+      ]),
     ]).toEqual([
-      [
-        [
-          classroom.forum.threads.list,
-          listArgs,
-          Option.some({ isDone: true, page: [discussion(2)] }),
-        ],
-      ],
-      [
-        [
-          classroom.forum.threads.list,
-          listArgs,
-          Option.some({ isDone: true, page: [discussion(1)] }),
-        ],
-      ],
+      [written(active, [row(2)]), written(archived, [row(1, true)])],
+      [written(archived, [row(1, true)]), written(active, [row(2), row(3)])],
+      [written(active, [])],
+      [],
     ]);
   });
 });
