@@ -1,8 +1,9 @@
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import { Nina } from "@repo/design-system/components/ui/nina";
 import { Thing } from "@repo/design-system/components/ui/thing";
 import { buttonVariants } from "@repo/design-system/lib/button";
 import type { Array as Arr } from "effect";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { ClosingQuestion } from "@/components/marketing/about/closing/question";
 import { NINA_SLOT } from "@/components/marketing/about/toys/slot";
 import { MarketingSection } from "@/components/marketing/shared/section";
@@ -17,6 +18,7 @@ import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
 export function Closing() {
   const t = useTranslations("Landing");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
   const topics: Arr.NonEmptyReadonlyArray<string> = [
     t("closing-topic-0"),
     t("closing-topic-1"),
@@ -32,6 +34,16 @@ export function Closing() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             className={buttonVariants({ size: "lg", variant: "secondary" })}
+            onClick={() =>
+              captureFunnelEvent({
+                name: "marketing cta clicked",
+                properties: {
+                  cta: "start-learning",
+                  locale,
+                  surface: "closing",
+                },
+              })
+            }
             to="/$locale/curricula"
           >
             {tCommon("start-learning")}
@@ -39,6 +51,12 @@ export function Closing() {
           <TargetLink
             activeOptions={EXACT_ACTIVE_OPTIONS}
             className={buttonVariants({ size: "lg", variant: "outline" })}
+            onClick={() =>
+              captureFunnelEvent({
+                name: "marketing cta clicked",
+                properties: { cta: "try-out", locale, surface: "closing" },
+              })
+            }
             target={TRYOUT_TARGET}
           >
             {t("hero-tryout")}

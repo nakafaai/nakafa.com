@@ -17,6 +17,7 @@ import { ContentByline } from "@/components/content/byline";
 import { ContentHeader } from "@/components/content/header";
 import { ContentLead, ContentTitle } from "@/components/content/title";
 import { OpenContent } from "@/components/shared/content/actions";
+import { MaterialNext } from "@/components/shared/material/next";
 import {
   MaterialBreadcrumb,
   MaterialHeading,
@@ -306,6 +307,9 @@ function MaterialPage() {
             locale={page.locale}
             publicPath={route.publicPath}
           />
+          {headings.length === 0 ? null : (
+            <MaterialNext title={metadata.title} />
+          )}
           <MaterialPagination />
           <PageFooter>
             <DeferredComments slug={route.contentKey} />

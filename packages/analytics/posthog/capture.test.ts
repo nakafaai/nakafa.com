@@ -126,4 +126,67 @@ describe("analytics/posthog-capture", () => {
       expect(client.captureException).not.toHaveBeenCalled();
     })
   );
+
+  it.effect(
+    "holds a funnel event until the client is published and sends immediately once published",
+    () =>
+      Effect.gen(function* () {
+        const capture = yield* loadCapture();
+        const client = createClient();
+
+        capture.captureFunnelEvent({
+          name: "marketing cta clicked",
+          properties: { cta: "pro-upgrade", locale: "id", surface: "pricing" },
+        });
+        expect(client.capture).not.toHaveBeenCalled();
+
+        capture.publishAnalyticsClient(client);
+        expect(client.capture).toHaveBeenCalledExactlyOnceWith(
+          "marketing cta clicked",
+          { cta: "pro-upgrade", locale: "id", surface: "pricing" }
+        );
+
+        capture.captureFunnelEvent({
+          name: "nina paywall viewed",
+          properties: { plan: "free", surface: "nina-chat" },
+        });
+        expect(client.capture).toHaveBeenCalledTimes(2);
+        expect(client.capture).toHaveBeenLastCalledWith("nina paywall viewed", {
+          plan: "free",
+          surface: "nina-chat",
+        });
+      })
+  );
+
+  it.effect("drops invalid funnel events and bounds queued funnel events", () =>
+    Effect.gen(function* () {
+      const capture = yield* loadCapture();
+      const client = createClient();
+
+      const invalidProperties = {
+        cta: "pro-upgrade" as const,
+        email: "hidden@example.com",
+        locale: "en" as const,
+        surface: "pricing" as const,
+      };
+      capture.captureFunnelEvent({
+        name: "marketing cta clicked",
+        properties: invalidProperties,
+      });
+
+      for (let index = 0; index < 25; index += 1) {
+        capture.captureFunnelEvent({
+          name: "nina paywall clicked",
+          properties: {
+            action: "upgrade-pro",
+            plan: "free",
+            surface: "nina-chat",
+          },
+        });
+      }
+
+      capture.publishAnalyticsClient(client);
+      expect(client.capture).toHaveBeenCalledTimes(20);
+    })
+  );
 });

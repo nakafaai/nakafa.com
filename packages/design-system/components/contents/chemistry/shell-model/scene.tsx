@@ -23,14 +23,6 @@ const GAP = 0.64;
 /** The radius of one nucleon, so calcium's forty fill the middle of the K shell. */
 const NUCLEON = 0.078;
 
-/**
- * The half side of the square the camera frames, as a share of the
- * outermost orbit's radius: the camera fits a box by its corners, and the
- * corners of this square lie just outside the round orbit, so the orbit
- * itself fills the card.
- */
-const SQUARE = 0.75;
-
 /** The dark of open space behind the atom, which outlines its labels, and how wide that outline is. */
 const BACKDROP = getColor("ZINC", 950);
 const OUTLINE = 0.012;
@@ -83,9 +75,10 @@ export function ShellModelScene() {
       <SimulationTicker running={playing && !calm} />
       <CameraBounds
         bounds={{
-          x: { min: -reach * SQUARE, max: reach * SQUARE },
-          y: { min: -MARGIN, max: MARGIN },
-          z: { min: -reach * SQUARE, max: reach * SQUARE },
+          center: [0, 0, 0],
+          kind: "ring",
+          normal: [0, 1, 0],
+          radius: reach,
         }}
       >
         <group />

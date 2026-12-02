@@ -1,6 +1,8 @@
 import type { Ref } from "@confect/core";
 import { useAction } from "@confect/react";
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import type { FunnelOfferSurface } from "@repo/analytics/posthog/funnel";
 import billing from "@repo/backend/confect/_generated/refs/billing";
 import type { ToastCopy } from "@repo/design-system/lib/toast/notify";
 import { toast } from "@repo/design-system/lib/toast/notify";
@@ -182,10 +184,12 @@ export function useBillingNavigation() {
     openCheckout: ({
       locale,
       passesOnly = false,
+      surface,
       ...failure
     }: BillingSource & {
       readonly locale: ActiveAppLocaleCode;
       readonly passesOnly?: boolean;
+      readonly surface: FunnelOfferSurface;
     }) =>
       startTransition(() =>
         Effect.runPromise(
@@ -214,11 +218,21 @@ export function useBillingNavigation() {
                   });
                 },
                 onNonEmpty: (offers) => {
+                  const first = Arr.headNonEmpty(offers);
+                  captureFunnelEvent({
+                    name: "checkout offer opened",
+                    properties: {
+                      currency: first.currency,
+                      plan: "pro",
+                      rail: first.rail,
+                      surface,
+                    },
+                  });
                   if (Arr.length(offers) > 1) {
                     setChoice({ ...failure, locale, offers });
                     return;
                   }
-                  checkoutOffer(Arr.headNonEmpty(offers).offer, {
+                  checkoutOffer(first.offer, {
                     ...failure,
                     locale,
                   });
@@ -230,18 +244,33 @@ export function useBillingNavigation() {
       ),
     openTopupCheckout: ({
       locale,
+      surface,
       ...failure
-    }: BillingSource & { readonly locale: ActiveAppLocaleCode }) =>
-      runBillingRequest(
+    }: BillingSource & {
+      readonly locale: ActiveAppLocaleCode;
+      readonly surface: FunnelOfferSurface;
+    }) => {
+      const currency = readShownCurrency(document.documentElement);
+      captureFunnelEvent({
+        name: "checkout offer opened",
+        properties: {
+          currency,
+          plan: "topup",
+          rail: currency === "IDR" ? "xendit" : "polar",
+          surface,
+        },
+      });
+      return runBillingRequest(
         Effect.tryPromise(() =>
           createTopupCheckout({
-            currency: readShownCurrency(document.documentElement),
+            currency,
             locale,
             successUrl: checkoutReturnUrl(window.location.href),
           })
         ).pipe(Effect.flatMap(Effect.fromResult)),
         { ...failure, copy: CHECKOUT_FAILURE_COPY }
-      ),
+      );
+    },
     openPortal: (source: BillingSource) =>
       runBillingRequest(portalRequest(), {
         ...source,

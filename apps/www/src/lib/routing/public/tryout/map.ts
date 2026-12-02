@@ -16,12 +16,6 @@ import {
   TRYOUT_ROOT,
 } from "@/lib/routing/public/tryout/route";
 
-/** One country of the hub, in the hub's order: its code and its page. */
-const MapCountry = Schema.Struct({
-  countryCode: Schema.String,
-  publicPath: Schema.String,
-});
-
 /** One group of an exam, in the exam's order: its key, its page and where a link to it lands. */
 const MapGroup = Schema.Struct({
   entryPath: Schema.String,
@@ -36,13 +30,12 @@ const MapExam = Schema.Struct({
 });
 
 /**
- * What the try-out redirects read of one locale's signed catalog: the hub's
- * countries, every exam's groups, every group's tracks, every path the catalog
- * serves, the section pages, and the locale's spelling of each canonical SNBT
- * path, which is how a retired SNBT URL finds its successor.
+ * What the try-out redirects read of one locale's signed catalog: every exam's
+ * groups, every group's tracks, every path the catalog serves, the section
+ * pages, and the locale's spelling of each canonical SNBT path, which is how a
+ * retired SNBT URL finds its successor.
  */
 const MapLocale = Schema.Struct({
-  countries: Schema.Array(MapCountry),
   exams: Schema.Record(Schema.String, MapExam),
   groups: Schema.Record(Schema.String, Schema.Array(Schema.String)),
   localized: Schema.Record(Schema.String, Schema.NullOr(Schema.String)),
@@ -152,10 +145,6 @@ const readLocaleMap = Effect.fn("www.routing.tryoutMap.locale")(function* (
   );
   const examPaths = Arr.map(exams, ([path]) => path);
   return {
-    countries: Arr.map(countries, ({ countryCode, publicPath }) => ({
-      countryCode,
-      publicPath,
-    })),
     exams: Rec.fromEntries(exams),
     groups: Rec.fromEntries(groups),
     localized: Rec.fromEntries(localized),

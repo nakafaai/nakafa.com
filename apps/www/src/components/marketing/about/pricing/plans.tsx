@@ -1,4 +1,4 @@
-import { ArrowUpRight01Icon } from "@hugeicons/core-free-icons";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import { getPlanCreditConfig } from "@repo/backend/confect/credits/constants";
 import {
   Card,
@@ -11,7 +11,7 @@ import { Nina } from "@repo/design-system/components/ui/nina";
 import { buttonVariants } from "@repo/design-system/lib/button";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { PricingYearly } from "@/components/marketing/about/pricing/price";
 import {
   freePlanFeatures,
@@ -47,12 +47,23 @@ function PricingFeature({
 }
 
 /**
- * The Free card's action: a visitor signs in on a new page, so the plans stay
- * open, and a learner opens home. Both are rendered, and the signed-in hint of the
- * root picks the one that shows, as the header's call to action does.
+ * The Free card's action: a visitor signs in in the same tab, and a learner
+ * opens home. Both are rendered, and the signed-in hint of the root picks the
+ * one that shows, as the header's call to action does.
  */
-function FreePlanAction() {
+function FreePlanAction({
+  surface,
+}: {
+  surface: "landing-pricing" | "pricing";
+}) {
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
+  const trackClick = () => {
+    captureFunnelEvent({
+      name: "marketing cta clicked",
+      properties: { cta: "free-signup", locale, surface },
+    });
+  };
 
   return (
     <>
@@ -62,11 +73,9 @@ function FreePlanAction() {
             className: "w-full",
             variant: "outline",
           })}
-          rel="noopener noreferrer"
-          target="_blank"
+          onClick={trackClick}
           to="/$locale/auth"
         >
-          <HugeIcons icon={ArrowUpRight01Icon} />
           {tCommon("start-learning")}
         </Link>
       </span>
@@ -76,6 +85,7 @@ function FreePlanAction() {
             className: "w-full",
             variant: "outline",
           })}
+          onClick={trackClick}
           to="/$locale/home"
         >
           {tCommon("start-learning")}
@@ -129,7 +139,9 @@ export function PricingCards({
           </ul>
         </CardContent>
         <CardFooter>
-          <FreePlanAction />
+          <FreePlanAction
+            surface={headingLevel === "h2" ? "pricing" : "landing-pricing"}
+          />
         </CardFooter>
       </Card>
 

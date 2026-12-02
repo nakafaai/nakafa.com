@@ -22,6 +22,7 @@ import {
 import { pinSitemapRelease } from "@/lib/sitemap/pin";
 
 const curriculaRoute = "/curricula";
+const tryoutRoute = "/try-out";
 
 /** Static top-level routes in canonical lexical order. */
 export const baseRoutes: readonly string[] = [
@@ -34,6 +35,7 @@ export const baseRoutes: readonly string[] = [
   "/school",
   "/school/pricing",
   "/search",
+  tryoutRoute,
 ];
 
 /** Dates routes by their snapshot family, and leaves them undated when it has no date. */
@@ -51,7 +53,10 @@ function dateRoutes<Route>(
  * are built with the code and hold no published content, so no date is true of them.
  */
 function readBaseRouteDate(path: string, dates: SitemapDates) {
-  return path === curriculaRoute ? dates.program : null;
+  if (path === curriculaRoute) {
+    return dates.program;
+  }
+  return path === tryoutRoute ? dates.assessment : null;
 }
 
 /** Reads the bounded routes and shared metadata for one sitemap page. */

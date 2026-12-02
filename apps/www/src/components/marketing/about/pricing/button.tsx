@@ -1,5 +1,6 @@
 import { Diamond02Icon } from "@hugeicons/core-free-icons";
 import { useMounted } from "@mantine/hooks";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Spinner } from "@repo/design-system/components/ui/spinner";
 import { useEarlyPress } from "@repo/design-system/hooks/press";
@@ -26,6 +27,7 @@ import {
 import { useLiveSession } from "@/components/providers/live";
 import { reportClientException } from "@/lib/analytics/client";
 import { googleReturnAddress } from "@/lib/auth/return";
+import { PRICING_PRO_INTENT_PATH } from "@/lib/billing/intent";
 import { isActiveLocale } from "@/lib/i18n/active";
 
 /**
@@ -71,7 +73,7 @@ async function startVisitorSignIn(locale: Locale) {
     import("@/env.public"),
   ]);
   const redirectTo = googleReturnAddress({
-    intent: "/pricing",
+    intent: PRICING_PRO_INTENT_PATH,
     locale,
     origin: window.location.origin,
     school: Option.none(),
@@ -106,6 +108,14 @@ function VisitorButton() {
     if (!isActiveLocale(locale)) {
       return;
     }
+    captureFunnelEvent({
+      name: "marketing cta clicked",
+      properties: {
+        cta: "pro-upgrade",
+        locale,
+        surface: variant === "default" ? "pricing" : "landing-pricing",
+      },
+    });
     startTransition(async () => {
       const started = await startVisitorSignIn(locale);
       if (!started) {

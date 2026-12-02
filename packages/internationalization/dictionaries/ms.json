@@ -2410,7 +2410,9 @@
     "international-relations": "Hubungan Antarabangsa",
     "bachelor": "Sarjana Muda",
     "master": "Sarjana",
-    "phd": "PhD"
+    "phd": "PhD",
+    "lesson-next-title": "Teruskan berlatih",
+    "lesson-next-description": "Uji kefahaman kamu melalui latihan cubaan, atau tanya Nina tentang bahagian yang masih kurang jelas."
   },
   "Articles": {
     "description": "Baca artikel pendidikan dengan konteks, data dan rujukan yang jelas.",
@@ -2557,7 +2559,25 @@
     "discard-confirm-cta": "Ya, tinggalkan",
     "part-running-label": "Sedang berjalan",
     "part-waiting-label": "Selesaikan bahagian aktif dulu",
-    "practice-part-facts": "{count, number} soalan, tiada pemasa"
+    "practice-part-facts": "{count, number} soalan, tiada pemasa",
+    "hub-tracks-label": "Pilihan ujian",
+    "guide-overview-title": "Tentang {exam}",
+    "guide-overview-summary": "{exam} merangkumi {sets} set percubaan bermasa dengan {questions} soalan dan {minutes} minit setiap set.",
+    "guide-stat-sets": "Set percubaan",
+    "guide-subtests-title": "Struktur peperiksaan",
+    "guide-study-title": "Bahan belajar",
+    "guide-related-title": "Percubaan lain",
+    "guide-all-curricula": "Lihat semua kurikulum",
+    "guide-all-tryouts": "Lihat semua percubaan",
+    "guide-faq-title": "Soalan lazim",
+    "guide-faq-format-question": "Berapa banyak soalan dan berapa lama {exam}?",
+    "guide-faq-format-answer": "Setiap set {exam} mengandungi {questions} soalan dengan masa {minutes} minit daripada {sets} set percubaan.",
+    "guide-faq-subtests-question": "Apakah bahagian yang ada dalam {exam}?",
+    "guide-faq-subtests-answer": "{exam} merangkumi {count} bahagian: {subtests}.",
+    "guide-faq-modes-question": "Bolehkah berlatih {exam} tanpa pemasa?",
+    "guide-faq-modes-answer": "Setiap set menyokong simulasi bermasa dengan markah serta-merta dan latihan tanpa pemasa untuk menyemak setiap jawapan.",
+    "guide-faq-free-question": "Adakah percubaan {exam} percuma di Nakafa?",
+    "guide-faq-free-answer": "Kamu boleh mencuba setiap set {exam} secara percuma dengan markah serta-merta, manakala penyelesaian lengkap tersedia dengan Nakafa Pro."
   },
   "Player": {
     "navigator-answered": "{answered, number} daripada {total, number} dijawab",

@@ -57,6 +57,7 @@ const proOffers = FunctionImpl.make(
             currency: route.currency,
             interval: billingOffer(offer).interval,
             months: billingOffer(offer).months,
+            rail: route.rail,
           })
         ),
         Effect.catchTags({

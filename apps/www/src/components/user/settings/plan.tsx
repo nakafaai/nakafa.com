@@ -91,6 +91,7 @@ function PassPlanCard({ endsAt }: { endsAt: number }) {
       locale,
       passesOnly: true,
       source: "settings-pass",
+      surface: "settings",
     });
   };
 
