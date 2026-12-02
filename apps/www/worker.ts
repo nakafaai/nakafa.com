@@ -58,9 +58,6 @@ export const workerSettings = {
   assets: {
     htmlHandling: HTML_HANDLING,
     notFoundHandling: NOT_FOUND_HANDLING,
-    // `/robots.txt` varies by host role: the apex serves the crawler policy and
-    // school/refused subdomains disallow indexing without advertising the main sitemap.
-    runWorkerFirst: ["/robots.txt"],
   },
 };
 
