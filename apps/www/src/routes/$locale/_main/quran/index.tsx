@@ -1,14 +1,11 @@
-import { loadLocaleMessages } from "@repo/internationalization/src/messages";
 import { COMPANY_IDENTITY } from "@repo/seo/company";
 import {
   makeBreadcrumbNodes,
   makeCollectionPageNode,
 } from "@repo/seo/jsonld/node";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { Array as Arr, Effect, Schema } from "effect";
+import { Array as Arr } from "effect";
 import { useTranslations } from "use-intl";
-import { createTranslator } from "use-intl/core";
 import { BreadcrumbHeader } from "@/components/shared/breadcrumb/header";
 import { PageStack } from "@/components/shared/page/body";
 import { Page } from "@/components/shared/page/frame";
@@ -18,48 +15,10 @@ import {
   TableSearch,
 } from "@/components/shared/table/toolbar";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
-import { toQuranIndexSurahs } from "@/lib/content/quran/navigation";
-import { readPublishedQuranCatalog } from "@/lib/content/quran/publication";
-import { getAppSocialArtwork } from "@/lib/og/app";
-import { getLocaleOrThrow } from "@/lib/routing/locale/address";
+import { readQuranIndexFn } from "@/lib/content/quran/catalog.functions";
 import { LANDING_TARGET } from "@/lib/routing/target";
-import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
-import { runServerEffect } from "@/lib/server/fn";
 import { readStaticData } from "@/lib/static/data";
-
-/** The surah list of the Quran index, with the words of its page and head. */
-const readQuranIndex = createServerFn({ method: "GET" })
-  .validator(
-    Schema.toStandardSchemaV1(Schema.Struct({ locale: Schema.String }))
-  )
-  .handler(async ({ data }) => {
-    const locale = getLocaleOrThrow(data.locale);
-    const [{ surahs }, messages] = await runServerEffect(
-      Effect.all(
-        [
-          readPublishedQuranCatalog(),
-          Effect.promise(() => loadLocaleMessages(locale)),
-        ],
-        { concurrency: "unbounded" }
-      )
-    );
-    const t = createTranslator({ locale, messages, namespace: "Holy" });
-    const tCommon = createTranslator({ locale, messages, namespace: "Common" });
-    const title = t("quran");
-
-    return {
-      breadcrumbs: createBreadcrumbItems(locale, [
-        { name: tCommon("home"), path: "" },
-        { name: title, path: "/quran" },
-      ]),
-      description: t("quran-description"),
-      image: getAppSocialArtwork({ key: "quran", locale, publicPath: "quran" }),
-      locale,
-      surahs: toQuranIndexSurahs(surahs, locale),
-      title,
-    };
-  });
 
 /**
  * The Quran index: every surah, in order, as one link list under the page's
@@ -68,7 +27,7 @@ const readQuranIndex = createServerFn({ method: "GET" })
  */
 export const Route = createFileRoute("/$locale/_main/quran/")({
   loader: ({ params }) =>
-    readStaticData(readQuranIndex, { locale: params.locale }),
+    readStaticData(readQuranIndexFn, { locale: params.locale }),
   head: ({ loaderData }) => {
     if (loaderData === undefined) {
       return {};

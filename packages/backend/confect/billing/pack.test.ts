@@ -140,6 +140,7 @@ describe("billing/pack", () => {
           appUserId: user.userId,
           locale: "de",
           offer: "pro.topup",
+          plan: "topup",
           successUrl: request.successUrl,
         });
         expect(polarGateway.createCheckoutSession).not.toHaveBeenCalled();

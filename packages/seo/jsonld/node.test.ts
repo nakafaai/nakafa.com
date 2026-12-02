@@ -1,14 +1,16 @@
 import { describe, expect, it } from "@effect/vitest";
-import { COMPANY_IDENTITY } from "@repo/seo/company";
+import { COMPANY_IDENTITY, COMPANY_SERVICE_COUNTRIES } from "@repo/seo/company";
 import { FOUNDER, ORGANIZATION_ID } from "@repo/seo/jsonld/constants";
 import {
   makeBreadcrumbNodes,
   makeCollectionPageNode,
   makeContributorsNode,
+  makeCourseNode,
   makeEducationalOrganizationNode,
   makeFaqPageNode,
   makePlanNode,
   makePracticeTestNode,
+  makeSoftwareApplicationNode,
   makeSurahNode,
   makeWebsiteNode,
 } from "@repo/seo/jsonld/node";
@@ -26,7 +28,7 @@ describe("makeEducationalOrganizationNode", () => {
       "@id": ORGANIZATION_ID,
       "@type": "EducationalOrganization",
       alternateName: "Nakafa",
-      areaServed: COMPANY_IDENTITY.registeredAddress.country,
+      areaServed: [...COMPANY_SERVICE_COUNTRIES],
       description: "Free learning for every student",
       founder: FOUNDER,
       image: COMPANY_IDENTITY.logoUrl,
@@ -286,6 +288,98 @@ describe("makePracticeTestNode", () => {
       provider: { "@id": "https://nakafa.com/#organization" },
       timeRequired: "PT195M",
       url: "https://nakafa.com/id/try-out/indonesia/snbt/2027/utbk/set-1",
+    });
+  });
+});
+
+describe("makeCourseNode", () => {
+  it("describes a free curriculum course with optional level and learning parts", () => {
+    const rich = makeCourseNode({
+      description: "Kurikulum Merdeka Matematika Kelas 12",
+      educationalLevel: "Kelas 12",
+      inLanguage: "id",
+      name: "Matematika Kelas 12",
+      parts: [
+        {
+          name: "Transformasi Fungsi",
+          url: "https://nakafa.com/id/materi/matematika/transformasi-fungsi/rotasi",
+        },
+      ],
+      url: "https://nakafa.com/id/kurikulum/merdeka/kelas-12/matematika",
+    });
+
+    expect(rich).toStrictEqual({
+      "@context": "https://schema.org",
+      "@type": "Course",
+      description: "Kurikulum Merdeka Matematika Kelas 12",
+      educationalLevel: "Kelas 12",
+      hasPart: [
+        {
+          "@type": "LearningResource",
+          name: "Transformasi Fungsi",
+          url: "https://nakafa.com/id/materi/matematika/transformasi-fungsi/rotasi",
+        },
+      ],
+      inLanguage: "id",
+      isAccessibleForFree: true,
+      name: "Matematika Kelas 12",
+      provider: { "@id": ORGANIZATION_ID },
+      url: "https://nakafa.com/id/kurikulum/merdeka/kelas-12/matematika",
+    });
+
+    const minimal = makeCourseNode({
+      description: "Cambridge International",
+      inLanguage: "en",
+      name: "Cambridge International",
+      parts: [],
+      url: "https://nakafa.com/en/curriculum/cambridge-international",
+    });
+    expect(minimal).not.toHaveProperty("educationalLevel");
+    expect(minimal).not.toHaveProperty("hasPart");
+  });
+});
+
+describe("makeSoftwareApplicationNode", () => {
+  it("describes Nakafa as a web educational application with multi-currency offers", () => {
+    const node = makeSoftwareApplicationNode({
+      description: "Free interactive learning platform and AI study tutor.",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      name: "Nakafa",
+      offers: [
+        { amount: 0, currency: "USD" },
+        { amount: 8.99, currency: "USD" },
+      ],
+      url: "https://nakafa.com/en",
+    });
+
+    expect(node).toStrictEqual({
+      "@context": "https://schema.org",
+      "@type": "SoftwareApplication",
+      applicationCategory: "EducationalApplication",
+      description: "Free interactive learning platform and AI study tutor.",
+      inLanguage: "en",
+      isAccessibleForFree: true,
+      name: "Nakafa",
+      offers: [
+        {
+          "@type": "Offer",
+          availability: "https://schema.org/InStock",
+          price: 0,
+          priceCurrency: "USD",
+          url: "https://nakafa.com/en",
+        },
+        {
+          "@type": "Offer",
+          availability: "https://schema.org/InStock",
+          price: 8.99,
+          priceCurrency: "USD",
+          url: "https://nakafa.com/en",
+        },
+      ],
+      operatingSystem: "Web",
+      publisher: { "@id": ORGANIZATION_ID },
+      url: "https://nakafa.com/en",
     });
   });
 });

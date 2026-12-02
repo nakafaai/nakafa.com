@@ -4425,7 +4425,9 @@
     "international-relations": "International Relations",
     "bachelor": "Bachelor",
     "master": "Master",
-    "phd": "PhD"
+    "phd": "PhD",
+    "lesson-next-title": "Keep practicing",
+    "lesson-next-description": "Test what you learned with a practice exam, or ask Nina about anything that still feels unclear."
   },
   "Toast": {
     "offline-move": {

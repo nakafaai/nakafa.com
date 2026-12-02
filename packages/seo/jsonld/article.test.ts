@@ -200,6 +200,62 @@ describe("article JSON-LD", () => {
     ]);
   });
 
+  it("emits ScholarlyArticle with normalized citations and drops invalid URLs or blank titles", () => {
+    const document = makeArticleJsonLd({
+      ...lesson,
+      citations: [
+        {
+          authors: "  Shifna Zihdatal Haq  ",
+          publication: "Journal of Political Studies",
+          title: "  Dynastic Politics and Asian Values  ",
+          url: "https://doi.org/10.1000/xyz123",
+          year: 2024,
+        },
+        {
+          title: "Book Without URL",
+          url: "ftp://invalid.example.com/file",
+        },
+        {
+          title: "Malformed URL Entry",
+          url: "not-a-url",
+        },
+        {
+          title: "   ",
+        },
+      ],
+    });
+    const [article] = readPublishedJsonLd(document);
+
+    expect(article["@type"]).toBe("ScholarlyArticle");
+    expect(article.citation).toStrictEqual([
+      {
+        "@type": "CreativeWork",
+        author: "Shifna Zihdatal Haq",
+        datePublished: "2024",
+        isPartOf: "Journal of Political Studies",
+        name: "Dynastic Politics and Asian Values",
+        url: "https://doi.org/10.1000/xyz123",
+      },
+      {
+        "@type": "CreativeWork",
+        name: "Book Without URL",
+      },
+      {
+        "@type": "CreativeWork",
+        name: "Malformed URL Entry",
+      },
+    ]);
+  });
+
+  it("stays Article when citations are empty or all blank", () => {
+    const [article] = readPublishedJsonLd(
+      makeArticleJsonLd({ ...lesson, citations: [{ title: "  " }] })
+    );
+
+    expect(article["@type"]).toBe("Article");
+    expect(article).not.toHaveProperty("citation");
+  });
+
   it.each<
     readonly [string, (document: ArticleJsonLd) => readonly unknown[], string]
   >([
@@ -209,7 +265,7 @@ describe("article JSON-LD", () => {
         { ...article, "@type": "LearningResource" },
         breadcrumb,
       ],
-      'Expected "Article"',
+      'Expected "Article" | "ScholarlyArticle"',
     ],
     [
       "an undeclared property",

@@ -1,15 +1,9 @@
-import { readNamespaceSegment } from "@repo/contents/route/surface";
-import { LocalizedPath } from "@repo/internationalization/src/alternates";
-import { loadLocaleMessages } from "@repo/internationalization/src/messages";
-import { toCanonicalPath } from "@repo/internationalization/src/rewrite";
 import {
   makeArticleJsonLd,
   makeLearningResourceNode,
 } from "@repo/seo/jsonld/article";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { Array as Arr, Effect, Match, Option, Schema } from "effect";
-import { createTranslator } from "use-intl/core";
+import { Array as Arr, Match, Option, Schema } from "effect";
 import { SheetEntry } from "@/components/ai/sheet/entry";
 import { AiMenuItem } from "@/components/ai/sheet/menu";
 import { DeferredComments } from "@/components/comments/deferred";
@@ -17,6 +11,7 @@ import { ContentByline } from "@/components/content/byline";
 import { ContentHeader } from "@/components/content/header";
 import { ContentLead, ContentTitle } from "@/components/content/title";
 import { OpenContent } from "@/components/shared/content/actions";
+import { MaterialNext } from "@/components/shared/material/next";
 import {
   MaterialBreadcrumb,
   MaterialHeading,
@@ -40,135 +35,20 @@ import { ShareButton } from "@/components/sidebar/actions/share";
 import { LessonFinish } from "@/components/tracking/finish";
 import { ContentViewTracker } from "@/components/tracking/tracker";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
-import { readPublishedMaterialPlacements } from "@/lib/content/material/context";
-import { toMaterialMetadataCopy } from "@/lib/content/material/metadata";
+import { readMaterialFn } from "@/lib/content/material/lesson.functions";
 import {
-  toMaterialHref,
-  toMaterialNavigationPage,
-} from "@/lib/content/material/navigation";
-import {
-  orderPlacements,
   readLeadSubject,
   readPlacementAlignments,
   readPlacementTrails,
 } from "@/lib/content/material/placement";
-import { getMaterialPublication } from "@/lib/content/material/publication";
-import { outcome } from "@/lib/content/outcome";
-import { readPublishedProgramCatalog } from "@/lib/content/program/catalog";
-import { getAksaraUrl } from "@/lib/content/repository";
-import { getLlmsMarkdownPath } from "@/lib/llms/format";
-import { getLocaleOrThrow } from "@/lib/routing/locale/address";
-import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
-import { createSeoHead, toHeadAlternates, toRouterHead } from "@/lib/seo/head";
+import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { getOgUrl } from "@/lib/seo/social";
-import { serverHandler } from "@/lib/server/fn";
 import { readStaticData } from "@/lib/static/data";
-
-const MaterialInput = Schema.Struct({
-  lesson: Schema.Array(Schema.String),
-  locale: Schema.String,
-  subject: Schema.String,
-  topic: Schema.String,
-});
 
 /** The curriculum context that a learner chose, which the lesson's links carry. */
 const MaterialSearch = Schema.Struct({
   ctx: Schema.optional(Schema.String),
 });
-
-/**
- * Reads one signed lesson on the server. A topic row groups curriculum cards
- * and has no page of its own, so a route without a lesson is a 404, as is a
- * lesson that the publication does not hold.
- */
-const readMaterial = createServerFn({ method: "GET" })
-  .validator(Schema.toStandardSchemaV1(MaterialInput))
-  .handler(
-    serverHandler(
-      Effect.fn("www.materials.material.read")(function* (
-        data: typeof MaterialInput.Type
-      ) {
-        const locale = getLocaleOrThrow(data.locale);
-        const namespace = readNamespaceSegment("subject", locale);
-        if (!namespace || data.lesson.length === 0) {
-          return outcome("NotFound", {});
-        }
-        const publicPath = Arr.join(
-          [namespace, data.subject, data.topic, ...data.lesson],
-          "/"
-        );
-        const publication = yield* getMaterialPublication(locale, publicPath);
-        if (Option.isNone(publication) || !publication.value.model.projection) {
-          return outcome("NotFound", {});
-        }
-        const { model, published } = publication.value;
-        const route = publication.value.model.projection;
-        const canonicalPath = Schema.decodeUnknownOption(LocalizedPath)(
-          toCanonicalPath(`/${locale}/${route.publicPath}`)
-        );
-        if (Option.isNone(canonicalPath)) {
-          return outcome("NotFound", {});
-        }
-        const messages = yield* Effect.promise(() =>
-          loadLocaleMessages(locale)
-        );
-        const tCommon = createTranslator({
-          locale,
-          messages,
-          namespace: "Common",
-        });
-        const [placements, catalog] = yield* Effect.all([
-          readPublishedMaterialPlacements(locale, route),
-          readPublishedProgramCatalog(locale),
-        ]);
-        return outcome("Found", {
-          page: {
-            alternates: toHeadAlternates(
-              createResolvedRouteAlternates(route, model.alternates)
-            ),
-            canonicalPath: canonicalPath.value,
-            content: published.sourceRevision ? undefined : published.rawMdx,
-            contentId: route.graph.assetId,
-            copySourceUrl: published.sourceRevision
-              ? getLlmsMarkdownPath({ locale, publicPath })
-              : null,
-            headMetadata: toMaterialMetadataCopy({ metadata: route.metadata }),
-            body: published.body,
-            headings: published.headings,
-            labels: {
-              home: tCommon("home"),
-              onThisPage: tCommon("on-this-page"),
-            },
-            locale,
-            metadata: published.metadata,
-            placements: orderPlacements(
-              placements,
-              Arr.map(catalog.entries, ({ program }) => program.key)
-            ),
-            navigation: toMaterialNavigationPage({
-              kind: "published",
-              route,
-              siblings: model.siblings,
-            }),
-            route: {
-              appLocale: route.appLocale,
-              authors: route.metadata.authors,
-              contentKey: route.contentKey,
-              href: toMaterialHref(route),
-              publicPath: route.publicPath,
-              topicTitle: route.topicTitle,
-            },
-            sourceUrl: published.sourceRevision
-              ? getAksaraUrl({
-                  path: published.sourcePath,
-                  revision: published.sourceRevision,
-                })
-              : null,
-          },
-        });
-      })
-    )
-  );
 
 /** One signed material lesson, reached by its subject, topic and lesson path. */
 export const Route = createFileRoute(
@@ -182,7 +62,7 @@ export const Route = createFileRoute(
       (params._splat ?? "").split("/"),
       (segment) => segment !== ""
     );
-    const read = await readStaticData(readMaterial, {
+    const read = await readStaticData(readMaterialFn, {
       lesson,
       locale: params.locale,
       subject: params.subject,
@@ -306,6 +186,9 @@ function MaterialPage() {
             locale={page.locale}
             publicPath={route.publicPath}
           />
+          {headings.length === 0 ? null : (
+            <MaterialNext title={metadata.title} />
+          )}
           <MaterialPagination />
           <PageFooter>
             <DeferredComments slug={route.contentKey} />

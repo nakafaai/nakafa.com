@@ -31,8 +31,29 @@ vi.mock("@/lib/auth/legal.functions", () => ({
   readAuthLegalFn: { url: "/_serverFn/test-auth-legal" },
 }));
 
+vi.mock("@/lib/content/article/listing.functions", () => ({
+  readArticleCategoryFn: { url: "/_serverFn/test-article-category" },
+  readArticleIndexFn: { url: "/_serverFn/test-article-index" },
+}));
+
+vi.mock("@/lib/content/material/lesson.functions", () => ({
+  readMaterialFn: { url: "/_serverFn/test-material" },
+}));
+
+vi.mock("@/lib/content/page/read.functions", () => ({
+  readLegalPageFn: { url: "/_serverFn/test-legal-page" },
+}));
+
+vi.mock("@/lib/content/quran/catalog.functions", () => ({
+  readQuranIndexFn: { url: "/_serverFn/test-quran-index" },
+}));
+
 vi.mock("@/lib/content/quran/surah.functions", () => ({
   readSurahFn: { url: "/_serverFn/test-surah" },
+}));
+
+vi.mock("@/lib/curriculum/catalog.functions", () => ({
+  readCurriculumIndexFn: { url: "/_serverFn/test-curriculum-index" },
 }));
 
 vi.mock("@/lib/i18n/messages.functions", () => ({
@@ -189,6 +210,33 @@ describe("answerStaticFunction", () => {
         expect(
           yield* answerStaticFunction(new Request(callUrl(MESSAGES, data)))
         ).toEqual(Option.none());
+      })
+  );
+
+  it.effect(
+    "bypasses the handler for every newly registered pure-release content route",
+    () =>
+      Effect.gen(function* () {
+        for (const endpoint of [
+          "/_serverFn/test-article-category",
+          "/_serverFn/test-article-index",
+          "/_serverFn/test-curriculum-index",
+          "/_serverFn/test-legal-page",
+          "/_serverFn/test-material",
+          "/_serverFn/test-quran-index",
+        ]) {
+          const data = { locale: "en" };
+          yield* holdAnswer(endpoint, data, '{"static":true}');
+
+          const answer = yield* answerStaticFunction(
+            new Request(callUrl(endpoint, data))
+          );
+
+          expect(Option.isSome(answer)).toBe(true);
+          expect(
+            yield* Effect.promise(() => Option.getOrThrow(answer).text())
+          ).toBe('{"static":true}');
+        }
       })
   );
 });

@@ -139,9 +139,19 @@ describe("billing/checkout internal steps", () => {
         product_id: "product_1",
       },
     };
+    const initiated = {
+      name: "checkout initiated" as const,
+      properties: {
+        amount_minor: 899,
+        currency: "USD" as const,
+        plan: "pro" as const,
+        rail: "polar" as const,
+      },
+    };
     expect(
       await t.mutation(internal.billing.checkout.admitCheckout, {
         event,
+        initiated,
         requiresPro: false,
         userId: active,
       })
@@ -149,6 +159,7 @@ describe("billing/checkout internal steps", () => {
     expect(
       await t.mutation(internal.billing.checkout.admitCheckout, {
         event,
+        initiated,
         requiresPro: false,
         userId: deleting,
       })
@@ -173,6 +184,15 @@ describe("billing/checkout internal steps", () => {
             product_count: 1,
             rail: "polar" as const,
             product_id: "product_1",
+          },
+        },
+        initiated: {
+          name: "checkout initiated" as const,
+          properties: {
+            amount_minor: 899,
+            currency: "USD" as const,
+            plan: "pro" as const,
+            rail: "polar" as const,
           },
         },
         requiresPro: false,

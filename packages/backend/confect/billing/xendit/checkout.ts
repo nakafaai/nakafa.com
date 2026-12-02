@@ -112,6 +112,7 @@ export const createXenditCheckout = Effect.fn("billing.xendit.checkout.create")(
     readonly appUserId: Docs["users"]["_id"];
     readonly locale: ActiveAppLocaleCode;
     readonly offer: CheckoutOffer;
+    readonly plan: "pro" | "topup";
     readonly successUrl: string;
   }) {
     const { runMutation } = yield* MutationRunner;
@@ -163,6 +164,15 @@ export const createXenditCheckout = Effect.fn("billing.xendit.checkout.create")(
           locale: input.locale,
           product_count: 1,
           product_id: input.offer,
+          rail: "xendit",
+        },
+      },
+      initiated: {
+        name: "checkout initiated",
+        properties: {
+          amount_minor: input.amount,
+          currency: "IDR",
+          plan: input.plan,
           rail: "xendit",
         },
       },

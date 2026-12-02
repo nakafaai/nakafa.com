@@ -1,6 +1,12 @@
 import { describe, expect, it } from "@effect/vitest";
-import { billingOfferPrice } from "@repo/backend/confect/billing/catalog";
-import { schoolTiers } from "@repo/backend/confect/billing/tiers";
+import {
+  billingOfferPrice,
+  PolarSchoolSeatOffer,
+} from "@repo/backend/confect/billing/catalog";
+import {
+  schoolAccount,
+  schoolTiers,
+} from "@repo/backend/confect/billing/tiers";
 import { CountryProfile } from "@repo/backend/confect/country/profile";
 import {
   countryOfCurrency,
@@ -21,11 +27,17 @@ describe("country/registry", () => {
   // A country that pays in a currency the catalog does not sell in could not check out.
   it("names for every open country a currency that Pro and every School plan are priced in", () => {
     for (const country of OpenCountry.literals) {
-      const { currency } = countryProfiles[country];
+      const { currency, rail } = countryProfiles[country];
       for (const offer of ["pro.monthly", "pro.yearly", "pro.topup"] as const) {
-        expect(billingOfferPrice(offer, currency)).not.toBeNull();
+        expect(billingOfferPrice(offer, currency)).toBeGreaterThan(0);
       }
       expect(schoolTiers.pro.monthly[currency]).toBeGreaterThan(0);
+      expect(schoolAccount.monthly[currency]).toBeGreaterThan(0);
+      if (rail === "polar") {
+        for (const offer of PolarSchoolSeatOffer.literals) {
+          expect(billingOfferPrice(offer, currency)).toBeGreaterThan(0);
+        }
+      }
     }
   });
 

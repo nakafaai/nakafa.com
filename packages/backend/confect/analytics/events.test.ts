@@ -303,6 +303,111 @@ describe("analytics/events", () => {
     ).toBe(false);
     expect(
       Option.isSome(
+        Schema.decodeOption(productAnalyticsEventValidator)(
+          {
+            name: "marketing cta clicked",
+            properties: {
+              cta: "pro-upgrade",
+              locale: "id",
+              surface: "pricing",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(true);
+    expect(
+      Option.isSome(
+        Schema.decodeOption(productAnalyticsEventValidator)(
+          {
+            name: "checkout offer opened",
+            properties: {
+              currency: "MYR",
+              plan: "school",
+              rail: "polar",
+              surface: "school-settings",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(true);
+    expect(
+      Option.isSome(
+        Schema.decodeOption(productAnalyticsEventValidator)(
+          {
+            name: "nina paywall viewed",
+            properties: {
+              plan: "free",
+              surface: "nina-chat",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(true);
+    expect(
+      Option.isSome(
+        Schema.decodeOption(productAnalyticsEventValidator)(
+          {
+            name: "nina paywall clicked",
+            properties: {
+              action: "upgrade-pro",
+              plan: "free",
+              surface: "nina-chat",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(true);
+    expect(
+      Option.isSome(
+        Schema.decodeOption(productAnalyticsEventValidator)(
+          {
+            name: "checkout initiated",
+            properties: {
+              amount_minor: 2490,
+              currency: "MYR",
+              plan: "pro",
+              rail: "polar",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(true);
+    expect(
+      Option.isSome(
+        Schema.decodeUnknownOption(productAnalyticsEventValidator)(
+          {
+            name: "checkout initiated",
+            properties: {
+              amount_minor: 2490,
+              currency: "MYR",
+              email: "learner@example.com",
+              plan: "pro",
+              rail: "polar",
+            },
+          },
+          {
+            onExcessProperty: "error",
+          }
+        )
+      )
+    ).toBe(false);
+    expect(
+      Option.isSome(
         Schema.decodeUnknownOption(productAnalyticsEventValidator)(
           {
             name: "pageview",

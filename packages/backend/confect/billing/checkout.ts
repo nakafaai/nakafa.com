@@ -9,6 +9,7 @@ import {
   accountUnavailableCode,
   accountUnavailableMessage,
 } from "@repo/backend/confect/auth/spec";
+import type { BillingCurrency } from "@repo/backend/confect/billing/catalog";
 import { ensureProviderCustomer } from "@repo/backend/confect/billing/customer";
 import {
   checkoutLocaleValidator,
@@ -139,7 +140,10 @@ const createAdmittedCheckoutSession = Effect.fn(
 export const createLearnerCheckout = Effect.fn(
   "billing.checkout.createLearnerCheckout"
 )(function* (input: {
+  readonly amountMinor: number;
   readonly appUserId: Docs["users"]["_id"];
+  readonly currency: BillingCurrency;
+  readonly plan: "pro" | "topup";
   readonly productIds: readonly string[];
   readonly request: ValidCheckoutRequest;
   readonly requiresPro: boolean;
@@ -171,6 +175,15 @@ export const createLearnerCheckout = Effect.fn(
               locale: request.locale,
               product_count: input.productIds.length,
               product_id: Arr.join(input.productIds, ","),
+              rail: "polar",
+            },
+          },
+          initiated: {
+            name: "checkout initiated",
+            properties: {
+              amount_minor: input.amountMinor,
+              currency: input.currency,
+              plan: input.plan,
               rail: "polar",
             },
           },

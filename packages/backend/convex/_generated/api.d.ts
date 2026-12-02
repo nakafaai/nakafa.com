@@ -409,6 +409,7 @@ export declare const api: {
           interval: "month" | "pass" | "year";
           months: number;
           offer: "pro.monthly" | "pro.pass.1" | "pro.pass.3" | "pro.pass.12";
+          rail: "polar" | "xendit";
         }>
       >;
     };
@@ -18179,7 +18180,74 @@ export declare const internal: {
                   new_plan: "free" | "pro";
                   previous_plan: "free" | "pro";
                 };
+              }
+            | {
+                name: "marketing cta clicked";
+                properties: {
+                  cta:
+                    | "ask-nina"
+                    | "free-signup"
+                    | "pro-upgrade"
+                    | "start-learning"
+                    | "start-school"
+                    | "try-nakafa"
+                    | "try-out";
+                  locale: "de" | "en" | "id" | "ms";
+                  surface:
+                    | "closing"
+                    | "header"
+                    | "hero"
+                    | "landing-pricing"
+                    | "lesson-next"
+                    | "pricing"
+                    | "school-pricing";
+                };
+              }
+            | {
+                name: "checkout offer opened";
+                properties: {
+                  currency: "EUR" | "IDR" | "MYR" | "USD";
+                  plan: "pro" | "school" | "topup";
+                  rail: "polar" | "xendit";
+                  surface:
+                    | "landing-pricing"
+                    | "nina-chat"
+                    | "pricing"
+                    | "school-settings"
+                    | "settings"
+                    | "tryout-review";
+                };
+              }
+            | {
+                name: "nina paywall viewed";
+                properties: { plan: "free" | "pro"; surface: "nina-chat" };
+              }
+            | {
+                name: "nina paywall clicked";
+                properties: {
+                  action: "buy-credits" | "review-credits" | "upgrade-pro";
+                  plan: "free" | "pro";
+                  surface: "nina-chat";
+                };
+              }
+            | {
+                name: "checkout initiated";
+                properties: {
+                  amount_minor: number;
+                  currency: "EUR" | "IDR" | "MYR" | "USD";
+                  plan: "pro" | "school" | "topup";
+                  rail: "polar" | "xendit";
+                };
               };
+          initiated: {
+            name: "checkout initiated";
+            properties: {
+              amount_minor: number;
+              currency: "EUR" | "IDR" | "MYR" | "USD";
+              plan: "pro" | "school" | "topup";
+              rail: "polar" | "xendit";
+            };
+          };
           requiresPro: boolean;
           timestamp?: number;
           userId: Id<"users">;
@@ -18582,7 +18650,74 @@ export declare const internal: {
                     new_plan: "free" | "pro";
                     previous_plan: "free" | "pro";
                   };
+                }
+              | {
+                  name: "marketing cta clicked";
+                  properties: {
+                    cta:
+                      | "ask-nina"
+                      | "free-signup"
+                      | "pro-upgrade"
+                      | "start-learning"
+                      | "start-school"
+                      | "try-nakafa"
+                      | "try-out";
+                    locale: "de" | "en" | "id" | "ms";
+                    surface:
+                      | "closing"
+                      | "header"
+                      | "hero"
+                      | "landing-pricing"
+                      | "lesson-next"
+                      | "pricing"
+                      | "school-pricing";
+                  };
+                }
+              | {
+                  name: "checkout offer opened";
+                  properties: {
+                    currency: "EUR" | "IDR" | "MYR" | "USD";
+                    plan: "pro" | "school" | "topup";
+                    rail: "polar" | "xendit";
+                    surface:
+                      | "landing-pricing"
+                      | "nina-chat"
+                      | "pricing"
+                      | "school-settings"
+                      | "settings"
+                      | "tryout-review";
+                  };
+                }
+              | {
+                  name: "nina paywall viewed";
+                  properties: { plan: "free" | "pro"; surface: "nina-chat" };
+                }
+              | {
+                  name: "nina paywall clicked";
+                  properties: {
+                    action: "buy-credits" | "review-credits" | "upgrade-pro";
+                    plan: "free" | "pro";
+                    surface: "nina-chat";
+                  };
+                }
+              | {
+                  name: "checkout initiated";
+                  properties: {
+                    amount_minor: number;
+                    currency: "EUR" | "IDR" | "MYR" | "USD";
+                    plan: "pro" | "school" | "topup";
+                    rail: "polar" | "xendit";
+                  };
                 };
+            initiated: {
+              name: "checkout initiated";
+              properties: {
+                amount_minor: number;
+                currency: "EUR" | "IDR" | "MYR" | "USD";
+                plan: "pro" | "school" | "topup";
+                rail: "polar" | "xendit";
+              };
+            };
             locale: "en" | "id" | "de" | "ms";
             offer:
               | "pro.monthly"

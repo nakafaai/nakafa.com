@@ -114,10 +114,16 @@ const admit = FunctionImpl.make(
         invoiceId: null,
       })
       .pipe(Effect.orDie);
-    yield* captureProductEvent({
-      event: args.event,
-      timestamp: now,
-    });
+    yield* Effect.all([
+      captureProductEvent({
+        event: args.event,
+        timestamp: now,
+      }),
+      captureProductEvent({
+        event: args.initiated,
+        timestamp: now,
+      }),
+    ]);
     return null;
   })
 );

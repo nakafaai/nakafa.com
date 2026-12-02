@@ -26,6 +26,16 @@ const event = {
   },
 };
 
+const initiated = {
+  name: "checkout initiated" as const,
+  properties: {
+    amount_minor: 79_000,
+    currency: "IDR" as const,
+    plan: "pro" as const,
+    rail: "xendit" as const,
+  },
+};
+
 /** Inserts one learner, optionally marked as deleting. */
 function insertUser(ctx: MutationCtx, deleting = false) {
   return ctx.db.insert("users", {
@@ -133,6 +143,7 @@ describe("billing/xendit/checkout internal steps", () => {
     const subscription = await t.mutation(steps.admit, {
       accountId: prepared.accountId,
       event,
+      initiated,
       locale: "id",
       offer: "pro.monthly",
       session: {
@@ -145,6 +156,7 @@ describe("billing/xendit/checkout internal steps", () => {
     const pass = await t.mutation(steps.admit, {
       accountId: prepared.accountId,
       event,
+      initiated,
       locale: "id",
       offer: "pro.pass.3",
       session: {
@@ -180,6 +192,7 @@ describe("billing/xendit/checkout internal steps", () => {
       t.mutation(steps.admit, {
         accountId: prepared.accountId,
         event,
+        initiated,
         locale: "id",
         offer: "pro.monthly",
         session: {

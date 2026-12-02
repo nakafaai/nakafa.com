@@ -6,7 +6,7 @@ import {
   makePlanNode,
 } from "@repo/seo/jsonld/node";
 import { createFileRoute } from "@tanstack/react-router";
-import { Array as Arr } from "effect";
+import { Array as Arr, Effect, Schema } from "effect";
 import { useTranslations } from "use-intl";
 import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
@@ -25,6 +25,7 @@ import {
 import { PRICING_CLASS_HERD } from "@/components/marketing/about/toys/herd";
 import { PageField } from "@/components/marketing/shared/field";
 import { LaterSection } from "@/components/marketing/shared/later";
+import { CheckoutIntent } from "@/lib/billing/intent";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
 import type { MarketingFaqItem } from "@/lib/marketing/faq";
 import { pricingFaqNumbers } from "@/lib/marketing/faq";
@@ -34,12 +35,20 @@ import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
+/** Optional allowlisted checkout intent carried back from sign-in or onboarding. */
+const PricingSearch = Schema.Struct({
+  checkout: Schema.optionalKey(
+    CheckoutIntent.pipe(Schema.catchDecoding(() => Effect.succeedNone))
+  ),
+});
+
 /**
  * The pricing page. The loader names the page's title and description, carries
  * the price text of all three currencies, and reads the questions and the
  * breadcrumb labels, so the first HTML and the head hold the same structured data.
  */
 export const Route = createFileRoute("/$locale/_marketing/pricing")({
+  validateSearch: Schema.toStandardSchemaV1(PricingSearch),
   // A warm of a link to this page is a preload: it takes the page's code and data, never the sections a reader
   // reaches by scrolling, which a navigation opens here before the page commits.
   beforeLoad: async ({ preload }) => {
@@ -184,6 +193,9 @@ function PricingPage() {
               <FaqAccordion faqs={faqs} openFirst />
             </Faq>
           )}
+        </LaterSection>
+        <LaterSection code={pricingSections.closing}>
+          {(Closing) => <Closing />}
         </LaterSection>
       </div>
     </>

@@ -1,6 +1,7 @@
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import { Nina } from "@repo/design-system/components/ui/nina";
 import { buttonVariants } from "@repo/design-system/lib/button";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { HERO_NINA_ID } from "@/components/marketing/about/hero/id";
 import { Link, TargetLink } from "@/lib/routing/link";
 import { TRYOUT_TARGET } from "@/lib/routing/target";
@@ -16,6 +17,7 @@ import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
 export function Hero() {
   const t = useTranslations("Landing");
   const tCommon = useTranslations("Common");
+  const locale = useLocale();
 
   return (
     <section
@@ -34,6 +36,12 @@ export function Hero() {
         <div className="flex flex-wrap items-center justify-center gap-3">
           <Link
             className={buttonVariants({ size: "lg" })}
+            onClick={() =>
+              captureFunnelEvent({
+                name: "marketing cta clicked",
+                properties: { cta: "start-learning", locale, surface: "hero" },
+              })
+            }
             to="/$locale/curricula"
           >
             {tCommon("start-learning")}
@@ -41,6 +49,12 @@ export function Hero() {
           <TargetLink
             activeOptions={EXACT_ACTIVE_OPTIONS}
             className={buttonVariants({ size: "lg", variant: "outline" })}
+            onClick={() =>
+              captureFunnelEvent({
+                name: "marketing cta clicked",
+                properties: { cta: "try-out", locale, surface: "hero" },
+              })
+            }
             target={TRYOUT_TARGET}
           >
             {t("hero-tryout")}

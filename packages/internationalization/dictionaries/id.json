@@ -4425,7 +4425,9 @@
     "international-relations": "Hubungan Internasional",
     "bachelor": "Sarjana",
     "master": "Magister",
-    "phd": "Doktor"
+    "phd": "Doktor",
+    "lesson-next-title": "Lanjut berlatih",
+    "lesson-next-description": "Uji pemahamanmu lewat try out, atau tanya Nina tentang bagian yang masih membingungkan."
   },
   "Toast": {
     "offline-move": {

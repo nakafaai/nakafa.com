@@ -107,6 +107,15 @@ export const seedXendit = Effect.fn("contentAcceptance.seedXendit")(function* (
         rail: "xendit",
       },
     },
+    initiated: {
+      name: "checkout initiated",
+      properties: {
+        amount_minor: 79_000,
+        currency: "IDR",
+        plan: "pro",
+        rail: "xendit",
+      },
+    },
     locale: "en",
     offer,
     session: {

@@ -279,6 +279,7 @@ describe("billing/queries proOffers", () => {
           interval: "month",
           months: 1,
           offer: "pro.monthly",
+          rail: "polar",
         },
       ]);
       vi.stubEnv("BILLING_INDONESIA_RAIL", "xendit");
@@ -292,6 +293,7 @@ describe("billing/queries proOffers", () => {
           interval: "month",
           months: 1,
           offer: "pro.monthly",
+          rail: "xendit",
         },
         {
           amount: 79_000,
@@ -299,6 +301,7 @@ describe("billing/queries proOffers", () => {
           interval: "pass",
           months: 1,
           offer: "pro.pass.1",
+          rail: "xendit",
         },
         {
           amount: 229_000,
@@ -306,6 +309,7 @@ describe("billing/queries proOffers", () => {
           interval: "pass",
           months: 3,
           offer: "pro.pass.3",
+          rail: "xendit",
         },
         {
           amount: 790_000,
@@ -313,6 +317,7 @@ describe("billing/queries proOffers", () => {
           interval: "pass",
           months: 12,
           offer: "pro.pass.12",
+          rail: "xendit",
         },
       ]);
       // While no live channel renews, the passes lead the list, so a buyer without a card starts on one they can pay.
@@ -320,17 +325,17 @@ describe("billing/queries proOffers", () => {
       expect(
         await t.query(api.billing.queries.proOffers, { currency: "IDR" })
       ).toMatchObject([
-        { offer: "pro.pass.1" },
-        { offer: "pro.pass.3" },
-        { offer: "pro.pass.12" },
-        { offer: "pro.monthly" },
+        { offer: "pro.pass.1", rail: "xendit" },
+        { offer: "pro.pass.3", rail: "xendit" },
+        { offer: "pro.pass.12", rail: "xendit" },
+        { offer: "pro.monthly", rail: "polar" },
       ]);
       vi.stubEnv("BILLING_INDONESIA_RAIL", "xendit");
       // Without the Xendit key the monthly plan falls back to Polar, and the passes only Xendit sells are left out.
       vi.stubEnv("XENDIT_API_KEY", "");
       expect(
         await t.query(api.billing.queries.proOffers, { currency: "IDR" })
-      ).toMatchObject([{ offer: "pro.monthly" }]);
+      ).toMatchObject([{ offer: "pro.monthly", rail: "polar" }]);
       // A switch that names no rail sells nothing in rupiah, so a mistyped value shows up at once.
       vi.stubEnv("BILLING_INDONESIA_RAIL", "1");
       expect(
@@ -345,6 +350,7 @@ describe("billing/queries proOffers", () => {
           interval: "month",
           months: 1,
           offer: "pro.monthly",
+          rail: "polar",
         },
       ]);
     } finally {

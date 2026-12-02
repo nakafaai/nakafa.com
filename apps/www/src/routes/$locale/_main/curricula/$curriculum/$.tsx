@@ -1,5 +1,6 @@
 import { Menu02Icon } from "@hugeicons/core-free-icons";
-import { makeBreadcrumbNodes } from "@repo/seo/jsonld/node";
+import { COMPANY_IDENTITY } from "@repo/seo/company";
+import { makeBreadcrumbNodes, makeCourseNode } from "@repo/seo/jsonld/node";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Array as Arr } from "effect";
 import { useTranslations } from "use-intl";
@@ -62,7 +63,31 @@ export const Route = createFileRoute("/$locale/_main/curricula/$curriculum/$")({
         description,
         image,
         indexable: true,
-        jsonLd: makeBreadcrumbNodes(breadcrumbs),
+        jsonLd: [
+          ...makeBreadcrumbNodes(breadcrumbs),
+          makeCourseNode({
+            description,
+            inLanguage: locale,
+            name: loaderData.route.title,
+            parts:
+              loaderData.childCards.length > 0
+                ? Arr.map(loaderData.childCards, ({ route: child }) => ({
+                    name: child.title,
+                    url: new URL(
+                      `/${locale}/${child.publicPath}`,
+                      COMPANY_IDENTITY.url
+                    ).href,
+                  }))
+                : Arr.map(loaderData.materialCards, (material) => ({
+                    name: material.title,
+                    url: new URL(
+                      `/${locale}/${material.link.publicPath}`,
+                      COMPANY_IDENTITY.url
+                    ).href,
+                  })),
+            url: new URL(canonicalPath, COMPANY_IDENTITY.url).href,
+          }),
+        ],
         kind: "curriculum",
         locale,
         parts: [title],

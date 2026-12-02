@@ -4,6 +4,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import type {
   SchoolPaidTierKey,
   SchoolTierKey,
@@ -173,6 +174,16 @@ function SchoolPlanCard({ tier }: { tier: SchoolTierKey }) {
             className: "w-full",
             variant: tier === "pro" ? "default" : "outline",
           })}
+          onClick={() =>
+            captureFunnelEvent({
+              name: "marketing cta clicked",
+              properties: {
+                cta: "start-school",
+                locale,
+                surface: "school-pricing",
+              },
+            })
+          }
           to="/$locale/school/new"
         >
           {tier === "free"

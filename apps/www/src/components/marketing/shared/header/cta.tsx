@@ -1,5 +1,6 @@
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import { buttonVariants } from "@repo/design-system/lib/button";
-import { useTranslations } from "use-intl";
+import { useLocale, useTranslations } from "use-intl";
 import { Link } from "@/lib/routing/link";
 import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
 
@@ -40,6 +41,13 @@ export function LogoCta() {
  */
 export function HeaderCta() {
   const t = useTranslations("Marketing");
+  const locale = useLocale();
+  const trackClick = () => {
+    captureFunnelEvent({
+      name: "marketing cta clicked",
+      properties: { cta: "try-nakafa", locale, surface: "header" },
+    });
+  };
 
   return (
     <>
@@ -47,6 +55,7 @@ export function HeaderCta() {
         <Link
           activeOptions={EXACT_ACTIVE_OPTIONS}
           className={buttonVariants({ variant: "secondary" })}
+          onClick={trackClick}
           to="/$locale/auth"
         >
           {t("try-nakafa")}
@@ -56,6 +65,7 @@ export function HeaderCta() {
         <Link
           activeOptions={EXACT_ACTIVE_OPTIONS}
           className={buttonVariants({ variant: "secondary" })}
+          onClick={trackClick}
           to="/$locale/home"
         >
           {t("try-nakafa")}
@@ -72,10 +82,17 @@ export function HeaderCta() {
  */
 export function SchoolCta() {
   const t = useTranslations("Marketing");
+  const locale = useLocale();
 
   return (
     <Link
       className={buttonVariants({ variant: "secondary" })}
+      onClick={() =>
+        captureFunnelEvent({
+          name: "marketing cta clicked",
+          properties: { cta: "start-school", locale, surface: "header" },
+        })
+      }
       to="/$locale/school/new"
     >
       {t("start-school")}
