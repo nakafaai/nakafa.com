@@ -3,6 +3,7 @@ import { APPLICATION_ROUTE_ROOTS } from "@repo/contents/route/root";
 import type { PublicRouteAppSegment } from "@repo/contents/route/surface";
 import { PUBLIC_ROUTE_SURFACES } from "@repo/contents/route/surface";
 import { Array as Arr, HashSet, Option, Record as Rec } from "effect";
+import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
@@ -116,6 +117,7 @@ const ROOT_RULES: { readonly [Root in ApplicationRoot]: RootRule } = {
   auth: isRootPage,
   chat: (segments) => segments.length <= 1,
   comment: (segments) => segments.length === 1,
+  compare: (segments) => Arr.contains(COMPARE_SLUGS, Arr.join(segments, "/")),
   contributor: isRootPage,
   features: (segments) =>
     Arr.contains(CONSUMER_FEATURE_SLUGS, Arr.join(segments, "/")),

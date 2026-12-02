@@ -7,6 +7,7 @@ import en from "@repo/internationalization/dictionaries/en.json" with {
 import { Array as Arr, Effect } from "effect";
 import { buildSiteLlmsEntries } from "@/lib/llms/entries";
 import { readSiteLlmsEntries } from "@/lib/llms/site";
+import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
@@ -62,6 +63,11 @@ describe("site llms entries", () => {
               description: en.SchoolPages[slug]["metadata-description"],
               route: `/school/${slug}`,
               title: en.SchoolPages[slug]["metadata-title"],
+            })),
+            ...Arr.map(COMPARE_SLUGS, (slug) => ({
+              description: en.Compare[slug]["metadata-description"],
+              route: `/compare/${slug}`,
+              title: en.Compare[slug]["metadata-title"],
             })),
           ]
         )

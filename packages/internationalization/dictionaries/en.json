@@ -1006,6 +1006,555 @@
     "start": "Start",
     "stop": "Stop"
   },
+  "Compare": {
+    "shared": {
+      "breadcrumb": "Compare",
+      "dimension": "Dimension",
+      "eyebrow-consumer": "Honest platform comparison",
+      "eyebrow-school": "School platform comparison",
+      "faq-title": "Questions about Nakafa vs {competitor}",
+      "fit-eyebrow": "Honest fit guide",
+      "fit-title": "Which platform fits better?",
+      "matrix-subtitle": "A fair side-by-side look at architecture, learning model, and transparent pricing between {nakafa} and {competitor}.",
+      "matrix-title": "{nakafa} vs {competitor} at a glance",
+      "methodology": "Comparison note: Nakafa figures read directly from our live billing catalog and product configuration ({locales} supported languages). {competitor} descriptions reflect its publicly documented product model rather than temporary promotional offers.",
+      "nakafa-consumer": "Nakafa",
+      "nakafa-school": "Nakafa School",
+      "when-competitor": "When {competitor} fits better",
+      "when-nakafa": "When {nakafa} fits better"
+    },
+    "nakafa-school-vs-google-classroom": {
+      "metadata-title": "Nakafa School vs Google Classroom",
+      "metadata-description": "Compare Nakafa School and Google Classroom on timed STEM exams, automated gradebooks, PDF report cards, class forums, and school workspace pricing.",
+      "hero-title": "Nakafa School vs Google Classroom for daily classes and exams",
+      "hero-lead": "Google Classroom organizes Drive files and class posts well. Nakafa School adds native LaTeX exams, timed sittings, automated report cards, and a parent portal in one calm workspace.",
+      "primary-cta": "Start {trialDays}-day free trial",
+      "secondary-cta": "View School pricing",
+      "rows": {
+        "1": {
+          "dimension": "Classroom & discussion",
+          "nakafa": "Topic-based class forums, structured homework tasks, and shared subject libraries live together under your school subdomain.",
+          "competitor": "Stream-based class feed paired with Google Drive folders and Docs assignments inside Google Workspace for Education."
+        },
+        "2": {
+          "dimension": "Digital exams & STEM",
+          "nakafa": "Built-in LaTeX math exam editor, timed student sitting player with server-synced clocks, and deterministic grading keys.",
+          "competitor": "Relies on Google Forms quizzes or third-party add-ons for math formatting, locked exam modes, and structured exam sittings."
+        },
+        "3": {
+          "dimension": "Gradebooks & report cards",
+          "nakafa": "Shared school-wide grading weights roll task and exam scores straight into cohort gradebooks and printable PDF report cards.",
+          "competitor": "Tracks per-class assignment points and exports to Google Sheets, leaving formal cohort report cards to external SIS tools."
+        },
+        "4": {
+          "dimension": "Parent visibility",
+          "nakafa": "Dedicated guardian portal shows assignments, exam results, and published report cards without exposing teacher phone numbers.",
+          "competitor": "Offers optional email guardian summaries of missing work and class activity rather than a full interactive parent portal."
+        },
+        "5": {
+          "dimension": "Pricing & quotas",
+          "nakafa": "{trialDays}-day free trial ({schoolFreeAccounts} accounts). School Pro is {schoolProPrice}/mo for {schoolProAccounts} accounts and {schoolProStorage} storage across {locales} languages.",
+          "competitor": "Core Classroom is free for eligible schools on Google Workspace for Education Fundamentals; advanced security and analytics require paid Workspace editions."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa School when you want classes, serious math-ready exams, cohort gradebooks, and PDF report cards in one integrated school system.",
+        "nakafa-1": "You run frequent STEM or essay exams and want native LaTeX and timed sittings without stitching add-ons together.",
+        "nakafa-2": "You want homework and exam scores to roll automatically into school-wide gradebooks and printable PDF report cards.",
+        "nakafa-3": "You want an all-inclusive plan ({schoolProPrice}/mo for {schoolProAccounts} accounts) with built-in AI credits and parent portal.",
+        "competitor-summary": "Choose Google Classroom when your school already standardizes on Google Workspace and only needs a lightweight Drive assignment stream.",
+        "competitor-1": "Teachers already create every lesson in Google Docs, Slides, and Meet and rely on Gmail school accounts.",
+        "competitor-2": "Your school already pays for a separate SIS and exam platform and simply wants a zero-license class stream.",
+        "competitor-3": "Deep real-time co-editing inside Google Docs and Sheets is your main daily classroom workflow."
+      },
+      "faq": {
+        "1": {
+          "question": "Can a school test Nakafa School before migrating from Google Classroom?",
+          "answer": "Yes, every new school receives a {trialDays}-day free trial with up to {schoolFreeAccounts} accounts so teachers can run real forums, tasks, and timed exams first."
+        },
+        "2": {
+          "question": "Does Nakafa School require Google Workspace accounts for students?",
+          "answer": "No, students, teachers, and guardians sign in under your school's dedicated Nakafa subdomain without requiring managed Google domains."
+        },
+        "3": {
+          "question": "Are report cards and digital exams extra paid modules in Nakafa School?",
+          "answer": "No, School Pro ({schoolProPrice}/mo for {schoolProAccounts} accounts) includes forums, libraries, timed exams, Insight analytics, parent portal, and PDF report cards together."
+        }
+      }
+    },
+    "nakafa-school-vs-quizizz": {
+      "metadata-title": "Nakafa School vs Quizizz",
+      "metadata-description": "Compare Nakafa School and Quizizz on formal timed school exams, math authoring, daily classroom workflows, report cards, and whole-school pricing.",
+      "hero-title": "Nakafa School vs Quizizz for school exams and classes",
+      "hero-lead": "Quizizz shines at quick gamified classroom quizzes. Nakafa School is built for formal timed STEM exams, daily class workspaces, cohort gradebooks, and printable report cards.",
+      "primary-cta": "Start {trialDays}-day free trial",
+      "secondary-cta": "View School pricing",
+      "rows": {
+        "1": {
+          "dimension": "Assessment focus",
+          "nakafa": "Formal timed digital exams with server-synced clocks, structured essays, objective auto-grading, and calm distraction-free sittings.",
+          "competitor": "Gamified quizzes, interactive slides, polls, and flashcards built around live engagement, streaks, and leaderboard energy."
+        },
+        "2": {
+          "dimension": "Question authoring",
+          "nakafa": "Visual exam editor with native LaTeX math, multi-part prompts, diagrams, and deterministic grading keys built for whole departments.",
+          "competitor": "Fast quiz builder with a large public library of teacher-shared multiple-choice and interactive review questions."
+        },
+        "3": {
+          "dimension": "Whole-school workflow",
+          "nakafa": "Connects exams directly to class forums, homework tasks, shared libraries, Insight cohort dashboards, and PDF report cards.",
+          "competitor": "Operates as an assessment and engagement layer that typically exports scores into a separate LMS or external gradebook."
+        },
+        "4": {
+          "dimension": "Parent & leader visibility",
+          "nakafa": "Role-scoped Insight analytics for principals plus a dedicated guardian portal for assignments, scores, and semester reports.",
+          "competitor": "Provides per-quiz accuracy reports and optional parent email summaries for completed quiz activities."
+        },
+        "5": {
+          "dimension": "Pricing structure",
+          "nakafa": "{trialDays}-day free trial ({schoolFreeAccounts} accounts). School Pro starts at {schoolProPrice}/mo for {schoolProAccounts} accounts across {locales} languages.",
+          "competitor": "Freemium individual teacher tier with paid per-teacher upgrades and custom-quoted school or district plans."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa School when you need a calm, reliable exam and LMS platform that carries scores from exam day straight to official report cards.",
+        "nakafa-1": "You run formal midterms, finals, or STEM assessments where focus and native math clarity matter more than game power-ups.",
+        "nakafa-2": "You want one workspace covering forums, homework, libraries, timed sittings, and PDF report cards instead of juggling tools.",
+        "nakafa-3": "You prefer transparent whole-school pricing ({schoolProPrice}/mo for {schoolProAccounts} accounts) with a full {trialDays}-day trial.",
+        "competitor-summary": "Choose Quizizz when teachers mainly want fast, playful classroom review games and ready-made public quiz banks.",
+        "competitor-1": "Your primary goal is energetic live quiz competitions, bell-ringers, and gamified homework motivation.",
+        "competitor-2": "Teachers rely heavily on remixing community-created multiple-choice quiz decks in minutes.",
+        "competitor-3": "You already run another full LMS and SIS and only want a standalone quiz-game engagement tool."
+      },
+      "faq": {
+        "1": {
+          "question": "Can Nakafa School handle both multiple-choice and essay exams?",
+          "answer": "Yes, objective questions grade automatically while written and formula responses stay organized per sitting for teacher review before release."
+        },
+        "2": {
+          "question": "Do students need to install an app to sit a Nakafa School exam?",
+          "answer": "No, the timed exam player runs cleanly in modern desktop, tablet, and phone browsers with synchronized server clocks."
+        },
+        "3": {
+          "question": "How large can a school grow on Nakafa School?",
+          "answer": "Start with up to {schoolFreeAccounts} accounts in your {trialDays}-day trial, scale to {schoolProAccounts} accounts on School Pro, or {schoolMaxAccounts} accounts on School Max plus flexible extra seats."
+        }
+      }
+    },
+    "nakafa-vs-brilliant": {
+      "metadata-title": "Nakafa vs Brilliant",
+      "metadata-description": "Compare Nakafa and Brilliant on interactive 3D STEM labs, full school curricula, AI tutoring, multilingual support, and transparent pricing.",
+      "hero-title": "Nakafa vs Brilliant for interactive STEM learning",
+      "hero-lead": "Brilliant builds short visual puzzle courses for concept intuition. Nakafa combines interactive 3D STEM labs with complete school curricula, timed exam try-outs, and Nina AI tutoring.",
+      "primary-cta": "Explore curricula free",
+      "secondary-cta": "Compare plans",
+      "rows": {
+        "1": {
+          "dimension": "Interactive STEM model",
+          "nakafa": "Reading-first structured lessons paired with interactive 3D STEM labs you can manipulate directly inside real school topics.",
+          "competitor": "Short, gamified, step-by-step puzzle cards designed for daily bite-sized problem-solving intuition."
+        },
+        "2": {
+          "dimension": "Curriculum depth",
+          "nakafa": "Covers structured K-12 and university-prep curricula across {locales} languages, aligned to real school syllabi and exams.",
+          "competitor": "Topic-based enrichment tracks in math, logic, data, and CS rather than full national school grade syllabi."
+        },
+        "3": {
+          "dimension": "AI tutoring",
+          "nakafa": "Nina AI answers follow-up questions inside lessons with step-by-step reasoning and verified symbolic math checks.",
+          "competitor": "Uses pre-authored interactive hints and written solution reveals without a live conversational AI tutor."
+        },
+        "4": {
+          "dimension": "Exam preparation",
+          "nakafa": "Includes timed try-out simulations and exam-style practice sets linked directly to conceptual review lessons.",
+          "competitor": "Focused on conceptual puzzles and skill streaks rather than timed national entrance exam simulations."
+        },
+        "5": {
+          "dimension": "Access & pricing",
+          "nakafa": "All lessons and 3D labs are free to read, with {freeCredits} daily Nina credits. Pro is {proPrice}/mo ({proCredits} monthly credits, ad-free).",
+          "competitor": "Offers limited free preview access; full course progression requires a paid Premium subscription billed monthly or annually."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want interactive 3D STEM visuals tied directly to full school curricula, exam try-outs, and on-demand AI tutoring.",
+        "nakafa-1": "You want free access to full structured lessons and 3D STEM labs in {locales} languages without hitting a course paywall.",
+        "nakafa-2": "You need real school syllabus coverage and timed exam try-outs alongside visual concept understanding.",
+        "nakafa-3": "You want to ask Nina follow-up questions whenever a formula or step feels unclear ({freeCredits} free daily credits, or {proPrice}/mo Pro).",
+        "competitor-summary": "Choose Brilliant when you want short, English-language daily logic and STEM puzzles for self-paced enrichment.",
+        "competitor-1": "You enjoy a mobile-first streak of 5-to-15-minute visual puzzle exercises in logic, CS, and math intuition.",
+        "competitor-2": "You are learning for personal curiosity or professional refresh rather than following a formal school syllabus.",
+        "competitor-3": "You prefer strictly pre-scripted interactive puzzle sequences over open reading and conversational AI help."
+      },
+      "faq": {
+        "1": {
+          "question": "Are Nakafa's 3D STEM labs locked behind a paid subscription?",
+          "answer": "No, structured lessons and interactive 3D labs are free to explore. Optional Pro ({proPrice}/mo) removes ads and gives {proCredits} monthly Nina AI credits."
+        },
+        "2": {
+          "question": "Which languages does Nakafa support compared to Brilliant?",
+          "answer": "Nakafa serves learners across {locales} languages (English, Indonesian, German, and Malay) with localized math formatting and curricula."
+        },
+        "3": {
+          "question": "Does Nakafa include practice questions as well as reading?",
+          "answer": "Yes, lessons pair interactive visuals with structured practice problems and full timed try-out sessions."
+        }
+      }
+    },
+    "nakafa-vs-cerebrum": {
+      "metadata-title": "Nakafa vs Cerebrum",
+      "metadata-description": "Compare Nakafa and Cerebrum for UTBK SNBT try-outs, conceptual STEM lessons, AI explanations, and transparent pricing.",
+      "hero-title": "Nakafa vs Cerebrum for UTBK SNBT try-outs and mastery",
+      "hero-lead": "Cerebrum specializes in UTBK SNBT try-out drilling and peer score ranking. Nakafa connects timed try-outs straight to conceptual lessons, 3D labs, and Nina AI explanations.",
+      "primary-cta": "Try a timed try-out",
+      "secondary-cta": "See pricing",
+      "rows": {
+        "1": {
+          "dimension": "Try-out experience",
+          "nakafa": "Section-timed exam player with realistic pacing, instant review, and structured written and math solutions.",
+          "competitor": "Dedicated UTBK SNBT try-out platform featuring frequent mock exam batches, IRT scoring, and national participant rankings."
+        },
+        "2": {
+          "dimension": "Fixing weak concepts",
+          "nakafa": "Every try-out connects back to full K-12 conceptual lessons and interactive 3D STEM labs so you repair root gaps.",
+          "competitor": "Centers on try-out drills, solution discussions, and entrance-exam review packs rather than a full multi-grade textbook library."
+        },
+        "3": {
+          "dimension": "Step-by-step help",
+          "nakafa": "Ask Nina AI directly when a solution step does not click, backed by verified symbolic math checks.",
+          "competitor": "Provides pre-recorded solution explanations and scheduled live review classes within exam prep packages."
+        },
+        "4": {
+          "dimension": "Languages & scope",
+          "nakafa": "Supports Indonesian and international curricula across {locales} languages, useful beyond one exam season.",
+          "competitor": "Purpose-built in Indonesian specifically for Indonesian university entrance candidates (UTBK SNBT and related exams)."
+        },
+        "5": {
+          "dimension": "Pricing model",
+          "nakafa": "Free lessons, try-out access, and {freeCredits} daily Nina credits. Pro is {proPrice}/mo with {proCredits} monthly credits and zero ads.",
+          "competitor": "Offers free trial try-outs alongside tiered paid packages for unlimited try-out bundles, video discussions, and coaching classes."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want timed try-outs backed by deep conceptual lessons, 3D visuals, and on-demand AI tutoring whenever you get stuck.",
+        "nakafa-1": "Drilling alone is not enough and you want to understand the underlying math and science concepts cleanly.",
+        "nakafa-2": "You want to ask follow-up questions on tricky items anytime with Nina ({freeCredits} free daily credits, or {proPrice}/mo Pro).",
+        "nakafa-3": "You want one calm study workspace that remains useful from high school through university foundations.",
+        "competitor-summary": "Choose Cerebrum when your concepts are already solid and your top priority is high-volume UTBK SNBT try-out ranking.",
+        "competitor-1": "You want regular nationwide try-out events with peer percentile rankings and target-major estimates.",
+        "competitor-2": "You thrive on intensive UTBK-only mock schedules and dedicated exam-prep group communities.",
+        "competitor-3": "You prefer pre-recorded video breakdowns focused narrowly on Indonesian university entrance patterns."
+      },
+      "faq": {
+        "1": {
+          "question": "Can I use Nakafa alongside UTBK SNBT try-out drills?",
+          "answer": "Yes, many learners pair timed try-outs on Nakafa with structured lessons and Nina AI whenever a quantitative or science topic keeps costing points."
+        },
+        "2": {
+          "question": "How does Nina help with math try-out mistakes?",
+          "answer": "Nina breaks down each step patiently and checks algebra and calculus calculations with a verified math engine instead of guessing."
+        },
+        "3": {
+          "question": "Do I have to buy separate UTBK bundles on Nakafa?",
+          "answer": "No, lessons are free to read, free accounts get {freeCredits} daily credits, and one Pro plan ({proPrice}/mo) unlocks {proCredits} monthly credits and ad-free study."
+        }
+      }
+    },
+    "nakafa-vs-colearn": {
+      "metadata-title": "Nakafa vs CoLearn",
+      "metadata-description": "Compare Nakafa and CoLearn on AI math tutoring, live classes, interactive 3D STEM lessons, self-paced curricula, and pricing.",
+      "hero-title": "Nakafa vs CoLearn for STEM help and mastery",
+      "hero-lead": "CoLearn pairs photo-based homework help with scheduled live group classes. Nakafa gives you always-on Nina AI tutoring grounded in full lessons, 3D labs, and timed try-outs.",
+      "primary-cta": "Ask Nina free",
+      "secondary-cta": "Compare plans",
+      "rows": {
+        "1": {
+          "dimension": "When you get stuck",
+          "nakafa": "Chat with Nina AI anytime for guided step-by-step explanations verified by a real symbolic math engine.",
+          "competitor": "Photo-scan homework question search with video solutions plus scheduled live group tutoring sessions."
+        },
+        "2": {
+          "dimension": "Self-paced curriculum",
+          "nakafa": "Complete reading-first lessons with interactive 3D STEM labs free to browse across subjects and grade levels.",
+          "competitor": "Structured around weekly live online classes, practice sets, and homework lookup rather than an open interactive textbook library."
+        },
+        "3": {
+          "dimension": "Schedule flexibility",
+          "nakafa": "100% on-demand on phone or laptop, so you study and ask questions at midnight or right before class.",
+          "competitor": "Live tutoring sessions follow fixed weekly class schedules with assigned mentors and student cohorts."
+        },
+        "4": {
+          "dimension": "Exam practice",
+          "nakafa": "Built-in timed try-outs and structured practice directly beside lessons and Nina explanations.",
+          "competitor": "Provides class worksheets and exam review sessions tied to enrolled live-class tracks."
+        },
+        "5": {
+          "dimension": "Pricing & credits",
+          "nakafa": "Free lessons plus {freeCredits} daily Nina credits. One Pro plan at {proPrice}/mo gives {proCredits} monthly credits across {locales} languages.",
+          "competitor": "Free photo-question search features with paid subscription packages for live online tutoring classes."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want instant, patient AI guidance paired with full interactive STEM lessons on your own schedule.",
+        "nakafa-1": "You want to ask unlimited follow-up questions until a step truly makes sense, rather than watching one fixed homework clip.",
+        "nakafa-2": "You prefer flexible self-paced reading, interactive 3D labs, and timed try-outs over fixed weekly class times.",
+        "nakafa-3": "You want transparent, simple pricing ({freeCredits} free daily credits, or {proPrice}/mo Pro with {proCredits} monthly credits).",
+        "competitor-summary": "Choose CoLearn when a student needs weekly accountability from a live human teacher in a scheduled group class.",
+        "competitor-1": "You learn best by attending scheduled live classes with a teacher guiding homework live each week.",
+        "competitor-2": "You mainly want to snap a photo of a printed textbook math exercise and watch a quick video walkthrough.",
+        "competitor-3": "Parents want structured live attendance schedules rather than self-directed study habits."
+      },
+      "faq": {
+        "1": {
+          "question": "Does Nina just hand over final homework answers?",
+          "answer": "No, Nina walks through reasoning step by step, verifies math expressions accurately, and helps you understand why each step works."
+        },
+        "2": {
+          "question": "Can I try Nina without entering payment details?",
+          "answer": "Yes, every free account receives {freeCredits} daily credits to ask Nina questions while reading any Nakafa lesson for free."
+        },
+        "3": {
+          "question": "Does Nakafa work well on mobile phones?",
+          "answer": "Yes, lessons, 3D labs, timed try-outs, and Nina chat run directly in mobile browsers without heavy downloads."
+        }
+      }
+    },
+    "nakafa-vs-khan-academy": {
+      "metadata-title": "Nakafa vs Khan Academy",
+      "metadata-description": "Compare Nakafa and Khan Academy on reading-first 3D STEM labs vs video lessons, multilingual curricula, AI tutoring, and exam try-outs.",
+      "hero-title": "Nakafa vs Khan Academy for structured STEM learning",
+      "hero-lead": "Khan Academy is a beloved free video and mastery library rooted in US standards. Nakafa offers reading-first lessons with 3D STEM labs, native multi-country curricula, try-outs, and built-in Nina AI.",
+      "primary-cta": "Start learning free",
+      "secondary-cta": "View plans",
+      "rows": {
+        "1": {
+          "dimension": "Primary lesson format",
+          "nakafa": "Calm reading-first lessons with embedded interactive 3D STEM simulations you can drag, test, and skim at your own pace.",
+          "competitor": "Chalkboard-style recorded video lectures paired with written articles and sequential mastery practice exercises."
+        },
+        "2": {
+          "dimension": "Curriculum alignment",
+          "nakafa": "Native multi-curriculum structure across {locales} languages, including Indonesian and international tracks.",
+          "competitor": "Built primarily around US Common Core, AP, and SAT standards with localized translations across many regions."
+        },
+        "3": {
+          "dimension": "AI tutoring access",
+          "nakafa": "Nina AI is built into every account with {freeCredits} free daily credits, backed by verified symbolic math checks.",
+          "competitor": "Offers Khanmigo as a separate paid AI add-on with regional availability focused primarily on supported markets."
+        },
+        "4": {
+          "dimension": "Timed exam try-outs",
+          "nakafa": "Dedicated section-timed try-out simulator designed for national and university entrance exams.",
+          "competitor": "Offers official SAT prep and unit tests, without dedicated Indonesian UTBK SNBT or multi-country national try-outs."
+        },
+        "5": {
+          "dimension": "Sustainability & pricing",
+          "nakafa": "Free reading and 3D labs supported by optional Pro ({proPrice}/mo for {proCredits} monthly credits and ad-free study).",
+          "competitor": "Nonprofit platform funded by donations, keeping core videos and exercises free without display ads."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you prefer fast reading with hands-on 3D STEM labs, local curriculum alignment, timed try-outs, and built-in AI tutoring.",
+        "nakafa-1": "You learn faster by reading crisp explanations and manipulating 3D simulations than scrubbing through long videos.",
+        "nakafa-2": "You follow Indonesian or multilingual curricula ({locales} languages) and want timed try-outs in the same workspace.",
+        "nakafa-3": "You want built-in AI tutoring from day one ({freeCredits} free daily credits, or {proPrice}/mo Pro with {proCredits} credits).",
+        "competitor-summary": "Choose Khan Academy when you prefer calm recorded video lectures or follow US K-12, AP, and SAT pathways.",
+        "competitor-1": "You absorb new math topics best by listening to step-by-step narrated chalkboard videos.",
+        "competitor-2": "You are studying US Common Core, AP exams, or official SAT practice materials.",
+        "competitor-3": "You want a donation-funded library with classic mastery point progressions and zero display ads on the free tier."
+      },
+      "faq": {
+        "1": {
+          "question": "Is Nakafa free to read like Khan Academy?",
+          "answer": "Yes, Nakafa's structured lessons and interactive 3D STEM labs are free to read across all {locales} languages, with {freeCredits} daily Nina credits included."
+        },
+        "2": {
+          "question": "Why does Nakafa focus on reading and 3D labs instead of long videos?",
+          "answer": "Interactive reading lets you skim what you know, test parameters live in 3D, and ask Nina targeted questions without waiting through a 15-minute video."
+        },
+        "3": {
+          "question": "Can schools also use Nakafa?",
+          "answer": "Yes, Nakafa School adds class forums, native LaTeX timed exams, gradebooks, and PDF report cards on a dedicated school subdomain."
+        }
+      }
+    },
+    "nakafa-vs-pahamify": {
+      "metadata-title": "Nakafa vs Pahamify",
+      "metadata-description": "Compare Nakafa and Pahamify on UTBK SNBT try-outs, interactive 3D STEM lessons vs animated videos, AI tutoring, and pricing.",
+      "hero-title": "Nakafa vs Pahamify for conceptual clarity and UTBK prep",
+      "hero-lead": "Pahamify pairs animated storytelling videos with UTBK SNBT try-out events. Nakafa pairs fast reading and interactive 3D STEM labs with timed try-outs and on-demand Nina AI.",
+      "primary-cta": "Try a timed try-out",
+      "secondary-cta": "Compare plans",
+      "rows": {
+        "1": {
+          "dimension": "Concept teaching style",
+          "nakafa": "Scannable structured reading with interactive 3D simulations you control directly to see how formulas behave.",
+          "competitor": "Animated storytelling video lessons, concept summaries, and visual flashcards tailored for Indonesian SMA students."
+        },
+        "2": {
+          "dimension": "UTBK & exam try-outs",
+          "nakafa": "On-demand section-timed try-outs linked straight back to deep lessons and instant Nina follow-up help.",
+          "competitor": "Scheduled national UTBK SNBT try-out events with IRT score estimates, peer rankings, and major-fit features."
+        },
+        "3": {
+          "dimension": "AI tutoring support",
+          "nakafa": "Nina AI walks through tricky steps conversationally inside any lesson or question with verified math calculations.",
+          "competitor": "Centers on pre-authored video explanations, summary notes, and exam prep sessions rather than a math-verified conversational tutor."
+        },
+        "4": {
+          "dimension": "Languages & longevity",
+          "nakafa": "Supports {locales} languages and multi-grade STEM tracks that keep helping from middle school into university.",
+          "competitor": "Primarily built in Indonesian for SMA coursework and Indonesian university entrance preparation."
+        },
+        "5": {
+          "dimension": "Access & pricing",
+          "nakafa": "Free reading and 3D labs plus {freeCredits} daily Nina credits. One Pro plan at {proPrice}/mo unlocks {proCredits} monthly credits.",
+          "competitor": "Freemium app with paid subscription packages unlocking full animated video libraries, try-out bundles, and live classes."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want hands-on 3D STEM exploration, fast text review, timed try-outs, and always-on AI help without package complexity.",
+        "nakafa-1": "You prefer skimming clear notes and experimenting with 3D labs over watching multi-part video playlists.",
+        "nakafa-2": "You want full lessons free to open anytime plus {freeCredits} daily Nina credits (or {proPrice}/mo Pro for {proCredits} credits).",
+        "nakafa-3": "You want a calm, distraction-free web workspace across {locales} languages that grows with you past UTBK.",
+        "competitor-summary": "Choose Pahamify when animated storytelling videos and scheduled national UTBK try-out events keep you motivated.",
+        "competitor-1": "You remember concepts best through playful Indonesian animated explainer videos and story metaphors.",
+        "competitor-2": "You enjoy joining scheduled nationwide try-out waves to benchmark your score against other UTBK applicants.",
+        "competitor-3": "You want an Indonesian SMA-and-UTBK-only mobile study app with flashcards and animated recaps."
+      },
+      "faq": {
+        "1": {
+          "question": "Are Nakafa's lessons free to read before paying?",
+          "answer": "Yes, every published lesson and interactive 3D STEM lab on Nakafa is open to read without paying a subscription fee."
+        },
+        "2": {
+          "question": "How fast can I review a topic before an exam on Nakafa?",
+          "answer": "Because lessons are reading-first with embedded math and 3D visuals, you jump straight to the formula or graph you need in seconds."
+        },
+        "3": {
+          "question": "What does Nakafa Pro add on top of free access?",
+          "answer": "Pro ({proPrice}/mo) removes ads and gives {proCredits} monthly credits for Nina AI tutoring across lessons, practice, and try-outs."
+        }
+      }
+    },
+    "nakafa-vs-quipper": {
+      "metadata-title": "Nakafa vs Quipper",
+      "metadata-description": "Compare Nakafa and Quipper for both self-paced student try-outs and school LMS exam workflows across pricing and architecture.",
+      "hero-title": "Nakafa vs Quipper for students and schools",
+      "hero-lead": "Quipper separates recorded student videos (Quipper Video) from teacher assignment distribution (Quipper School). Nakafa unifies interactive 3D learning, Nina AI, and full Nakafa School exam and report-card workflows.",
+      "primary-cta": "Explore try-outs",
+      "secondary-cta": "Explore Nakafa School",
+      "rows": {
+        "1": {
+          "dimension": "Student learning model",
+          "nakafa": "Free reading-first lessons, interactive 3D STEM labs, timed try-outs, and Nina AI tutoring in one web workspace.",
+          "competitor": "Quipper Video centers on recorded Indonesian tutor lecture videos, study guides, and practice question sets."
+        },
+        "2": {
+          "dimension": "School LMS & exams",
+          "nakafa": "Nakafa School combines class forums, libraries, native LaTeX timed exams, cohort Insight, parent portal, and PDF report cards.",
+          "competitor": "Quipper School focuses on assigning curated curriculum lessons, homework quizzes, and tracking class completion."
+        },
+        "3": {
+          "dimension": "AI & math verification",
+          "nakafa": "Nina AI guides learners step by step with verified symbolic math checks ({freeCredits} free daily credits for individuals).",
+          "competitor": "Relies primarily on recorded video explanations and tutor packages rather than an embedded math-verified AI tutor."
+        },
+        "4": {
+          "dimension": "Multilingual reach",
+          "nakafa": "Built natively across {locales} languages for Indonesian and international learners and schools.",
+          "competitor": "Operates localized regional catalogs with Indonesian content centered on national school and UTBK tracks."
+        },
+        "5": {
+          "dimension": "Transparent pricing",
+          "nakafa": "Students: free lessons, Pro {proPrice}/mo ({proCredits} credits). Schools: {trialDays}-day free trial, School Pro {schoolProPrice}/mo ({schoolProAccounts} accounts).",
+          "competitor": "Quipper Video sells tiered student subscription packages; institutional Quipper School deployments use separate school arrangements."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want modern interactive 3D STEM lessons and AI tutoring for students, or a complete exam-to-report-card platform for schools.",
+        "nakafa-1": "Students get free lessons, timed try-outs, and Nina AI without paying for long video course bundles.",
+        "nakafa-2": "Schools get native LaTeX timed exams, class forums, parent visibility, and printable PDF report cards under one subdomain.",
+        "nakafa-3": "Both consumer ({proPrice}/mo Pro) and school ({schoolProPrice}/mo School Pro) pricing are published clearly up front.",
+        "competitor-summary": "Choose Quipper when you prefer traditional recorded Indonesian tutor videos or already run Quipper School packets.",
+        "competitor-1": "Students prefer watching classic classroom-style recorded video lectures from Indonesian bimbel instructors.",
+        "competitor-2": "Teachers already rely on Quipper School's pre-packaged lesson and question distributions across classes.",
+        "competitor-3": "Your school only wants supplemental practice packets rather than replacing exams, forums, and report cards."
+      },
+      "faq": {
+        "1": {
+          "question": "Can both individual students and whole schools use Nakafa?",
+          "answer": "Yes, individual learners study free on Nakafa (with optional Pro at {proPrice}/mo), while institutions run classes and exams on Nakafa School starting with a {trialDays}-day free trial."
+        },
+        "2": {
+          "question": "Does Nakafa School support writing our own custom school exams?",
+          "answer": "Yes, teachers author custom objective, math, and essay exams directly in the visual LaTeX exam editor and run timed sittings."
+        },
+        "3": {
+          "question": "How many accounts fit on Nakafa School Pro?",
+          "answer": "School Pro ({schoolProPrice}/mo) includes {schoolProAccounts} accounts and {schoolProStorage} storage, scaling up to {schoolMaxAccounts} accounts on School Max plus extra seats."
+        }
+      }
+    },
+    "nakafa-vs-ruangguru": {
+      "metadata-title": "Nakafa vs Ruangguru",
+      "metadata-description": "Compare Nakafa and Ruangguru on calm 3D interactive STEM lessons vs animated bimbel ecosystems, AI tutoring, try-outs, and transparent pricing.",
+      "hero-title": "Nakafa vs Ruangguru for focused independent study",
+      "hero-lead": "Ruangguru is a wide Indonesian bimbel ecosystem spanning animated videos, live classes, and physical branches. Nakafa is a calm, open learning workspace with free 3D STEM lessons, try-outs, and Nina AI.",
+      "primary-cta": "Start learning free",
+      "secondary-cta": "See simple pricing",
+      "rows": {
+        "1": {
+          "dimension": "Learning format",
+          "nakafa": "Calm reading-first lessons with interactive 3D STEM labs, clear typography, and zero noisy pop-ups.",
+          "competitor": "Animated video courses (ruangbelajar), gamified missions, live online bimbel classes, and offline tutoring centers."
+        },
+        "2": {
+          "dimension": "Curriculum & depth",
+          "nakafa": "Structured lessons across {locales} languages covering Indonesian and international curricula, free to open anytime.",
+          "competitor": "Extensive Indonesian K-12 and UTBK catalog organized into separate product lines and add-on subscriptions."
+        },
+        "3": {
+          "dimension": "AI tutoring",
+          "nakafa": "Nina AI guides you step by step with verified symbolic math checks inside any lesson or try-out.",
+          "competitor": "Offers homework photo search and tutor Q&A features alongside human mentors inside higher-tier bimbel packages."
+        },
+        "4": {
+          "dimension": "Pricing simplicity",
+          "nakafa": "Free lessons and {freeCredits} daily Nina credits. One Pro tier at {proPrice}/mo ({proCredits} monthly credits, ad-free) with no bundle maze.",
+          "competitor": "Multiple subscription tiers and seasonal promos separated across video courses, live Brain Academy, and physical centers."
+        },
+        "5": {
+          "dimension": "Device experience",
+          "nakafa": "Fast web app that loads cleanly on phones and laptops without forcing heavy app downloads.",
+          "competitor": "Mobile-app-centric ecosystem built around video streaming, interactive quizzes, and live session rooms."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Choose Nakafa when you want a calm, ad-light, self-paced STEM workspace with free lessons, 3D labs, and transparent pricing.",
+        "nakafa-1": "You want full lessons and interactive 3D labs free to read without navigating multiple bimbel subscription tiers.",
+        "nakafa-2": "You focus better in a clean reading workspace with instant Nina AI help ({freeCredits} free daily credits, {proPrice}/mo Pro).",
+        "nakafa-3": "You want one platform spanning {locales} languages, conceptual depth, and realistic timed try-outs.",
+        "competitor-summary": "Choose Ruangguru when your family wants traditional live bimbel mentoring, animated video lessons, or offline branches.",
+        "competitor-1": "You specifically want scheduled live group classes with human tutors (Brain Academy Online) or physical study centers.",
+        "competitor-2": "Younger learners stay engaged primarily through animated Indonesian story videos and gamified XP quests.",
+        "competitor-3": "You want an established local bimbel brand with offline consultation and structured weekly mentor check-ins."
+      },
+      "faq": {
+        "1": {
+          "question": "Do I need a paid package to read Nakafa's full lessons?",
+          "answer": "No, every published lesson and 3D STEM lab on Nakafa is free to read. Pro ({proPrice}/mo) is optional for ad-free study and {proCredits} monthly Nina AI credits."
+        },
+        "2": {
+          "question": "Does Nakafa offer live bimbel classes or physical branches?",
+          "answer": "No, Nakafa focuses on high-craft interactive self-study, 3D labs, timed try-outs, Nina AI tutoring, and software for schools (Nakafa School)."
+        },
+        "3": {
+          "question": "Can I cancel or skip Pro without losing my learning access?",
+          "answer": "Yes, lessons stay free to read and every free account keeps {freeCredits} daily credits for Nina AI."
+        }
+      }
+    }
+  },
   "Connectors": {
     "classroom-line": "Classes, students and tasks.",
     "forms": "Google Forms",

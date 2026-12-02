@@ -16,6 +16,7 @@ import {
   Result,
   String as Str,
 } from "effect";
+import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
   isApplicationRoutePath,
   isApplicationRouteRoot,
@@ -60,9 +61,12 @@ function routeSegmentsOf(file: string) {
  * router's output rewrite writes it as the browser shows it.
  */
 function addressOf(segments: readonly string[]) {
-  const sample = Arr.map(segments, (segment) =>
-    Str.startsWith("$")(segment) ? "nabil" : segment
-  );
+  const sample = Arr.map(segments, (segment) => {
+    if (!Str.startsWith("$")(segment)) {
+      return segment;
+    }
+    return segments[0] === "compare" ? COMPARE_SLUGS[0] : "nabil";
+  });
   const { pathname } = routeRewrite.output({
     url: new URL(Arr.join(Arr.prepend(sample, "en"), "/"), SITE_ORIGIN),
   });
@@ -150,6 +154,7 @@ describe("public route ownership", () => {
   it.each([
     ["de", "search"],
     ["en", "articles"],
+    ["en", "compare"],
     ["id", "quran"],
     ["en", "pricing"],
     ["de", "lehrplaene"],
@@ -186,6 +191,8 @@ describe("public route ownership", () => {
     ["de", "auth"],
     ["de", "onboarding"],
     ["de", "operators"],
+    ["en", "compare/nakafa-vs-brilliant"],
+    ["id", "compare/nakafa-school-vs-google-classroom"],
     ["de", "features/3d-labs"],
     ["de", "school"],
     ["de", "school/exams"],
@@ -231,6 +238,9 @@ describe("public route ownership", () => {
     ["de", "onboarding/role"],
     ["de", "onboarding/fabricated"],
     ["de", "operators/fabricated"],
+    ["de", "compare"],
+    ["de", "compare/fabricated"],
+    ["de", "compare/nakafa-vs-brilliant/extra"],
     ["de", "features"],
     ["de", "features/fabricated"],
     ["de", "features/3d-labs/extra"],

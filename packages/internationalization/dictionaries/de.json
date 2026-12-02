@@ -1006,6 +1006,555 @@
     "start": "Starten",
     "stop": "Stoppen"
   },
+  "Compare": {
+    "shared": {
+      "breadcrumb": "Vergleich",
+      "dimension": "Bereich",
+      "eyebrow-consumer": "Ehrlicher Plattformvergleich",
+      "eyebrow-school": "Schulplattform im Vergleich",
+      "faq-title": "Fragen zu Nakafa vs {competitor}",
+      "fit-eyebrow": "Ehrliche Entscheidungshilfe",
+      "fit-title": "Welche Plattform passt besser zu dir?",
+      "matrix-subtitle": "Ein fairer Blick auf Aufbau, Lernmodell und transparente Preise bei {nakafa} und {competitor}.",
+      "matrix-title": "{nakafa} vs {competitor} auf einen Blick",
+      "methodology": "Hinweis zum Vergleich: Die Zahlen zu Nakafa stammen direkt aus unserem aktiven Preiskatalog und der Produktkonfiguration ({locales} Sprachen). Die Angaben zu {competitor} beschreiben das öffentlich dokumentierte Produktmodell statt kurzfristiger Aktionspreise.",
+      "nakafa-consumer": "Nakafa",
+      "nakafa-school": "Nakafa School",
+      "when-competitor": "Wann {competitor} besser passt",
+      "when-nakafa": "Wann {nakafa} besser passt"
+    },
+    "nakafa-school-vs-google-classroom": {
+      "metadata-title": "Nakafa School vs Google Classroom",
+      "metadata-description": "Vergleiche Nakafa School und Google Classroom bei zeitgesteuerten MINT-Prüfungen, Notenlisten, PDF-Zeugnissen, Klassenforen und Schulpreisen.",
+      "hero-title": "Nakafa School vs Google Classroom für Unterricht und Prüfungen",
+      "hero-lead": "Google Classroom ordnet Drive-Dateien und Klassenbeiträge zuverlässig. Nakafa School vereint native LaTeX-Prüfungen, getaktete Sitzungen, automatische Zeugnisse und Elternportal in einem ruhigen System.",
+      "primary-cta": "{trialDays} Tage gratis testen",
+      "secondary-cta": "Schulpreise ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Klasse & Austausch",
+          "nakafa": "Themenbasierte Klassenforen, strukturierte Aufgaben und geteilte Fachbibliotheken laufen vereint unter deiner Schul-Subdomain.",
+          "competitor": "Klassenstream mit Google-Drive-Ordnern und Docs-Aufgaben innerhalb von Google Workspace for Education."
+        },
+        "2": {
+          "dimension": "Digitale Prüfungen & MINT",
+          "nakafa": "Eingebauter LaTeX-Prüfungseditor, zeitgesteuerter Prüfungs-Player mit Serveruhr und deterministische Auswertung.",
+          "competitor": "Nutzt Google Forms oder externe Add-ons für Formelsatz, gesicherte Prüfungsmodi und strukturierte Prüfungssitzungen."
+        },
+        "3": {
+          "dimension": "Notenlisten & Zeugnisse",
+          "nakafa": "Einheitliche Schulgewichtungen führen Aufgaben und Prüfungen direkt in Jahrgangsnoten und druckfertige PDF-Zeugnisse zusammen.",
+          "competitor": "Sammelt Aufgabenpunkte pro Klasse mit Export nach Google Sheets, während formale Zeugnisse in externer Schulsoftware entstehen."
+        },
+        "4": {
+          "dimension": "Einblick für Eltern",
+          "nakafa": "Ein eigenes Elternportal zeigt Aufgaben, Prüfungsergebnisse und freigegebene Zeugnisse ohne private Lehrer-Telefonnummern.",
+          "competitor": "Bietet optionale E-Mail-Zusammenfassungen zu fehlenden Aufgaben statt eines interaktiven Elternportals."
+        },
+        "5": {
+          "dimension": "Preise & Kontingente",
+          "nakafa": "{trialDays} Tage kostenlos testen ({schoolFreeAccounts} Konten). School Pro kostet {schoolProPrice}/Monat für {schoolProAccounts} Konten und {schoolProStorage} Speicher in {locales} Sprachen.",
+          "competitor": "Classroom ist in Google Workspace for Education Fundamentals für berechtigte Schulen kostenlos; erweiterte Sicherheit und Analysen erfordern kostenpflichtige Editionen."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa School, wenn Unterricht, seriöse Mathe- und Fachprüfungen, Notenlisten und PDF-Zeugnisse aus einem Guss laufen sollen.",
+        "nakafa-1": "An deiner Schule finden regelmäßig MINT- oder Textprüfungen statt und du willst echtes LaTeX statt Flickwerk aus Add-ons.",
+        "nakafa-2": "Aufgaben und Prüfungsergebnisse sollen ohne Tabellenkopieren in gemeinsame Notenlisten und PDF-Zeugnisse fließen.",
+        "nakafa-3": "Du bevorzugst ein klares Komplettpaket ({schoolProPrice}/Monat für {schoolProAccounts} Konten) inklusive KI-Credits und Elternportal.",
+        "competitor-summary": "Wähle Google Classroom, wenn deine Schule vollständig auf Google Workspace setzt und nur einen leichten Drive-Aufgabenstream braucht.",
+        "competitor-1": "Lehrkräfte erstellen alle Unterlagen bereits in Google Docs, Slides und Meet mit verwalteten Gmail-Schulkonten.",
+        "competitor-2": "Die Schule besitzt bereits getrennte Systeme für Prüfungen und Zeugnisse und sucht nur eine lizenzfreie Dateiablage pro Kurs.",
+        "competitor-3": "Gemeinsames Live-Schreiben in Google Docs und Sheets steht im Mittelpunkt des täglichen Unterrichts."
+      },
+      "faq": {
+        "1": {
+          "question": "Kann eine Schule Nakafa School vor dem Wechsel von Google Classroom testen?",
+          "answer": "Ja, jede neue Schule erhält {trialDays} Tage kostenlosen Testzugang für bis zu {schoolFreeAccounts} Konten inklusive Foren, Aufgaben und zeitgesteuerten Prüfungen."
+        },
+        "2": {
+          "question": "Brauchen Schülerinnen und Schüler ein Google-Workspace-Konto für Nakafa School?",
+          "answer": "Nein, Lehrkräfte, Lernende und Eltern melden sich direkt unter der eigenen Nakafa-Subdomain der Schule an."
+        },
+        "3": {
+          "question": "Kosten Prüfungen und PDF-Zeugnisse bei Nakafa School extra?",
+          "answer": "Nein, School Pro ({schoolProPrice}/Monat für {schoolProAccounts} Konten) enthält Foren, Bibliothek, Prüfungen, Insight, Elternportal und PDF-Zeugnisse ohne Aufpreis."
+        }
+      }
+    },
+    "nakafa-school-vs-quizizz": {
+      "metadata-title": "Nakafa School vs Quizizz",
+      "metadata-description": "Vergleiche Nakafa School und Quizizz bei formalen Schulprüfungen, Formelsatz, täglichem Klassenbetrieb, Zeugnissen und Schulpreisen.",
+      "hero-title": "Nakafa School vs Quizizz für Schulprüfungen und Klassen",
+      "hero-lead": "Quizizz macht spielerische Kurzquizze im Unterricht lebendig. Nakafa School ist für formale getaktete MINT-Prüfungen, tägliche Klassenräume, Notenlisten und druckfertige Zeugnisse gebaut.",
+      "primary-cta": "{trialDays} Tage gratis testen",
+      "secondary-cta": "Schulpreise ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Prüfungsschwerpunkt",
+          "nakafa": "Formale digitale Prüfungen mit synchroner Serveruhr, strukturierten Aufsätzen, automatischer Auswertung und ruhigem Prüfungsmodus.",
+          "competitor": "Spielerische Quizze, interaktive Folien, Umfragen und Lernkarten mit Ranglisten, Punkten und hoher Live-Dynamik."
+        },
+        "2": {
+          "dimension": "Aufgabenerstellung",
+          "nakafa": "Visueller Prüfungseditor mit nativem LaTeX-Formelsatz, mehrteiligen Aufgaben, Diagrammen und klarer Bewertung für ganze Fachschaften.",
+          "competitor": "Schneller Quiz-Baukasten mit einer großen öffentlichen Sammlung von Multiple-Choice-Fragen aus der Lehrkräfte-Community."
+        },
+        "3": {
+          "dimension": "Gesamtablauf der Schule",
+          "nakafa": "Verbindet Prüfungen direkt mit Klassenforen, Hausaufgaben, Fachbibliotheken, Insight-Auswertungen und PDF-Zeugnissen.",
+          "competitor": "Dient als Quiz- und Aktivierungswerkzeug, dessen Ergebnisse meist in ein externes LMS oder Notenbuch exportiert werden."
+        },
+        "4": {
+          "dimension": "Sicht für Leitung & Eltern",
+          "nakafa": "Rollenbasierte Insight-Dashboards für Schulleitung und Lehrkräfte plus ein eigenes Elternportal für Aufgaben, Noten und Berichte.",
+          "competitor": "Zeigt Auswertungen pro Quizrunde und optionale E-Mail-Hinweise an Eltern nach abgeschlossenen Quizzen."
+        },
+        "5": {
+          "dimension": "Preismodell",
+          "nakafa": "{trialDays} Tage kostenlos testen ({schoolFreeAccounts} Konten). School Pro startet bei {schoolProPrice}/Monat für {schoolProAccounts} Konten in {locales} Sprachen.",
+          "competitor": "Freemium-Tarif für einzelne Lehrkräfte mit kostenpflichtigen Einzel-Upgrades sowie individuellen Schul- und Bezirkslizenzen."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa School, wenn du eine ruhige, verlässliche Prüfungs- und Lernplattform suchst, die Ergebnisse direkt bis ins offizielle Zeugnis trägt.",
+        "nakafa-1": "An deiner Schule laufen Klassenarbeiten, Klausuren oder MINT-Prüfungen, bei denen Ruhe und klare Formeln wichtiger sind als Spiel-Effekte.",
+        "nakafa-2": "Du willst Foren, Aufgaben, Bibliothek, zeitgesteuerte Prüfungen und PDF-Zeugnisse an einem Ort bündeln.",
+        "nakafa-3": "Du schätzt transparente Schulpreise ({schoolProPrice}/Monat für {schoolProAccounts} Konten) mit vollem {trialDays}-Tage-Test.",
+        "competitor-summary": "Wähle Quizizz, wenn Lehrkräfte vor allem schnelle, spielerische Wiederholungsquizze und fertige Community-Fragensets suchen.",
+        "competitor-1": "Im Mittelpunkt stehen lebendige Live-Quizrunden, Einstiegsfragen und spielerische Motivation bei Hausaufgaben.",
+        "competitor-2": "Lehrkräfte übernehmen gern fertige öffentliche Multiple-Choice-Sets in wenigen Minuten.",
+        "competitor-3": "Die Schule betreibt bereits ein eigenes LMS samt Zeugnissystem und sucht nur ein zusätzliches Quiz-Werkzeug."
+      },
+      "faq": {
+        "1": {
+          "question": "Kann Nakafa School Multiple-Choice und offene Textaufgaben kombinieren?",
+          "answer": "Ja, Auswahlfragen werden sofort ausgewertet, während freie Antworten und Formeln sauber pro Sitzung für die Lehrkraft geordnet bereitstehen."
+        },
+        "2": {
+          "question": "Müssen Lernende für eine Prüfung eine App installieren?",
+          "answer": "Nein, der zeitgesteuerte Prüfungs-Player läuft direkt im Browser auf Laptop, Tablet und Smartphone mit zentral synchronisierter Zeit."
+        },
+        "3": {
+          "question": "Für welche Schulgrößen eignet sich Nakafa School?",
+          "answer": "Du startest im {trialDays}-Tage-Test mit bis zu {schoolFreeAccounts} Konten, wächst auf {schoolProAccounts} Konten in School Pro oder {schoolMaxAccounts} Konten in School Max plus flexible Zusatzplätze."
+        }
+      }
+    },
+    "nakafa-vs-brilliant": {
+      "metadata-title": "Nakafa vs Brilliant",
+      "metadata-description": "Vergleiche Nakafa und Brilliant bei interaktiven 3D-MINT-Laboren, echten Schullehrplänen, KI-Tutorin Nina, Sprachen und Preisen.",
+      "hero-title": "Nakafa vs Brilliant für interaktives MINT-Lernen",
+      "hero-lead": "Brilliant setzt auf kurze visuelle Logik- und Konzept-Rätsel. Nakafa verbindet interaktive 3D-MINT-Labore mit vollständigen Schullehrplänen, zeitgesteuerten Probetests und KI-Tutorin Nina.",
+      "primary-cta": "Lehrpläne gratis entdecken",
+      "secondary-cta": "Tarife vergleichen",
+      "rows": {
+        "1": {
+          "dimension": "Interaktives MINT-Modell",
+          "nakafa": "Klar strukturierte Lektionen zum Lesen mit eingebetteten 3D-MINT-Laboren direkt in echten Schulthemen.",
+          "competitor": "Kurze, spielerische Rätselkarten für tägliche Häppchen in Logik, Mathematik und Informatik-Intuition."
+        },
+        "2": {
+          "dimension": "Lehrplantiefe",
+          "nakafa": "Deckt vollständige Schul- und Studienvorbereitungs-Lehrpläne in {locales} Sprachen entlang realer Prüfungsanforderungen ab.",
+          "competitor": "Themenbasierte Vertiefungskurse für allgemeines Problemlösen statt nationaler Jahrgangslehrpläne."
+        },
+        "3": {
+          "dimension": "KI-Begleitung",
+          "nakafa": "Nina beantwortet Rückfragen direkt in der Lektion Schritt für Schritt und prüft Gleichungen mit einer Mathe-Engine.",
+          "competitor": "Bietet vorab geschriebene Hinweise und Musterlösungen ohne freien Dialog mit einer KI-Tutorin."
+        },
+        "4": {
+          "dimension": "Prüfungsvorbereitung",
+          "nakafa": "Enthält getaktete Probetests und prüfungsnahe Aufgaben, die direkt auf die passenden Konzeptlektionen verlinken.",
+          "competitor": "Konzentriert sich auf tägliche Lernserien und Konzept-Rätsel statt zeitgesteuerter Aufnahmeprüfungen."
+        },
+        "5": {
+          "dimension": "Zugang & Preise",
+          "nakafa": "Alle Lektionen und 3D-Labore sind frei lesbar, inklusive {freeCredits} täglicher Nina-Credits. Pro kostet {proPrice}/Monat ({proCredits} monatliche Credits, werbefrei).",
+          "competitor": "Begrenzte kostenlose Vorschau; der volle Zugang zu allen Kursen erfordert ein kostenpflichtiges Premium-Abo."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn du interaktive 3D-MINT-Simulationen direkt im echten Schullehrplan, mit Probetests und KI-Tutorin suchst.",
+        "nakafa-1": "Du willst vollständige Lektionen und 3D-Labore in {locales} Sprachen kostenlos lesen, ohne vor einer Bezahlschranke stehenzubleiben.",
+        "nakafa-2": "Du brauchst echten Schulstoff und zeitgesteuerte Prüfungssimulationen neben dem anschaulichen Verständnis.",
+        "nakafa-3": "Du möchtest bei schwierigen Schritten jederzeit Nina fragen ({freeCredits} tägliche Gratis-Credits oder Pro ab {proPrice}/Monat).",
+        "competitor-summary": "Wähle Brilliant, wenn du kurze englischsprachige Logik- und MINT-Rätsel für deine tägliche Lernroutine suchst.",
+        "competitor-1": "Du magst eine mobile Routine aus 5- bis 15-minütigen visuellen Knobelaufgaben in Logik, Informatik und Mathe.",
+        "competitor-2": "Du lernst aus Neugier oder zur beruflichen Auffrischung statt für einen festen Schullehrplan.",
+        "competitor-3": "Du bevorzugst fest geführte Rätselstrecken gegenüber offenem Lesen und freiem KI-Dialog."
+      },
+      "faq": {
+        "1": {
+          "question": "Sind die 3D-MINT-Labore auf Nakafa hinter einem Abo gesperrt?",
+          "answer": "Nein, alle veröffentlichten Lektionen und interaktiven 3D-Labore stehen frei offen. Optionales Pro ({proPrice}/Monat) entfernt Werbung und bietet {proCredits} monatliche Nina-Credits."
+        },
+        "2": {
+          "question": "Welche Sprachen unterstützt Nakafa im Vergleich zu Brilliant?",
+          "answer": "Nakafa unterstützt {locales} Sprachen (Deutsch, Englisch, Indonesisch und Malaiisch) samt lokalisierter Zahlen- und Formelformatierung."
+        },
+        "3": {
+          "question": "Gibt es auf Nakafa neben Lesetexten auch echte Übungsaufgaben?",
+          "answer": "Ja, Lektionen kombinieren anschauliche 3D-Modelle mit strukturierten Übungen und kompletten getakteten Probetests."
+        }
+      }
+    },
+    "nakafa-vs-cerebrum": {
+      "metadata-title": "Nakafa vs Cerebrum",
+      "metadata-description": "Vergleiche Nakafa und Cerebrum bei UTBK-SNBT-Probetests, MINT-Konzeptlektionen, KI-Erklärungen und klaren Preisen.",
+      "hero-title": "Nakafa vs Cerebrum für UTBK-SNBT-Probetests und Verständnis",
+      "hero-lead": "Cerebrum ist auf UTBK-SNBT-Probetest-Serien und Vergleichsranglisten spezialisiert. Nakafa verknüpft zeitgesteuerte Probetests direkt mit Konzeptlektionen, 3D-Laboren und Nina.",
+      "primary-cta": "Probetest starten",
+      "secondary-cta": "Preise ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Probetest-Erlebnis",
+          "nakafa": "Abschnittsweise getakteter Prüfungs-Player mit realistischem Tempo, direkter Auswertung und klaren Mathe-Lösungen.",
+          "competitor": "Spezialisierte UTBK-SNBT-Testplattform mit regelmäßigen Durchgängen, IRT-Bewertung und landesweiten Ranglisten."
+        },
+        "2": {
+          "dimension": "Lücken nachhaltig schließen",
+          "nakafa": "Jeder Probetest führt direkt zurück in vollständige Konzeptlektionen und 3D-MINT-Labore, damit Grundlagen sitzen.",
+          "competitor": "Konzentriert sich auf Testserien, Aufgabenbesprechungen und Prüfungsdrills statt auf eine komplette Schulbibliothek."
+        },
+        "3": {
+          "dimension": "Hilfe bei kniffligen Schritten",
+          "nakafa": "Frag Nina direkt bei unklaren Rechenschritten, abgesichert durch symbolische Mathematikprüfung.",
+          "competitor": "Bietet vorproduzierte Lösungsvideos und geplante Live-Besprechungen innerhalb von Vorbereitungspaketen."
+        },
+        "4": {
+          "dimension": "Sprachen & Reichweite",
+          "nakafa": "Unterstützt indonesische und internationale Lehrpläne in {locales} Sprachen und bleibt auch im Studium nützlich.",
+          "competitor": "Gezielt auf Indonesisch für Teilnehmende an indonesischen Hochschul-Aufnahmeprüfungen ausgerichtet."
+        },
+        "5": {
+          "dimension": "Preismodell",
+          "nakafa": "Kostenlose Lektionen, Probetests und {freeCredits} tägliche Nina-Credits. Pro kostet {proPrice}/Monat mit {proCredits} monatlichen Credits ohne Werbung.",
+          "competitor": "Bietet kostenlose Einstiegs-Probetests sowie gestaffelte Pakete für unbegrenzte Testserien, Videos und Coaching."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn deine Probetests direkt mit tiefen Konzeptlektionen, 3D-Anschauung und sofortiger KI-Hilfe zusammenspielen sollen.",
+        "nakafa-1": "Reines Durchklicken von Testfragen reicht dir nicht und du willst die Mathematik und Naturwissenschaften dahinter wirklich durchdringen.",
+        "nakafa-2": "Du willst bei jeder kniffligen Aufgabe sofort bei Nina nachhaken ({freeCredits} tägliche Gratis-Credits oder Pro {proPrice}/Monat).",
+        "nakafa-3": "Du suchst einen ruhigen Lernort, der dich von der Oberstufe bis in die Grundlagen des Studiums begleitet.",
+        "competitor-summary": "Wähle Cerebrum, wenn deine Grundlagen schon fest sitzen und du möglichst viele UTBK-SNBT-Durchgänge mit Ranglisten vergleichst.",
+        "competitor-1": "Du möchtest regelmäßig an landesweiten Probetest-Wellen mit Perzentil-Vergleich teilnehmen.",
+        "competitor-2": "Dich motiviert ein dichter UTBK-Prüfungskalender in einer spezialisierten Prüfungsgruppe.",
+        "competitor-3": "Du suchst fokussierte Video-Besprechungen rein für indonesische Hochschul-Aufnahmetests."
+      },
+      "faq": {
+        "1": {
+          "question": "Lässt sich Nakafa gut mit UTBK-SNBT-Übungen kombinieren?",
+          "answer": "Ja, viele Lernende lösen getaktete Probetests auf Nakafa und vertiefen Themen, die Punkte kosten, direkt in den Lektionen und mit Nina."
+        },
+        "2": {
+          "question": "Wie hilft Nina bei Rechenfehlern in Probetests?",
+          "answer": "Nina zerlegt den Rechenweg geduldig Schritt für Schritt und prüft Algebra sowie Analysis mit einer Mathe-Engine statt zu raten."
+        },
+        "3": {
+          "question": "Muss man auf Nakafa mehrere getrennte Prüfungspakete kaufen?",
+          "answer": "Nein, Lektionen sind kostenlos, freie Konten erhalten {freeCredits} tägliche Credits, und ein Pro-Tarif ({proPrice}/Monat) schaltet {proCredits} monatliche Credits werbefrei frei."
+        }
+      }
+    },
+    "nakafa-vs-colearn": {
+      "metadata-title": "Nakafa vs CoLearn",
+      "metadata-description": "Vergleiche Nakafa und CoLearn bei KI-Mathehilfe, Live-Gruppenkursen, interaktiven 3D-MINT-Lektionen und transparenten Preisen.",
+      "hero-title": "Nakafa vs CoLearn für MINT-Hilfe und echtes Verstehen",
+      "hero-lead": "CoLearn kombiniert Foto-Hausaufgabenhilfe mit festen Live-Gruppenkursen. Nakafa bietet dir mit Nina eine allzeit bereite KI-Tutorin direkt neben kompletten Lektionen, 3D-Laboren und Probetests.",
+      "primary-cta": "Nina gratis fragen",
+      "secondary-cta": "Tarife vergleichen",
+      "rows": {
+        "1": {
+          "dimension": "Wenn eine Aufgabe hängt",
+          "nakafa": "Sprich jederzeit mit Nina und geh jeden Schritt sauber durch, unterstützt durch symbolische Mathe-Prüfung.",
+          "competitor": "Foto-Suche nach Hausaufgaben-Lösungsvideos ergänzt um wöchentliche Live-Gruppensitzungen mit Lehrkräften."
+        },
+        "2": {
+          "dimension": "Selbstständiger Lehrplan",
+          "nakafa": "Vollständige Lektionen zum Lesen samt interaktiven 3D-MINT-Laboren, frei zugänglich über Fächer und Klassenstufen.",
+          "competitor": "Organisiert um feste wöchentliche Live-Klassen, Übungsblätter und Aufgaben-Nachschlagehilfe statt einer offenen Lehrbuch-Bibliothek."
+        },
+        "3": {
+          "dimension": "Zeitliche Freiheit",
+          "nakafa": "Rund um die Uhr im Browser auf Smartphone oder Laptop verfügbar, egal ob abends spät oder kurz vor der Arbeit.",
+          "competitor": "Live-Unterricht findet zu festen wöchentlichen Terminen mit zugeteilten Mentorinnen und Kursgruppen statt."
+        },
+        "4": {
+          "dimension": "Prüfungsübung",
+          "nakafa": "Zeitgesteuerte Probetests und gezielte Aufgaben stehen direkt neben den Konzeptlektionen und Nina.",
+          "competitor": "Übungsmaterialien und Klausur-Wiederholungen richten sich nach dem gebuchten Live-Kurs."
+        },
+        "5": {
+          "dimension": "Preise & Credits",
+          "nakafa": "Gratis-Lektionen plus {freeCredits} tägliche Nina-Credits. Ein klarer Pro-Tarif ({proPrice}/Monat) enthält {proCredits} monatliche Credits in {locales} Sprachen.",
+          "competitor": "Kostenlose Foto-Aufgabensuche kombiniert mit kostenpflichtigen Abopaketen für begleitete Live-Kurse."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn du geduldige KI-Begleitung rund um die Uhr zusammen mit echten 3D-MINT-Lektionen in deinem eigenen Tempo willst.",
+        "nakafa-1": "Du möchtest beliebig nachfragen, bis ein Rechenschritt sitzt, statt nur einen festen Erklärclip abzuspielen.",
+        "nakafa-2": "Du lernst lieber flexibel mit klaren Texten, 3D-Laboren und Probetests statt zu festen Wochenterminen.",
+        "nakafa-3": "Du schätzt einfache Preise ({freeCredits} tägliche Gratis-Credits oder Pro {proPrice}/Monat mit {proCredits} Credits).",
+        "competitor-summary": "Wähle CoLearn, wenn du feste wöchentliche Live-Termine mit einer echten Lehrkraft in der Gruppe brauchst.",
+        "competitor-1": "Du bleibst am besten dran, wenn jede Woche zu fester Zeit eine Lehrkraft live durch die Hausaufgaben führt.",
+        "competitor-2": "Du willst vor allem Aufgaben aus gedruckten Arbeitsbüchern abfotografieren und schnell ein Lösungsvideo sehen.",
+        "competitor-3": "Eltern wünschen sich feste Anwesenheitszeiten in Live-Kursen statt freier Selbstorganisation."
+      },
+      "faq": {
+        "1": {
+          "question": "Schreibt Nina einfach nur fertige Hausaufgaben-Ergebnisse hin?",
+          "answer": "Nein, Nina führt dich Schritt für Schritt durch den Lösungsweg, überprüft mathematische Ausdrücke genau und erklärt das Warum hinter jedem Schritt."
+        },
+        "2": {
+          "question": "Kann ich Nina ohne Zahlungsdaten ausprobieren?",
+          "answer": "Ja, jedes kostenlose Konto startet mit {freeCredits} täglichen Credits für Nina und freiem Zugang zu allen Nakafa-Lektionen."
+        },
+        "3": {
+          "question": "Läuft Nakafa auch auf dem Smartphone flüssig?",
+          "answer": "Ja, Lektionen, 3D-Labore, Probetests und der Chat mit Nina laufen direkt im mobilen Browser ohne große App-Installation."
+        }
+      }
+    },
+    "nakafa-vs-khan-academy": {
+      "metadata-title": "Nakafa vs Khan Academy",
+      "metadata-description": "Vergleiche Nakafa und Khan Academy bei 3D-MINT-Lektionen statt Videos, mehrsprachigen Lehrplänen, KI-Tutorin Nina und Probetests.",
+      "hero-title": "Nakafa vs Khan Academy für strukturiertes MINT-Lernen",
+      "hero-lead": "Khan Academy ist eine geschätzte kostenlose Video- und Übungsbibliothek mit US-Wurzeln. Nakafa bietet Leselektionen mit 3D-MINT-Laboren, mehrsprachigen Lehrplänen, Probetests und eingebauter KI-Tutorin Nina.",
+      "primary-cta": "Kostenlos starten",
+      "secondary-cta": "Tarife ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Lernformat",
+          "nakafa": "Ruhige, schnell erfassbare Leselektionen mit interaktiven 3D-MINT-Simulationen direkt im Text.",
+          "competitor": "Aufgezeichnete Tafel-Erklärvideos ergänzt durch Kurztexte und aufeinander aufbauende Mastery-Übungen."
+        },
+        "2": {
+          "dimension": "Lehrplan-Ausrichtung",
+          "nakafa": "Von Grund auf mehrsprachig in {locales} Sprachen mit indonesischen und internationalen Lehrplänen.",
+          "competitor": "Ursprünglich an US-Standards (Common Core, AP, SAT) ausgerichtet mit lokalisierten Übersetzungen in vielen Regionen."
+        },
+        "3": {
+          "dimension": "KI-Unterstützung",
+          "nakafa": "Nina ist in jedem Konto direkt dabei ({freeCredits} tägliche Gratis-Credits) samt verifizierter Mathematikprüfung.",
+          "competitor": "Bietet Khanmigo als getrenntes kostenpflichtiges KI-Angebot mit regional begrenzter Verfügbarkeit."
+        },
+        "4": {
+          "dimension": "Zeitgesteuerte Probetests",
+          "nakafa": "Eigener abschnittsweise getakteter Probetest-Simulator für nationale und Hochschul-Aufnahmeprüfungen.",
+          "competitor": "Bietet offizielle SAT-Vorbereitung und Kapiteltests, aber keine dedizierten Probetests für UTBK SNBT oder internationale Aufnahmeprüfungen."
+        },
+        "5": {
+          "dimension": "Finanzierung & Preise",
+          "nakafa": "Freies Lesen und 3D-Labore, getragen von optionalem Pro ({proPrice}/Monat für {proCredits} monatliche Credits, werbefrei).",
+          "competitor": "Gemeinnützige spendenfinanzierte Plattform, die Kernvideos und Übungen kostenlos und werbefrei hält."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn du schnelles Lesen mit anfassbaren 3D-MINT-Laboren, passenden Lehrplänen, Probetests und eingebauter KI-Hilfe bevorzugst.",
+        "nakafa-1": "Du erfasst Zusammenhänge schneller beim Lesen und Ausprobieren in 3D als beim Vorspulen langer Videos.",
+        "nakafa-2": "Du lernst in {locales} Sprachen nach regionalen oder internationalen Lehrplänen und willst Probetests im selben Bereich.",
+        "nakafa-3": "Du möchtest von Beginn an eine KI-Tutorin an deiner Seite ({freeCredits} tägliche Gratis-Credits oder Pro {proPrice}/Monat).",
+        "competitor-summary": "Wähle Khan Academy, wenn du ruhige Tafel-Videos liebst oder nach US-Standards wie AP und SAT lernst.",
+        "competitor-1": "Du verstehst neue Mathethemen am besten, indem du Schritt für Schritt kommentierten Tafel-Videos zuhörst.",
+        "competitor-2": "Du bereitest dich gezielt auf US-Common-Core, AP-Kurse oder den offiziellen SAT vor.",
+        "competitor-3": "Du suchst eine spendenfinanzierte Bibliothek mit klassischen Mastery-Punkten ohne Werbung im Gratis-Zugang."
+      },
+      "faq": {
+        "1": {
+          "question": "Sind die Lektionen auf Nakafa wie bei Khan Academy kostenlos lesbar?",
+          "answer": "Ja, alle veröffentlichten Lektionen und interaktiven 3D-MINT-Labore auf Nakafa sind in allen {locales} Sprachen kostenlos lesbar, inklusive {freeCredits} täglicher Nina-Credits."
+        },
+        "2": {
+          "question": "Warum setzt Nakafa auf Lesen und 3D-Labore statt langer Videos?",
+          "answer": "Beim interaktiven Lesen überspringst du Bekanntes sofort, testest Parameter live in 3D und stellst Nina gezielte Rückfragen ohne langes Video-Suchen."
+        },
+        "3": {
+          "question": "Eignet sich Nakafa auch für ganze Schulen?",
+          "answer": "Ja, Nakafa School ergänzt Klassenforen, native LaTeX-Prüfungen, Notenlisten und PDF-Zeugnisse unter einer eigenen Schul-Subdomain."
+        }
+      }
+    },
+    "nakafa-vs-pahamify": {
+      "metadata-title": "Nakafa vs Pahamify",
+      "metadata-description": "Vergleiche Nakafa und Pahamify bei UTBK-SNBT-Probetests, 3D-MINT-Lektionen vs Animationsvideos, KI-Tutorin Nina und Preisen.",
+      "hero-title": "Nakafa vs Pahamify für klares Verständnis und UTBK-Training",
+      "hero-lead": "Pahamify verbindet animierte Story-Videos mit UTBK-SNBT-Testwellen. Nakafa vereint schnelles Lesen, interaktive 3D-MINT-Labore, getaktete Probetests und Nina auf Abruf.",
+      "primary-cta": "Probetest starten",
+      "secondary-cta": "Tarife vergleichen",
+      "rows": {
+        "1": {
+          "dimension": "Vermittlungsstil",
+          "nakafa": "Klar gegliederte Leselektionen mit 3D-Simulationen, die du selbst steuerst, um Formeln unmittelbar zu begreifen.",
+          "competitor": "Animierte Story-Lernvideos, Zusammenfassungen und visuelle Karteikarten für indonesische Oberstufen-Lernende."
+        },
+        "2": {
+          "dimension": "UTBK & Probetests",
+          "nakafa": "Jederzeit startbare getaktete Probetests, direkt verknüpft mit vertiefenden Lektionen und Rückfragen an Nina.",
+          "competitor": "Terminierte landesweite UTBK-SNBT-Testrunden mit IRT-Schätzung, Ranglisten und Studienfach-Abgleich."
+        },
+        "3": {
+          "dimension": "KI-Unterstützung",
+          "nakafa": "Nina erklärt knifflige Schritte im Dialog bei jeder Aufgabe und prüft Rechnungen mit einer Mathe-Engine.",
+          "competitor": "Stützt sich vor allem auf vorproduzierte Videolösungen, Zusammenfassungen und Prüfungskurse statt einer mathegeprüften KI-Tutorin."
+        },
+        "4": {
+          "dimension": "Sprachen & Nutzungsdauer",
+          "nakafa": "Verfügbar in {locales} Sprachen mit jahrgangsübergreifenden MINT-Pfaden von der Mittelstufe bis ins Studium.",
+          "competitor": "Schwerpunktmäßig auf Indonesisch für die Oberstufe und indonesische Hochschul-Aufnahmeprüfungen gebaut."
+        },
+        "5": {
+          "dimension": "Zugang & Kosten",
+          "nakafa": "Freies Lesen und 3D-Labore plus {freeCredits} tägliche Nina-Credits. Ein Pro-Tarif ({proPrice}/Monat) liefert {proCredits} monatliche Credits.",
+          "competitor": "Freemium-App mit kostenpflichtigen Abopaketen für den vollen Videokatalog, Probetest-Pakete und Live-Kurse."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn du direktes 3D-MINT-Ausprobieren, schnelles Nachlesen, flexible Probetests und sofortige KI-Hilfe ohne Paketdschungel willst.",
+        "nakafa-1": "Du wiederholst Stoff lieber mit klaren Texten und interaktiven 3D-Laboren als über lange Video-Playlists.",
+        "nakafa-2": "Du willst alle Lektionen dauerhaft frei lesen plus {freeCredits} tägliche Nina-Credits (oder Pro {proPrice}/Monat für {proCredits} Credits).",
+        "nakafa-3": "Du suchst eine ruhige Web-Lernumgebung in {locales} Sprachen, die auch nach dem UTBK wertvoll bleibt.",
+        "competitor-summary": "Wähle Pahamify, wenn dich animierte Story-Videos und gemeinsame UTBK-Probetest-Termine am stärksten motivieren.",
+        "competitor-1": "Du merkst dir Zusammenhänge am besten durch lebendige indonesische Animationsfilme und Bildgeschichten.",
+        "competitor-2": "Du möchtest zu festen Terminen landesweit mitschreiben und deine Platzierung direkt mit anderen vergleichen.",
+        "competitor-3": "Du bevorzugst eine reine Oberstufen- und UTBK-Smartphone-App mit Karteikarten und Video-Rückblicken."
+      },
+      "faq": {
+        "1": {
+          "question": "Kann ich auf Nakafa alle Lektionen ohne Abo lesen?",
+          "answer": "Ja, jede veröffentlichte Lektion und jedes interaktive 3D-MINT-Labor auf Nakafa ist frei lesbar ohne Abopflicht."
+        },
+        "2": {
+          "question": "Wie schnell lässt sich ein Thema vor einer Klausur auf Nakafa auffrischen?",
+          "answer": "Durch das lesebasierte Format mit Formeln und 3D-Modellen springst du in Sekunden genau zu dem Abschnitt oder Graphen, den du brauchst."
+        },
+        "3": {
+          "question": "Was bringt Nakafa Pro zusätzlich zum kostenlosen Zugang?",
+          "answer": "Pro ({proPrice}/Monat) entfernt Werbung und stellt {proCredits} monatliche Credits für Nina in Lektionen, Übungen und Probetests bereit."
+        }
+      }
+    },
+    "nakafa-vs-quipper": {
+      "metadata-title": "Nakafa vs Quipper",
+      "metadata-description": "Vergleiche Nakafa und Quipper für eigenständige Probetests von Lernenden sowie Schul-LMS und Prüfungsabläufe mit transparenten Preisen.",
+      "hero-title": "Nakafa vs Quipper für Lernende und Schulen",
+      "hero-lead": "Quipper trennt aufgezeichnete Schülervideos (Quipper Video) von der Aufgabenverteilung für Lehrkräfte (Quipper School). Nakafa vereint 3D-Lernen, Nina und komplette Schulprüfungen samt Zeugnissen.",
+      "primary-cta": "Probetests entdecken",
+      "secondary-cta": "Nakafa School ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Lernen für Einzelpersonen",
+          "nakafa": "Kostenlose Leselektionen, interaktive 3D-MINT-Labore, getaktete Probetests und KI-Tutorin Nina in einer Web-App.",
+          "competitor": "Quipper Video setzt auf aufgezeichnete Vorlesungen indonesischer Tutoren, Lernleitfäden und Übungsfragen."
+        },
+        "2": {
+          "dimension": "Schul-LMS & Prüfungen",
+          "nakafa": "Nakafa School vereint Klassenforen, Bibliothek, native LaTeX-Prüfungen, Jahrgangs-Insight, Elternportal und PDF-Zeugnisse.",
+          "competitor": "Quipper School konzentriert sich auf das Zuweisen fertiger Lehrplan-Pakete, Hausaufgaben-Quizze und Fortschrittsübersichten."
+        },
+        "3": {
+          "dimension": "KI & Matheprüfung",
+          "nakafa": "Nina begleitet Schritt für Schritt mit verifizierter symbolischer Mathematik ({freeCredits} tägliche Gratis-Credits für Einzelkonten).",
+          "competitor": "Stützt sich vor allem auf voraufgezeichnete Videoerklärungen und Tutorenpakete statt auf eine eingebaute KI-Tutorin."
+        },
+        "4": {
+          "dimension": "Mehrsprachigkeit",
+          "nakafa": "Nativ in {locales} Sprachen für indonesische und internationale Lernende sowie Schulen aufgebaut.",
+          "competitor": "Betreibt regionale Kataloge mit indonesischem Schwerpunkt auf nationalen Schul- und UTBK-Pfaden."
+        },
+        "5": {
+          "dimension": "Transparente Preise",
+          "nakafa": "Lernende: Lektionen gratis, Pro {proPrice}/Monat ({proCredits} Credits). Schulen: {trialDays} Tage Test, School Pro {schoolProPrice}/Monat ({schoolProAccounts} Konten).",
+          "competitor": "Quipper Video verkauft gestaffelte Schüler-Abos; schulweite Quipper-School-Einsätze laufen über eigene Schulvereinbarungen."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa für modernes interaktives 3D-MINT-Lernen mit KI-Begleitung oder für eine durchgängige Schulplattform von Prüfung bis PDF-Zeugnis.",
+        "nakafa-1": "Lernende nutzen Lektionen, Probetests und Nina kostenlos ohne verpflichtende Videokurs-Pakete.",
+        "nakafa-2": "Schulen erhalten native LaTeX-Prüfungen, Klassenforen, Elternportal und PDF-Zeugnisse unter einer eigenen Subdomain.",
+        "nakafa-3": "Sowohl Einzelpreise (Pro {proPrice}/Monat) als auch Schulpreise (School Pro {schoolProPrice}/Monat) stehen offen einsehbar fest.",
+        "competitor-summary": "Wähle Quipper, wenn klassische aufgezeichnete Tutorenvideos bevorzugt werden oder die Schule bereits mit Quipper-School-Paketen arbeitet.",
+        "competitor-1": "Lernende bevorzugen klassische aufgezeichnete Unterrichtsvideos im indonesischen Nachhilfe-Stil.",
+        "competitor-2": "Lehrkräfte verteilen bereits regelmäßig fertige Quipper-School-Lektionen und Aufgabensets an Klassen.",
+        "competitor-3": "Die Schule sucht nur fertige Zusatzübungen statt eines kompletten Ersatzes für Prüfungen, Foren und Zeugnisse."
+      },
+      "faq": {
+        "1": {
+          "question": "Können sowohl einzelne Lernende als auch ganze Schulen Nakafa nutzen?",
+          "answer": "Ja, einzelne Lernende starten kostenlos (mit optionalem Pro für {proPrice}/Monat), während Schulen ihren Betrieb in Nakafa School mit {trialDays} Tagen Gratis-Test beginnen."
+        },
+        "2": {
+          "question": "Können Lehrkräfte in Nakafa School eigene Prüfungsaufgaben erstellen?",
+          "answer": "Ja, Lehrkräfte schreiben eigene Auswahl-, Formel- und Textaufgaben im visuellen LaTeX-Editor und führen zeitgesteuerte Sitzungen durch."
+        },
+        "3": {
+          "question": "Wie viele Konten umfasst Nakafa School Pro?",
+          "answer": "School Pro ({schoolProPrice}/Monat) enthält {schoolProAccounts} Konten und {schoolProStorage} Speicher und wächst auf {schoolMaxAccounts} Konten in School Max plus Zusatzplätze."
+        }
+      }
+    },
+    "nakafa-vs-ruangguru": {
+      "metadata-title": "Nakafa vs Ruangguru",
+      "metadata-description": "Vergleiche Nakafa und Ruangguru bei ruhigen interaktiven 3D-MINT-Lektionen vs Nachhilfe-Ökosystem, KI-Tutorin Nina und klaren Preisen.",
+      "hero-title": "Nakafa vs Ruangguru für konzentriertes Selbstlernen",
+      "hero-lead": "Ruangguru ist ein breites indonesisches Nachhilfe-Ökosystem aus Animationsvideos, Live-Kursen und Standorten vor Ort. Nakafa ist ein ruhiger Lernraum mit kostenlosen 3D-MINT-Lektionen, Probetests und Nina.",
+      "primary-cta": "Kostenlos starten",
+      "secondary-cta": "Klare Preise ansehen",
+      "rows": {
+        "1": {
+          "dimension": "Lernumgebung",
+          "nakafa": "Ruhige Leselektionen mit interaktiven 3D-MINT-Laboren, klarer Typografie und ohne aufdringliche Pop-ups.",
+          "competitor": "Animierte Videokurse (ruangbelajar), spielerische Missionen, Online-Live-Nachhilfe und Lernzentren vor Ort."
+        },
+        "2": {
+          "dimension": "Lehrplan & Offenheit",
+          "nakafa": "Strukturierte Lektionen in {locales} Sprachen für indonesische und internationale Lehrpläne, jederzeit frei lesbar.",
+          "competitor": "Breiter indonesischer Schul- und UTBK-Katalog, aufgeteilt auf verschiedene Produktlinien und Zusatzabos."
+        },
+        "3": {
+          "dimension": "KI-Begleitung",
+          "nakafa": "Nina führt Schritt für Schritt mit verifizierter symbolischer Mathematik durch jede Lektion und jeden Probetest.",
+          "competitor": "Bietet Foto-Aufgabensuche und Tutoren-Fragen neben menschlichen Mentoren in höheren Nachhilfepaketen."
+        },
+        "4": {
+          "dimension": "Preisübersicht",
+          "nakafa": "Freie Lektionen und {freeCredits} tägliche Nina-Credits. Ein klarer Pro-Tarif ({proPrice}/Monat, {proCredits} Credits, werbefrei) ohne Paketgewirr.",
+          "competitor": "Mehrere Abostufen und saisonale Aktionen getrennt nach Videokursen, Brain Academy Online und Lernzentren."
+        },
+        "5": {
+          "dimension": "Geräte-Erlebnis",
+          "nakafa": "Schnelle Web-App für Smartphone und Laptop ohne verpflichtenden Download großer App-Pakete.",
+          "competitor": "Stark auf mobile Apps ausgerichtetes Ökosystem für Videostreaming, Quizze und Live-Kursräume."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Wähle Nakafa, wenn du einen ruhigen, werbearmen MINT-Lernraum mit freien Lektionen, 3D-Laboren und einem einzigen klaren Preis suchst.",
+        "nakafa-1": "Du möchtest alle Lektionen und interaktiven 3D-Labore frei öffnen, ohne dich durch zahlreiche Nachhilfepakete zu arbeiten.",
+        "nakafa-2": "Du lernst am konzentriertesten beim ruhigen Lesen mit direkter Hilfe von Nina ({freeCredits} tägliche Gratis-Credits, Pro {proPrice}/Monat).",
+        "nakafa-3": "Du wünschst dir eine Plattform über {locales} Sprachen mit fachlicher Tiefe und realistischen Probetests.",
+        "competitor-summary": "Wähle Ruangguru, wenn deine Familie klassische Live-Nachhilfe mit menschlichen Lehrkräften, Animationsvideos oder Vor-Ort-Zentren sucht.",
+        "competitor-1": "Du suchst ausdrücklich wöchentliche Live-Gruppenkurse (Brain Academy Online) oder physische Lernzentren.",
+        "competitor-2": "Jüngere Lernende bleiben vor allem durch indonesische Animationsgeschichten und spielerische XP-Quests motiviert.",
+        "competitor-3": "Du möchtest ein etabliertes lokales Nachhilfe-Netzwerk mit persönlicher Beratung und festen Wochenterminen."
+      },
+      "faq": {
+        "1": {
+          "question": "Brauche ich ein Bezahlabo, um alle Lektionen auf Nakafa zu lesen?",
+          "answer": "Nein, jede veröffentlichte Lektion und jedes 3D-MINT-Labor auf Nakafa ist frei lesbar. Pro ({proPrice}/Monat) ist optional für werbefreies Lernen und {proCredits} monatliche Nina-Credits."
+        },
+        "2": {
+          "question": "Bietet Nakafa Live-Nachhilfekurse oder physische Standorte an?",
+          "answer": "Nein, Nakafa konzentriert sich auf hochwertiges interaktives Selbstlernen, 3D-Labore, getaktete Probetests, Nina und Schulsoftware (Nakafa School)."
+        },
+        "3": {
+          "question": "Verliere ich meinen Zugang zu den Lektionen, wenn ich Pro beende?",
+          "answer": "Nein, alle Lektionen bleiben frei lesbar und jedes kostenlose Konto behält {freeCredits} tägliche Credits für Nina."
+        }
+      }
+    }
+  },
   "Connectors": {
     "classroom-line": "Kurse, Lernende und Aufgaben.",
     "forms": "Google Formulare",
