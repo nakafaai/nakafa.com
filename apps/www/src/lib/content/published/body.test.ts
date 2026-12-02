@@ -3,6 +3,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import type { ContentTreeElement } from "@nakafa/aksara-contracts/tree";
 import { testSignedArtifact } from "@repo/backend/test/content/proof";
+import { MathFontPreload } from "@repo/design-system/components/markdown/fonts";
+import { baseComponentNames } from "@repo/design-system/lib/markdown/names";
 import { Array as Arr, Effect, Function as Fn } from "effect";
 import type { ReactNode } from "react";
 import { isValidElement } from "react";
@@ -86,6 +88,55 @@ describe("published body reader", () => {
 
       expect(renderedBlocks()).toHaveLength(2);
     })
+  );
+
+  it.effect(
+    "prepends one deduplicated MathFontPreload element when the tree draws math",
+    () =>
+      Effect.gen(function* () {
+        const mathTree: ContentTreeElement = {
+          $node: "element",
+          children: [
+            {
+              $node: "element",
+              children: [
+                {
+                  $node: "element",
+                  children: [],
+                  name: baseComponentNames.inlineMath,
+                  props: { math: "x + 1" },
+                },
+                {
+                  $node: "element",
+                  children: [],
+                  name: baseComponentNames.inlineMath,
+                  props: { math: "y + 2" },
+                },
+              ],
+              name: "p",
+              props: {},
+            },
+          ],
+          name: "fragment",
+          props: {},
+        };
+        const artifact = yield* testSignedArtifact("site", {
+          contentTree: mathTree,
+          rawMdx: "$x + 1$ $y + 2$",
+          requiredComponents: [baseComponentNames.inlineMath],
+        });
+
+        yield* readRenderedBody(artifact, Fn.identity);
+
+        const blocks = renderedBlocks();
+        expect(blocks).toHaveLength(2);
+        const [first] = blocks;
+        expect(isValidElement(first)).toBe(true);
+        if (isValidElement<{ readonly fonts?: readonly string[] }>(first)) {
+          expect(first.type).toBe(MathFontPreload);
+          expect(first.props.fonts).toEqual(["Main-Regular", "Math-Italic"]);
+        }
+      })
   );
 
   it.effect(

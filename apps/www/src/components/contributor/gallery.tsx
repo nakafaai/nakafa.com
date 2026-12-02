@@ -16,6 +16,7 @@ import {
 } from "@repo/design-system/components/ui/tooltip";
 import { buttonVariants } from "@repo/design-system/lib/button";
 import { cast, forSeed } from "@repo/mascot/seed";
+import { toPersonAnchorId } from "@repo/seo/jsonld/person";
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { Array as Arr, Option } from "effect";
@@ -92,9 +93,12 @@ export function ContributorGallery({
               render={
                 <button
                   aria-label={`${t("open")} ${entry.contributor.name}`}
-                  className="cursor-pointer disabled:cursor-default"
+                  className="cursor-pointer scroll-mt-28 disabled:cursor-default"
                   data-contributor-username={entry.contributor.username}
                   disabled={!isMounted}
+                  id={Option.getOrUndefined(
+                    toPersonAnchorId(entry.contributor.name)
+                  )}
                   onClick={() =>
                     setCard({ entry: Option.some(entry), open: true })
                   }

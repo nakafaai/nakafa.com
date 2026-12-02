@@ -94,7 +94,6 @@ export const readMaterialPage = Effect.fn("www.materials.material.read")(
         }),
         route: {
           appLocale: route.appLocale,
-          authors: route.metadata.authors,
           contentKey: route.contentKey,
           href: toMaterialHref(route),
           publicPath: route.publicPath,

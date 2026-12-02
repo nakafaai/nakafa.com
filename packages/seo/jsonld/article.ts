@@ -3,6 +3,7 @@ import { PublicationDatesSchema } from "@nakafa/aksara-contracts/date";
 import { ActiveAppLocaleCodeSchema } from "@nakafa/aksara-contracts/locale";
 import { COMPANY_IDENTITY } from "@repo/seo/company";
 import { ORGANIZATION_ID } from "@repo/seo/jsonld/constants";
+import { toPersonId, toPersonUrl } from "@repo/seo/jsonld/person";
 import { CONTENT_LICENSE_URL } from "@repo/seo/license";
 import { Array as Arr, DateTime, Option, Result, Schema } from "effect";
 
@@ -37,6 +38,7 @@ function toDayStart(date: string) {
 }
 
 const PersonSchema = Schema.Struct({
+  "@id": Schema.optionalKey(SiteUrlSchema),
   "@type": Schema.Literal("Person"),
   name: TextSchema,
   url: SiteUrlSchema,
@@ -245,6 +247,17 @@ function toCitationNodes(
   });
 }
 
+/** Builds one schema.org Person author linked to the localized contributor anchor. */
+function toAuthorPerson(locale: string, name: string) {
+  const id = toPersonId(name);
+  return {
+    "@type": "Person" as const,
+    ...(Option.isSome(id) ? { "@id": id.value } : {}),
+    name,
+    url: toPersonUrl(locale, name),
+  };
+}
+
 /**
  * Builds the page's JSON-LD from signed content that is already verified, so
  * rendering never fails on structured data. `ArticleJsonLdSchema` is the
@@ -253,12 +266,9 @@ function toCitationNodes(
  */
 export function makeArticleJsonLd(input: ArticleJsonLdInput): ArticleJsonLd {
   const url = toSiteUrl(input.path);
-  const authorUrl = toSiteUrl(`/${input.locale}/contributor`);
-  const [firstAuthor, ...otherAuthors] = Arr.map(input.authors, ({ name }) => ({
-    "@type": "Person" as const,
-    name,
-    url: authorUrl,
-  }));
+  const [firstAuthor, ...otherAuthors] = Arr.map(input.authors, ({ name }) =>
+    toAuthorPerson(input.locale, name)
+  );
   const publisher = {
     "@type": "EducationalOrganization" as const,
     "@id": ORGANIZATION_ID,
@@ -359,10 +369,9 @@ export function makeLearningResourceNode(
     ...(input.dates.dateModified === undefined
       ? {}
       : { dateModified: toDayStart(input.dates.dateModified) }),
-    author: Arr.map(input.authors, ({ name }) => ({
-      "@type": "Person",
-      name,
-    })),
+    author: Arr.map(input.authors, ({ name }) =>
+      toAuthorPerson(input.locale, name)
+    ),
     ...(alignments.length === 0
       ? {}
       : {

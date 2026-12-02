@@ -4,7 +4,8 @@ import {
   ORGANIZATION,
   ORGANIZATION_REFERENCE,
 } from "@repo/seo/jsonld/constants";
-import { Array as Arr, Schema } from "effect";
+import { toPersonId, toPersonProfileUrl } from "@repo/seo/jsonld/person";
+import { Array as Arr, Option, Schema } from "effect";
 import type {
   EducationalOrganization,
   ListItem,
@@ -278,9 +279,13 @@ export function makeContributorsNode(input: typeof ContributorsInput.Type) {
         position: index + 1,
         item: {
           "@type": "Person",
-          "@id": `${COMPANY_IDENTITY.url}/#person-${person.username}`,
+          "@id": Option.getOrElse(
+            toPersonId(person.name),
+            () =>
+              new URL(`#person-${person.username}`, COMPANY_IDENTITY.url).href
+          ),
           name: person.name,
-          url: input.url,
+          url: toPersonProfileUrl(input.url, person.name),
           ...(person.profiles.length === 0 ? {} : { sameAs: person.profiles }),
         },
       })),

@@ -11,6 +11,7 @@ import { AiMenuItem } from "@/components/ai/sheet/menu";
 import { DeferredComments } from "@/components/comments/deferred";
 import { ContentByline } from "@/components/content/byline";
 import { ContentHeader } from "@/components/content/header";
+import { ContentReferences } from "@/components/content/references";
 import { ContentTitle } from "@/components/content/title";
 import { BreadcrumbHeaderPath } from "@/components/shared/breadcrumb/header";
 import { OpenContent } from "@/components/shared/content/actions";
@@ -43,7 +44,6 @@ import {
   LANDING_TARGET,
 } from "@/lib/routing/target";
 import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
-import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { resolveSEOMetadata } from "@/lib/seo/generator";
 import { createSeoHead, toHeadAlternates, toRouterHead } from "@/lib/seo/head";
 import { getOgUrl } from "@/lib/seo/social";
@@ -143,11 +143,6 @@ const readArticle = createServerFn({ method: "GET" })
             body: published.body,
             title: seo.title,
             category: data.category,
-            breadcrumbs: createBreadcrumbItems(locale, [
-              { name: tCommon("home"), path: "" },
-              { name: tCommon("articles"), path: "/articles" },
-              { name: categoryLabel, path: `/articles/${data.category}` },
-            ]),
           },
         });
       })
@@ -283,6 +278,9 @@ function ArticlePage() {
           <PageBody>
             {headings.length === 0 ? <ComingSoon /> : article.body}
           </PageBody>
+          {headings.length === 0 ? null : (
+            <ContentReferences references={article.references} />
+          )}
           <PageFooter>
             <DeferredComments key={`comments:${filePath}`} slug={filePath} />
           </PageFooter>

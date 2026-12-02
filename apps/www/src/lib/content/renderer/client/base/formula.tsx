@@ -8,6 +8,7 @@ import { lazy } from "@repo/design-system/lib/lazy";
 import { useHydrated } from "@tanstack/react-router";
 import { Option } from "effect";
 import { useState } from "react";
+import { useServedVisual } from "@/lib/content/renderer/client/served";
 import { SETTLED_RENDERER } from "@/lib/static/settle";
 
 /** KaTeX and the formula it draws, which a page's first load never asks for. */
@@ -42,10 +43,13 @@ function FormulaMarkup({
   readonly math: string;
 }) {
   const hydrated = useHydrated();
+  const servedVisual = useServedVisual();
   // Read once, when the formula mounts: the TeX whose markup the server drew,
-  // when the browser hydrates the formula.
+  // when the browser hydrates the formula either during initial page hydration
+  // or when a deferred visual hydration boundary wakes up with SSR HTML intact.
   const [served] = useState(() =>
-    !hydrated && typeof document !== "undefined"
+    (!hydrated || (servedVisual && markup === undefined)) &&
+    typeof document !== "undefined"
       ? Option.some(math)
       : Option.none()
   );

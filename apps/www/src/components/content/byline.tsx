@@ -5,8 +5,24 @@ import { AvatarGroup } from "@repo/design-system/components/ui/avatar";
 import { HugeIcons } from "@repo/design-system/components/ui/huge-icons";
 import { PersonAvatar } from "@repo/design-system/components/ui/person";
 import { forSeed } from "@repo/mascot/seed";
-import { Array as Arr, DateTime } from "effect";
+import { toPersonAnchorId } from "@repo/seo/jsonld/person";
+import { Array as Arr, DateTime, HashMap, Option } from "effect";
 import { useFormatter, useTranslations } from "use-intl";
+import { contributors } from "@/lib/data/contributor";
+import { TargetLink } from "@/lib/routing/link";
+import { CONTRIBUTOR_TARGET } from "@/lib/routing/target";
+
+/** Deterministic `#person-<slug>` anchors for verified contributors listed on `/contributor`. */
+const CONTRIBUTOR_ANCHORS = HashMap.fromIterable(
+  Arr.getSomes(
+    Arr.map(contributors, (contributor) =>
+      Option.map(
+        toPersonAnchorId(contributor.name),
+        (anchor) => [contributor.name, anchor] as const
+      )
+    )
+  )
+);
 
 /**
  * Says who wrote a lesson or an article and when, under its title, so a reader
@@ -30,10 +46,9 @@ export function ContentByline({
           ))}
         </AvatarGroup>
         <p className="min-w-0 font-medium text-pretty">
-          {Arr.join(
-            Arr.map(authors, ({ name }) => name),
-            ", "
-          )}
+          {Arr.map(authors, ({ name }, index) => (
+            <BylineAuthor first={index === 0} key={name} name={name} />
+          ))}
         </p>
       </div>
       <dl className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1">
@@ -51,6 +66,38 @@ export function ContentByline({
         ) : null}
       </dl>
     </div>
+  );
+}
+
+/**
+ * One author name inside the byline. Verified contributors link directly to
+ * their `#person-<slug>` anchor on the contributors page; any other name stays
+ * plain text so no dead anchor is emitted.
+ */
+function BylineAuthor({
+  first,
+  name,
+}: {
+  readonly first: boolean;
+  readonly name: string;
+}) {
+  const anchor = HashMap.get(CONTRIBUTOR_ANCHORS, name);
+  return (
+    <>
+      {first ? null : ", "}
+      {Option.match(anchor, {
+        onNone: () => name,
+        onSome: (hash) => (
+          <TargetLink
+            className="underline-offset-4 hover:underline"
+            hash={hash}
+            target={CONTRIBUTOR_TARGET}
+          >
+            {name}
+          </TargetLink>
+        ),
+      })}
+    </>
   );
 }
 
