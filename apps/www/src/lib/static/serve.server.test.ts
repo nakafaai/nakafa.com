@@ -36,6 +36,10 @@ vi.mock("@/lib/content/article/listing.functions", () => ({
   readArticleIndexFn: { url: "/_serverFn/test-article-index" },
 }));
 
+vi.mock("@/lib/content/article/read.functions", () => ({
+  readArticleFn: { url: "/_serverFn/test-article" },
+}));
+
 vi.mock("@/lib/content/material/lesson.functions", () => ({
   readMaterialFn: { url: "/_serverFn/test-material" },
 }));
@@ -218,6 +222,7 @@ describe("answerStaticFunction", () => {
     () =>
       Effect.gen(function* () {
         for (const endpoint of [
+          "/_serverFn/test-article",
           "/_serverFn/test-article-category",
           "/_serverFn/test-article-index",
           "/_serverFn/test-curriculum-index",
