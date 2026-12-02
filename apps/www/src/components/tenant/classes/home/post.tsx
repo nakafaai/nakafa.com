@@ -154,7 +154,8 @@ function PostActions({
         >
           <DropdownMenuItem
             icon={post.pinned ? PinOffIcon : PinIcon}
-            onSelect={() =>
+            onSelect={() => {
+              // Optimistic writes apply at once, so returning void closes the menu instead of holding it pending.
               runSchoolWrite(
                 schoolCall(() =>
                   pin.withOptimisticUpdate(pinPostUpdate(post))({
@@ -164,8 +165,8 @@ function PostActions({
                     slug,
                   })
                 )
-              )
-            }
+              );
+            }}
           >
             {t(post.pinned ? "post-unpin" : "post-pin")}
           </DropdownMenuItem>
@@ -180,7 +181,7 @@ function PostActions({
               {post.archived ? (
                 <DropdownMenuItem
                   icon={ArrowTurnBackwardIcon}
-                  onSelect={() =>
+                  onSelect={() => {
                     runSchoolWrite(
                       schoolCall(() =>
                         restore.withOptimisticUpdate(restorePostUpdate)({
@@ -189,15 +190,15 @@ function PostActions({
                           slug,
                         })
                       )
-                    )
-                  }
+                    );
+                  }}
                 >
                   {common("restore")}
                 </DropdownMenuItem>
               ) : (
                 <DropdownMenuItem
                   icon={Archive02Icon}
-                  onSelect={() =>
+                  onSelect={() => {
                     runSchoolWrite(
                       schoolCall(() =>
                         archive.withOptimisticUpdate(archivePostUpdate)({
@@ -206,8 +207,8 @@ function PostActions({
                           slug,
                         })
                       )
-                    )
-                  }
+                    );
+                  }}
                 >
                   {common("archive")}
                 </DropdownMenuItem>

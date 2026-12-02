@@ -8,6 +8,7 @@ import {
   Array as Arr,
   Effect,
   FileSystem,
+  MutableHashMap,
   MutableHashSet,
   Option,
   Path,
@@ -96,7 +97,11 @@ function renderedMessages(file: string, text: string) {
 type RenderedMessage = ReturnType<typeof renderedMessages>[number];
 
 /** The source file a module name resolves to, when it names one of the walked workspaces. */
-const resolveModule = Effect.fn(function* (from: string, name: string) {
+const resolveModule = Effect.fn(function* (
+  from: string,
+  name: string,
+  resolved: MutableHashMap.MutableHashMap<string, Option.Option<string>>
+) {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const base = Arr.findFirst(MODULE_ROOTS, (root) =>
@@ -114,11 +119,20 @@ const resolveModule = Effect.fn(function* (from: string, name: string) {
   if (Option.isNone(base)) {
     return Option.none<string>();
   }
-  return yield* Effect.findFirst(
+  const cached = MutableHashMap.get(resolved, base.value);
+  if (Option.isSome(cached)) {
+    return cached.value;
+  }
+  const found = yield* Effect.findFirst(
     [`${base.value}.ts`, `${base.value}.tsx`],
     (candidate) => fs.exists(candidate)
   );
+  MutableHashMap.set(resolved, base.value, found);
+  return found;
 });
+
+/** How many files `schoolRouteMessages` reads side by side while walking imports. */
+const WALK_CONCURRENCY = 16;
 
 /** Every message that a module a school route reaches renders, following its static and on-demand imports. */
 const schoolRouteMessages = Effect.gen(function* () {
@@ -126,6 +140,7 @@ const schoolRouteMessages = Effect.gen(function* () {
   const path = yield* Path.Path;
   const routes = path.resolve("src/routes/school");
   const seen = MutableHashSet.empty<string>();
+  const resolved = MutableHashMap.empty<string, Option.Option<string>>();
   const visit = (
     file: string
   ): Effect.Effect<
@@ -141,15 +156,19 @@ const schoolRouteMessages = Effect.gen(function* () {
       const text = yield* fs.readFileString(file);
       const targets = yield* Effect.forEach(
         Arr.fromIterable(Str.matchAll(IMPORT)(text)),
-        (match) => resolveModule(file, match[1])
+        (match) => resolveModule(file, match[1], resolved),
+        { concurrency: WALK_CONCURRENCY }
       );
-      const below = yield* Effect.forEach(Arr.getSomes(targets), visit);
+      const below = yield* Effect.forEach(Arr.getSomes(targets), visit, {
+        concurrency: WALK_CONCURRENCY,
+      });
       return Arr.appendAll(renderedMessages(file, text), Arr.flatten(below));
     });
   const entries = yield* fs.readDirectory(routes, { recursive: true });
   const reached = yield* Effect.forEach(
     Arr.filter(entries, (entry) => Str.endsWith(".tsx")(entry)),
-    (entry) => visit(path.join(routes, entry))
+    (entry) => visit(path.join(routes, entry)),
+    { concurrency: WALK_CONCURRENCY }
   );
   return Arr.flatten(reached);
 }).pipe(Effect.provide(NodeServices.layer));

@@ -106,7 +106,8 @@ export function ChannelMenu({ channel }: { channel: typeof ChannelView.Type }) {
             <DropdownMenuItem
               disabled={!channel.unread}
               icon={CheckmarkCircle02Icon}
-              onSelect={() =>
+              onSelect={() => {
+                // Optimistic writes apply at once, so returning void closes the menu instead of holding it pending.
                 runSchoolWrite(
                   Effect.flatMap(Clock.currentTimeMillis, (at) =>
                     schoolCall(() =>
@@ -119,8 +120,8 @@ export function ChannelMenu({ channel }: { channel: typeof ChannelView.Type }) {
                     )
                   ),
                   { onRefused: Fn.constVoid }
-                )
-              }
+                );
+              }}
             >
               {t("channel-mark-read")}
             </DropdownMenuItem>
@@ -139,7 +140,7 @@ export function ChannelMenu({ channel }: { channel: typeof ChannelView.Type }) {
               <DropdownMenuGroup>
                 <DropdownMenuItem
                   icon={channel.archived ? ArchiveRestoreIcon : Archive02Icon}
-                  onSelect={() =>
+                  onSelect={() => {
                     runSchoolWrite(
                       schoolCall(() =>
                         archive({
@@ -149,8 +150,8 @@ export function ChannelMenu({ channel }: { channel: typeof ChannelView.Type }) {
                           slug,
                         })
                       )
-                    )
-                  }
+                    );
+                  }}
                 >
                   {t(
                     channel.archived ? "channel-unarchive" : "channel-archive"

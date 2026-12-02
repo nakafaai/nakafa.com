@@ -126,7 +126,8 @@ function WaitingMenu({ post }: { post: WaitingPost }) {
           <DropdownMenuSeparator />
           <DropdownMenuItem
             icon={Cancel01Icon}
-            onSelect={() =>
+            onSelect={() => {
+              // Optimistic writes apply at once, so returning void closes the menu instead of holding it pending.
               runSchoolWrite(
                 schoolCall(() =>
                   cancel.withOptimisticUpdate(cancelWaitingUpdate)({
@@ -135,8 +136,8 @@ function WaitingMenu({ post }: { post: WaitingPost }) {
                     slug,
                   })
                 )
-              )
-            }
+              );
+            }}
             variant="destructive"
           >
             {t("post-schedule-cancel")}
