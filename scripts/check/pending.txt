@@ -106,7 +106,6 @@ packages/design-system/components/contents/chemistry/fraction
 packages/design-system/components/contents/chemistry/haber
 packages/design-system/components/contents/chemistry/halogen
 packages/design-system/components/contents/chemistry/indicator
-packages/design-system/components/contents/chemistry/isomer
 packages/design-system/components/contents/chemistry/kettle
 packages/design-system/components/contents/chemistry/lattice
 packages/design-system/components/contents/chemistry/lechatelier
