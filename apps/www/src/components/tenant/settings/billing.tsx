@@ -5,6 +5,7 @@ import {
   Mail01Icon,
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
+import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import billing from "@repo/backend/confect/_generated/refs/billing";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
 import type { TenantSlug } from "@repo/backend/confect/tenancy/slug";
@@ -137,7 +138,18 @@ function SchoolPlanCard({ billing: overview }: { billing: SchoolBilling }) {
           {Option.match(open, {
             onNone: () => (
               <Button
-                onClick={() => setIsOrdering(true)}
+                onClick={() => {
+                  captureFunnelEvent({
+                    name: "checkout offer opened",
+                    properties: {
+                      currency: overview.currency,
+                      plan: "school",
+                      rail: overview.rail,
+                      surface: "school-settings",
+                    },
+                  });
+                  setIsOrdering(true);
+                }}
                 type="button"
                 variant={plan.kind === "trial" ? "default" : "outline"}
               >
@@ -249,7 +261,18 @@ function SchoolAccountsCard({ billing: overview }: { billing: SchoolBilling }) {
       >
         <CardSectionActions>
           <Button
-            onClick={() => setIsAdding(true)}
+            onClick={() => {
+              captureFunnelEvent({
+                name: "checkout offer opened",
+                properties: {
+                  currency: overview.currency,
+                  plan: "school",
+                  rail: overview.rail,
+                  surface: "school-settings",
+                },
+              });
+              setIsAdding(true);
+            }}
             type="button"
             variant="outline"
           >

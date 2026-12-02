@@ -53,11 +53,15 @@ export const generateTopupCheckoutLink = FunctionImpl.make(
         appUserId: appUser._id,
         locale: request.locale,
         offer: "pro.topup",
+        plan: "topup",
         successUrl: request.successUrl,
       });
     }
     return yield* createLearnerCheckout({
+      amountMinor: route.amount,
       appUserId: appUser._id,
+      currency: route.currency,
+      plan: "topup",
       productIds: [polarProductIdFor("pro.topup", request.server)],
       request,
       requiresPro: true,

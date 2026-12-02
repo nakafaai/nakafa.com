@@ -31,6 +31,7 @@ const OFFERS = [
     interval: "month",
     months: 1,
     offer: "pro.monthly",
+    rail: "polar",
   },
   {
     amount: 79_000,
@@ -38,6 +39,7 @@ const OFFERS = [
     interval: "pass",
     months: 1,
     offer: "pro.pass.1",
+    rail: "xendit",
   },
   {
     amount: 229_000,
@@ -45,6 +47,7 @@ const OFFERS = [
     interval: "pass",
     months: 3,
     offer: "pro.pass.3",
+    rail: "xendit",
   },
 ] as const;
 

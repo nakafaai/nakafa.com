@@ -2410,7 +2410,9 @@
     "international-relations": "Internationale Beziehungen",
     "bachelor": "Bachelor",
     "master": "Master",
-    "phd": "Promotion"
+    "phd": "Promotion",
+    "lesson-next-title": "Weiter üben",
+    "lesson-next-description": "Teste das Gelernte in einer Probeprüfung oder frag Nina, wenn noch etwas unklar ist."
   },
   "Articles": {
     "description": "Lies Bildungsartikel mit verständlichem Kontext, Daten und überprüfbaren Quellen.",
