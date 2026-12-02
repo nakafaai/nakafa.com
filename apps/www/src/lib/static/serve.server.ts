@@ -10,9 +10,22 @@ import {
 } from "effect";
 import type { SerovalJSON } from "seroval";
 import { fromJSON } from "seroval";
-import { readTryoutCountryFn } from "@/components/tryout/route/catalog.functions";
+import {
+  readTryoutSectionFn,
+  readTryoutSetFn,
+} from "@/components/tryout/route/attempt.functions";
+import {
+  readTryoutCountryFn,
+  readTryoutGroupFn,
+  readTryoutHubFn,
+  readTryoutTrackFn,
+} from "@/components/tryout/route/catalog.functions";
+import { readAuthLegalFn } from "@/lib/auth/legal.functions";
+import { readSurahFn } from "@/lib/content/quran/surah.functions";
 import { readCurriculumRoute } from "@/lib/curriculum/node.functions";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
+import { readHomeCurriculaFn } from "@/lib/marketing/home.functions";
+import { readMarketingShellFn } from "@/lib/marketing/shell.functions";
 import { hasStaticRelease } from "@/lib/routing/release";
 import { readStaticFile, staticDataPath } from "@/lib/static/calls";
 import { staticCallKey } from "@/lib/static/key";
@@ -20,16 +33,23 @@ import { staticCallKey } from "@/lib/static/key";
 /**
  * The server functions whose static answers the Worker serves in place of their
  * handlers. Each takes everything its answer depends on in its input and reads
- * only the release: a route's messages read the release's dictionaries, a
- * curriculum node reads the release's curriculum, and a try-out country reads the
- * release's catalog. So the answer that the build wrote
- * for an input is the answer the handler would give it in this release. A function
- * that reads the request, a session or live data stays on its handler.
+ * only the active release, so the answer that the build wrote for an input is
+ * the exact answer the handler would give it in this release. A function that
+ * reads the request, a session, or live non-release data stays on its handler.
  */
 const STATIC_FUNCTIONS = HashSet.make(
+  readAuthLegalFn.url,
   readCurriculumRoute.url,
+  readHomeCurriculaFn.url,
+  readMarketingShellFn.url,
   readRouteMessages.url,
-  readTryoutCountryFn.url
+  readSurahFn.url,
+  readTryoutCountryFn.url,
+  readTryoutGroupFn.url,
+  readTryoutHubFn.url,
+  readTryoutSectionFn.url,
+  readTryoutSetFn.url,
+  readTryoutTrackFn.url
 );
 
 /** The query parameter that carries a GET server function's serialized input. */

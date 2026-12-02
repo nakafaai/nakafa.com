@@ -228,10 +228,11 @@ four reads still grow with content:
 3. A new release reads every route's head and route model again, though a release
    names only the items it changed. Keying a route's reads by its head's version lets
    an unchanged route answer from the store.
-4. Every deploy reads the try-out set windows live, about 2.6 MB at production size. As
-   a visitor's read they depend only on the assessment snapshot.
+4. Visitor try-out set windows (`readTryoutSetList` in `apps/www/src/components/tryout/catalog/source.server.ts`)
+   now read through `querySnapshotContentStore("assessment", ...)`, so deploys and Worker isolates
+   reuse the assessment snapshot instead of re-reading ~2.6 MB live on every deploy.
 
-### A compact active identity (designed, not built)
+### A compact active identity (step 1 built; step 2 awaits next release activation)
 
 Every content query starts with `loadActiveIdentity` (`content/publication/read.ts`). It
 reads `contentState` and the whole `contentReleases` row of the active release (the
@@ -243,13 +244,13 @@ queries pay it on every call too.
 
 The readers need little of the row: the release id (38 readers), its sequence and
 manifest hash, the active app locales (8), the three snapshot ids (`active:read`), and the
-Git origin (one). Only `active:frame` and the publish proofs need the signed documents.
+origin (two). Only `active:frame` and the publish proofs need the signed documents.
 
-The design: the activation mutation (`activation/candidate.ts`), which already writes
-`activeReleaseId`, `activeManifestHash`, `activeSequence` and `activeContentGeneration`
-on `contentState` from the manifest it has just verified, also writes the active app
-locales, the three snapshot ids and the origin. `loadActiveIdentity` then reads
-`contentState` alone, and the frame and the proofs keep reading the row. Convex's
+The design: `modelActivationFields` (`activation/model.ts`), which both `activateCandidate`
+and `activateRecovery` write onto `contentState` from the verified manifest, writes
+`activeAppLocales`, `activeOrigin`, and `activeSnapshots` beside `activeReleaseId`,
+`activeManifestHash`, `activeSequence`, and `activeContentGeneration`. `loadActiveIdentity`
+then reads `contentState` alone, and the frame and the proofs keep reading the row. Convex's
 authority over `contentState` is the trust that ADR 0002 already gives catalog
 membership.
 
@@ -257,10 +258,11 @@ It lands as two changes, each in one step, because a reader cannot require field
 the active release's activation never wrote, and neither a fallback to the row nor a
 hand-written backfill is allowed:
 
-1. Activation writes the fields; nothing reads them yet.
-2. Once a production release has activated under the first change (dev and production
-   `contentState` both hold the fields), `loadActiveIdentity` reads them and stops
-   reading the row, with its tests pinning the documents a content query reads.
+1. Done: `contentState` declares optional `activeAppLocales`, `activeOrigin`, and
+   `activeSnapshots`, and both candidate and recovery activations populate them atomically.
+2. Pending next release activation on dev and production: once both deployments hold the
+   fields on `contentState`, switch `loadActiveIdentity` to read `contentState` alone and
+   pin the reduced document read count in tests.
 
 Production deploys after Aksara activates a release, so the second change cannot ship
 with the first: the release that writes the fields must run on the backend that the

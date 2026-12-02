@@ -1,4 +1,7 @@
-import { appLocaleValidator } from "@repo/backend/confect/contentRelease/spec";
+import {
+  activeSnapshotsValidator,
+  appLocaleValidator,
+} from "@repo/backend/confect/contentRelease/spec";
 import { Schema } from "effect";
 export const publicResultValidator = Schema.Union([
   Schema.Null,
@@ -36,11 +39,7 @@ export const activeIdentityValidator = Schema.Union([
     manifestHash: Schema.String,
     releaseId: Schema.String,
     sequence: Schema.Finite,
-    snapshots: Schema.Struct({
-      assessment: Schema.NullOr(Schema.String),
-      program: Schema.NullOr(Schema.String),
-      quran: Schema.NullOr(Schema.String),
-    }),
+    snapshots: activeSnapshotsValidator,
   }),
 ]);
 

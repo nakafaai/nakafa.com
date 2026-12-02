@@ -35,7 +35,18 @@ export function modelActivationFields(
   release: Docs["contentReleases"],
   signed: SignedContentRelease
 ) {
+  const { origin, snapshots } = signed.manifest;
   return {
+    activeAppLocales: [...signed.manifest.activeAppLocales],
+    activeOrigin:
+      origin.kind === "git"
+        ? { kind: "git" as const, sha: origin.sha }
+        : { kind: "rollback" as const, releaseId: origin.releaseId },
+    activeSnapshots: {
+      assessment: snapshots.assessment.resultSnapshotId,
+      program: snapshots.program.resultSnapshotId,
+      quran: snapshots.quran.resultSnapshotId,
+    },
     articleManifestHash: signed.manifestHash,
     articleReleaseId: release.releaseId,
     articleSequence: release.sequence,

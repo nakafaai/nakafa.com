@@ -180,15 +180,17 @@ describe("immutable try-out application catalog", () => {
       })
   );
   it.effect(
-    "keeps personalized discovery uncached and preserves transport failures",
+    "caches visitor set windows by assessment snapshot and preserves transport failures",
     () =>
       Effect.gen(function* () {
+        const world = yield* tryoutWorld();
+        fetchQueryMock.mockImplementation(world.visitor.query);
         const args = {
           countryKey: "indonesia",
-          examKey: "tka",
-          trackKey: "matematika-wajib",
-          locale: "id",
-          filter: "completed",
+          examKey: "snbt",
+          trackKey: "utbk",
+          locale: "en",
+          filter: "all",
           level: "all",
           sort: {
             field: "durationSeconds",
@@ -199,30 +201,33 @@ describe("immutable try-out application catalog", () => {
             numItems: 25,
           },
         } as const;
-        const page = {
-          page: [],
-          isDone: true,
-          continueCursor: "",
-          snapshotId: "signed",
-          viewerId: "viewer",
-        };
-        fetchQueryMock.mockReturnValue(Effect.succeed(page));
-        expect(yield* readTryoutSetList(args)).toBe(page);
-        expect(fetchQueryMock).toHaveBeenCalledWith(
-          refs.public.tryouts.queries.sets.list,
-          args
-        );
+        const first = yield* readTryoutSetList(args);
+        const second = yield* readTryoutSetList(args);
+        expect(second).toEqual(first);
+        expect(
+          Arr.filter(
+            fetchQueryMock.mock.calls,
+            ([called]) =>
+              called.convexFunctionName ===
+              refs.public.tryouts.queries.sets.list.convexFunctionName
+          )
+        ).toHaveLength(1);
         expect(layerMock).toHaveBeenCalledWith("https://test.convex.cloud", {
           fetch: expect.any(Function),
         });
-        fetchQueryMock.mockReturnValue(
+        fetchQueryMock.mockReturnValueOnce(
           Effect.fail(
             new HttpClient.HttpClientError({
               cause: new Error("Transport unavailable"),
             })
           )
         );
-        expect(yield* readTryoutSetList(args).pipe(Effect.flip)).toMatchObject({
+        expect(
+          yield* readTryoutSetList({
+            ...args,
+            filter: "not-started",
+          }).pipe(Effect.flip)
+        ).toMatchObject({
           _tag: "TryoutCatalogReadError",
           cause: {
             _tag: "HttpClientError",

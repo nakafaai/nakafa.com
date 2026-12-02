@@ -1,5 +1,4 @@
 import type { Ref } from "@confect/core";
-import { HttpClient } from "@confect/js";
 import { AppLocaleSchema } from "@nakafa/aksara-contracts/locale";
 import tryouts from "@repo/backend/confect/_generated/refs/tryouts";
 import { tryoutMetadataArgsValidator } from "@repo/backend/content/tryout/spec";
@@ -7,7 +6,6 @@ import { Effect, Option, Schema } from "effect";
 import type { Locale } from "use-intl";
 import { querySnapshotContentStore } from "@/lib/content/store/query";
 import { readPublishedTryoutSectionPage } from "@/lib/content/tryout/catalog";
-import { httpLayer } from "@/lib/convex/http";
 
 const TryoutMetadataArgsSchema = Schema.Struct({
   appLocale: AppLocaleSchema,
@@ -24,11 +22,7 @@ class TryoutCatalogReadError extends Schema.TaggedError<
   cause: Schema.Unknown,
 }) {}
 
-/**
- * Reads exact signed route metadata from the tagged content cache. The `use
- * cache` boundary stays so that the try-out pages prerender and the try-out tag
- * still expires them; behind it the content store answers for the release.
- */
+/** Reads exact signed route metadata from the assessment snapshot content store. */
 export const readTryoutMetadata = Effect.fn("www.tryout.catalog.readMetadata")(
   function* (args: TryoutMetadataArgs) {
     return yield* querySnapshotContentStore(
@@ -106,13 +100,18 @@ export const readTryoutTrackPage = Effect.fn(
   );
 });
 
-/** Reads one window of a track's set list as a visitor, with no session. */
+/**
+ * Reads one window of a track's set list as a visitor, with no session.
+ * A visitor window depends only on the assessment snapshot, so the content store
+ * serves repeat reads across deploys and isolate traffic without hitting Convex.
+ */
 export const readTryoutSetList = Effect.fn("www.tryout.catalog.readSetList")(
   function* (args: Ref.Args<typeof tryouts.queries.sets.list>) {
-    return yield* Effect.flatMap(HttpClient.HttpClient, (client) =>
-      client.query(tryouts.queries.sets.list, args)
+    return yield* querySnapshotContentStore(
+      "assessment",
+      tryouts.queries.sets.list,
+      args
     ).pipe(
-      Effect.provide(httpLayer({})),
       Effect.mapError(
         (cause) =>
           new TryoutCatalogReadError({

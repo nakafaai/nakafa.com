@@ -25,9 +25,12 @@ type MemoryEntry = typeof MemoryEntrySchema.Type;
 /** Reads one stored text back as the JSON value it holds. */
 const decodeStoredText = Schema.decodeUnknownOption(JsonTextSchema);
 
+/** Shared UTF-8 encoder for isolate byte-budget accounting. */
+const UTF8_ENCODER = new TextEncoder();
+
 /** The UTF-8 byte size of one text, which is what the store budgets. */
 function sizeOf(text: string) {
-  return new TextEncoder().encode(text).byteLength;
+  return UTF8_ENCODER.encode(text).byteLength;
 }
 
 /**

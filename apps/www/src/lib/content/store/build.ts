@@ -2,7 +2,7 @@ import "@tanstack/react-start/server-only";
 
 import { readEnvironment } from "@repo/utilities/env";
 import { FetchClient } from "@repo/utilities/http/client";
-import { encodeJsonText, JsonTextSchema } from "@repo/utilities/json";
+import { JsonTextSchema } from "@repo/utilities/json";
 import { Effect, Option, Schema } from "effect";
 import { HttpClient, HttpClientRequest } from "effect/http";
 
@@ -50,16 +50,16 @@ export const readBuildEntry = Effect.fn("www.content.store.readBuild")(
     )
 );
 
-/** Keeps one entry for the rest of this deploy and the next deploy of the release. */
+/** Keeps one pre-serialized JSON entry for the rest of this deploy and the next deploy of the release. */
 export const writeBuildEntry = Effect.fn("www.content.store.writeBuild")(
-  function* (key: string, entry: unknown) {
+  function* (key: string, text: string) {
     const address = readBuildStoreAddress();
     if (address === undefined) {
       return;
     }
     yield* HttpClient.execute(
       HttpClientRequest.put(new URL(key, address)).pipe(
-        HttpClientRequest.bodyText(encodeJsonText(entry))
+        HttpClientRequest.bodyText(text)
       )
     );
   },
