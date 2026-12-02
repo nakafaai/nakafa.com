@@ -8,6 +8,7 @@ import {
   makeCourseNode,
   makeEducationalOrganizationNode,
   makeFaqPageNode,
+  makeItemListNode,
   makePlanNode,
   makePracticeTestNode,
   makeSoftwareApplicationNode,
@@ -93,6 +94,53 @@ describe("makeCollectionPageNode", () => {
     expect(
       makeCollectionPageNode({ ...input, datePublished: "2026-10-01" })
     ).toMatchObject({ datePublished: "2026-10-01" });
+  });
+});
+
+describe("makeItemListNode", () => {
+  it("lists every entry in 1-based canonical order with optional descriptions", () => {
+    const node = makeItemListNode({
+      description: "Study Circle in Mathematics across 2 lessons.",
+      inLanguage: "en",
+      items: [
+        {
+          description: "Understand arcs and chords.",
+          name: "Circle Basics",
+          url: "https://nakafa.com/en/subjects/mathematics/circle/basics",
+        },
+        {
+          name: "Tangent Lines",
+          url: "https://nakafa.com/en/subjects/mathematics/circle/tangents",
+        },
+      ],
+      name: "Circle",
+      url: "https://nakafa.com/en/subjects/mathematics/circle",
+    });
+
+    expect(node).toStrictEqual({
+      "@context": "https://schema.org",
+      "@type": "ItemList",
+      description: "Study Circle in Mathematics across 2 lessons.",
+      inLanguage: "en",
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          description: "Understand arcs and chords.",
+          name: "Circle Basics",
+          position: 1,
+          url: "https://nakafa.com/en/subjects/mathematics/circle/basics",
+        },
+        {
+          "@type": "ListItem",
+          name: "Tangent Lines",
+          position: 2,
+          url: "https://nakafa.com/en/subjects/mathematics/circle/tangents",
+        },
+      ],
+      name: "Circle",
+      numberOfItems: 2,
+      url: "https://nakafa.com/en/subjects/mathematics/circle",
+    });
   });
 });
 

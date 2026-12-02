@@ -189,6 +189,11 @@ describe("sitemap page catalog", () => {
         const descriptors = yield* readSitemapPageDescriptors();
 
         expect(descriptors).toContainEqual({
+          id: "topic_en",
+          kind: "topic",
+          locale: "en",
+        });
+        expect(descriptors).toContainEqual({
           id: "material_en_p0",
           kind: "material",
           locale: "en",

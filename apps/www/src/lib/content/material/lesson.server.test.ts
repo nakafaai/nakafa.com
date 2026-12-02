@@ -157,6 +157,14 @@ describe("readMaterialPage", () => {
           expect(result.page.copySourceUrl).toBeTruthy();
           expect(result.page.sourceUrl).toContain(revision);
           expect(result.page.locale).toBe("en");
+          expect(result.page.links).toEqual({
+            curricula: [],
+            siblings: [],
+            topic: {
+              publicPath: previewProjection.parentPath,
+              title: previewProjection.topicTitle,
+            },
+          });
         }
       })
   );

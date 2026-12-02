@@ -1,11 +1,6 @@
-import { PublicPathSchema } from "@nakafa/aksara-contracts/ids";
-import { ArticleRouteSlugSchema } from "@nakafa/aksara-contracts/projection/article";
-import { loadLocaleMessages } from "@repo/internationalization/src/messages";
 import { makeArticleJsonLd } from "@repo/seo/jsonld/article";
 import { createFileRoute, notFound } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { Effect, Match, Option, Schema } from "effect";
-import { createTranslator } from "use-intl/core";
+import { Match } from "effect";
 import { SheetEntry } from "@/components/ai/sheet/entry";
 import { AiMenuItem } from "@/components/ai/sheet/menu";
 import { DeferredComments } from "@/components/comments/deferred";
@@ -32,128 +27,22 @@ import { ReferenceButton } from "@/components/sidebar/actions/reference";
 import { ReportButton } from "@/components/sidebar/actions/report";
 import { ShareButton } from "@/components/sidebar/actions/share";
 import { ContentViewTracker } from "@/components/tracking/tracker";
-import { getArticlePublication } from "@/lib/content/article/publication";
+import { readArticleFn } from "@/lib/content/article/read.functions";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
-import { outcome } from "@/lib/content/outcome";
-import { getAksaraUrl } from "@/lib/content/repository";
-import { getLlmsMarkdownPath } from "@/lib/llms/format";
-import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 import {
   ARTICLES_TARGET,
   articleCategoryTarget,
   LANDING_TARGET,
 } from "@/lib/routing/target";
-import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
-import { resolveSEOMetadata } from "@/lib/seo/generator";
-import { createSeoHead, toHeadAlternates, toRouterHead } from "@/lib/seo/head";
+import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { getOgUrl } from "@/lib/seo/social";
-import { serverHandler } from "@/lib/server/fn";
 import { readStaticData } from "@/lib/static/data";
-
-const ArticleInput = Schema.Struct({
-  category: Schema.String,
-  locale: Schema.String,
-  slug: Schema.String,
-});
-
-/**
- * Reads one published article on the server: its metadata for the head, its
- * headings and the source links for the shell. A route that the publication
- * does not hold, or a malformed route, is a 404.
- */
-const readArticle = createServerFn({ method: "GET" })
-  .validator(Schema.toStandardSchemaV1(ArticleInput))
-  .handler(
-    serverHandler(
-      Effect.fn("www.articles.article.read")(function* (
-        data: typeof ArticleInput.Type
-      ) {
-        const locale = getLocaleOrThrow(data.locale);
-        if (
-          !(
-            Schema.is(ArticleRouteSlugSchema)(data.category) &&
-            Schema.is(ArticleRouteSlugSchema)(data.slug)
-          )
-        ) {
-          return outcome("NotFound", {});
-        }
-        const publicPath = PublicPathSchema.make(
-          `articles/${data.category}/${data.slug}`
-        );
-        const publication = yield* getArticlePublication(locale, publicPath);
-        if (Option.isNone(publication)) {
-          return outcome("NotFound", {});
-        }
-        const { model, published } = publication.value;
-        const filePath = `/${publicPath}`;
-        const [seo, messages] = yield* Effect.all(
-          [
-            resolveSEOMetadata(
-              {
-                type: "article",
-                categoryLabel: model.projection.categoryTitle,
-                data: {
-                  title: model.projection.metadata.title,
-                  description: model.projection.metadata.description,
-                  subject: undefined,
-                },
-              },
-              locale
-            ),
-            Effect.promise(() => loadLocaleMessages(locale)),
-          ],
-          { concurrency: "unbounded" }
-        );
-        const tCommon = createTranslator({
-          locale,
-          messages,
-          namespace: "Common",
-        });
-        const categoryLabel = published.categoryTitle;
-
-        return outcome("Found", {
-          page: {
-            alternates: toHeadAlternates(
-              createResolvedRouteAlternates(model.projection, model.alternates)
-            ),
-            categoryLabel,
-            content: published.sourceRevision ? undefined : published.rawMdx,
-            contentId: published.contentId,
-            copySourceUrl: published.sourceRevision
-              ? getLlmsMarkdownPath({ locale, publicPath })
-              : null,
-            description: seo.description,
-            filePath,
-            headings: published.headings,
-            labels: {
-              articles: tCommon("articles"),
-              home: tCommon("home"),
-              onThisPage: tCommon("on-this-page"),
-            },
-            locale,
-            metadata: published.metadata,
-            publicPath,
-            references: published.references,
-            sourceUrl: published.sourceRevision
-              ? getAksaraUrl({
-                  path: published.sourcePath,
-                  revision: published.sourceRevision,
-                })
-              : null,
-            body: published.body,
-            title: seo.title,
-            category: data.category,
-          },
-        });
-      })
-    )
-  );
 
 /** One published article: its shell, its outline and its structured data. */
 export const Route = createFileRoute("/$locale/_main/articles/$category/$slug")(
   {
     loader: async ({ params }) => {
-      const read = await readStaticData(readArticle, {
+      const read = await readStaticData(readArticleFn, {
         category: params.category,
         locale: params.locale,
         slug: params.slug,
