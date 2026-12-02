@@ -1,6 +1,7 @@
-import { Effect, MutableList, Schema } from "effect";
+import { Array as Arr, Effect, MutableList, Schema } from "effect";
 import { readSitemapPageDescriptors } from "@/lib/sitemap/catalog";
 import { getSitemapEntries } from "@/lib/sitemap/entries";
+import { isUnlistedPath } from "@/lib/static/pages";
 
 const DEFAULT_SITE_INDEX_BATCH_SIZE = 500;
 
@@ -43,7 +44,10 @@ export function forEachSiteIndexUrlBatch<Failure, Requirements>(
     let currentBatch = MutableList.make<string>();
 
     for (const descriptor of descriptors) {
-      const entries = yield* getSitemapEntries({ pageId: descriptor.id });
+      const entries = Arr.filter(
+        yield* getSitemapEntries({ pageId: descriptor.id }),
+        ({ url }) => !isUnlistedPath(new URL(url).pathname)
+      );
 
       for (const entry of entries) {
         canonicalUrlCount += 1;

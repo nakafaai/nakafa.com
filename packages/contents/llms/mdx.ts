@@ -1,5 +1,10 @@
 import { formatCodeBlockData } from "@repo/contents/llms/code";
+import { readStaticNumber } from "@repo/contents/llms/estree";
 import { absoluteSiteLinks } from "@repo/contents/llms/links";
+import {
+  cleanTemplateValue,
+  formatComponentAttribute,
+} from "@repo/contents/llms/visual";
 import {
   getCos,
   getRadians,
@@ -23,20 +28,7 @@ import type { Processor } from "unified";
 import { unified } from "unified";
 
 const PROCESSOR = configureMdxProcessor(unified().use(remarkParse));
-const COMPONENT_PROP_LIMIT = 1200;
-const COMPONENT_CHILD_LIMIT = 2200;
-const OPEN_FRAGMENT_PATTERN = /^<>\s*/u;
-const CLOSE_FRAGMENT_PATTERN = /\s*<\/>$/u;
-const TRAILING_LINE_SPACES_PATTERN = /[ \t]+\n/gu;
-const LEADING_LINE_SPACES_PATTERN = /\n[ \t]+/gu;
-const REPEATED_SPACES_PATTERN = /[ \t]{2,}/gu;
 const EXCESS_BLANK_LINES_PATTERN = /\n{3,}/gu;
-const FENCED_MATH_BLOCK_PATTERN = /```math[\s\S]*?```/gu;
-const INLINE_MATH_COMPONENT_PATTERN =
-  /<InlineMath\s+math=(?:"[^"]*"|'[^']*'|\{[^}]*\})\s*\/?>/gu;
-const INLINE_MATH_MARKDOWN_PATTERN = /\$\$[\s\S]*?\$\$/gu;
-const JSX_SPACING_EXPRESSION_PATTERN =
-  /\{\s*["'`](?<text>[^"'`}]*)["'`]\s*\}/gu;
 const MdxPositionSchema = Schema.Struct({
   start: Schema.Struct({
     offset: Schema.Finite,
@@ -44,26 +36,6 @@ const MdxPositionSchema = Schema.Struct({
   end: Schema.Struct({
     offset: Schema.Finite,
   }),
-});
-const NumericLiteralSchema = Schema.Struct({
-  type: Schema.Literal("Literal"),
-  value: Schema.Finite,
-});
-const StaticNumericExpressionSchema = Schema.Struct({
-  body: Schema.Tuple([
-    Schema.Struct({
-      expression: Schema.Union([
-        NumericLiteralSchema,
-        Schema.Struct({
-          argument: NumericLiteralSchema,
-          operator: Schema.Literals(["+", "-"]),
-          type: Schema.Literal("UnaryExpression"),
-        }),
-      ]),
-      type: Schema.Literal("ExpressionStatement"),
-    }),
-  ]),
-  type: Schema.Literal("Program"),
 });
 
 /** Expected failure while parsing authored MDX for agent markdown projection. */
@@ -74,7 +46,7 @@ export class MdxAgentProjectionError extends Schema.TaggedError<
   message: Schema.String,
 }) {}
 
-/** Projects authored MDX into bounded markdown that preserves agent semantics. */
+/** Projects authored MDX into clean semantic markdown that preserves math and visual intent. */
 export const projectMdxForAgentMarkdown = Effect.fn(
   "contents.llms.mdx.project"
 )(function* (body: string) {
@@ -115,9 +87,7 @@ function renderNode(node: RootContent, source: string): string {
     return renderMdxElement(node, source);
   }
 
-  return appendVisibleTextVariant(
-    preprocessLaTeX(readSourceSlice(node, source))
-  );
+  return preprocessLaTeX(readSourceSlice(node, source));
 }
 
 /** Renders a parent node by preserving only visible child markdown rows. */
@@ -220,18 +190,7 @@ function readTriangleAngle(attributes: MdxAttribute[]) {
     return Option.none();
   }
 
-  return Schema.decodeUnknownOption(StaticNumericExpressionSchema)(
-    value.data?.estree
-  ).pipe(
-    Option.map(({ body: [{ expression }] }) => {
-      if (expression.type === "Literal") {
-        return expression.value;
-      }
-      return expression.operator === "-"
-        ? -expression.argument.value
-        : expression.argument.value;
-    })
-  );
+  return readStaticNumber(value.data?.estree);
 }
 
 /** Narrows one MDX attribute value to its parsed expression form. */
@@ -291,9 +250,7 @@ function renderGenericComponentRows(
   });
   const children = Arr.join(renderChildren(node, source), "\n\n").trim();
   const propRows = props.length > 0 ? ["Props:", ...props] : [];
-  const childRows = children
-    ? ["Children:", limitText(children, COMPONENT_CHILD_LIMIT)]
-    : [];
+  const childRows = children ? ["Children:", children] : [];
 
   return [`Component: ${name}`, ...propRows, ...childRows];
 }
@@ -302,31 +259,31 @@ function renderGenericComponentRows(
 function renderAttribute(attribute: MdxAttribute, omittedAttributes: string[]) {
   const name = readAttributeName(attribute);
 
-  if (!name || Arr.contains(omittedAttributes, name)) {
+  if (Arr.contains(omittedAttributes, name)) {
     return "";
   }
 
-  const value = readAttributeValue(attribute);
+  const formatted = formatComponentAttribute(attribute);
 
-  if (!value) {
+  if (!formatted) {
     return "";
   }
 
-  const formatted = formatAttributeText(value);
-  const visibleText = readVisibleText(formatted);
-
-  if (!visibleText || visibleText === formatted) {
-    return `- ${name}: ${formatted}`;
-  }
-
-  return `- ${name}: ${formatted}\n  Visible text: ${visibleText}`;
+  return `- ${name}: ${formatted}`;
 }
 
-/** Reads a named MDX attribute as source text. */
+/** Reads a named MDX attribute as raw source text for special components. */
 function readAttribute(attributes: MdxAttribute[], name: string) {
   for (const attribute of attributes) {
-    if (readAttributeName(attribute) === name) {
-      return readAttributeValue(attribute);
+    if (
+      !isExpressionAttribute(attribute) &&
+      attribute.name === name &&
+      attribute.value !== null &&
+      attribute.value !== undefined
+    ) {
+      return typeof attribute.value === "string"
+        ? attribute.value
+        : attribute.value.value;
     }
   }
 
@@ -342,25 +299,6 @@ function readAttributeName(attribute: MdxAttribute) {
   return attribute.name;
 }
 
-/** Converts an MDX attribute value into stable source text for agent markdown. */
-function readAttributeValue(attribute: MdxAttribute) {
-  if (isExpressionAttribute(attribute)) {
-    return attribute.value;
-  }
-
-  const { value } = attribute;
-
-  if (typeof value === "string") {
-    return value;
-  }
-
-  if (value === null || value === undefined) {
-    return "true";
-  }
-
-  return value.value;
-}
-
 /** Reads the original source slice for a positioned Markdown node. */
 function readSourceSlice(node: RootContent, source: string) {
   const position = Schema.decodeUnknownSync(MdxPositionSchema)(node.position);
@@ -368,31 +306,6 @@ function readSourceSlice(node: RootContent, source: string) {
   const end = Math.max(start, position.end.offset);
 
   return source.slice(start, end).trim();
-}
-
-/** Normalizes an attribute's authored text before exposing it to agents. */
-function formatAttributeText(value: string) {
-  return limitText(
-    preprocessLaTeX(cleanTemplateValue(value))
-      .replace(OPEN_FRAGMENT_PATTERN, "")
-      .replace(CLOSE_FRAGMENT_PATTERN, "")
-      .replace(TRAILING_LINE_SPACES_PATTERN, "\n")
-      .replace(LEADING_LINE_SPACES_PATTERN, "\n")
-      .replace(REPEATED_SPACES_PATTERN, " ")
-      .trim(),
-    COMPONENT_PROP_LIMIT
-  );
-}
-
-/** Removes one layer of template literal quoting from authored prop values. */
-function cleanTemplateValue(value: string) {
-  const trimmed = value.trim();
-
-  if (trimmed.startsWith("`") && trimmed.endsWith("`")) {
-    return trimmed.slice(1, -1);
-  }
-
-  return trimmed;
 }
 
 /** Converts authored math text into the fenced math format used by AFDocs. */
@@ -404,47 +317,10 @@ function toMathFence(math: string) {
   return `\`\`\`math\n${math.trim()}\n\`\`\``;
 }
 
-/** Caps large component prop or child payloads while preserving total size evidence. */
-function limitText(value: string, limit: number) {
-  if (value.length <= limit) {
-    return value;
-  }
-
-  return `${value.slice(0, limit).trim()} ... [truncated; ${value.length} chars]`;
-}
-
 /** Normalizes blank lines and LaTeX before returning final agent markdown. */
 function cleanAgentMarkdown(markdown: string) {
   return preprocessLaTeX(markdown)
     .replace(EXCESS_BLANK_LINES_PATTERN, "\n\n")
-    .trim();
-}
-
-/**
- * Adds the plain text that the rendered page exposes after math DOM is removed.
- *
- * The semantic line keeps LaTeX for agents; the visible line keeps AFDocs
- * parity with human-rendered prose without replacing the source math.
- */
-function appendVisibleTextVariant(markdown: string) {
-  const visibleText = readVisibleText(markdown);
-
-  if (!visibleText || visibleText === markdown.trim()) {
-    return markdown;
-  }
-
-  return `${markdown}\n\nVisible text: ${visibleText}`;
-}
-
-/** Extracts rendered-visible prose by removing math-only source blocks. */
-function readVisibleText(markdown: string) {
-  return markdown
-    .replace(INLINE_MATH_COMPONENT_PATTERN, "")
-    .replace(FENCED_MATH_BLOCK_PATTERN, "")
-    .replace(INLINE_MATH_MARKDOWN_PATTERN, "")
-    .replace(JSX_SPACING_EXPRESSION_PATTERN, "$1")
-    .replace(EXCESS_BLANK_LINES_PATTERN, "\n\n")
-    .replace(REPEATED_SPACES_PATTERN, " ")
     .trim();
 }
 

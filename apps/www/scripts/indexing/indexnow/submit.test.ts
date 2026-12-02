@@ -15,7 +15,7 @@ import { FetchHttpClient } from "effect/http";
 import { TestClock } from "effect/testing";
 import { submitUrlsToIndexNow } from "@/scripts/indexing/indexnow/submit";
 
-const INDEXNOW_ENDPOINT = "https://api.indexnow.org/";
+const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 const KEY = "test-indexnow-key";
 const RequestBodySchema = Schema.fromJsonString(
   Schema.Struct({

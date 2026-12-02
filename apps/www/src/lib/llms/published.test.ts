@@ -200,6 +200,54 @@ describe("published llms markdown", () => {
   );
 
   it.effect(
+    "emits clean LaTeX math and concise visual summaries without Visible text or truncated JSON",
+    () =>
+      Effect.gen(function* () {
+        const { materialData } = yield* preparePublishedFixtures();
+        activateTestRelease(materialData.activeReleaseId);
+        const richMdx = `## Linear Function
+
+The slope is <InlineMath math="m = \\frac{\\Delta y}{\\Delta x}" />.
+
+<ScatterDiagram
+  title={<>Linear relation <InlineMath math="y = 2x + 1" /></>}
+  description={<>Points along the line.</>}
+  data={[
+    { label: "Origin", points: [{ x: 0, y: 1 }] },
+    { label: "Unit step", points: [{ x: 1, y: 3 }] },
+  ]}
+/>`;
+        readContentMock.mockReturnValueOnce(
+          Effect.succeed({
+            ...materialData,
+            artifact: {
+              ...materialData.artifact,
+              payload: {
+                ...materialData.artifact.payload,
+                rawMdx: richMdx,
+              },
+            },
+          })
+        );
+
+        const text = yield* readPublishedText({
+          activeReleaseId: materialData.activeReleaseId,
+          appLocale: previewProjection.appLocale,
+          family: "material",
+          publicPath: previewProjection.publicPath,
+        });
+
+        expect(text).toContain(
+          "The slope is $$m = \\frac{\\Delta y}{\\Delta x}$$."
+        );
+        expect(text).toContain("- title: Linear relation $$y = 2x + 1$$");
+        expect(text).toContain("- data: 2 items (Origin, Unit step)");
+        expect(text).not.toContain("Visible text:");
+        expect(text).not.toContain("[truncated;");
+      })
+  );
+
+  it.effect(
     "omits source links for rollback state without an exact Git revision",
     () =>
       Effect.gen(function* () {
