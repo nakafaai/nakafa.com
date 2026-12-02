@@ -29,7 +29,7 @@ describe("forEachSiteIndexUrlBatch", () => {
         .mockReturnValueOnce(
           Effect.succeed([
             { url: "https://nakafa.com/id/home" },
-            { url: "https://nakafa.com/id/search" },
+            { url: "https://nakafa.com/id/pricing" },
           ])
         )
         .mockReturnValueOnce(
@@ -54,10 +54,50 @@ describe("forEachSiteIndexUrlBatch", () => {
         canonicalUrlCount: 3,
       });
       expect(MutableList.toArray(batches)).toEqual([
-        ["https://nakafa.com/id/home", "https://nakafa.com/id/search"],
+        ["https://nakafa.com/id/home", "https://nakafa.com/id/pricing"],
         ["https://nakafa.com/en/home"],
       ]);
     })
+  );
+
+  it.effect(
+    "skips unlisted noindex paths matching sitemap publication rules",
+    () =>
+      Effect.gen(function* () {
+        sitemapMocks.readSitemapPageDescriptors.mockReturnValue(
+          Effect.succeed([{ id: "public_id_0" }])
+        );
+        sitemapMocks.getSitemapEntries.mockReturnValueOnce(
+          Effect.succeed([
+            { url: "https://nakafa.com/id/home" },
+            { url: "https://nakafa.com/id/search" },
+            { url: "https://nakafa.com/id/quran/1" },
+            {
+              url: "https://nakafa.com/id/try-out/id/utbk/snbt/saintek/set-1/penalaran",
+            },
+            { url: "https://nakafa.com/id/pricing" },
+          ])
+        );
+        const { forEachSiteIndexUrlBatch } = yield* Effect.promise(
+          () => import("@/scripts/indexing/manifest")
+        );
+        const batches = MutableList.make<string[]>();
+
+        const summary = yield* forEachSiteIndexUrlBatch((batch) =>
+          Effect.sync(() => {
+            MutableList.append(batches, [...batch.urls]);
+            return false;
+          })
+        );
+
+        expect(summary).toEqual({
+          batchCount: 1,
+          canonicalUrlCount: 2,
+        });
+        expect(MutableList.toArray(batches)).toEqual([
+          ["https://nakafa.com/id/home", "https://nakafa.com/id/pricing"],
+        ]);
+      })
   );
 
   it.effect(
@@ -94,7 +134,7 @@ describe("forEachSiteIndexUrlBatch", () => {
           .mockReturnValueOnce(
             Effect.succeed([
               { url: "https://nakafa.com/id/home" },
-              { url: "https://nakafa.com/id/search" },
+              { url: "https://nakafa.com/id/pricing" },
             ])
           )
           .mockReturnValueOnce(
@@ -119,7 +159,7 @@ describe("forEachSiteIndexUrlBatch", () => {
           canonicalUrlCount: 2,
         });
         expect(MutableList.toArray(batches)).toEqual([
-          ["https://nakafa.com/id/home", "https://nakafa.com/id/search"],
+          ["https://nakafa.com/id/home", "https://nakafa.com/id/pricing"],
         ]);
         expect(sitemapMocks.getSitemapEntries).toHaveBeenCalledOnce();
       })

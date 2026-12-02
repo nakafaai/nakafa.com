@@ -12,7 +12,7 @@ const RATE_LIMIT_DELAY = 1000;
 const HTTP_STATUS_CODE_OK = 200;
 const HTTP_STATUS_CODE_ACCEPTED = 202;
 const JSON_CONTENT_TYPE = "application/json; charset=utf-8";
-const INDEXNOW_ENDPOINT = "https://api.indexnow.org";
+const INDEXNOW_ENDPOINT = "https://api.indexnow.org/indexnow";
 
 /** Splits canonical sitemap URLs into IndexNow's supported batch size. */
 function chunkIndexNowUrls(urls: readonly string[]) {
