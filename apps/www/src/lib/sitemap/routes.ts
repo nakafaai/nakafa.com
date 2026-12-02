@@ -6,6 +6,10 @@ import {
   readPublishedTryoutSitemap,
   readPublishedTryoutSitemapCount,
 } from "@/lib/content/tryout/sitemap";
+import {
+  CONSUMER_FEATURE_ROUTES,
+  SCHOOL_CAPABILITY_ROUTES,
+} from "@/lib/marketing/features";
 import type { SitemapDates } from "@/lib/sitemap/dates";
 import { readSitemapDates } from "@/lib/sitemap/dates";
 import { readFamilyPartition, routeToPath } from "@/lib/sitemap/family";
@@ -30,10 +34,13 @@ export const baseRoutes: readonly string[] = [
   "/articles",
   "/contributor",
   curriculaRoute,
+  ...CONSUMER_FEATURE_ROUTES,
   "/pricing",
   "/quran",
   "/school",
+  ...Arr.filter(SCHOOL_CAPABILITY_ROUTES, (route) => route < "/school/pricing"),
   "/school/pricing",
+  ...Arr.filter(SCHOOL_CAPABILITY_ROUTES, (route) => route > "/school/pricing"),
   "/search",
   tryoutRoute,
 ];
