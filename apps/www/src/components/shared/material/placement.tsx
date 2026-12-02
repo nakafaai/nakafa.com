@@ -26,7 +26,7 @@ import {
   PLACEMENT_PATH_ATTRIBUTE,
   paintPlacement,
 } from "@/lib/content/material/prepaint";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 
 /** One lesson page's navigation, its curriculum places, and the store of the one its address names. */
 const PlacementContext = createContext<{
@@ -102,7 +102,7 @@ function PlacementPath({ placement }: { placement: MaterialPlacement | null }) {
       {...{ [PLACEMENT_PATH_ATTRIBUTE]: hint }}
     >
       <BreadcrumbHeaderPath
-        home={HOME_TARGET}
+        home={LANDING_TARGET}
         homeLabel={t("home")}
         items={readMaterialPath(readMaterialNavigation(page, placement))}
         unfolds

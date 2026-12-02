@@ -22,7 +22,7 @@ import { getCurriculumLooks } from "@/lib/curriculum/look";
 import { readRuntimeCurriculumCatalog } from "@/lib/curriculum/model";
 import { getCurriculumIndexHref } from "@/lib/curriculum/routes";
 import { getLocaleOrThrow } from "@/lib/routing/locale/address";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { runServerEffect } from "@/lib/server/fn";
@@ -134,7 +134,7 @@ function CurriculumIndexPage() {
     <CatalogPage>
       <BreadcrumbHeader
         value={{
-          home: HOME_TARGET,
+          home: LANDING_TARGET,
           homeLabel: page.labels.home,
           items: [{ label: page.title }],
           title: page.title,

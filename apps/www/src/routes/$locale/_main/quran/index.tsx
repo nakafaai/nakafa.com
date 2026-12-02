@@ -22,7 +22,7 @@ import { toQuranIndexSurahs } from "@/lib/content/quran/navigation";
 import { readPublishedQuranCatalog } from "@/lib/content/quran/publication";
 import { getAppSocialArtwork } from "@/lib/og/app";
 import { getLocaleOrThrow } from "@/lib/routing/locale/address";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { runServerEffect } from "@/lib/server/fn";
@@ -118,7 +118,7 @@ function QuranIndexPage() {
         <BreadcrumbHeader
           value={{
             action: <TableSearch placeholder={t("search-surah")} />,
-            home: HOME_TARGET,
+            home: LANDING_TARGET,
             homeLabel: tCommon("home"),
             items: [{ label: page.title }],
             title: page.title,

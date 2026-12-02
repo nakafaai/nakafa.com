@@ -2,7 +2,7 @@
 
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr } from "effect";
-import { renderRobotsTxt } from "@/lib/seo/robots";
+import { renderPrivateRobotsTxt, renderRobotsTxt } from "@/lib/seo/robots";
 
 /** The directives that Lighthouse's robots.txt audit knows; any other line fails the SEO audit. */
 const KNOWN_ROBOTS_DIRECTIVES = [
@@ -64,5 +64,11 @@ describe("renderRobotsTxt", () => {
     );
 
     expect(unknown).toEqual([]);
+  });
+});
+
+describe("renderPrivateRobotsTxt", () => {
+  it("disallows all crawlers without advertising the main sitemap", () => {
+    expect(renderPrivateRobotsTxt()).toBe("User-Agent: *\nDisallow: /\n");
   });
 });

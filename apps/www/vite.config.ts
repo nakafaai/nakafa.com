@@ -21,13 +21,17 @@ import {
   writeStandalonePages,
 } from "#www/prerender.config";
 import { bindPrerenderHost, renderPublicPages } from "#www/render.config";
+import { readRequestHostRole } from "#www/src/lib/routing/school/host";
 import { SHELL_PATH } from "#www/src/lib/routing/shell";
 import {
   createWwwHeaders,
   readWwwHeaderOrigins,
   renderHeadersFile,
 } from "#www/src/lib/security/headers";
-import { renderRobotsTxt } from "#www/src/lib/seo/robots";
+import {
+  renderPrivateRobotsTxt,
+  renderRobotsTxt,
+} from "#www/src/lib/seo/robots";
 import { PRERENDER_HEADER } from "#www/src/lib/static/calls";
 import { STATIC_HEADER_RULES } from "#www/src/lib/static/headers";
 import {
@@ -110,27 +114,12 @@ const readPreviewHeaders: Plugin = {
 };
 
 /**
- * Writes robots.txt into the client output, so the static assets serve it and it
- * costs no Worker request. Its rules come from the crawler registry.
- */
-const writeRobotsFile: Plugin = {
-  apply: "build",
-  buildApp: {
-    order: "post",
-    handler: (builder) =>
-      Promise.resolve(
-        writeFileSync(
-          join(builder.environments.client.config.build.outDir, "robots.txt"),
-          renderRobotsTxt()
-        )
-      ),
-  },
-  name: "www:write-robots-file",
-};
-
-/**
- * Answers robots.txt in `vite dev`, where the build writer does not run. The
- * middleware sits before Vite's own handlers, so the router never sees the request.
+ * Answers robots.txt in `vite dev`, where requests do not pass through the
+ * built Worker entry. In production and `vite preview`, no static `robots.txt`
+ * file is emitted, so Cloudflare Assets falls through to the Worker's
+ * host-scoped `readRobotsResponse` without enabling `runWorkerFirst`
+ * (whose `has_static_routing` flag causes `not_found_handling: "404-page"` to
+ * intercept non-asset paths before the Worker).
  */
 const serveRobotsFile: Plugin = {
   apply: "serve",
@@ -142,7 +131,13 @@ const serveRobotsFile: Plugin = {
         return;
       }
       response.setHeader("Content-Type", "text/plain; charset=utf-8");
-      response.end(renderRobotsTxt());
+      const host = request.headers.host;
+      const role = readRequestHostRole(
+        host === undefined ? new Headers() : new Headers({ host })
+      );
+      response.end(
+        role._tag === "Main" ? renderRobotsTxt() : renderPrivateRobotsTxt()
+      );
     });
   },
   name: "www:serve-robots-file",
@@ -364,7 +359,6 @@ export default defineConfig(async ({ command, isPreview }) => {
       ...workerPlugins(STATIC_RUNNER),
       writeHeadersFile,
       readPreviewHeaders,
-      writeRobotsFile,
       serveRobotsFile,
       publicPages.render,
       writeStaticArtifacts,

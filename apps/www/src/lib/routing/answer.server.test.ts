@@ -126,9 +126,7 @@ describe("decisions before the router", () => {
         stored.answer.mockReturnValue(
           Effect.succeedSome(new Response("stored answer"))
         );
-
         const { handle, response } = yield* served("/_serverFn/messages");
-
         expect(yield* Effect.promise(() => response.text())).toBe(
           "stored answer"
         );
@@ -143,11 +141,9 @@ describe("decisions before the router", () => {
         assets.fetch.mockResolvedValue(
           new Response("missing", { status: 404 })
         );
-
         const { handle, response } = yield* served(
           "/en/try-out/indonesia/snbt/2027/utbk/set-1"
         );
-
         expect(response.status).toBe(404);
         expect(handle).not.toHaveBeenCalled();
       })
@@ -175,9 +171,7 @@ describe("decisions before the router", () => {
       migration.read.mockReturnValue(
         Effect.succeed({ destination: "/de/articles/politik", status: 308 })
       );
-
       const response = yield* answer("/de/articles/politics");
-
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe("/de/articles/politik");
       expect(response.headers.get("vary")).toBeNull();
@@ -187,7 +181,6 @@ describe("decisions before the router", () => {
   it.effect("moves a moved address before the router", () =>
     Effect.gen(function* () {
       const response = yield* answer("/en/settings");
-
       expect(response.status).toBe(308);
       expect(response.headers.get("location")).toBe("/en/user/settings");
     })
@@ -235,7 +228,6 @@ describe("decisions before the router", () => {
       Effect.gen(function* () {
         assets.fetch.mockResolvedValue(new Response("<h1>Not found</h1>"));
         const { handle, response } = yield* served("/en/nonexistent-page");
-
         expect(response.status).toBe(404);
         expect(response.headers.get("cache-control")).toBe("no-store");
         expect(source.read).not.toHaveBeenCalled();
@@ -249,9 +241,7 @@ describe("decisions before the router", () => {
     () =>
       Effect.gen(function* () {
         projected.read.mockReturnValue(Effect.succeed("en"));
-
         const { handle } = yield* served("/en/search");
-
         expect(Option.isSome(routedNotFound(handle))).toBe(true);
         expect(projected.read).toHaveBeenCalledWith({
           hasAttemptCapability: false,
@@ -265,13 +255,11 @@ describe("decisions before the router", () => {
     () =>
       Effect.gen(function* () {
         assets.fetch.mockResolvedValue(new Response("<h1>Not found</h1>"));
-
         for (const address of [
           "/en/wp-login.php",
           "/en/articles/gone-xyz.md",
         ]) {
           const { handle, response } = yield* served(address);
-
           expect(response.status).toBe(404);
           expect(handle).not.toHaveBeenCalled();
         }
@@ -284,9 +272,7 @@ describe("decisions before the router", () => {
     () =>
       Effect.gen(function* () {
         source.read.mockReturnValue(Effect.succeed("en"));
-
         const { handle, response } = yield* served("/en/search");
-
         expect(response.headers.get("content-language")).toBe("en");
         expect(routedRequest(handle).url).toBe(`${ORIGIN}/en/search`);
         expect(Option.isSome(routedNotFound(handle))).toBe(true);
@@ -298,9 +284,7 @@ describe("decisions before the router", () => {
     () =>
       Effect.gen(function* () {
         release.hasStaticRelease = false;
-
         const { handle, response } = yield* served("/.env");
-
         expect(response.status).toBe(200);
         expect(assets.fetch).not.toHaveBeenCalled();
         expect(handle).toHaveBeenCalledTimes(1);
@@ -398,19 +382,27 @@ describe("decisions before the router", () => {
       })
   );
 
-  it.effect("moves a host that names no school to the main site", () =>
-    Effect.gen(function* () {
-      const { handle, response } = yield* served(
-        "/en/articles/belajar?ref=app",
-        { headers: { host: "www.nakafa.com" } }
-      );
-
-      expect(response.status).toBe(307);
-      expect(response.headers.get("location")).toBe(
-        `${ORIGIN}/en/articles/belajar?ref=app`
-      );
-      expect(handle).not.toHaveBeenCalled();
-    })
+  it.effect(
+    "moves a host that names no school to the main site and answers host-scoped robots.txt",
+    () =>
+      Effect.gen(function* () {
+        const { handle, response } = yield* served(
+          "/en/articles/belajar?ref=app",
+          { headers: { host: "www.nakafa.com" } }
+        );
+        expect(response.status).toBe(307);
+        expect(response.headers.get("location")).toBe(
+          `${ORIGIN}/en/articles/belajar?ref=app`
+        );
+        expect(handle).not.toHaveBeenCalled();
+        const robots = yield* served("/robots.txt", {
+          headers: { host: "demo.nakafa.com" },
+        });
+        expect(yield* Effect.promise(() => robots.response.text())).toBe(
+          "User-Agent: *\nDisallow: /\n"
+        );
+        expect(robots.handle).not.toHaveBeenCalled();
+      })
   );
 });
 
@@ -453,7 +445,12 @@ describe("locale redirects", () => {
     () =>
       Effect.gen(function* () {
         assets.fetch.mockResolvedValue(new Response("<h1>Not found</h1>"));
-        for (const address of ["/wp-login.php", "/fr/subjects", "/EN"]) {
+        for (const address of [
+          "/wp-login.php",
+          "/fr/subjects",
+          "/EN",
+          "/unknown-bare-path",
+        ]) {
           const { handle, response } = yield* served(address);
           expect(response.status).toBe(404);
           expect(handle).not.toHaveBeenCalled();

@@ -64,6 +64,7 @@ describe("llms markdown answer", () => {
         "text/markdown; charset=utf-8"
       );
       expect(response.headers.get("vary")).toBe(VARY);
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, follow");
       expect(yield* bodyOf(response)).toBe(buildRootLlmsIndexText());
     })
   );
@@ -142,6 +143,7 @@ describe("llms markdown answer", () => {
       expect(response.status).toBe(200);
       expect(yield* bodyOf(response)).toBe("# Article title");
       expect(response.headers.get("vary")).toBe(VARY);
+      expect(response.headers.get("x-robots-tag")).toBe("noindex, follow");
       expect(response.headers.get("link")).toBe(
         '<https://nakafa.com/en/articles/belajar>; rel="canonical"'
       );

@@ -98,9 +98,9 @@ export const GROUNDS: Record<Ground, typeof LandSchema.Type> = {
   grass: {
     bump: 1.2,
     coat: 0,
-    dark: [74, 112, 44],
+    dark: [206, 212, 198],
     indoor: false,
-    light: [150, 170, 76],
+    light: [255, 255, 250],
     rise: 0.16,
     rough: 1,
     surface: "grass",

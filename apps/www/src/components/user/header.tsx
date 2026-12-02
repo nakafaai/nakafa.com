@@ -12,7 +12,7 @@ import {
 import { ShareProfileButton } from "@/components/user/share";
 import type { PublicProfile } from "@/lib/profile/public";
 import { Link } from "@/lib/routing/link";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { HOME_TARGET, LANDING_TARGET } from "@/lib/routing/target";
 import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
 
 /**
@@ -34,7 +34,7 @@ export function UserHeader({
   return (
     <PageHeader>
       <BreadcrumbHeaderPath
-        home={HOME_TARGET}
+        home={isOwner ? HOME_TARGET : LANDING_TARGET}
         homeLabel={tCommon("home")}
         items={[]}
       />

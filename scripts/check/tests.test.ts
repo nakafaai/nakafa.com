@@ -377,6 +377,7 @@ describe("test ownership policy", () => {
         });
         yield* writeFixtures(root, {
           ...sharedPackageFiles('{"name":"@nakafa/typescript-config"}\n'),
+          "apps/web/long.ts": `${"const line = 1;\n".repeat(501)}`,
           "apps/web/tsconfig.json":
             '{"extends":"@nakafa/typescript-config/base.json"}\n',
           "docs/two-words.md": "# Notes\n",
@@ -393,8 +394,9 @@ describe("test ownership policy", () => {
           ],
           stdout: [],
         });
-        // The repository that owns the check has no other owner to compare with, and judges its own path names.
+        // The repository that owns the check has no other owner to compare with, and judges its own path names and module lengths.
         assert.deepStrictEqual((yield* checkFixture(root, root)).stderr, [
+          "apps/web/long.ts: split this module by capability: it has 501 lines, and a hand-written module has at most 500.\n",
           "docs/two-words.md: two-words.md names more than one word. Name every file and folder with one domain word, and group a longer capability under its own folder.\n",
         ]);
         // An owner whose configuration declares no plugins has no decisions to compare.
