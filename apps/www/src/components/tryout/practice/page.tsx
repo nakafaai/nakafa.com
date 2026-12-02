@@ -47,7 +47,7 @@ import { TryoutPaneOpener } from "@/components/tryout/review/result";
 import type { TryoutPageAddress } from "@/components/tryout/route/path";
 import { getTryoutPageTarget } from "@/components/tryout/route/path";
 import { useTryoutPath } from "@/components/tryout/shell/header";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 
 const decodeBody = Schema.decodeUnknownOption(TryoutQuestionBodyText);
 
@@ -148,7 +148,7 @@ export function TryoutPracticeSession({
       <PlayerKeys locked questions={[]} />
       <PageHeader title={t("practice-title", { title })}>
         <BreadcrumbHeaderPath
-          home={HOME_TARGET}
+          home={LANDING_TARGET}
           homeLabel={tCommon("home")}
           items={path}
         />

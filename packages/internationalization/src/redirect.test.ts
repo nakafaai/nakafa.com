@@ -38,11 +38,20 @@ const decideSpelling = (address: string, isSchoolHost = false) =>
   decideSpellingRedirect({ isSchoolHost, url: new URL(address) });
 
 describe("root redirect", () => {
-  it("answers the root of a visitor with no Nakafa language in Indonesian, with a 307 that varies", () => {
+  it("answers the root of a request without language headers in Indonesian with a non-cached 308", () => {
     expect(decideRoot("https://nakafa.com/")).toStrictEqual(
       Option.some({
+        cacheControl: "no-store",
         location: "/id",
-        status: 307,
+        status: 308,
+        vary: "Accept-Language, Cookie",
+      })
+    );
+    expect(decideRoot("https://nakafa.com/", "   ")).toStrictEqual(
+      Option.some({
+        cacheControl: "no-store",
+        location: "/id",
+        status: 308,
         vary: "Accept-Language, Cookie",
       })
     );
@@ -89,8 +98,25 @@ describe("root redirect", () => {
       isSchoolHost: false,
       url: new URL("https://nakafa.com/"),
     });
-    expect(decision.pipe(Option.map((d) => d.location))).toStrictEqual(
-      Option.some("/de")
+    expect(decision).toStrictEqual(
+      Option.some({
+        location: "/de",
+        status: 307,
+        vary: "Accept-Language, Cookie",
+      })
+    );
+
+    const cookieOnly = decideRootRedirect({
+      headers: new Headers({ cookie: "NAKAFA_LOCALE=ms" }),
+      isSchoolHost: false,
+      url: new URL("https://nakafa.com/"),
+    });
+    expect(cookieOnly).toStrictEqual(
+      Option.some({
+        location: "/ms",
+        status: 307,
+        vary: "Accept-Language, Cookie",
+      })
     );
   });
 });

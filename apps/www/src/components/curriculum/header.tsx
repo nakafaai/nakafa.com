@@ -26,7 +26,7 @@ import { isActiveLocale } from "@/lib/i18n/active";
 import {
   CURRICULA_TARGET,
   curriculumPublicPathTarget,
-  HOME_TARGET,
+  LANDING_TARGET,
 } from "@/lib/routing/target";
 
 type CurriculumOption = ReturnType<typeof readRuntimeCurriculumOptions>[number];
@@ -184,7 +184,7 @@ function CurriculumPath({
     <BreadcrumbHeader
       value={{
         action,
-        home: HOME_TARGET,
+        home: LANDING_TARGET,
         homeLabel,
         items: [{ label: subjectLabel, target: CURRICULA_TARGET }, ...crumbs],
         title,

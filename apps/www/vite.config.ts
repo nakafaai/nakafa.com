@@ -21,13 +21,17 @@ import {
   writeStandalonePages,
 } from "#www/prerender.config";
 import { bindPrerenderHost, renderPublicPages } from "#www/render.config";
+import { readRequestHostRole } from "#www/src/lib/routing/school/host";
 import { SHELL_PATH } from "#www/src/lib/routing/shell";
 import {
   createWwwHeaders,
   readWwwHeaderOrigins,
   renderHeadersFile,
 } from "#www/src/lib/security/headers";
-import { renderRobotsTxt } from "#www/src/lib/seo/robots";
+import {
+  renderPrivateRobotsTxt,
+  renderRobotsTxt,
+} from "#www/src/lib/seo/robots";
 import { PRERENDER_HEADER } from "#www/src/lib/static/calls";
 import { STATIC_HEADER_RULES } from "#www/src/lib/static/headers";
 import {
@@ -142,7 +146,13 @@ const serveRobotsFile: Plugin = {
         return;
       }
       response.setHeader("Content-Type", "text/plain; charset=utf-8");
-      response.end(renderRobotsTxt());
+      const host = request.headers.host;
+      const role = readRequestHostRole(
+        host === undefined ? new Headers() : new Headers({ host })
+      );
+      response.end(
+        role._tag === "Main" ? renderRobotsTxt() : renderPrivateRobotsTxt()
+      );
     });
   },
   name: "www:serve-robots-file",

@@ -30,17 +30,19 @@ const AGENT_HEADERS = Rec.fromEntries(
   Arr.map(AGENT_DISCOVERY_HEADERS, ({ key, value }) => [key, value] as const)
 );
 
-/** Every answer depends on the active release. */
+/** Every answer depends on the active release, and `/llms.mdx/**` stays out of search indexes. */
 const MARKDOWN_HEADERS = {
   "Cache-Control": LLMS_CACHE_CONTROL,
   "Content-Type": LLMS_MARKDOWN_MEDIA_TYPE,
   Vary: VARY,
+  "X-Robots-Tag": "noindex, follow",
 };
 
 const TEXT_HEADERS = {
   "Cache-Control": LLMS_CACHE_CONTROL,
   "Content-Type": "text/plain; charset=utf-8",
   Vary: VARY,
+  "X-Robots-Tag": "noindex",
 };
 
 const MARKDOWN_NOT_FOUND_HEADERS = {

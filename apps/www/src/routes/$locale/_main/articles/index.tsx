@@ -21,7 +21,7 @@ import {
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
 import { outcome } from "@/lib/content/outcome";
 import { getLocaleOrThrow } from "@/lib/routing/locale/address";
-import { articleCategoryTarget, HOME_TARGET } from "@/lib/routing/target";
+import { articleCategoryTarget, LANDING_TARGET } from "@/lib/routing/target";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { getOgUrl } from "@/lib/seo/social";
@@ -148,7 +148,7 @@ function ArticleIndexPage() {
     <Page width="column">
       <BreadcrumbHeader
         value={{
-          home: HOME_TARGET,
+          home: LANDING_TARGET,
           homeLabel: tCommon("home"),
           items: [{ label: page.title }],
           title: page.title,

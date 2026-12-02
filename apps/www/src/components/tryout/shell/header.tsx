@@ -13,7 +13,7 @@ import {
   PageHeader,
   PageTitle,
 } from "@/components/shared/page/header";
-import { HOME_TARGET, TRYOUT_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET, TRYOUT_TARGET } from "@/lib/routing/target";
 
 /**
  * Keeps navigation, heading, and the primary action in one row at every width. On a
@@ -39,13 +39,13 @@ export function TryoutPageHeader({
       <div className="min-w-0">
         <BreadcrumbHeaderFold
           className="md:hidden"
-          home={HOME_TARGET}
+          home={LANDING_TARGET}
           homeLabel={tCommon("home")}
           items={path}
         />
         <div className="min-w-0 max-md:hidden">
           <BreadcrumbHeaderPath
-            home={HOME_TARGET}
+            home={LANDING_TARGET}
             homeLabel={tCommon("home")}
             items={path}
             visibleItemCount={1}

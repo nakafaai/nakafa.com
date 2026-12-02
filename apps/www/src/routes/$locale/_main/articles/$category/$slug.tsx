@@ -40,7 +40,7 @@ import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 import {
   ARTICLES_TARGET,
   articleCategoryTarget,
-  HOME_TARGET,
+  LANDING_TARGET,
 } from "@/lib/routing/target";
 import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
@@ -246,7 +246,7 @@ function ArticlePage() {
           <ContentHeader
             breadcrumb={
               <BreadcrumbHeaderPath
-                home={HOME_TARGET}
+                home={LANDING_TARGET}
                 homeLabel={labels.home}
                 items={[
                   {
