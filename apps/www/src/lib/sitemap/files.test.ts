@@ -49,7 +49,7 @@ describe("sitemap files", () => {
   );
 
   it.effect(
-    "lists every indexed page, and no Quran page, search screen or try-out section",
+    "lists every indexed page, and no Quran page, search screen, try-out set or try-out section",
     () =>
       Effect.gen(function* () {
         descriptorsMock.mockReturnValue(
@@ -58,7 +58,9 @@ describe("sitemap files", () => {
         entriesMock.mockReturnValue(
           Effect.succeed([
             { url: `${SITE_ORIGIN}/en/search` },
+            { url: `${SITE_ORIGIN}/en/try-out/indonesia` },
             { url: `${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027` },
+            { url: `${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027/utbk` },
             {
               url: `${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027/utbk/set-1`,
             },
@@ -71,9 +73,16 @@ describe("sitemap files", () => {
         const [page] = yield* readSitemapFiles().pipe(Effect.map(Arr.drop(1)));
 
         expect(page?.text).toContain(
-          `<loc>${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027/utbk/set-1</loc>`
+          `<loc>${SITE_ORIGIN}/en/try-out/indonesia</loc>`
+        );
+        expect(page?.text).toContain(
+          `<loc>${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027</loc>`
+        );
+        expect(page?.text).toContain(
+          `<loc>${SITE_ORIGIN}/en/try-out/indonesia/snbt/2027/utbk</loc>`
         );
         expect(page?.text).not.toContain("/en/search");
+        expect(page?.text).not.toContain("set-1</loc>");
         expect(page?.text).not.toContain("set-1/reading");
       })
   );

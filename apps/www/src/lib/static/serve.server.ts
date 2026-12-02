@@ -21,7 +21,15 @@ import {
   readTryoutTrackFn,
 } from "@/components/tryout/route/catalog.functions";
 import { readAuthLegalFn } from "@/lib/auth/legal.functions";
+import {
+  readArticleCategoryFn,
+  readArticleIndexFn,
+} from "@/lib/content/article/listing.functions";
+import { readMaterialFn } from "@/lib/content/material/lesson.functions";
+import { readLegalPageFn } from "@/lib/content/page/read.functions";
+import { readQuranIndexFn } from "@/lib/content/quran/catalog.functions";
 import { readSurahFn } from "@/lib/content/quran/surah.functions";
+import { readCurriculumIndexFn } from "@/lib/curriculum/catalog.functions";
 import { readCurriculumRoute } from "@/lib/curriculum/node.functions";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
 import { readHomeCurriculaFn } from "@/lib/marketing/home.functions";
@@ -38,10 +46,16 @@ import { staticCallKey } from "@/lib/static/key";
  * reads the request, a session, or live non-release data stays on its handler.
  */
 const STATIC_FUNCTIONS = HashSet.make(
+  readArticleCategoryFn.url,
+  readArticleIndexFn.url,
   readAuthLegalFn.url,
+  readCurriculumIndexFn.url,
   readCurriculumRoute.url,
   readHomeCurriculaFn.url,
+  readLegalPageFn.url,
   readMarketingShellFn.url,
+  readMaterialFn.url,
+  readQuranIndexFn.url,
   readRouteMessages.url,
   readSurahFn.url,
   readTryoutCountryFn.url,

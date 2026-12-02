@@ -74,41 +74,44 @@ export const Route = createFileRoute(
     );
     return route;
   },
-  head: ({ loaderData, match, params }) =>
-    loaderData === undefined
-      ? {}
-      : createTryoutHead({
-          alternates: loaderData.head.alternates,
-          canonicalPath: loaderData.head.canonicalPath,
+  head: ({ loaderData, match, params }) => {
+    if (loaderData === undefined) {
+      return {};
+    }
+    const isBareAddress =
+      match.search.attemptId === undefined &&
+      match.search.mode === undefined &&
+      match.search.question === undefined &&
+      match.search.view === undefined;
+    return createTryoutHead({
+      alternates: loaderData.head.alternates,
+      canonicalPath: loaderData.head.canonicalPath,
+      description: loaderData.head.description,
+      image: loaderData.head.image,
+      // Bare set addresses stay playable at HTTP 200 with noindex,follow so crawlers follow links
+      // back to the parent track hub; personal attempt and query views stay noindex,nofollow.
+      indexable: loaderData.head.indexable && isBareAddress,
+      jsonLd: [
+        ...makeBreadcrumbNodes(loaderData.head.breadcrumbs),
+        makePracticeTestNode({
           description: loaderData.head.description,
-          image: loaderData.head.image,
-          // A URL bound to one attempt is personal, and one that names a view or a question repeats the page,
-          // so only the bare address is indexed.
-          indexable:
-            loaderData.head.indexable &&
-            match.search.attemptId === undefined &&
-            match.search.mode === undefined &&
-            match.search.question === undefined &&
-            match.search.view === undefined,
-          jsonLd: [
-            ...makeBreadcrumbNodes(loaderData.head.breadcrumbs),
-            makePracticeTestNode({
-              description: loaderData.head.description,
-              exam: `${loaderData.page.exam.title} ${loaderData.page.group.title} ${loaderData.page.track.title}`,
-              inLanguage: params.locale,
-              name: loaderData.head.title,
-              timeLimitSeconds: Num.sumAll(
-                Arr.map(
-                  readSetSections(loaderData.page),
-                  ({ timeLimitSeconds }) => timeLimitSeconds
-                )
-              ),
-              url: new URL(loaderData.head.canonicalPath, SITE_ORIGIN).href,
-            }),
-          ],
-          locale: params.locale,
-          title: loaderData.head.title,
+          exam: `${loaderData.page.exam.title} ${loaderData.page.group.title} ${loaderData.page.track.title}`,
+          inLanguage: params.locale,
+          name: loaderData.head.title,
+          timeLimitSeconds: Num.sumAll(
+            Arr.map(
+              readSetSections(loaderData.page),
+              ({ timeLimitSeconds }) => timeLimitSeconds
+            )
+          ),
+          url: new URL(loaderData.head.canonicalPath, SITE_ORIGIN).href,
         }),
+      ],
+      locale: params.locale,
+      robotsFollow: isBareAddress,
+      title: loaderData.head.title,
+    });
+  },
   component: TryoutSetPage,
 });
 

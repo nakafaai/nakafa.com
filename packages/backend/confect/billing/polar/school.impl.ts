@@ -5,7 +5,9 @@ import {
   ActionCtx,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { requireAuth } from "@repo/backend/confect/auth/session";
+import { polarSeatPrice } from "@repo/backend/confect/billing/catalog";
 import { ensureProviderCustomer } from "@repo/backend/confect/billing/customer";
 import { getPolarCheckoutLocale } from "@repo/backend/confect/billing/locale";
 import { polarProductIdFor } from "@repo/backend/confect/billing/polar/catalog";
@@ -58,7 +60,7 @@ const checkout = FunctionImpl.make(
       catch: checkoutSessionIoError,
     });
     const customerId = yield* ensureProviderCustomer(appUser._id);
-    return yield* polarGateway.createCheckoutSession({
+    const session = yield* polarGateway.createCheckoutSession({
       customerId,
       customerIpAddress: requestMetadata.ip,
       locale: getPolarCheckoutLocale(locale),
@@ -66,6 +68,19 @@ const checkout = FunctionImpl.make(
       school: { seats, tenantId: school.tenantId },
       successUrl: new URL(`/school/${slug}/settings/billing`, site).href,
     });
+    const priced = polarSeatPrice(offer, school.currency);
+    yield* captureProductEvent({
+      event: {
+        name: "checkout initiated",
+        properties: {
+          amount_minor: priced.amount * seats,
+          currency: priced.currency,
+          plan: "school",
+          rail: "polar",
+        },
+      },
+    });
+    return session;
   })
 );
 

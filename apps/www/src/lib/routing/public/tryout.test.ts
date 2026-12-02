@@ -12,13 +12,6 @@ const mocks = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/routing/public/tryout/map.server", () => ({
   readMappedLocalizedPath: mocks.path,
-  readMappedHubPage: () =>
-    Effect.succeed({
-      countries: [
-        { countryCode: "ID", publicPath: "try-out/indonesia" },
-        { countryCode: "DE", publicPath: "try-out/germany" },
-      ],
-    }),
   readMappedExamPage: mocks.exam,
   readMappedGroupPage: mocks.group,
   readMappedSectionPage: mocks.section,
@@ -55,13 +48,11 @@ beforeEach(() => {
 
 describe("retired try-out redirects", () => {
   it.effect(
-    "opens a locale's own country for the address of Try out, and moves a renamed exam for good",
+    "leaves the try-out catalog hub alone and moves a renamed exam for good",
     () =>
       Effect.gen(function* () {
-        expect(yield* readTryoutRedirect("/de/try-out")).toEqual({
-          destination: "/de/try-out/germany",
-          status: 307,
-        });
+        expect(yield* readTryoutRedirect("/de/try-out")).toBeNull();
+        expect(yield* readTryoutRedirect("/en/try-out")).toBeNull();
         serveTryoutCatalog(mocks, {
           routes: [{ en: "try-out/germany/aufnahmepruefung" }],
         });

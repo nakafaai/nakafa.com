@@ -1,88 +1,26 @@
-import { loadLocaleMessages } from "@repo/internationalization/src/messages";
 import { COMPANY_IDENTITY } from "@repo/seo/company";
 import {
   makeBreadcrumbNodes,
   makeCollectionPageNode,
 } from "@repo/seo/jsonld/node";
 import { createFileRoute } from "@tanstack/react-router";
-import { createServerFn } from "@tanstack/react-start";
-import { Array as Arr, Effect, Schema } from "effect";
-import { createTranslator } from "use-intl/core";
+import { Array as Arr } from "effect";
 import { CurriculumCardGrid } from "@/components/curriculum/cards";
 import { BreadcrumbHeader } from "@/components/shared/breadcrumb/header";
 import { PageStack, PageState } from "@/components/shared/page/body";
 import { CatalogPage } from "@/components/shared/page/frame";
 import { ComingSoon } from "@/components/shared/upcoming";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
-import {
-  getCurriculumIndexSocialImage,
-  resolveCurriculumArtwork,
-} from "@/lib/curriculum/artwork";
-import { getCurriculumLooks } from "@/lib/curriculum/look";
-import { readRuntimeCurriculumCatalog } from "@/lib/curriculum/model";
+import { readCurriculumIndexFn } from "@/lib/curriculum/catalog.functions";
 import { getCurriculumIndexHref } from "@/lib/curriculum/routes";
-import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 import { LANDING_TARGET } from "@/lib/routing/target";
-import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
-import { runServerEffect } from "@/lib/server/fn";
 import { readStaticData } from "@/lib/static/data";
-
-/**
- * Reads the curriculum chooser of one locale on the server: its cards with their
- * visuals and the words of its page and head.
- */
-const readCurriculumIndex = createServerFn({ method: "GET" })
-  .validator(
-    Schema.toStandardSchemaV1(Schema.Struct({ locale: Schema.String }))
-  )
-  .handler(async ({ data }) => {
-    const locale = getLocaleOrThrow(data.locale);
-    const [catalog, messages] = await runServerEffect(
-      Effect.all(
-        [
-          readRuntimeCurriculumCatalog(locale),
-          Effect.promise(() => loadLocaleMessages(locale)),
-        ],
-        { concurrency: "unbounded" }
-      )
-    );
-    const tCommon = createTranslator({ locale, messages, namespace: "Common" });
-    const tLearningPrograms = createTranslator({
-      locale,
-      messages,
-      namespace: "LearningPrograms",
-    });
-    const title = tLearningPrograms("curriculum-index-title");
-    const indexHref = getCurriculumIndexHref(locale);
-    const routes = Arr.map(catalog.entries, ({ route }) => route);
-    const visuals = getCurriculumLooks(routes, (route) =>
-      resolveCurriculumArtwork(locale, route)
-    );
-
-    return {
-      actionLabel: tLearningPrograms("curriculum-index-action"),
-      breadcrumbs: createBreadcrumbItems(locale, [
-        { name: tCommon("home"), path: "" },
-        { name: title, path: indexHref },
-      ]),
-      cards: Arr.zipWith(routes, visuals, (route, visual) => ({
-        route,
-        visual,
-      })),
-      description: tLearningPrograms("curriculum-index-metadata-description"),
-      image: getCurriculumIndexSocialImage(locale, indexHref),
-      labels: { home: tCommon("home") },
-      locale,
-      metadataTitle: tLearningPrograms("curriculum-index-metadata-title"),
-      title,
-    };
-  });
 
 /** The curriculum chooser: every track as a card, with its collection data. */
 export const Route = createFileRoute("/$locale/_main/curricula/")({
   loader: ({ params }) =>
-    readStaticData(readCurriculumIndex, { locale: params.locale }),
+    readStaticData(readCurriculumIndexFn, { locale: params.locale }),
   head: ({ loaderData }) => {
     if (loaderData === undefined) {
       return {};

@@ -75,10 +75,16 @@ describe("page head", () => {
     expect(head.social["twitter:description"]).toBe(head.description);
   });
 
-  it("keeps an unindexable page out of the index", () => {
+  it("keeps an unindexable page out of the index, and lets public noindex pages stay followable", () => {
     expect(createSeoHead({ ...facts, indexable: false }).robots).toBe(
       "noindex,nofollow"
     );
+    expect(
+      createSeoHead({ ...facts, indexable: false, robotsFollow: false }).robots
+    ).toBe("noindex,nofollow");
+    expect(
+      createSeoHead({ ...facts, indexable: false, robotsFollow: true }).robots
+    ).toBe("noindex,follow");
   });
 
   it("carries the social entries with the canonical address", () => {
@@ -119,10 +125,14 @@ describe("page googlebot rule", () => {
     });
   });
 
-  it("keeps an unindexable page's image out of the index", () => {
+  it("keeps an unindexable page's image out of the index, following links when requested", () => {
     expect(createSeoHead({ ...facts, indexable: false }).googlebot).toBe(
       "noindex,nofollow,noimageindex"
     );
+    expect(
+      createSeoHead({ ...facts, indexable: false, robotsFollow: true })
+        .googlebot
+    ).toBe("noindex,follow,noimageindex");
   });
 });
 

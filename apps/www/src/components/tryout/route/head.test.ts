@@ -43,7 +43,11 @@ describe("createTryoutHead", () => {
       ...page,
       indexable: true,
       jsonLd: [],
-      title: ["General Knowledge and Understanding", "Set 1", "SNBT 2027 UTBK"],
+      title: [
+        "General Knowledge and Understanding",
+        "Set 1",
+        "SNBT 2027 UTBK Indonesia",
+      ],
     });
 
     expect(head.meta).toContainEqual({
@@ -51,12 +55,27 @@ describe("createTryoutHead", () => {
     });
   });
 
-  it("keeps an attempt page out of search results", () => {
+  it("keeps an attempt page out of search results, and lets bare sets stay followable", () => {
     const head = createTryoutHead({ ...page, indexable: false, jsonLd: [] });
 
     expect(head.meta).toContainEqual({
       content: "noindex,nofollow",
       name: "robots",
+    });
+
+    const followable = createTryoutHead({
+      ...page,
+      indexable: false,
+      jsonLd: [],
+      robotsFollow: true,
+    });
+    expect(followable.meta).toContainEqual({
+      content: "noindex,follow",
+      name: "robots",
+    });
+    expect(followable.meta).toContainEqual({
+      content: "noindex,follow,noimageindex",
+      name: "googlebot",
     });
   });
 

@@ -68,6 +68,33 @@ export const topUpPrices = {
   USD: 499,
 } as const;
 
+/** The Polar seat offers a school outside Indonesia buys: monthly or yearly seats. */
+export const PolarSchoolSeatOffer = BillingOfferKey.pick([
+  "school.seat.month",
+  "school.seat.year",
+]);
+export type PolarSchoolSeatOffer = typeof PolarSchoolSeatOffer.Type;
+
+/** The monthly Polar seat price in each Polar currency, in minor units. */
+const schoolSeatMonthlyPrices = {
+  EUR: 100,
+  MYR: 390,
+  USD: 100,
+} as const;
+
+/** The yearly seat price in each currency (10 months on Polar, plus Indonesia's legacy yearly seat price), in minor units. */
+const schoolSeatYearlyPrices = {
+  EUR: 1000,
+  IDR: 100_000,
+  MYR: 3900,
+  USD: 1000,
+} as const;
+
+const polarSeatFallbacks = {
+  "school.seat.month": schoolSeatMonthlyPrices.USD,
+  "school.seat.year": schoolSeatYearlyPrices.USD,
+} as const satisfies Record<PolarSchoolSeatOffer, number>;
+
 const billingOffers = {
   "pro.monthly": {
     interval: "month",
@@ -119,12 +146,12 @@ const billingOffers = {
     product: "school",
     rails: ["xendit"],
   },
-  // The seat offers below name checkouts and subscriptions made before the plans of November 2026, which
-  // production still holds. Nothing sells them; they go with the rows that name them.
+  // Polar schools outside Indonesia buy monthly or yearly seats; `school.seat.semester` names legacy
+  // Indonesian checkouts made before the plans of November 2026.
   "school.seat.month": {
     interval: "month",
     months: 1,
-    prices: { EUR: 100, USD: 100 },
+    prices: schoolSeatMonthlyPrices,
     product: "school",
     rails: ["polar"],
   },
@@ -138,7 +165,7 @@ const billingOffers = {
   "school.seat.year": {
     interval: "year",
     months: 12,
-    prices: { EUR: 1000, IDR: 100_000, USD: 1000 },
+    prices: schoolSeatYearlyPrices,
     product: "school",
     rails: ["polar", "xendit"],
   },
@@ -155,6 +182,21 @@ export function billingOfferPrice(
   currency: BillingCurrency
 ): number | null {
   return billingOffer(offer).prices[currency] ?? null;
+}
+
+/**
+ * The unit price and billing currency of one Polar school seat offer. Every
+ * Polar currency is priced directly; an unpriced currency falls back to USD so
+ * the billing dialog never displays zero.
+ */
+export function polarSeatPrice(
+  offer: PolarSchoolSeatOffer,
+  currency: BillingCurrency
+) {
+  const local = billingOfferPrice(offer, currency);
+  return local === null
+    ? { amount: polarSeatFallbacks[offer], currency: "USD" as const }
+    : { amount: local, currency };
 }
 
 /**

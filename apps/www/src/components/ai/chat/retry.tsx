@@ -10,6 +10,7 @@ import { buttonVariants } from "@repo/design-system/lib/button";
 import { useTranslations } from "use-intl";
 import { readStopFailure } from "@/components/ai/chat/cancel";
 import { useChat } from "@/components/ai/chat/context";
+import { ChatCreditsAction } from "@/components/ai/chat/credits";
 import { useChatStore } from "@/components/ai/chat/store";
 import {
   ninaFailureFeedback,
@@ -87,15 +88,7 @@ function FailureActions({
           {tCommon("retry")}
         </Button>
       ) : null}
-      {action === "credits" ? (
-        <Link
-          activeOptions={EXACT_ACTIVE_OPTIONS}
-          className={buttonVariants({ size: "sm", variant: "outline" })}
-          to="/$locale/user/settings/subscriptions"
-        >
-          {t("review-credits")}
-        </Link>
-      ) : null}
+      {action === "credits" ? <ChatCreditsAction /> : null}
       {action === "sign-in" ? (
         <Link
           {...authNavigation.linkProps}

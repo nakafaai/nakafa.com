@@ -22,15 +22,19 @@ vi.mock("@/lib/sitemap/entries", () => ({
 }));
 
 describe("pages the sitemap leaves out", () => {
-  it("leaves out a try-out section, and no page above it or of another family", () => {
+  it("leaves out try-out sets and sections, and keeps hub, country, group and track pages", () => {
+    expect(isUnlistedPath("/en/try-out")).toBe(false);
+    expect(isUnlistedPath("/en/try-out/indonesia")).toBe(false);
+    expect(isUnlistedPath("/en/try-out/indonesia/tka/sma-ma-smk")).toBe(false);
+    expect(isUnlistedPath("/en/try-out/indonesia/snbt/2027/utbk")).toBe(false);
+    expect(isUnlistedPath("/en/try-out/indonesia/snbt/2027/utbk/set-1")).toBe(
+      true
+    );
     expect(
       isUnlistedPath(
         "/en/try-out/indonesia/snbt/2027/utbk/set-1/general-reasoning"
       )
     ).toBe(true);
-    expect(isUnlistedPath("/en/try-out/indonesia/snbt/2027/utbk/set-1")).toBe(
-      false
-    );
     expect(isUnlistedPath("/en/subjects/a/b/c/d/e")).toBe(false);
   });
 

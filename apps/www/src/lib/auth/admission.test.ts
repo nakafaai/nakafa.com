@@ -244,6 +244,26 @@ describe("post-auth admission", () => {
       locale: "en",
     });
   });
+  it("preserves the pricing Pro checkout intent through sign-in and onboarding", () => {
+    const resume = resolvePostAuthIntent("/pricing?checkout=pro", "id");
+
+    expect(resume).toEqual({
+      intent: "/id/pricing?checkout=pro",
+      kind: "resume",
+      locale: "id",
+    });
+    expect(getPostAuthSignInHref(resume)).toBe(
+      "/auth?redirect=%2Fid%2Fpricing%3Fcheckout%3Dpro"
+    );
+    expect(getPostAuthOnboardingHref("/pricing?checkout=pro", "id")).toBe(
+      "/id/onboarding?intent=%2Fid%2Fpricing%3Fcheckout%3Dpro"
+    );
+    expect(getPostAuthDestination(resume, "id")).toEqual({
+      href: "/pricing?checkout=pro",
+      locale: "id",
+    });
+  });
+
   it("lets the page that opens a school stand in for the learner's first run", () => {
     expect(startsSchool(resolvePostAuthIntent("/id/school/new", "id"))).toBe(
       true

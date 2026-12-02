@@ -3,6 +3,8 @@ import {
   createOperationalException,
   decodeOperationalExceptionProperties,
 } from "@repo/analytics/posthog/exception";
+import type { FunnelAnalyticsEvent } from "@repo/analytics/posthog/funnel";
+import { decodeFunnelAnalyticsEvent } from "@repo/analytics/posthog/funnel";
 import { Array as Arr, MutableRef, Option } from "effect";
 import type { PostHog } from "posthog-js";
 
@@ -26,23 +28,23 @@ export type BrowserAnalyticsClient = Pick<
   | "setPersonProperties"
 >;
 
-/** Sends one handled exception through a client that has loaded. */
-type ExceptionCapture = (client: BrowserAnalyticsClient) => void;
+/** Sends one handled exception or funnel event through a client that has loaded. */
+type ClientCapture = (client: BrowserAnalyticsClient) => void;
 
 const analyticsClient = MutableRef.make<BrowserAnalyticsClient | undefined>(
   undefined
 );
 
 /**
- * Handled exceptions raised before the baseline client loads, in the order they
- * happened. The idle wait can run for seconds, so these wait here and reach
- * PostHog once the client exists. The queue keeps its first entries and stops
- * there, so a load that never completes cannot grow it without limit.
+ * Handled exceptions and funnel events raised before the baseline client loads,
+ * in the order they happened. The idle wait can run for seconds, so these wait
+ * here and reach PostHog once the client exists. Each queue keeps its first
+ * entries and stops there, so a load that never completes cannot grow it
+ * without limit.
  */
-const PENDING_EXCEPTION_LIMIT = 20;
-const pendingExceptionCaptures = MutableRef.make<readonly ExceptionCapture[]>(
-  []
-);
+const PENDING_CAPTURE_LIMIT = 20;
+const pendingExceptionCaptures = MutableRef.make<readonly ClientCapture[]>([]);
+const pendingEventCaptures = MutableRef.make<readonly ClientCapture[]>([]);
 
 /** Returns the baseline client once it has loaded, and undefined before that. */
 export function readAnalyticsClient() {
@@ -50,8 +52,8 @@ export function readAnalyticsClient() {
 }
 
 /**
- * Publishes the loaded baseline client, then sends the exceptions that waited
- * for it, and empties the queue.
+ * Publishes the loaded baseline client, then sends the exceptions and funnel
+ * events that waited for it, and empties both queues.
  */
 export function publishAnalyticsClient(client: BrowserAnalyticsClient) {
   MutableRef.set(analyticsClient, client);
@@ -59,6 +61,26 @@ export function publishAnalyticsClient(client: BrowserAnalyticsClient) {
     capture(client)
   );
   MutableRef.set(pendingExceptionCaptures, []);
+  Arr.forEach(MutableRef.get(pendingEventCaptures), (capture) =>
+    capture(client)
+  );
+  MutableRef.set(pendingEventCaptures, []);
+}
+
+/** Sends one capture through the published client, or holds it in a bounded queue until it loads. */
+function sendOrQueue(
+  queue: MutableRef.MutableRef<readonly ClientCapture[]>,
+  capture: ClientCapture
+) {
+  const client = MutableRef.get(analyticsClient);
+  if (client) {
+    capture(client);
+    return;
+  }
+  const pending = MutableRef.get(queue);
+  if (pending.length < PENDING_CAPTURE_LIMIT) {
+    MutableRef.set(queue, Arr.append(pending, capture));
+  }
 }
 
 /**
@@ -78,18 +100,25 @@ export function captureException(
   if (Option.isNone(decodedProperties)) {
     return;
   }
-  const capture: ExceptionCapture = (client) =>
+  sendOrQueue(pendingExceptionCaptures, (client) =>
     client.captureException(
       createOperationalException(error, decodedProperties.value),
       decodedProperties.value
-    );
-  const client = MutableRef.get(analyticsClient);
-  if (client) {
-    capture(client);
+    )
+  );
+}
+
+/**
+ * Captures one schema-validated funnel event through the loaded baseline client,
+ * or queues it until the deferred client finishes loading after first paint.
+ * Excess or non-conforming properties are dropped so no PII leaves the browser.
+ */
+export function captureFunnelEvent(event: FunnelAnalyticsEvent) {
+  const decoded = decodeFunnelAnalyticsEvent(event);
+  if (Option.isNone(decoded)) {
     return;
   }
-  const pending = MutableRef.get(pendingExceptionCaptures);
-  if (pending.length < PENDING_EXCEPTION_LIMIT) {
-    MutableRef.set(pendingExceptionCaptures, Arr.append(pending, capture));
-  }
+  sendOrQueue(pendingEventCaptures, (client) =>
+    client.capture(decoded.value.name, decoded.value.properties)
+  );
 }

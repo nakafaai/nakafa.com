@@ -61,7 +61,7 @@ describe("createSEOTitle", () => {
       expect(result).toBe("Short - Title - Nakafa");
     });
 
-    it("truncates when exceeding max length (55 chars + site name)", () => {
+    it("truncates when exceeding max length (62 chars total with site name)", () => {
       const longPart = "A".repeat(30);
       const result = createSEOTitle([longPart, "Extra"], "home");
       // 30 chars + " - " + 5 chars + " - " + 6 chars = 44 chars, should fit
@@ -72,13 +72,13 @@ describe("createSEOTitle", () => {
       const part1 = "A".repeat(40);
       const part2 = "B".repeat(20);
       const result = createSEOTitle([part1, part2], "home");
-      // 40 + " - " + 20 + " - " + 6 = 71 chars, exceeds 55 + 6 = 61
+      // 40 + " - " + 20 + " - " + 6 = 72 chars, exceeds 62
       // Should only include part1
       expect(result).toBe(`${part1} - Nakafa`);
     });
 
     it("includes parts that fit exactly at limit", () => {
-      // 20 + " - " + 20 + " - " + 6 = 52 chars (under 55 + 6 = 61)
+      // 20 + " - " + 20 + " - " + 6 = 52 chars (under 62)
       const part1 = "A".repeat(20);
       const part2 = "B".repeat(20);
       const result = createSEOTitle([part1, part2], "home");
@@ -87,8 +87,9 @@ describe("createSEOTitle", () => {
 
     it("keeps a first part whole, alone, when it leaves no room for the site name", () => {
       const analytical =
-        "Vector Addition and Subtraction with Analytical Method";
-      const graphical = "Vector Addition and Subtraction with Graphical Method";
+        "Vector Addition and Subtraction with Analytical Method Step";
+      const graphical =
+        "Vector Addition and Subtraction with Graphical Method Steps";
 
       expect(createSEOTitle([analytical, "Vector"], "home")).toBe(analytical);
       expect(createSEOTitle([graphical, "Vector"], "home")).toBe(graphical);
@@ -206,16 +207,16 @@ describe("createSEOTitle", () => {
     });
 
     it("handles very long site name", () => {
-      const longSiteName = "A".repeat(50);
+      const longSiteName = "A".repeat(58);
       const result = createSEOTitle(["Hello"], "home", longSiteName);
       // The part stays whole, so it stands without a site name that leaves it no room.
       expect(result).toBe("Hello");
     });
 
     it("truncates site name when it exceeds MAX_LENGTH (Devin AI bug fix)", () => {
-      // Edge case: siteName itself is longer than MAX_LENGTH (55)
+      // Edge case: siteName itself is longer than MAX_LENGTH (62)
       const veryLongSiteName =
-        "Very Long Site Name That Exceeds The Maximum Length";
+        "Very Long Site Name That Exceeds The Maximum Length Of All Chars";
       const result = createSEOTitle(["Hello"], "home", veryLongSiteName);
       // Such a name leaves the part no room, so the part stands without it.
       expect(result).toBe("Hello");
@@ -223,18 +224,18 @@ describe("createSEOTitle", () => {
 
     it("returns truncated site name only when siteName exceeds MAX_LENGTH and no parts", () => {
       const veryLongSiteName =
-        "ThisIsAVeryLongSiteNameThatExceedsTheMaximumLengthOfFiftyFive";
+        "ThisIsAVeryLongSiteNameThatExceedsTheMaximumLengthOfSixtyTwoChars";
       const result = createSEOTitle([], "home", veryLongSiteName);
       // Should return truncated site name
-      expect(result.length).toBeLessThanOrEqual(55);
+      expect(result.length).toBeLessThanOrEqual(62);
       expect(result.endsWith("...")).toBe(false); // Clean cut, no ellipsis
     });
 
     it("handles site name exactly at MAX_LENGTH", () => {
-      const exactLengthSiteName = "A".repeat(55);
+      const exactLengthSiteName = "A".repeat(62);
       const result = createSEOTitle(["Hello"], "home", exactLengthSiteName);
       // Should truncate site name to make room for parts
-      expect(result.length).toBeLessThanOrEqual(55);
+      expect(result.length).toBeLessThanOrEqual(62);
     });
 
     it("enforces MAX_LENGTH even with extremely long site name", () => {
@@ -242,22 +243,19 @@ describe("createSEOTitle", () => {
       const extremelyLongSiteName = "A".repeat(100);
       const result = createSEOTitle(["Short"], "home", extremelyLongSiteName);
       // Must never exceed MAX_LENGTH
-      expect(result.length).toBeLessThanOrEqual(55);
+      expect(result.length).toBeLessThanOrEqual(62);
       // Should be truncated
       expect(result).not.toBe(extremelyLongSiteName);
     });
 
     it("truncates site name at word boundary when possible", () => {
-      // Site name with spaces - should truncate at word boundary
-      // "Very Long Site Name That Exceeds The Maximum Length Of Fifty Five" is 66 chars
-      // Truncated to 55: "Very Long Site Name That Exceeds The Maximum Length Of" (54 chars)
       const siteNameWithSpaces =
-        "Very Long Site Name That Exceeds The Maximum Length Of Fifty Five";
+        "Very Long Site Name That Exceeds The Maximum Length Of Sixty Two Chars";
       const result = createSEOTitle([], "home", siteNameWithSpaces);
       // Should be truncated at word boundary (not mid-word)
-      expect(result.length).toBeLessThanOrEqual(55);
+      expect(result.length).toBeLessThanOrEqual(62);
       // Should end at a word boundary (not mid-word)
-      expect(result).not.toContain("Fifty");
+      expect(result).not.toContain("Chars");
       // Should contain the beginning
       expect(result).toContain("Very Long Site Name");
     });
@@ -267,8 +265,8 @@ describe("createSEOTitle", () => {
       const siteNameNoSpaces = "A".repeat(100);
       const result = createSEOTitle([], "home", siteNameNoSpaces);
       // Should be truncated at exactly MAX_LENGTH (no spaces to find)
-      expect(result.length).toBeLessThanOrEqual(55);
-      expect(result).toBe("A".repeat(55));
+      expect(result.length).toBeLessThanOrEqual(62);
+      expect(result).toBe("A".repeat(62));
     });
 
     it("filters out whitespace-only strings", () => {
@@ -333,16 +331,16 @@ describe("createSEOTitle", () => {
         "Elips - Matematika Kelas 12 - Geometri Analitik"
       );
       expect(createSEOTitle(parts, "home")).toBe(
-        "Elips - Matematika Kelas 12 - Nakafa"
+        "Elips - Matematika Kelas 12 - Geometri Analitik - Nakafa"
       );
     });
 
-    it("stops at the first part past the 55-character budget, and keeps a long first part whole", () => {
-      const name = "A".repeat(40);
-      expect(createSEOTitle([name, "B".repeat(12)], "lesson")).toBe(
-        `${name} - ${"B".repeat(12)}`
+    it("stops at the first part past the 62-character budget, and keeps a long first part whole", () => {
+      const name = "A".repeat(45);
+      expect(createSEOTitle([name, "B".repeat(14)], "lesson")).toBe(
+        `${name} - ${"B".repeat(14)}`
       );
-      expect(createSEOTitle([name, "B".repeat(13)], "lesson")).toBe(name);
+      expect(createSEOTitle([name, "B".repeat(15)], "lesson")).toBe(name);
       expect(createSEOTitle(["C".repeat(70), "Topic"], "article")).toBe(
         "C".repeat(70)
       );

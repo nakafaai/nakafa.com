@@ -1,7 +1,10 @@
 import { useAction } from "@confect/react";
 import { Wallet01Icon } from "@hugeicons/core-free-icons";
 import billing from "@repo/backend/confect/_generated/refs/billing";
-import { billingOfferPrice } from "@repo/backend/confect/billing/catalog";
+import {
+  PolarSchoolSeatOffer,
+  polarSeatPrice,
+} from "@repo/backend/confect/billing/catalog";
 import { unpaidAccounts } from "@repo/backend/confect/billing/quote";
 import { Button } from "@repo/design-system/components/ui/button";
 import { HugeIcons } from "@repo/design-system/components/ui/huge-icons";
@@ -10,7 +13,7 @@ import {
   RadioGroup,
 } from "@repo/design-system/components/ui/radio-group";
 import { ResponsiveDialog } from "@repo/design-system/components/ui/responsive-dialog";
-import { Array as Arr, Option, Schema } from "effect";
+import { Array as Arr, Schema } from "effect";
 import { useState, useTransition } from "react";
 import { useFormatter, useLocale, useTranslations } from "use-intl";
 import { useTenant } from "@/components/tenant/context";
@@ -18,13 +21,6 @@ import { runSchoolWrite, schoolCall } from "@/components/tenant/write";
 import { formatMinorAmount } from "@/lib/billing/plan";
 import type { SchoolBilling } from "@/lib/billing/school";
 import { isActiveLocale } from "@/lib/i18n/active";
-
-/** The Polar seat offers a school outside Indonesia buys: monthly or yearly seats that renew until it cancels them. */
-const PolarSeatOffer = Schema.Literals([
-  "school.seat.month",
-  "school.seat.year",
-]);
-type PolarSeatOffer = typeof PolarSeatOffer.Type;
 
 /**
  * Buys Polar seats for a school outside Indonesia: one seat for each account no grant
@@ -44,7 +40,7 @@ export function SchoolSeatsDialog({
   const locale = useLocale();
   const format = useFormatter();
   const { slug } = useTenant();
-  const [offer, setOffer] = useState<PolarSeatOffer>("school.seat.month");
+  const [offer, setOffer] = useState<PolarSchoolSeatOffer>("school.seat.month");
   const [isPending, startPaying] = useTransition();
   const checkout = useAction(billing.polar.school.checkout);
   const seats = unpaidAccounts(overview);
@@ -89,13 +85,13 @@ export function SchoolSeatsDialog({
       <RadioGroup
         aria-label={t("billing-seats-title")}
         onValueChange={(value) => {
-          if (Schema.is(PolarSeatOffer)(value)) {
+          if (Schema.is(PolarSchoolSeatOffer)(value)) {
             setOffer(value);
           }
         }}
         value={offer}
       >
-        {Arr.map(PolarSeatOffer.literals, (each) => (
+        {Arr.map(PolarSchoolSeatOffer.literals, (each) => (
           <SchoolSeatOption
             currency={overview.currency}
             key={each}
@@ -115,14 +111,11 @@ function SchoolSeatOption({
   seats,
 }: {
   currency: SchoolBilling["currency"];
-  offer: PolarSeatOffer;
+  offer: PolarSchoolSeatOffer;
   seats: number;
 }) {
   const t = useTranslations("SchoolSettings");
-  const price = Option.getOrElse(
-    Option.fromNullishOr(billingOfferPrice(offer, currency)),
-    () => 0
-  );
+  const priced = polarSeatPrice(offer, currency);
 
   return (
     <label className="has-data-checked:border-primary flex cursor-pointer items-start gap-3 rounded-lg border p-4">
@@ -137,12 +130,12 @@ function SchoolSeatOption({
             )}
           </span>
           <span className="whitespace-nowrap tabular-nums">
-            {formatMinorAmount(price * seats, currency)}
+            {formatMinorAmount(priced.amount * seats, priced.currency)}
           </span>
         </span>
         <span className="text-muted-foreground text-sm">
           {t("billing-seats-each", {
-            price: formatMinorAmount(price, currency),
+            price: formatMinorAmount(priced.amount, priced.currency),
           })}
         </span>
       </span>

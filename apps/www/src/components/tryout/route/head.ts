@@ -39,10 +39,12 @@ export function createTryoutHead(input: {
   readonly canonicalPath: LocalizedPath;
   readonly description: string;
   readonly image: string;
-  /** False keeps the page out of search results, as an attempt page is. */
+  /** False keeps the page out of search results, as a set or attempt page is. */
   readonly indexable: boolean;
   readonly jsonLd: readonly Readonly<Record<string, unknown>>[];
   readonly locale: Locale;
+  /** True lets crawlers follow links on an unindexable public page, such as a bare try-out set. */
+  readonly robotsFollow?: boolean | undefined;
   readonly title: TryoutPageTitle;
 }) {
   return toRouterHead(
@@ -57,6 +59,9 @@ export function createTryoutHead(input: {
       jsonLd: [...input.jsonLd],
       kind: "tryout",
       locale: input.locale,
+      ...(input.robotsFollow === undefined
+        ? {}
+        : { robotsFollow: input.robotsFollow }),
       ...titleFacts(input.title),
       type: "website",
     })

@@ -1,4 +1,4 @@
-import { COMPANY_IDENTITY } from "@repo/seo/company";
+import { COMPANY_IDENTITY, COMPANY_SERVICE_COUNTRIES } from "@repo/seo/company";
 import {
   FOUNDER,
   ORGANIZATION,
@@ -99,6 +99,26 @@ const PlanOffer = Schema.Struct({
 const PlanInput = Schema.Struct({
   description: Schema.String,
   image: Schema.String,
+  name: Schema.String,
+  offers: Schema.Array(PlanOffer),
+  url: Schema.String,
+});
+
+/** One structured curriculum course page, free for learners. */
+const CourseInput = Schema.Struct({
+  description: Schema.String,
+  educationalLevel: Schema.optionalKey(Schema.String),
+  inLanguage: Schema.String,
+  name: Schema.String,
+  parts: CollectionItem.pipe(Schema.Array, Schema.optionalKey),
+  url: Schema.String,
+});
+
+/** One web application surface described for search engines and AI answer engines. */
+const SoftwareApplicationInput = Schema.Struct({
+  description: Schema.String,
+  inLanguage: Schema.String,
+  isAccessibleForFree: Schema.Boolean,
   name: Schema.String,
   offers: Schema.Array(PlanOffer),
   url: Schema.String,
@@ -282,12 +302,72 @@ export function makeEducationalOrganizationNode(
     ...ORGANIZATION,
     "@context": "https://schema.org",
     alternateName: input.alternateName,
-    areaServed: COMPANY_IDENTITY.registeredAddress.country,
+    areaServed: [...COMPANY_SERVICE_COUNTRIES],
     description: input.description,
     foundingDate: "2021",
     founder: FOUNDER,
     image: COMPANY_IDENTITY.logoUrl,
     knowsAbout: [...input.knowsAbout],
+  };
+}
+
+/**
+ * One curriculum or subject track as a free schema.org Course, naming its
+ * language, educational level, and child modules when listed.
+ *
+ * @see https://schema.org/Course
+ */
+export function makeCourseNode(input: typeof CourseInput.Type) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "Course",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: input.inLanguage,
+    isAccessibleForFree: true,
+    provider: ORGANIZATION_REFERENCE,
+    ...(input.educationalLevel === undefined
+      ? {}
+      : { educationalLevel: input.educationalLevel }),
+    ...(input.parts === undefined || input.parts.length === 0
+      ? {}
+      : {
+          hasPart: Arr.map(input.parts, (part) => ({
+            "@type": "LearningResource",
+            ...part,
+          })),
+        }),
+  };
+}
+
+/**
+ * The Nakafa or Nakafa School web application as a schema.org
+ * SoftwareApplication, with its pricing offers in major units.
+ *
+ * @see https://schema.org/SoftwareApplication
+ */
+export function makeSoftwareApplicationNode(
+  input: typeof SoftwareApplicationInput.Type
+) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    applicationCategory: "EducationalApplication",
+    description: input.description,
+    inLanguage: input.inLanguage,
+    isAccessibleForFree: input.isAccessibleForFree,
+    name: input.name,
+    operatingSystem: "Web",
+    publisher: ORGANIZATION_REFERENCE,
+    url: input.url,
+    offers: Arr.map(input.offers, ({ amount, currency }) => ({
+      "@type": "Offer",
+      availability: "https://schema.org/InStock",
+      price: amount,
+      priceCurrency: currency,
+      url: input.url,
+    })),
   };
 }
 

@@ -54,12 +54,13 @@ export const readTryoutSetRoute = Effect.fn("www.tryout.route.readSet")(
       set: page.set.title,
     };
     return {
-      // Every exam has a Set 1, so the page names its exam too, and a searcher who asks for a number of
-      // questions meets the set's own count.
+      // Every exam has near-identical set-1..set-N pages, so the parent track hub stands
+      // for them in search while each set remains playable at HTTP 200 with noindex,follow.
       head: {
         ...head.value,
         description:
           page.set.description ?? tTryouts("set-metadata-description", values),
+        indexable: false,
         title: tTryouts("set-search-title", values),
       },
       kind: "catalog" as const,

@@ -1,6 +1,6 @@
 import { Effect } from "effect";
 import type { Locale } from "use-intl";
-import { readTryoutHubRoute } from "@/components/tryout/route/catalog.server";
+import { readTryoutEntryPath } from "@/components/tryout/route/hub.server";
 import { getShellArticleNavigation } from "@/lib/content/article/navigation";
 import { getShellPageNavigation } from "@/lib/content/page/navigation";
 
@@ -11,18 +11,18 @@ import { getShellPageNavigation } from "@/lib/content/page/navigation";
  */
 export const readMarketingShell = Effect.fn("www.marketing.shell.read")(
   function* (locale: Locale) {
-    const [articleNavigation, pageNavigation, tryout] = yield* Effect.all(
+    const [articleNavigation, pageNavigation, tryoutEntry] = yield* Effect.all(
       [
         getShellArticleNavigation(locale),
         getShellPageNavigation(locale),
-        readTryoutHubRoute(locale),
+        readTryoutEntryPath(locale),
       ],
       { concurrency: "unbounded" }
     );
     return {
       articleNavigation,
       pageNavigation,
-      tryoutEntry: tryout.kind === "entry" ? tryout.entryPath : null,
+      tryoutEntry,
     };
   }
 );

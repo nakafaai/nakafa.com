@@ -54,6 +54,7 @@ export function UpgradePlanCard() {
     billing.openCheckout({
       locale,
       source: "settings-checkout",
+      surface: "settings",
     });
   };
 

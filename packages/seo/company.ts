@@ -86,7 +86,7 @@ export const COMPANY_IDENTITY = Schema.decodeSync(CompanyIdentitySchema)({
   email: "info@nakafa.com",
   phone: "+62 811-8992-531",
   url: SITE_ORIGIN,
-  logoUrl: `${SITE_ORIGIN}/logo.svg`,
+  logoUrl: `${SITE_ORIGIN}/logo.png`,
   socialProfiles: COMPANY_SOCIAL_PROFILES,
 });
 
@@ -101,3 +101,15 @@ export const COMPANY_REGISTERED_ADDRESS = Arr.join(
   ],
   ", "
 );
+
+/** Countries Nakafa actively serves across its Indonesian, Malay, German, and English surfaces. */
+export const COMPANY_SERVICE_COUNTRIES = [
+  "ID",
+  "MY",
+  "SG",
+  "DE",
+  "AT",
+  "CH",
+  "US",
+  "GB",
+] as const;

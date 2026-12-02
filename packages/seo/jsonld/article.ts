@@ -50,18 +50,43 @@ const PublisherSchema = Schema.Struct({
   url: SiteUrlSchema,
 });
 
+/** Absolute HTTP(S) URL for an external scholarly citation, such as a DOI or JSTOR link. */
+const ExternalUrlSchema = Schema.String.check(
+  Schema.makeFilter(
+    (value) => {
+      if (!URL.canParse(value)) {
+        return false;
+      }
+      const { protocol } = new URL(value);
+      return protocol === "https:" || protocol === "http:";
+    },
+    { message: "Expected an absolute HTTP or HTTPS URL." }
+  )
+);
+
+/** One external scholarly source cited by an article. */
+const CitationSchema = Schema.Struct({
+  "@type": Schema.Literal("CreativeWork"),
+  author: Schema.optionalKey(TextSchema),
+  datePublished: Schema.optionalKey(TextSchema),
+  isPartOf: Schema.optionalKey(TextSchema),
+  name: TextSchema,
+  url: Schema.optionalKey(ExternalUrlSchema),
+});
+
 /**
- * The Article properties Google Search recommends (authors, dates, headline,
- * and a representative image), plus the schema.org description, language, and
- * canonical URL, which Google says it can make general use of.
+ * The Article and ScholarlyArticle properties Google Search recommends
+ * (authors, dates, headline, and a representative image), plus the schema.org
+ * description, language, canonical URL, and scholarly citations when present.
  *
  * @see https://developers.google.com/search/docs/appearance/structured-data/article
  * @see https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data#structured-data-vocabulary-and-format
  */
 const ArticleSchema = Schema.Struct({
   "@context": Schema.Literal(SCHEMA_ORG),
-  "@type": Schema.Literal("Article"),
+  "@type": Schema.Literals(["Article", "ScholarlyArticle"]),
   author: Schema.NonEmptyArray(Schema.Union([PersonSchema, PublisherSchema])),
+  citation: CitationSchema.pipe(Schema.NonEmptyArray, Schema.optionalKey),
   dateModified: Schema.optionalKey(DayStartSchema),
   datePublished: DayStartSchema,
   description: Schema.optionalKey(TextSchema),
@@ -133,8 +158,19 @@ const ArticleCrumbSchema = Schema.Struct({
   path: Schema.String,
 });
 
+/** One scholarly reference attached to an article. */
+const ArticleCitationInputSchema = Schema.Struct({
+  authors: Schema.optional(Schema.String),
+  publication: Schema.optional(Schema.String),
+  title: Schema.String,
+  url: Schema.optional(Schema.String),
+  year: Schema.optional(Schema.Union([Schema.String, Schema.Finite])),
+});
+
 const ArticleJsonLdInputSchema = Schema.Struct({
   authors: Schema.Array(ContentAuthorSchema),
+  /** Academic or primary-source references cited by the article. When non-empty, emits `ScholarlyArticle` with `citation`. */
+  citations: ArticleCitationInputSchema.pipe(Schema.Array, Schema.optional),
   dates: PublicationDatesSchema,
   description: Schema.optional(Schema.String),
   headline: Schema.String,
@@ -167,6 +203,46 @@ const LessonAlignmentSchema = Schema.Struct({
 /** Resolves one localized site path against the canonical origin. */
 function toSiteUrl(path: string) {
   return new URL(path, COMPANY_IDENTITY.url).href;
+}
+
+/** Normalizes optional trimmed text for JSON-LD output. */
+function toNonEmptyText(value: string | number | undefined) {
+  if (value === undefined) {
+    return;
+  }
+  const trimmed = String(value).trim();
+  return trimmed === "" ? undefined : trimmed;
+}
+
+/** Converts article references into schema.org CreativeWork citation nodes. */
+function toCitationNodes(
+  citations: ArticleJsonLdInput["citations"]
+): readonly (typeof CitationSchema.Type)[] {
+  if (citations === undefined) {
+    return [];
+  }
+  return Arr.filterMap(citations, (item) => {
+    const name = toNonEmptyText(item.title);
+    if (name === undefined) {
+      return Result.failVoid;
+    }
+    const author = toNonEmptyText(item.authors);
+    const datePublished = toNonEmptyText(item.year);
+    const isPartOf = toNonEmptyText(item.publication);
+    const rawUrl = toNonEmptyText(item.url);
+    const url =
+      rawUrl !== undefined && Schema.is(ExternalUrlSchema)(rawUrl)
+        ? rawUrl
+        : undefined;
+    return Result.succeed({
+      "@type": "CreativeWork" as const,
+      name,
+      ...(author === undefined ? {} : { author }),
+      ...(datePublished === undefined ? {} : { datePublished }),
+      ...(isPartOf === undefined ? {} : { isPartOf }),
+      ...(url === undefined ? {} : { url }),
+    });
+  });
 }
 
 /**
@@ -203,17 +279,22 @@ export function makeArticleJsonLd(input: ArticleJsonLdInput): ArticleJsonLd {
     })),
   });
   const [firstTrail, ...otherTrails] = input.trails;
+  const citations = toCitationNodes(input.citations);
+  const [firstCitation, ...otherCitations] = citations;
 
   return [
     {
       "@context": SCHEMA_ORG,
-      "@type": "Article",
+      "@type": firstCitation === undefined ? "Article" : "ScholarlyArticle",
       url,
       headline: input.headline,
       image: toSiteUrl(input.image),
       ...(input.description === undefined
         ? {}
         : { description: input.description }),
+      ...(firstCitation === undefined
+        ? {}
+        : { citation: [firstCitation, ...otherCitations] }),
       inLanguage: input.locale,
       isAccessibleForFree: true,
       license: CONTENT_LICENSE_URL,

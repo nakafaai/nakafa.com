@@ -118,6 +118,7 @@ export const SENTENCE_KEYS = HashSet.make(
   "SchoolSettings.roster-entry-description",
   "SchoolSettings.student-add-description",
   "SchoolSettings.student-add-footer",
+  "Subject.lesson-next-description",
   "Toast.failure-context.description",
   "Toast.failure-request-conflict.description",
   "Tryouts.complete-part-description",

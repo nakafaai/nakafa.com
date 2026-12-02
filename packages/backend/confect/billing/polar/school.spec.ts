@@ -1,6 +1,7 @@
 import { FunctionSpec, GroupSpec } from "@confect/core";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { AuthFailure } from "@repo/backend/confect/auth/spec";
+import { PolarSchoolSeatOffer } from "@repo/backend/confect/billing/catalog";
 import { checkoutLocaleValidator } from "@repo/backend/confect/billing/locale";
 import {
   PolarCheckoutErrorWire,
@@ -19,12 +20,6 @@ import { SiteConfigError } from "@repo/backend/confect/site/spec";
 import { TenantSlug } from "@repo/backend/confect/tenancy/slug";
 import { Schema } from "effect";
 
-/** The Polar School offers a school outside Indonesia buys seats on. */
-const PolarSchoolOffer = Schema.Literals([
-  "school.seat.month",
-  "school.seat.year",
-]);
-
 /**
  * The Polar checkout of a school outside Indonesia (K47): its Owner or Admin buys
  * one seat per account not paid for yet, as a business, and returns to the
@@ -35,7 +30,7 @@ export default GroupSpec.make().addFunction(
     name: "checkout",
     args: () => ({
       locale: checkoutLocaleValidator,
-      offer: PolarSchoolOffer,
+      offer: PolarSchoolSeatOffer,
       slug: TenantSlug,
     }),
     returns: () => Schema.Struct({ url: Schema.String }),

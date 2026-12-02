@@ -1,6 +1,10 @@
 import { NINA_RESPONSE_CREDITS } from "@repo/backend/confect/credits/constants";
 import { COMPANY_IDENTITY } from "@repo/seo/company";
-import { makeCollectionPageNode, makeFaqPageNode } from "@repo/seo/jsonld/node";
+import {
+  makeCollectionPageNode,
+  makeFaqPageNode,
+  makeSoftwareApplicationNode,
+} from "@repo/seo/jsonld/node";
 import { SITE_ORIGIN } from "@repo/seo/origin";
 import { createFileRoute } from "@tanstack/react-router";
 import { Array as Arr } from "effect";
@@ -18,6 +22,7 @@ import { readRouteMessages } from "@/lib/i18n/messages.functions";
 import type { MarketingFaqItem } from "@/lib/marketing/faq";
 import { readHomeCurriculaFn } from "@/lib/marketing/home.functions";
 import { getAppSocialArtwork } from "@/lib/og/app";
+import { proPricing } from "@/lib/pricing/monthly";
 import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
@@ -84,11 +89,20 @@ export const Route = createFileRoute("/$locale/_marketing/")({
       })
     );
 
+    const offers = [
+      { amount: 0, currency: "USD" },
+      ...Arr.map(proPricing, ({ currency, price }) => ({
+        amount: price.amount,
+        currency,
+      })),
+    ];
+
     return {
       collection,
       curricula,
       description: t("description"),
       faqs,
+      offers,
       title: t("title"),
     };
   },
@@ -119,6 +133,14 @@ export const Route = createFileRoute("/$locale/_marketing/")({
             makeFaqPageNode({
               inLanguage: params.locale,
               items: loaderData.faqs,
+              url,
+            }),
+            makeSoftwareApplicationNode({
+              description: loaderData.description,
+              inLanguage: params.locale,
+              isAccessibleForFree: true,
+              name: COMPANY_IDENTITY.brandName,
+              offers: loaderData.offers,
               url,
             }),
           ],
