@@ -27,14 +27,10 @@ export const readQuranInterpretation = Effect.fn(
   const passage = yield* Effect.fromNullishOr(loaded.passage).pipe(
     Effect.orDie
   );
-  const verse = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        Arr.flatMap(passage.chunks.rows, (chunk) => chunk.verses),
-        ({ number }) => number.inSurah === loaded.input.fromVerse
-      )
-    )
-  ).pipe(Effect.orDie);
+  const verse = yield* Arr.findFirst(
+    Arr.flatMap(passage.chunks.rows, (chunk) => chunk.verses),
+    ({ number }) => number.inSurah === loaded.input.fromVerse
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr, Effect.orDie);
   const { tafsirAccess } = yield* readQuranLocaleSources(
     expectedSnapshotId,
     appLocale

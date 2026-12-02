@@ -23,7 +23,7 @@ export const TaskDraft = Schema.Struct({
   deadline: Schema.String,
   latePolicy: LatePolicy,
   points: Schema.NullOr(Schema.Finite),
-  targets: Schema.NullOr(Schema.Array(Id("tenantPeople"))),
+  targets: Id("tenantPeople").pipe(Schema.Array, Schema.NullOr),
   text: Schema.String,
   title: Schema.String,
 });

@@ -128,7 +128,7 @@ export const DashboardView = Schema.Struct({
   attempts: Schema.Struct({
     continueCursor: Schema.String,
     isDone: Schema.Boolean,
-    page: Schema.mutable(Schema.Array(DashboardAttempt)),
+    page: DashboardAttempt.pipe(Schema.Array, Schema.mutable),
   }),
   can: Schema.Array(SittingAction),
   canViewResults: Schema.Boolean,

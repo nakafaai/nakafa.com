@@ -71,7 +71,7 @@ describe("code clipboard", () => {
           vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("first"))
         );
 
-        const interrupt = yield* Effect.forkChild(Fiber.interrupt(first));
+        const interrupt = yield* first.pipe(Fiber.interrupt, Effect.forkChild);
         const second = yield* Effect.forkChild(
           writeCodeToClipboard({ writeText }, "second")
         );

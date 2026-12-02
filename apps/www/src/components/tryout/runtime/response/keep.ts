@@ -31,7 +31,9 @@ const kindOf = (failure: PickFailure) =>
  * send again.
  */
 export const pickRefusal = (failure: PickFailure) =>
-  Match.value(kindOf(failure)).pipe(
+  failure.pipe(
+    kindOf,
+    Match.value,
     Match.when("stale", () => "quiet" as const),
     Match.when("ended", () => "final" as const),
     Match.orElse(() => "failed" as const)

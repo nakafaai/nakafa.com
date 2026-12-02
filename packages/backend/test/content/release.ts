@@ -95,9 +95,12 @@ export function testRendererJson(
   });
 }
 const ReleaseOptionsSchema = Schema.Struct({
-  activeAppLocales: Schema.optional(Schema.Array(ActiveAppLocaleCodeSchema)),
-  baseManifestHash: Schema.optional(Schema.NullOr(Schema.String)),
-  baseReleaseId: Schema.optional(Schema.NullOr(Schema.String)),
+  activeAppLocales: ActiveAppLocaleCodeSchema.pipe(
+    Schema.Array,
+    Schema.optional
+  ),
+  baseManifestHash: Schema.String.pipe(Schema.NullOr, Schema.optional),
+  baseReleaseId: Schema.String.pipe(Schema.NullOr, Schema.optional),
   baseResultCount: Schema.optional(Schema.Finite),
   baseResultDigest: Schema.optional(Schema.String),
   deleteCount: Schema.optional(Schema.Finite),

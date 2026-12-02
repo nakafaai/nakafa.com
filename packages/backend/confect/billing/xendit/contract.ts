@@ -29,7 +29,10 @@ const XenditPlanSchedule = Schema.Struct({
   retry_interval: Schema.optionalKey(Schema.Literal("DAY")),
   retry_interval_count: Schema.optionalKey(positiveInt),
   total_retry: Schema.optionalKey(positiveInt),
-  failed_attempt_notifications: Schema.optionalKey(Schema.Array(positiveInt)),
+  failed_attempt_notifications: positiveInt.pipe(
+    Schema.Array,
+    Schema.optionalKey
+  ),
 });
 
 /**
@@ -83,7 +86,10 @@ export const XenditSessionRequest = Schema.Struct({
   success_return_url: Schema.optionalKey(Schema.String),
   cancel_return_url: Schema.optionalKey(Schema.String),
   /** The channels the hosted page offers; Xendit offers every active channel when it is left out. */
-  allowed_payment_channels: Schema.optionalKey(Schema.Array(Schema.String)),
+  allowed_payment_channels: Schema.String.pipe(
+    Schema.Array,
+    Schema.optionalKey
+  ),
   /** When an unpaid session closes, as an ISO date-time; Xendit closes it after 30 minutes when left out. */
   expires_at: Schema.optionalKey(Schema.String),
   /** `FORCED` saves the channel the buyer pays with as a payment token that a recurring plan charges later; only channels that can be saved are offered. */
@@ -103,7 +109,7 @@ export const XenditSessionResponse = Schema.Struct({
   reference_id: Schema.String,
   session_type: XenditSessionType,
   status: XenditSessionStatus,
-  payment_link_url: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  payment_link_url: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   expires_at: Schema.DateTimeUtcFromString,
 });
 export type XenditSessionResponse = typeof XenditSessionResponse.Type;
@@ -211,9 +217,9 @@ export const XenditSessionEvent = Schema.Struct({
   reference_id: Schema.String,
   session_type: XenditSessionType,
   status: XenditSessionStatus,
-  payment_id: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  payment_id: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   /** The channel a session that forced saving it saved, which the buyer's recurring plan charges. */
-  payment_token_id: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  payment_token_id: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
 });
 export type XenditSessionEvent = typeof XenditSessionEvent.Type;
 

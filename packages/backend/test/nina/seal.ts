@@ -287,10 +287,10 @@ export async function earlierTurnIn(
   t: ReturnType<typeof createConvexTestWithAuth>
 ) {
   const turns = await t.query((ctx) => ctx.db.query("ninaTurns").collect());
-  return Effect.runPromise(
-    Effect.fromOption(
-      Arr.findFirst(turns, (turn) => turn.phase === "settled")
-    ).pipe(Effect.orDie)
+  return Arr.findFirst(turns, (turn) => turn.phase === "settled").pipe(
+    Effect.fromOption,
+    Effect.orDie,
+    Effect.runPromise
   );
 }
 

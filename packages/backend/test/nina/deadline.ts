@@ -25,7 +25,7 @@ export function neverAnswering() {
       Deferred.doneUnsafe(begun, Effect.void);
       return Effect.runPromise(Effect.never, { signal });
     },
-    begun: Effect.runPromise(Deferred.await(begun)),
+    begun: begun.pipe(Deferred.await, Effect.runPromise),
   };
 }
 

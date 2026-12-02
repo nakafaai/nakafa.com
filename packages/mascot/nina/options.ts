@@ -31,13 +31,13 @@ const OptionsSchema = Schema.Union([
   Schema.Struct({
     ...Shared,
     act: Schema.optionalKey(ActSchema),
-    fidget: Schema.optionalKey(Schema.Array(ActSchema)),
+    fidget: ActSchema.pipe(Schema.Array, Schema.optionalKey),
     whole: Schema.Literal(true),
   }),
   Schema.Struct({
     ...Shared,
     act: Schema.optionalKey(EdgeSchema),
-    fidget: Schema.optionalKey(Schema.Array(EdgeSchema)),
+    fidget: EdgeSchema.pipe(Schema.Array, Schema.optionalKey),
     lean: Schema.optionalKey(LeanSchema),
     tile: Schema.optionalKey(GroundSchema),
     whole: Schema.optionalKey(Schema.Literal(false)),

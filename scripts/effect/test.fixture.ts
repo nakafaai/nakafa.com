@@ -60,7 +60,10 @@ export const runGit = Effect.fn("EffectSourceTest.runGit")(function* (
         stderr: "inherit",
       });
       return yield* Effect.all(
-        [handle.exitCode, Stream.mkString(Stream.decodeText(handle.stdout))],
+        [
+          handle.exitCode,
+          handle.stdout.pipe(Stream.decodeText, Stream.mkString),
+        ],
         { concurrency: 2 }
       );
     })

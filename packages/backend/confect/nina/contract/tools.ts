@@ -32,8 +32,10 @@ const SpecialistToolInputFields = {
       `,
     })
   ),
-  requirements: Schema.optionalKey(
-    Schema.Array(Schema.NonEmptyString).pipe(Schema.mutable)
+  requirements: Schema.NonEmptyString.pipe(
+    Schema.Array,
+    Schema.mutable,
+    Schema.optionalKey
   ).annotate({
     description: createPrompt({
       taskContext: `

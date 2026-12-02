@@ -27,13 +27,13 @@ export const contentSearchInputValidator = Schema.Struct({
   limit: Schema.Finite,
   locale: localeValidator,
   offset: Schema.Finite,
-  queries: Schema.optionalKey(Schema.mutable(Schema.Array(Schema.String))),
+  queries: Schema.String.pipe(Schema.Array, Schema.mutable, Schema.optionalKey),
   section: Schema.optionalKey(nakafaSectionValidator),
 });
 export const contentSearchResultValidator = Schema.Struct({
   count: Schema.Finite,
   has_more: Schema.Boolean,
-  items: Schema.mutable(Schema.Array(contentSearchResultItemValidator)),
+  items: contentSearchResultItemValidator.pipe(Schema.Array, Schema.mutable),
   limit: Schema.Finite,
   next_offset: Schema.optionalKey(Schema.Finite),
   offset: Schema.Finite,

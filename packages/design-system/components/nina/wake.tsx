@@ -67,7 +67,7 @@ function whenNear(element: Element, then: () => void) {
     }).pipe(Effect.andThen(untilPageRead), Effect.andThen(Effect.sync(then)))
   );
   return () => {
-    Effect.runFork(Fiber.interrupt(watching));
+    watching.pipe(Fiber.interrupt, Effect.runFork);
   };
 }
 

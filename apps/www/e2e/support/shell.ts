@@ -27,7 +27,7 @@ const ShellFrame = Schema.Struct({
 
 /** Every animation frame the page recorded, appended to by its init script. */
 const ShellSamples = Schema.Struct({
-  frames: Schema.mutable(Schema.Array(ShellFrame)),
+  frames: ShellFrame.pipe(Schema.Array, Schema.mutable),
 });
 
 /** What the browser rendered of the app shell since one point in time. */

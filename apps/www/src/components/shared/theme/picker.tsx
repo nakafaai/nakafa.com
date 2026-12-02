@@ -19,7 +19,7 @@ const ThemeMenu = lazy(() =>
 
 /** Starts the load on intent. A load that fails here is the press's to meet, through the lazy menu. */
 const warmThemeMenu = () =>
-  Effect.runPromise(Effect.ignore(Effect.tryPromise(loadThemeMenu)));
+  Effect.tryPromise(loadThemeMenu).pipe(Effect.ignore, Effect.runPromise);
 
 /** What the button shows before and after the selector loads. */
 function ThemeLabel() {

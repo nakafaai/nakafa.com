@@ -44,8 +44,8 @@ const readCommand = Effect.fn("NakafaCli.test.readCommand")(function* (
       const childProcess = yield* ChildProcess.make(command, args, { cwd });
       return yield* Effect.all(
         [
-          Stream.mkString(Stream.decodeText(childProcess.stdout)),
-          Stream.mkString(Stream.decodeText(childProcess.stderr)),
+          childProcess.stdout.pipe(Stream.decodeText, Stream.mkString),
+          childProcess.stderr.pipe(Stream.decodeText, Stream.mkString),
           childProcess.exitCode,
         ],
         { concurrency: "unbounded" }
@@ -185,12 +185,16 @@ describe("Nakafa CLI package", () => {
               ],
               { cwd: directory }
             );
-            const stdout = yield* Stream.mkString(
-              Stream.decodeText(childProcess.stdout)
-            ).pipe(Effect.forkScoped);
-            const stderr = yield* Stream.mkString(
-              Stream.decodeText(childProcess.stderr)
-            ).pipe(Effect.forkScoped);
+            const stdout = yield* childProcess.stdout.pipe(
+              Stream.decodeText,
+              Stream.mkString,
+              Effect.forkScoped
+            );
+            const stderr = yield* childProcess.stderr.pipe(
+              Stream.decodeText,
+              Stream.mkString,
+              Effect.forkScoped
+            );
             yield* Deferred.await(requestStarted).pipe(
               Effect.timeout("5 seconds")
             );

@@ -219,9 +219,9 @@ describe("makeQuestionWriter", () => {
         const render = yield* Ref.make(draftAt(3));
         const writer = yield* makeQuestionWriter(server.send, Ref.get(render));
 
-        const refused = yield* Effect.forkChild(
-          Effect.flip(writer.save(typeOption("option-2", "Lyon")))
-        );
+        const refused = yield* writer
+          .save(typeOption("option-2", "Lyon"))
+          .pipe(Effect.flip, Effect.forkChild);
         yield* Effect.yieldNow;
         yield* TestClock.adjust("2 seconds");
         expect(yield* Fiber.join(refused)).toMatchObject({
@@ -250,13 +250,13 @@ describe("makeQuestionWriter", () => {
         const render = yield* Ref.make(draftAt(4));
         const writer = yield* makeQuestionWriter(server.send, Ref.get(render));
 
-        const refused = yield* Effect.forkChild(
-          Effect.flip(writer.save(typeOption("option-2", "Lyon")))
-        );
+        const refused = yield* writer
+          .save(typeOption("option-2", "Lyon"))
+          .pipe(Effect.flip, Effect.forkChild);
         yield* Deferred.await(server.arrived);
-        const dropped = yield* Effect.forkChild(
-          Effect.flip(writer.save(typeOption("option-3", "Milan")))
-        );
+        const dropped = yield* writer
+          .save(typeOption("option-3", "Milan"))
+          .pipe(Effect.flip, Effect.forkChild);
         // Let the second save reach the writer's queue before the server answers the first.
         yield* Effect.yieldNow;
         yield* Deferred.succeed(server.release, undefined);
@@ -317,9 +317,9 @@ describe("makeQuestionWriter", () => {
           Effect.succeed(draftAt(4))
         );
 
-        const failed = yield* Effect.forkChild(
-          Effect.flip(writer.save(typeOption("option-2", "Lyon")))
-        );
+        const failed = yield* writer
+          .save(typeOption("option-2", "Lyon"))
+          .pipe(Effect.flip, Effect.forkChild);
         yield* Effect.yieldNow;
         yield* TestClock.adjust("2 seconds");
         const failure = yield* Fiber.join(failed);

@@ -72,7 +72,7 @@ test("a change made the moment a page loads is sent signed in", async ({
         const run = Effect.runPromiseWith(yield* Effect.context<never>());
         yield* Effect.promise(() =>
           page.route(SESSION_ANSWER, async (route) => {
-            await run(Deferred.await(answered));
+            await answered.pipe(Deferred.await, run);
             await route.continue();
           })
         );

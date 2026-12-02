@@ -25,8 +25,10 @@ const PUBLIC_API_HEADERS = {
   Vary: "Accept, Accept-Encoding",
 } as const;
 const HeadersInitSchema = Schema.Union([
-  Schema.mutable(
-    Schema.Array(Schema.mutable(Schema.Tuple([Schema.String, Schema.String])))
+  Schema.Tuple([Schema.String, Schema.String]).pipe(
+    Schema.mutable,
+    Schema.Array,
+    Schema.mutable
   ),
   Schema.Record(Schema.String, Schema.String),
   Schema.instanceOf(Headers),

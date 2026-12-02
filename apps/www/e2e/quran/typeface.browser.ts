@@ -134,10 +134,10 @@ const verifyLateTypefaceNeverShowsFallback = Effect.fn(
       (url) => Arr.contains(files, url.pathname),
       (route) => {
         MutableList.append(held, route.request().url());
-        return Effect.runPromiseWith(services)(
-          Deferred.await(release).pipe(
-            Effect.andThen(() => Effect.promise(() => route.continue()))
-          )
+        return release.pipe(
+          Deferred.await,
+          Effect.andThen(() => Effect.promise(() => route.continue())),
+          Effect.runPromiseWith(services)
         );
       }
     )

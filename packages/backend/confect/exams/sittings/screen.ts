@@ -57,7 +57,7 @@ export const look = Effect.fn("exams.sittings.screen.look")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   if (!Arr.contains(live.sitting.exam.questions, args.questionId)) {

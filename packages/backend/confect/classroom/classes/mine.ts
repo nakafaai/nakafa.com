@@ -16,15 +16,7 @@ import {
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { placementOf } from "@repo/backend/confect/tenancy/authority";
 import { UNIT_LIMIT } from "@repo/backend/confect/tenancy/schema";
-import {
-  Array as Arr,
-  Effect,
-  HashMap,
-  Option,
-  Order,
-  pipe,
-  Tuple,
-} from "effect";
+import { Array as Arr, Effect, HashMap, Option, Order, Tuple } from "effect";
 
 /**
  * The active period of each active unit of the school. A unit holds at most one
@@ -119,8 +111,9 @@ export const mine = FunctionImpl.make(
     const byId = HashMap.fromIterable(
       Arr.map(Arr.flatten(found), (row) => Tuple.make(row._id, row))
     );
-    return pipe(
-      Arr.fromIterable(HashMap.values(byId)),
+    return byId.pipe(
+      HashMap.values,
+      Arr.fromIterable,
       Arr.sortBy(
         Order.mapInput(Order.Number, (row: ClassesDoc) =>
           row.subject === undefined ? 0 : 1

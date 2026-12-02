@@ -32,7 +32,7 @@ export const AgentMessage = Schema.Struct({
   status: AgentMessageStatus,
   role: Schema.Literals(["user", "assistant", "system"]),
   text: Schema.String,
-  parts: Schema.mutable(Schema.Array(Schema.Unknown)),
+  parts: Schema.Unknown.pipe(Schema.Array, Schema.mutable),
   agentName: Schema.optional(Schema.String),
   userId: Schema.optional(Schema.String),
   _creationTime: Schema.Finite,
@@ -91,20 +91,16 @@ export const MessagePage = Schema.Struct({
   streams: Schema.Union([
     Schema.Struct({
       kind: Schema.Literal("list"),
-      messages: Schema.mutable(Schema.Array(StreamMessage)),
+      messages: StreamMessage.pipe(Schema.Array, Schema.mutable),
     }),
     Schema.Struct({
       kind: Schema.Literal("deltas"),
-      deltas: Schema.mutable(
-        Schema.Array(
-          Schema.Struct({
-            streamId: Schema.String,
-            start: Schema.Finite,
-            end: Schema.Finite,
-            parts: Schema.mutable(Schema.Array(Schema.Unknown)),
-          })
-        )
-      ),
+      deltas: Schema.Struct({
+        streamId: Schema.String,
+        start: Schema.Finite,
+        end: Schema.Finite,
+        parts: Schema.Unknown.pipe(Schema.Array, Schema.mutable),
+      }).pipe(Schema.Array, Schema.mutable),
     }),
   ]),
 });

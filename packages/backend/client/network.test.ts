@@ -16,7 +16,7 @@ import { TestClock } from "effect/testing";
 
 /** A cause that refers to itself and holds a private value that must not leak. */
 const CyclicCauseSchema = Schema.Struct({
-  cause: Schema.mutableKey(Schema.optionalKey(Schema.Unknown)),
+  cause: Schema.Unknown.pipe(Schema.optionalKey, Schema.mutableKey),
   code: Schema.String,
   privateValue: Schema.String,
 });

@@ -78,7 +78,7 @@ export function useServerTime(read: () => Effect.Effect<number>) {
       read().pipe(Effect.map((offset) => store.getState().correct(offset)))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [read, store]);
 }

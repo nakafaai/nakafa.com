@@ -29,7 +29,7 @@ export const serveAgentSkills = Effect.fn("www.llms.agentSkills")(() =>
 
 /** The splat of a `/llms.mdx/...` path. */
 const LlmsMarkdownParamsSchema = Schema.Struct({
-  _splat: Schema.optionalKey(Schema.UndefinedOr(Schema.String)),
+  _splat: Schema.String.pipe(Schema.UndefinedOr, Schema.optionalKey),
 });
 
 /** Serves the Markdown of one `/llms.mdx/...` path, with the splat as its segments. */

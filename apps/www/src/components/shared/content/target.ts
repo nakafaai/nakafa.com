@@ -5,7 +5,7 @@ import { createContext } from "react";
 /** The content an open-in menu links to, and the source it was published from. */
 const OpenTarget = Schema.Struct({
   slug: Schema.String,
-  sourceUrl: Schema.UndefinedOr(Schema.NullOr(Schema.String)),
+  sourceUrl: Schema.String.pipe(Schema.NullOr, Schema.UndefinedOr),
 });
 
 /**

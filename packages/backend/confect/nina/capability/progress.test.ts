@@ -297,8 +297,9 @@ const cutAtDeadline = (
     expect(fiber.pollUnsafe()).toBeUndefined();
     yield* TestClock.adjust("1 millis");
     const snapshots = yield* Fiber.join(fiber);
-    const final = yield* Schema.decodeEffect(CapabilityOutputSchema)(
-      Option.getOrThrow(Arr.last(snapshots))
+    const final = yield* Arr.last(snapshots).pipe(
+      Option.getOrThrow,
+      Schema.decodeEffect(CapabilityOutputSchema)
     );
     return { final, logged: MutableRef.get(logged) };
   });
@@ -401,8 +402,9 @@ it.effect(
           ])
         )
       );
-      const final = yield* Schema.decodeEffect(CapabilityOutputSchema)(
-        Option.getOrThrow(Arr.last(snapshots))
+      const final = yield* Arr.last(snapshots).pipe(
+        Option.getOrThrow,
+        Schema.decodeEffect(CapabilityOutputSchema)
       );
       expect(final.outcome).toBe("partial");
       expect(final.text).toContain("failed before it finished");

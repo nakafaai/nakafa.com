@@ -32,16 +32,12 @@ export const writeCodeToClipboard = Effect.fn(
     });
   }
 
-  return yield* clipboardWriteSemaphore.withPermits(1)(
-    Effect.uninterruptible(
-      Effect.tryPromise({
-        try: () => clipboard.writeText(code),
-        catch: (cause) =>
-          new CodeClipboardWriteError({
-            cause,
-            message: "Failed to copy the code block to the clipboard.",
-          }),
-      })
-    )
-  );
+  return yield* Effect.tryPromise({
+    try: () => clipboard.writeText(code),
+    catch: (cause) =>
+      new CodeClipboardWriteError({
+        cause,
+        message: "Failed to copy the code block to the clipboard.",
+      }),
+  }).pipe(Effect.uninterruptible, clipboardWriteSemaphore.withPermits(1));
 });

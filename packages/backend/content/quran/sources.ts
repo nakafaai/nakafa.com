@@ -33,29 +33,21 @@ const projectEmbeddedQuranSource = Effect.fn(
   appLocale: AppLocaleCode,
   sourceId: SourceId
 ) {
-  const source = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        attribution.payload.sources,
-        (
-          candidate
-        ): candidate is Extract<
-          QuranAttributedSource,
-          {
-            readonly kind: "embedded";
-          }
-        > => candidate.kind === "embedded" && candidate.id === sourceId
-      )
-    )
-  );
-  const copy = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        source.copy,
-        (candidate) => candidate.appLocale === appLocale
-      )
-    )
-  );
+  const source = yield* Arr.findFirst(
+    attribution.payload.sources,
+    (
+      candidate
+    ): candidate is Extract<
+      QuranAttributedSource,
+      {
+        readonly kind: "embedded";
+      }
+    > => candidate.kind === "embedded" && candidate.id === sourceId
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr);
+  const copy = yield* Arr.findFirst(
+    source.copy,
+    (candidate) => candidate.appLocale === appLocale
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr);
   return {
     artifact: source.artifact,
     id: sourceId,
@@ -79,29 +71,21 @@ const projectExternalQuranSource = Effect.fn(
   appLocale: AppLocaleCode,
   sourceId: SourceId
 ) {
-  const source = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        attribution.payload.sources,
-        (
-          candidate
-        ): candidate is Extract<
-          QuranAttributedSource,
-          {
-            readonly kind: "external";
-          }
-        > => candidate.kind === "external" && candidate.id === sourceId
-      )
-    )
-  );
-  const copy = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        source.copy,
-        (candidate) => candidate.appLocale === appLocale
-      )
-    )
-  );
+  const source = yield* Arr.findFirst(
+    attribution.payload.sources,
+    (
+      candidate
+    ): candidate is Extract<
+      QuranAttributedSource,
+      {
+        readonly kind: "external";
+      }
+    > => candidate.kind === "external" && candidate.id === sourceId
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr);
+  const copy = yield* Arr.findFirst(
+    source.copy,
+    (candidate) => candidate.appLocale === appLocale
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr);
   return {
     id: sourceId,
     kind: "external" as const,
@@ -193,14 +177,10 @@ export const readQuranLocaleSources = Effect.fn(
   // The decoded attribution contract guarantees source kinds, identities,
   // complete localized copy, and exact Tafsir access for every active locale.
   const sources = yield* projectQuranReadingSources(attribution, appLocale);
-  const access = yield* Effect.fromNullishOr(
-    Option.getOrUndefined(
-      Arr.findFirst(
-        attribution.payload.tafsirAccess,
-        (candidate) => candidate.appLocale === appLocale
-      )
-    )
-  ).pipe(Effect.orDie);
+  const access = yield* Arr.findFirst(
+    attribution.payload.tafsirAccess,
+    (candidate) => candidate.appLocale === appLocale
+  ).pipe(Option.getOrUndefined, Effect.fromNullishOr, Effect.orDie);
   if (access.kind === "embedded") {
     const sourceId = quranTafsirSourceId(INDONESIAN_APP_LOCALE_CODE);
     const source = yield* projectEmbeddedQuranSource(

@@ -117,7 +117,9 @@ const UnitAction = Kind.actions(entries, "unit");
 const capabilitiesOf = <Action extends Schema.Codec<string>>(action: Action) =>
   Schema.Array(Schema.String).pipe(
     Schema.decodeTo(Schema.Array(action), {
-      decode: SchemaGetter.transform(Arr.filter(Schema.is(action))),
+      decode: SchemaGetter.transform((values) =>
+        Arr.filter(values, Schema.is(action))
+      ),
       encode: SchemaGetter.passthroughSubtype(),
     })
   );

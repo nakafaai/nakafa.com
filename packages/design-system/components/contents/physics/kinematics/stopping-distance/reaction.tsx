@@ -105,7 +105,7 @@ export function ReactionTimeLab({
       lightsAt: Option.none(),
       reaction: Option.none(),
       time: 0,
-      wait: waitFrom(Effect.runSync(Random.next)),
+      wait: Random.next.pipe(Effect.runSync, waitFrom),
     };
     setPhase("driving");
   };

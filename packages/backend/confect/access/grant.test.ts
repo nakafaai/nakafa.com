@@ -28,7 +28,7 @@ import { Array as Arr, Effect, Schema } from "effect";
 const slug = Schema.decodeSync(TenantSlug)("grants");
 const system = { kind: "system" } as const;
 const tenantWide: GrantScope = { kind: "tenant" };
-const Codes = Schema.mutable(Schema.Array(Schema.String));
+const Codes = Schema.String.pipe(Schema.Array, Schema.mutable);
 const code = Effect.match({
   onFailure: (error: GrantRejected) => error.code,
   onSuccess: () => "ok",
@@ -151,7 +151,7 @@ describe("access/grant assignRole", () => {
               (yield* teach(tenantWide)) === tenantGrant,
             ];
           }),
-          Schema.mutable(Schema.Array(Schema.Boolean))
+          Schema.Boolean.pipe(Schema.Array, Schema.mutable)
         );
         expect(reused).toEqual([true, false, false, true]);
       })

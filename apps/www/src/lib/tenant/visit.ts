@@ -78,7 +78,7 @@ export const readBrowserVisit = Effect.fn("www.tenant.readBrowserVisit")(
         token,
         presence.signedIn
           ? Effect.succeedNone
-          : Effect.asSome(Effect.result(visitor)),
+          : visitor.pipe(Effect.result, Effect.asSome),
       ],
       { concurrency: "unbounded" }
     );

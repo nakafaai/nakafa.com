@@ -132,7 +132,7 @@ function LessonEnd() {
           run(scheduleRetry());
           return () => {
             if (activeFiber !== undefined) {
-              Effect.runFork(Fiber.interrupt(activeFiber));
+              activeFiber.pipe(Fiber.interrupt, Effect.runFork);
             }
           };
         }
@@ -159,7 +159,7 @@ function LessonEnd() {
         return () => {
           observer.disconnect();
           if (activeFiber !== undefined) {
-            Effect.runFork(Fiber.interrupt(activeFiber));
+            activeFiber.pipe(Fiber.interrupt, Effect.runFork);
           }
         };
       }}

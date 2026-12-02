@@ -20,7 +20,7 @@ const PackageManifest = Schema.Struct({
   workspaces: Schema.optional(
     Schema.Struct({
       catalog: Schema.optional(StringMap),
-      packages: Schema.optional(Schema.Array(Schema.String)),
+      packages: Schema.String.pipe(Schema.Array, Schema.optional),
     })
   ),
 });

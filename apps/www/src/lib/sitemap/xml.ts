@@ -8,7 +8,7 @@ const SitemapAlternate = Schema.Struct({
 
 /** One sitemap URL, with its alternates and the modification date that the XML writes when it is known. */
 const SitemapEntry = Schema.Struct({
-  alternates: Schema.optionalKey(Schema.Array(SitemapAlternate)),
+  alternates: SitemapAlternate.pipe(Schema.Array, Schema.optionalKey),
   lastModified: Schema.optionalKey(Schema.Union([Schema.Date, Schema.String])),
   url: Schema.String,
 });

@@ -235,34 +235,31 @@ function UserChatsListActions({ chat }: { chat: ChatView }) {
   function handleDelete() {
     setConfirmDelete(false);
     const shown = forgetChat(chat._id);
-    Effect.runFork(
-      Effect.asVoid(
-        Effect.tryPromise(() =>
-          deleteChat({
-            chatId: chat._id,
-          })
-        ).pipe(Effect.flatMap(Effect.fromResult))
-      ).pipe(
-        Effect.matchEffect({
-          onSuccess: () => Effect.void,
-          onFailure: (error) =>
-            reportClientException(error, {
-              source: "components/user/chats",
-            }).pipe(
-              Effect.andThen(
-                Effect.sync(() => {
-                  if (shown) {
-                    recallChat(chat._id);
-                  }
-                  toast.error({
-                    description: "action-error.description",
-                    title: "action-error.title",
-                  });
-                })
-              )
-            ),
-        })
-      )
+    Effect.tryPromise(() =>
+      deleteChat({
+        chatId: chat._id,
+      })
+    ).pipe(
+      Effect.flatMap(Effect.fromResult),
+      Effect.asVoid,
+      Effect.catch((error) =>
+        reportClientException(error, {
+          source: "components/user/chats",
+        }).pipe(
+          Effect.andThen(
+            Effect.sync(() => {
+              if (shown) {
+                recallChat(chat._id);
+              }
+              toast.error({
+                description: "action-error.description",
+                title: "action-error.title",
+              });
+            })
+          )
+        )
+      ),
+      Effect.runFork
     );
   }
   return (

@@ -170,8 +170,9 @@ describe("CLI school commands", () => {
           ],
         });
         yield* Effect.gen(function* () {
-          const login = yield* Effect.forkChild(
-            Effect.flip(loginSchool("harapan.nakafa.com"))
+          const login = yield* loginSchool("harapan.nakafa.com").pipe(
+            Effect.flip,
+            Effect.forkChild
           );
           yield* TestClock.adjust("5 seconds");
           expect(yield* Fiber.join(login)).toMatchObject({

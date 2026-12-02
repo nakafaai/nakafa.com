@@ -40,14 +40,18 @@ export const OPENAPI_SCHEMAS = {
 /** HTTP defaults use the decoded scalar schema because URL parameters cannot carry null. */
 export const OPENAPI_PARAMETER_SCHEMAS = {
   contentRef: toOpenApiSchema(NakafaAgentContentRefInputSchema),
-  quranFromVerse: toOpenApiSchema(
-    Schema.toType(NakafaAgentQuranReferenceOptionsSchema.fields.from_verse)
+  quranFromVerse: NakafaAgentQuranReferenceOptionsSchema.fields.from_verse.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
-  quranIncludeTafsir: toOpenApiSchema(
-    Schema.toType(NakafaAgentQuranReferenceOptionsSchema.fields.include_tafsir)
-  ),
-  quranLocale: toOpenApiSchema(
-    Schema.toType(NakafaAgentQuranReferenceOptionsSchema.fields.locale)
+  quranIncludeTafsir:
+    NakafaAgentQuranReferenceOptionsSchema.fields.include_tafsir.pipe(
+      Schema.toType,
+      toOpenApiSchema
+    ),
+  quranLocale: NakafaAgentQuranReferenceOptionsSchema.fields.locale.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
   quranSurah: toOpenApiSchema(
     NakafaAgentQuranReferenceOptionsSchema.fields.surah
@@ -55,18 +59,22 @@ export const OPENAPI_PARAMETER_SCHEMAS = {
   quranToVerse: toOpenApiSchema(
     NakafaAgentQuranReferenceOptionsSchema.fields.to_verse
   ),
-  searchLimit: toOpenApiSchema(
-    Schema.toType(NakafaAgentSearchOptionsSchema.fields.limit)
+  searchLimit: NakafaAgentSearchOptionsSchema.fields.limit.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
-  searchLocale: toOpenApiSchema(
-    Schema.toType(NakafaAgentSearchOptionsSchema.fields.locale)
+  searchLocale: NakafaAgentSearchOptionsSchema.fields.locale.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
-  searchOffset: toOpenApiSchema(
-    Schema.toType(NakafaAgentSearchOptionsSchema.fields.offset)
+  searchOffset: NakafaAgentSearchOptionsSchema.fields.offset.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
   searchQueries: toOpenApiSchema(NakafaAgentSearchOptionsSchema.fields.queries),
   searchSection: toOpenApiSchema(NakafaAgentSearchOptionsSchema.fields.section),
-  taxonomyLocale: toOpenApiSchema(
-    Schema.toType(NakafaAgentTaxonomyOptionsSchema.fields.locale)
+  taxonomyLocale: NakafaAgentTaxonomyOptionsSchema.fields.locale.pipe(
+    Schema.toType,
+    toOpenApiSchema
   ),
 };

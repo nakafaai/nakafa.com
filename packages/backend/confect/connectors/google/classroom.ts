@@ -101,7 +101,7 @@ export const teacherCourses = (accessToken: string) =>
     Effect.flatMap(
       decoded(
         Schema.Struct({
-          courses: Schema.optionalKey(Schema.Array(CourseAnswer)),
+          courses: CourseAnswer.pipe(Schema.Array, Schema.optionalKey),
         })
       )
     ),
@@ -147,7 +147,7 @@ export const courseWork = (accessToken: string, courseId: string) =>
     Effect.flatMap(
       decoded(
         Schema.Struct({
-          courseWork: Schema.optionalKey(Schema.Array(CourseWorkAnswer)),
+          courseWork: CourseWorkAnswer.pipe(Schema.Array, Schema.optionalKey),
         })
       )
     ),
@@ -193,7 +193,7 @@ const readStudents = (accessToken: string, courseId: string) =>
     Effect.flatMap(
       decoded(
         Schema.Struct({
-          students: Schema.optionalKey(Schema.Array(StudentAnswer)),
+          students: StudentAnswer.pipe(Schema.Array, Schema.optionalKey),
         })
       )
     ),

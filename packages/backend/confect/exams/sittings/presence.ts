@@ -54,7 +54,7 @@ export const beat = Effect.fn("exams.sittings.presence.beat")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   const ctx = yield* MutationCtx;

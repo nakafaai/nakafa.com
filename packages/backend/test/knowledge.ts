@@ -428,12 +428,11 @@ export function knowledgeBuild(
     );
   const failure = (input: KnowledgeInput = {}) =>
     t.action((ctx) =>
-      Effect.runPromise(
-        Effect.flip(runStep(input)).pipe(
-          // An action returns Convex values, which an error is not.
-          Effect.map(({ _tag, message }) => ({ _tag, message })),
-          Effect.provide(layer(ctx))
-        )
+      runStep(input).pipe(
+        Effect.flip,
+        Effect.map(({ _tag, message }) => ({ _tag, message })),
+        Effect.provide(layer(ctx)),
+        Effect.runPromise
       )
     );
   const build = async (first: KnowledgeInput = {}) => {

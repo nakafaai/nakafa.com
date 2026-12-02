@@ -70,7 +70,7 @@ const SearchIndexContext = createContext<Promise<IndexAnswer> | null>(null);
 function SearchIndex({ children }: { children: ReactNode }) {
   const locale = useLocale();
   const [answer] = useState(() =>
-    Effect.runPromise(Effect.result(readSearchIndex(locale)))
+    readSearchIndex(locale).pipe(Effect.result, Effect.runPromise)
   );
   return (
     <SearchIndexContext value={answer}>

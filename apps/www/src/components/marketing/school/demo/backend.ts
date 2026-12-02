@@ -206,7 +206,7 @@ export function createDemoBackend(seed: {
   const queries: Readonly<
     Record<string, (args: unknown) => Option.Option<unknown>>
   > = {
-    [nameOf(exams.exams.open)]: () => Option.some(MutableRef.get(exam)),
+    [nameOf(exams.exams.open)]: () => exam.pipe(MutableRef.get, Option.some),
     [nameOf(exams.presence.list)]: () => Option.some([]),
     [nameOf(exams.assets.urls)]: () => Option.some([]),
     [nameOf(exams.assets.media)]: () => Option.some([]),

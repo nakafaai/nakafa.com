@@ -24,7 +24,7 @@ export default GroupSpec.make()
     FunctionSpec.internalQuery({
       name: "readBatch",
       args: () => ({
-        requests: Schema.mutable(Schema.Array(publicRequestValidator)),
+        requests: publicRequestValidator.pipe(Schema.Array, Schema.mutable),
       }),
       returns: () => publicBatchResultValidator,
       error: () => ReleaseError,

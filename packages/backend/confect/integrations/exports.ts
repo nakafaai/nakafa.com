@@ -17,7 +17,7 @@ const CSV_SPECIAL = /[",\r\n]/u;
 /** One sheet of an export: its header, then its rows of text. */
 const ExportSheet = Schema.Struct({
   header: Schema.Array(Schema.String),
-  rows: Schema.Array(Schema.Array(Schema.String)),
+  rows: Schema.String.pipe(Schema.Array, Schema.Array),
 });
 
 /** A cell that a spreadsheet opens as text, whatever it starts with. */

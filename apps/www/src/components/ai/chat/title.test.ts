@@ -48,7 +48,7 @@ const latest = MutableRef.make<Option.Option<Rename>>(Option.none());
 
 /** The hook as the page's last render left it. */
 function hook() {
-  return Option.getOrThrow(MutableRef.get(latest));
+  return latest.pipe(MutableRef.get, Option.getOrThrow);
 }
 
 /**

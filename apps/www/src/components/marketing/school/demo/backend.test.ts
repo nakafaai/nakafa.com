@@ -211,9 +211,9 @@ describe("the demo exam's server", () => {
       Option.none()
     );
     withDraft(backend);
-    const saved = Schema.decodeUnknownSync(SavedQuestion)(
-      Option.getOrThrow(backend.mutate(nameOf(exams.questions.add), {}))
-    );
+    const saved = backend
+      .mutate(nameOf(exams.questions.add), {})
+      .pipe(Option.getOrThrow, Schema.decodeUnknownSync(SavedQuestion));
 
     expect(Arr.map(backend.exam().questions, ({ id }) => id)).toEqual([
       "seedquestion1",
@@ -242,13 +242,11 @@ describe("the demo exam's server", () => {
   it("saves a copied question with copies of its source's texts", () => {
     const backend = makeBackend();
     withDraft(backend);
-    const saved = Schema.decodeUnknownSync(SavedQuestion)(
-      Option.getOrThrow(
-        backend.mutate(nameOf(exams.questions.copy), {
-          questionId: "seedquestion1",
-        })
-      )
-    );
+    const saved = backend
+      .mutate(nameOf(exams.questions.copy), {
+        questionId: "seedquestion1",
+      })
+      .pipe(Option.getOrThrow, Schema.decodeUnknownSync(SavedQuestion));
     const read = (documentId: string) =>
       backend.query(nameOf(editors.documents.open), {
         clientId: "c1",

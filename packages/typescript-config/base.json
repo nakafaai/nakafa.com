@@ -153,6 +153,7 @@
           "schemaUnionOfLiterals": "error",
           "scopeInLayerEffect": "error",
           "serviceNotAsClass": "error",
+          "sqlTaggedRowTypeToSqlSchema": "error",
           "strictBooleanExpressions": "off",
           "strictEffectProvide": "off",
           "suspendFailToFailSync": "error",

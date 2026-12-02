@@ -12,8 +12,8 @@ export const MEASURE_TEXT_LIMIT = 30;
  * arguments with this contract, and the function declares its arguments from it.
  */
 export const measureInputValidator = Schema.Struct({
-  names: Schema.mutable(Schema.NonEmptyArray(JudgmentName)),
-  texts: Schema.mutable(Schema.Array(Schema.String)).check(
+  names: JudgmentName.pipe(Schema.NonEmptyArray, Schema.mutable),
+  texts: Schema.String.pipe(Schema.Array, Schema.mutable).check(
     Schema.isMaxLength(MEASURE_TEXT_LIMIT)
   ),
 });
@@ -55,7 +55,7 @@ const Held = Schema.Struct({
 export const Measurement = Schema.Struct({
   judgments: Schema.Record(Schema.String, Held),
   kind: Schema.Literal("measured"),
-  rows: Schema.mutable(Schema.Array(Measured)),
+  rows: Measured.pipe(Schema.Array, Schema.mutable),
 });
 
 /**

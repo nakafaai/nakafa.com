@@ -118,7 +118,7 @@ export function streamCapability<E, R>(
         ) {
           MutableHashMap.set(artifacts, keyOf(artifact), artifact);
           yield* Queue.offer(queue, {
-            artifacts: Arr.fromIterable(MutableHashMap.values(artifacts)),
+            artifacts: artifacts.pipe(MutableHashMap.values, Arr.fromIterable),
             text: "",
           });
         });
@@ -147,7 +147,10 @@ export function streamCapability<E, R>(
         yield* boundCapability(run(publish), timedOut).pipe(
           Effect.catchDefect(broke),
           Effect.tap(({ text, outcome }) => {
-            const cards = Arr.fromIterable(MutableHashMap.values(artifacts));
+            const cards = artifacts.pipe(
+              MutableHashMap.values,
+              Arr.fromIterable
+            );
             const settled = settleOutcome(outcome, cards, capability);
             return Queue.offer(queue, {
               artifacts: cards,

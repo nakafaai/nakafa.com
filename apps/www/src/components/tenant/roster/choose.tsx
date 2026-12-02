@@ -76,7 +76,7 @@ export function RosterFileChoice({
 
   const choose = (file: File) =>
     startReading(async () => {
-      const read = await Effect.runPromise(Effect.result(readFile(file)));
+      const read = await readFile(file).pipe(Effect.result, Effect.runPromise);
       if (Result.isFailure(read)) {
         onProblem("unreadable");
         return;

@@ -116,7 +116,7 @@ describe("billing/plan", () => {
         applyPlanChange(user, "pro", NOW, pro)
       );
       return Exit.isFailure(exit) &&
-        Schema.is(PlanSyncIoError)(Cause.squash(exit.cause))
+        exit.cause.pipe(Cause.squash, Schema.is(PlanSyncIoError))
         ? "PlanSyncIoError"
         : "none";
     });

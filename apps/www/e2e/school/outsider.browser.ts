@@ -21,10 +21,10 @@ test("a signed-in learner who is not a member gets the card form at once, while 
   const page = await context.newPage();
   const released = Deferred.makeUnsafe<void>();
   await page.route("**/api/auth/signout", (route) =>
-    Effect.runPromise(
-      Deferred.await(released).pipe(
-        Effect.andThen(() => Effect.promise(() => route.continue()))
-      )
+    released.pipe(
+      Deferred.await,
+      Effect.andThen(() => Effect.promise(() => route.continue())),
+      Effect.runPromise
     )
   );
   await page.goto(schoolHome);

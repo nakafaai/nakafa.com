@@ -61,9 +61,9 @@ const VisualRegionSchema = Schema.Struct({
 });
 type VisualRegion = typeof VisualRegionSchema.Type;
 const VisualGeometrySchema = Schema.Struct({
-  markers: Schema.mutable(Schema.Array(VisualMarkerSchema)),
-  paths: Schema.mutable(Schema.Array(VisualPathSchema)),
-  regions: Schema.mutable(Schema.Array(VisualRegionSchema)),
+  markers: VisualMarkerSchema.pipe(Schema.Array, Schema.mutable),
+  paths: VisualPathSchema.pipe(Schema.Array, Schema.mutable),
+  regions: VisualRegionSchema.pipe(Schema.Array, Schema.mutable),
 });
 type VisualGeometry = typeof VisualGeometrySchema.Type;
 /**

@@ -145,8 +145,9 @@ describe("useRowPress", () => {
       Option.fromNullishOr(table.querySelector("td"))
     );
 
-    pressDown(
-      Option.getOrThrow(Option.fromNullishOr(table.querySelector("button")))
+    Option.fromNullishOr(table.querySelector("button")).pipe(
+      Option.getOrThrow,
+      pressDown
     );
     click(cell);
 

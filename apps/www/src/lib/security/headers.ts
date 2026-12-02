@@ -106,7 +106,7 @@ export function readWwwHeaderOrigins(): WwwHeaderOrigins {
 
 const HeaderRuleSchema = Schema.Struct({
   /** The names of headers that a broader rule attaches and these addresses must not carry. */
-  detach: Schema.optionalKey(Schema.Array(Schema.String)),
+  detach: Schema.String.pipe(Schema.Array, Schema.optionalKey),
   headers: Schema.Array(WwwHeaderSchema),
   path: Schema.String,
 });

@@ -19,7 +19,7 @@ export const XenditWebhookEnvelope = Schema.Struct({
   data: Schema.Struct({
     id: Schema.optionalKey(Schema.String),
     refund_id: Schema.optionalKey(Schema.String),
-    payment_session_id: Schema.optionalKey(Schema.NullOr(Schema.String)),
+    payment_session_id: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
     status: Schema.optionalKey(Schema.String),
     updated: Schema.optionalKey(Schema.String),
   }),

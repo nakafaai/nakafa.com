@@ -156,7 +156,7 @@ function ThreeCanvasComponent({
     const fiber = retryFiberRef.current;
     if (fiber !== null) {
       retryFiberRef.current = null;
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     }
   });
 

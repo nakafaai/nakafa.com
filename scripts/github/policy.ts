@@ -13,8 +13,9 @@ const NonNegativeInteger = Schema.Finite.pipe(
 const GithubActionReviewSchema = Schema.Struct({
   action: Schema.String,
   /** Other reviewed input sets of the same action, for workflows that use it for another purpose. */
-  alternativeInputs: Schema.optional(
-    Schema.Array(Schema.Record(Schema.String, Schema.String))
+  alternativeInputs: Schema.Record(Schema.String, Schema.String).pipe(
+    Schema.Array,
+    Schema.optional
   ),
   approvedSha: Schema.String,
   expectedInputs: Schema.optional(Schema.Record(Schema.String, Schema.String)),
@@ -73,12 +74,12 @@ export const GITHUB_ACTION_REVIEWS = Schema.decodeSync(
   },
   {
     action: "astral-sh/setup-uv",
-    approvedSha: "1db35dd8eee11c5894872e0b383ae6c406cf738d",
+    approvedSha: "2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
     expectedInputs: {
       "cache-dependency-glob": "apps/cas/uv.lock",
-      version: "0.13.9",
+      version: "0.13.12",
     },
-    expectedTag: "v10.4.0",
+    expectedTag: "v10.4.1",
     expectedUsages: 2,
     reason:
       "The CAS engine's Python dependencies are vendored with uv for the Pyodide runtime, so the deploy job installs the pinned uv release before the stack deploys, and the proof workflow's gate installs it for the engine's typecheck, lint and tests. Its cache key reads only the CAS lockfile, because the default glob walks every folder, node_modules included, for 3.5 minutes.",
@@ -155,12 +156,12 @@ export const GITHUB_ACTION_REVIEWS = Schema.decodeSync(
         "package-manager-cache": "false",
       },
     ],
-    approvedSha: "949feb2413d6458794dcd2491c4babbbce0c15c1",
+    approvedSha: "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
     expectedInputs: {
       "node-version": NODE_RUNTIME_VERSION,
       "package-manager-cache": "false",
     },
-    expectedTag: "v7.1.0",
+    expectedTag: "v7.2.0",
     expectedUsages: 5,
     reason:
       "CLI publication, its verification, and the deploy job pin Node without dependency caching, and the install action pins it for every job that installs dependencies, because Bun does not provision the Node runtime that pnpm's devEngines download used to provide. The proof job also installs the Node major that convex.json names for Convex's \"use node\" actions, from the runner's tool cache instead of Homebrew.",

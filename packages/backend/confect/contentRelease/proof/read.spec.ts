@@ -12,7 +12,7 @@ const proofRowValidator = Schema.Struct({
 export const proofPageValidator = Schema.Struct({
   done: Schema.Boolean,
   nextIndex: Schema.Finite,
-  rows: Schema.mutable(Schema.Array(proofRowValidator)),
+  rows: proofRowValidator.pipe(Schema.Array, Schema.mutable),
 });
 const proofStateValidator = Schema.Struct({
   checkedIndex: Schema.Finite,
@@ -36,7 +36,7 @@ const artifactProofRowValidator = Schema.Struct({
 });
 export const artifactProofPageValidator = Schema.Struct({
   batchIndex: Schema.Finite,
-  rows: Schema.mutable(Schema.Array(artifactProofRowValidator)),
+  rows: artifactProofRowValidator.pipe(Schema.Array, Schema.mutable),
 });
 const artifactProofPlanValidator = Schema.Struct({
   batchCount: Schema.Finite,
@@ -45,14 +45,10 @@ const artifactProofPlanValidator = Schema.Struct({
 export const routePageValidator = Schema.Struct({
   done: Schema.Boolean,
   nextIndex: Schema.Finite,
-  rows: Schema.mutable(
-    Schema.Array(
-      Schema.Struct({
-        index: Schema.Finite,
-        routeJson: Schema.String,
-      })
-    )
-  ),
+  rows: Schema.Struct({
+    index: Schema.Finite,
+    routeJson: Schema.String,
+  }).pipe(Schema.Array, Schema.mutable),
 });
 export default GroupSpec.make()
   .addFunction(

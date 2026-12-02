@@ -14,7 +14,7 @@ type MeshArrays = typeof MeshArraysSchema.Type;
 /** A surface sampled on a grid, row by row, with nothing where it is undefined. */
 const MeshGridSchema = Schema.Struct({
   columns: Schema.Int,
-  points: Schema.Array(Schema.Option(Point3Schema)),
+  points: Point3Schema.pipe(Schema.Option, Schema.Array),
   rows: Schema.Int,
 });
 export type MeshGrid = typeof MeshGridSchema.Type;

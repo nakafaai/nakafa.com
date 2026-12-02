@@ -215,9 +215,11 @@ describe("account browser identity", () => {
     Effect.gen(function* () {
       window.localStorage.setItem("nakafa-ai", "active-account-chat");
 
-      const failure = yield* signOutAccountBrowserIdentity(
-        Effect.fail(new SignOutFailed())
-      ).pipe(Effect.flip);
+      const failure = yield* new SignOutFailed().pipe(
+        Effect.fail,
+        signOutAccountBrowserIdentity,
+        Effect.flip
+      );
 
       expect(failure).toBeInstanceOf(AccountSignOutFailed);
       expect(keepsSession()).toBe(false);

@@ -197,8 +197,9 @@ export const TemplateLabels = Schema.Array(
 ).check(Schema.isMaxLength(CHOICE_OPTIONS_MAX));
 
 /** The interactions of a question as JSON text, decoded with the contract's interaction schema. */
-const AnswersText = Schema.fromJsonString(
-  Schema.NonEmptyArray(InteractionSchema)
+const AnswersText = InteractionSchema.pipe(
+  Schema.NonEmptyArray,
+  Schema.fromJsonString
 );
 
 /**
@@ -212,8 +213,9 @@ export const questionAnswers = Effect.fn("exams.question.answers")(function* (
 });
 
 /** The answer key of a question as JSON text, decoded with the contract's key schema. */
-const KeyText = Schema.fromJsonString(
-  Schema.NonEmptyArray(InteractionKeySchema)
+const KeyText = InteractionKeySchema.pipe(
+  Schema.NonEmptyArray,
+  Schema.fromJsonString
 );
 
 /**
@@ -226,7 +228,7 @@ export const QuestionView = Schema.Struct({
   answers: Schema.NonEmptyArray(InteractionSchema),
   explanation: Id("editorDocuments"),
   id: Id("examQuestions"),
-  key: Schema.NullOr(Schema.NonEmptyArray(InteractionKeySchema)),
+  key: InteractionKeySchema.pipe(Schema.NonEmptyArray, Schema.NullOr),
   media: Schema.Array(QuestionMedia),
   points: QuestionPoints,
   prompt: Id("editorDocuments"),
@@ -266,7 +268,7 @@ const decodeKey = Effect.fn("exams.question.key")(function* (
 });
 
 /** The media of a question as JSON text. */
-const MediaText = Schema.fromJsonString(Schema.Array(QuestionMedia));
+const MediaText = QuestionMedia.pipe(Schema.Array, Schema.fromJsonString);
 
 /** The JSON text a question's media is stored as. */
 export const encodeMedia = Effect.fn("exams.question.encodeMedia")(function* (

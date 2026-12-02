@@ -14,7 +14,7 @@ export const StaticCall = Schema.Struct({
 export type StaticCall = typeof StaticCall.Type;
 
 /** The calls of one page as the JSON text that its closing comment carries. */
-const StaticCallsJson = Schema.fromJsonString(Schema.Array(StaticCall));
+const StaticCallsJson = StaticCall.pipe(Schema.Array, Schema.fromJsonString);
 
 /**
  * The comment that closes a prerendered page and lists, Base64URL-encoded, the calls

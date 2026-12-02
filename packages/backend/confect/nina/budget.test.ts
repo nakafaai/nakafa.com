@@ -237,8 +237,10 @@ describe("Nina call limit", () => {
     );
     const tools = countTextTokens(encodeJsonText(call?.tools));
     // The newest message holds the runtime facts of the turn and a short question.
-    const runtime = countTextTokens(
-      encodeJsonText(Option.getOrThrow(Arr.last(call?.prompt ?? [])))
+    const runtime = Arr.last(call?.prompt ?? []).pipe(
+      Option.getOrThrow,
+      encodeJsonText,
+      countTextTokens
     );
     expect(Arr.map(call?.tools ?? [], ({ name }) => name)).toEqual([
       "nakafa",

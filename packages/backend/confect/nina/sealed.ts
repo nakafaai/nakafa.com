@@ -59,7 +59,7 @@ const JsonValue: Schema.Codec<JSONValue> = Schema.Union([
   Schema.Boolean,
   Schema.Finite,
   Schema.String,
-  Schema.mutable(Schema.Array(Schema.suspend(() => JsonValue))),
+  Schema.suspend(() => JsonValue).pipe(Schema.Array, Schema.mutable),
   Schema.Record(
     Schema.String,
     Schema.suspend(() => JsonValue)

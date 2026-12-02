@@ -27,14 +27,13 @@ function setup() {
     );
   const fail = (input: Parameters<typeof readLessons>[0]) =>
     t.mutation((ctx) =>
-      Effect.runPromise(
-        Effect.flip(readLessons(input)).pipe(
-          // A mutation returns Convex values, which an error is not.
-          Effect.map(({ _tag, code }) => ({ _tag, code })),
-          Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
-          )
-        )
+      readLessons(input).pipe(
+        Effect.flip,
+        Effect.map(({ _tag, code }) => ({ _tag, code })),
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+        ),
+        Effect.runPromise
       )
     );
   /** Reads every page of lessons, and gives the lessons and the number passed over. */

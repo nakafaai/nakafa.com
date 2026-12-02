@@ -98,12 +98,10 @@ export const NodeTypeSchema = Schema.Literals([
 /** The fields of a node as ProseMirror writes them in JSON. Its children are read by the same schema, one level down. */
 const NodeFieldsSchema = Schema.Struct({
   attrs: Schema.optionalKey(AttributesSchema),
-  content: Schema.optionalKey(
-    Schema.Array(
-      Schema.suspend((): Schema.Codec<DocumentNode> => DocumentNodeSchema)
-    )
-  ),
-  marks: Schema.optionalKey(Schema.Array(MarkSchema)),
+  content: Schema.suspend(
+    (): Schema.Codec<DocumentNode> => DocumentNodeSchema
+  ).pipe(Schema.Array, Schema.optionalKey),
+  marks: MarkSchema.pipe(Schema.Array, Schema.optionalKey),
   text: Schema.optionalKey(Schema.String),
   type: NodeTypeSchema,
 });

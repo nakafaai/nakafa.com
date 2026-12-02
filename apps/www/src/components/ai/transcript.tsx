@@ -60,7 +60,7 @@ export function NinaTranscript() {
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 

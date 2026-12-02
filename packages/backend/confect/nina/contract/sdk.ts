@@ -7,8 +7,9 @@ export const createEffectSchema = <A, I>(
   schema: Schema.Codec<A, I, never, never>,
   modelSchema?: JsonSchema.JsonSchema
 ) => {
-  const standardSchema = Schema.toStandardSchemaV1(
-    Schema.toStandardJSONSchemaV1(schema)
+  const standardSchema = schema.pipe(
+    Schema.toStandardJSONSchemaV1,
+    Schema.toStandardSchemaV1
   );
   const aiSchema = asSchema(standardSchema);
   if (modelSchema === undefined) {

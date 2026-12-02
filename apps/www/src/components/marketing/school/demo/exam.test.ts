@@ -31,17 +31,11 @@ const DocumentText = Schema.fromJsonString(
   Schema.Struct({
     content: Schema.Array(
       Schema.Struct({
-        content: Schema.optionalKey(
-          Schema.Array(
-            Schema.Struct({
-              attrs: Schema.optionalKey(
-                Schema.Struct({ latex: Schema.String })
-              ),
-              text: Schema.optionalKey(Schema.String),
-              type: Schema.String,
-            })
-          )
-        ),
+        content: Schema.Struct({
+          attrs: Schema.optionalKey(Schema.Struct({ latex: Schema.String })),
+          text: Schema.optionalKey(Schema.String),
+          type: Schema.String,
+        }).pipe(Schema.Array, Schema.optionalKey),
         type: Schema.String,
       })
     ),

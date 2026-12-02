@@ -186,7 +186,7 @@ test("a connected school sees the check, finds its courses in the detail, and di
   });
   const before = await classroom.boundingBox();
 
-  await Effect.runPromise(runFixture(seedConnection(slug, "active")));
+  await seedConnection(slug, "active").pipe(runFixture, Effect.runPromise);
   await expect(
     classroom.getByRole("img", { name: "Connected." })
   ).toBeVisible();
@@ -231,7 +231,7 @@ test("a connect that just finished opens its service, where the next step waits"
   const context = await browser.newContext();
   const { page, slug } = await openDirectory(context, baseURL, signInOwner);
 
-  await Effect.runPromise(runFixture(seedConnection(slug, "active")));
+  await seedConnection(slug, "active").pipe(runFixture, Effect.runPromise);
   await page.goto(
     `${page.url().split("?")[0]}?connect=connected&connector=classroom`
   );
@@ -251,7 +251,7 @@ test("a connection Google stopped accepting says so, and connects again with one
   const { page, slug } = await openDirectory(context, baseURL, signInOwner);
   const classroom = cardOf(page, "Google Classroom");
 
-  await Effect.runPromise(runFixture(seedConnection(slug, "reconnect")));
+  await seedConnection(slug, "reconnect").pipe(runFixture, Effect.runPromise);
   await expect(classroom.getByText("Connection lost.")).toBeVisible({
     timeout: readinessTimeoutMilliseconds,
   });

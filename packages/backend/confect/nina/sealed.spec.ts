@@ -43,7 +43,7 @@ export const ThreadArgs = Schema.Struct({
   excludeToolMessages: Schema.optionalKey(Schema.Boolean),
   owner: Id("users"),
   paginationOpts: PaginationOptions.PaginationOptions,
-  statuses: Schema.optionalKey(Schema.mutable(Schema.Array(ListedStatus))),
+  statuses: ListedStatus.pipe(Schema.Array, Schema.mutable, Schema.optionalKey),
   threadId: AgentId,
   upToAndIncludingMessageId: Schema.optionalKey(AgentId),
 });

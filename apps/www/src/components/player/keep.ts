@@ -240,7 +240,7 @@ export function keptAnswers<A, I>(response: Schema.Codec<A, I>) {
                 )
               )
             );
-            yield* tell(Option.toArray(yield* send(questionId, kept)));
+            yield* (yield* send(questionId, kept)).pipe(Option.toArray, tell);
           }),
           /**
            * Sends again the kept answers of the shown questions, in their order, once its player shows them,

@@ -30,7 +30,7 @@ const ReaderPage = <Item extends Schema.Top>(item: Item) =>
   Schema.Struct({
     continueCursor: Schema.String,
     isDone: Schema.Boolean,
-    page: Schema.mutable(Schema.Array(item)),
+    page: item.pipe(Schema.Array, Schema.mutable),
   });
 
 /**
@@ -70,8 +70,9 @@ export const ReaderMessage = Schema.declare(
  * part, so a page crosses the wire as its text, and the client decodes it
  * through the same shape.
  */
-export const ReaderMessagePage = Schema.fromJsonString(
-  Schema.Array(ReaderMessage)
+export const ReaderMessagePage = ReaderMessage.pipe(
+  Schema.Array,
+  Schema.fromJsonString
 );
 
 /** A page of messages as the server sends it: the JSON text of its messages, and the cursor after them. */
@@ -108,6 +109,6 @@ export type ReaderRead = typeof ReaderRead.Type;
  */
 export const ReaderOlder = Schema.Struct({
   messages: ReaderMessagesPage,
-  turns: Schema.optionalKey(ReaderPage(NinaTurnSummary)),
+  turns: NinaTurnSummary.pipe(ReaderPage, Schema.optionalKey),
 });
 export type ReaderOlder = typeof ReaderOlder.Type;

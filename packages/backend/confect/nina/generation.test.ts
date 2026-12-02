@@ -438,10 +438,10 @@ describe("Nina generation with what the learner told her", () => {
   /** The system prompt, without the cache marker that moves, and the newest message of a model call. */
   function ends({ prompt }: { readonly prompt: readonly unknown[] }) {
     return {
-      newest: encodeJsonText(Option.getOrUndefined(Arr.last(prompt))),
-      system: encodeJsonText(
-        Option.getOrUndefined(Arr.head(prompt))
-      ).replaceAll(CACHE_MARKER, ""),
+      newest: Arr.last(prompt).pipe(Option.getOrUndefined, encodeJsonText),
+      system: Arr.head(prompt)
+        .pipe(Option.getOrUndefined, encodeJsonText)
+        .replaceAll(CACHE_MARKER, ""),
     };
   }
 

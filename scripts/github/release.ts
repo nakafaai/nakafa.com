@@ -73,7 +73,7 @@ export const githubActionReleaseReviews = Effect.fn(
     MutableHashMap.set(reviews, repository, existing ?? review);
   }
 
-  return Arr.fromIterable(MutableHashMap.values(reviews));
+  return reviews.pipe(MutableHashMap.values, Arr.fromIterable);
 });
 
 /** Fetches the current stable tag for one reviewed GitHub Action repository. */

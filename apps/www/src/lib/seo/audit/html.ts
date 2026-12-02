@@ -31,7 +31,7 @@ export const PageFacts = Schema.Struct({
   openMathCopies: Schema.Int,
   robots: Schema.Array(Schema.String),
   titles: Schema.Array(Schema.String),
-  trails: Schema.Array(Schema.Array(VisibleCrumb)),
+  trails: VisibleCrumb.pipe(Schema.Array, Schema.Array),
 });
 
 export type PageFacts = typeof PageFacts.Type;

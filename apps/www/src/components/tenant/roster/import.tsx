@@ -108,36 +108,34 @@ function RosterImportOfUnit({ unitId }: { unitId: UnitId }) {
   // The press reads the period, then the batches go one after another and stop at the first refusal,
   // which the save reports.
   const applyBatches = (rows: readonly (typeof ReadRow.Type)[]) =>
-    Effect.runPromise(
-      Effect.result(
-        activePeriodOf(slug, unitId).pipe(
-          Effect.flatMap((periodId) =>
-            Effect.andThen(
-              Effect.forEach(
-                Arr.chunksOf(studentsOf(rows), IMPORT_BATCH),
-                (batch) =>
-                  Effect.tryPromise(() =>
-                    apply({ periodId, rows: batch, slug })
-                  ).pipe(Effect.flatMap(Effect.fromResult)),
-                { discard: true }
-              ),
-              Effect.forEach(
-                Arr.chunksOf(sourcedOf(rows), IMPORT_BATCH),
-                (batch) =>
-                  Effect.tryPromise(() =>
-                    applySourced({
-                      periodId,
-                      rows: batch,
-                      slug,
-                      source: "oneroster",
-                    })
-                  ).pipe(Effect.flatMap(Effect.fromResult)),
-                { discard: true }
-              )
-            )
+    activePeriodOf(slug, unitId).pipe(
+      Effect.flatMap((periodId) =>
+        Effect.andThen(
+          Effect.forEach(
+            Arr.chunksOf(studentsOf(rows), IMPORT_BATCH),
+            (batch) =>
+              Effect.tryPromise(() =>
+                apply({ periodId, rows: batch, slug })
+              ).pipe(Effect.flatMap(Effect.fromResult)),
+            { discard: true }
+          ),
+          Effect.forEach(
+            Arr.chunksOf(sourcedOf(rows), IMPORT_BATCH),
+            (batch) =>
+              Effect.tryPromise(() =>
+                applySourced({
+                  periodId,
+                  rows: batch,
+                  slug,
+                  source: "oneroster",
+                })
+              ).pipe(Effect.flatMap(Effect.fromResult)),
+            { discard: true }
           )
         )
-      )
+      ),
+      Effect.result,
+      Effect.runPromise
     );
 
   const submit = (rows: readonly (typeof ReadRow.Type)[]) =>

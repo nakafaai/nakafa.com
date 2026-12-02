@@ -55,7 +55,7 @@ describe("loading the ad script", () => {
 
   it.effect("fails every waiter when the script cannot load", () =>
     Effect.gen(function* () {
-      const waiting = yield* Effect.forkChild(Effect.flip(loadAdScript));
+      const waiting = yield* loadAdScript.pipe(Effect.flip, Effect.forkChild);
       yield* Effect.yieldNow;
       adScript().dispatchEvent(new Event("error"));
 

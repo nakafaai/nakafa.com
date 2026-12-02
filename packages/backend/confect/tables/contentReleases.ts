@@ -16,7 +16,7 @@ export default Table.make(() =>
     abortingAt: Schema.optionalKey(Schema.Finite),
     baseManifestHash: Schema.Union([Schema.String, Schema.Null]),
     baseReleaseId: Schema.Union([Schema.String, Schema.Null]),
-    baseFamilies: Schema.mutable(Schema.Array(contentFamilyValidator)),
+    baseFamilies: contentFamilyValidator.pipe(Schema.Array, Schema.mutable),
     cleanupAt: Schema.optionalKey(Schema.Finite),
     cleanupDeletedArtifacts: Schema.optionalKey(Schema.Finite),
     cleanupFutureAt: Schema.optionalKey(Schema.Finite),
@@ -32,15 +32,16 @@ export default Table.make(() =>
     proofAt: Schema.optionalKey(Schema.Finite),
     proofFailure: Schema.optionalKey(proofFailureValidator),
     proofJson: Schema.optionalKey(Schema.String),
-    proofWorkflowId: Schema.optionalKey(
-      Schema.Opaque<WorkflowId>()(Schema.String)
+    proofWorkflowId: Schema.String.pipe(
+      Schema.Opaque<WorkflowId>(),
+      Schema.optionalKey
     ),
     receiptJson: Schema.optionalKey(Schema.String),
     releaseId: Schema.String,
     releaseJson: Schema.String,
     rendererJson: Schema.String,
     rendererManifestHash: Schema.String,
-    resultFamilies: Schema.mutable(Schema.Array(contentFamilyValidator)),
+    resultFamilies: contentFamilyValidator.pipe(Schema.Array, Schema.mutable),
     role: releaseRoleValidator,
     sequence: Schema.Finite,
     snapshotTransitions: releaseSnapshotTransitionsValidator,

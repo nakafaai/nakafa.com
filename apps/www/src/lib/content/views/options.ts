@@ -8,7 +8,7 @@ import { Schema } from "effect";
  * import this Schema type-only, so its validators stay out of the bundle.
  */
 export const UseRecordContentViewOptionsSchema = Schema.Struct({
-  contentId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  contentId: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   context: Schema.optionalKey(learningContextInputValidator),
   delay: Schema.optionalKey(Schema.Finite),
   locale: localeValidator,

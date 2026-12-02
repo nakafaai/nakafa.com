@@ -15,17 +15,13 @@ export class PolarPayloadError extends Schema.TaggedError<
  * A missing email, external ID, name, or billing country reads as null.
  */
 const polarCustomerValidator = Schema.Struct({
-  billingAddress: Schema.optionalKey(
-    Schema.NullOr(
-      Schema.Struct({
-        country: Schema.optionalKey(Schema.NullOr(BillingCountry)),
-      })
-    )
-  ),
-  email: Schema.optionalKey(Schema.NullOr(Schema.String)),
-  externalId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  billingAddress: Schema.Struct({
+    country: BillingCountry.pipe(Schema.NullOr, Schema.optionalKey),
+  }).pipe(Schema.NullOr, Schema.optionalKey),
+  email: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
+  externalId: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   id: Schema.String,
-  name: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  name: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   type: Schema.Literals(["individual", "team"]),
 }).pipe(
   Schema.encodeKeys({
@@ -62,12 +58,12 @@ const polarSubscriptionValidator = Schema.Struct({
   /** The keys the checkout set. A School seat subscription names the school it pays for as `tenantId`. */
   metadata: Schema.optionalKey(Schema.Record(Schema.String, Schema.Unknown)),
   modifiedAt: Schema.NullOr(Schema.DateFromString),
-  pastDueAt: Schema.optionalKey(Schema.NullOr(Schema.DateFromString)),
-  priceId: Schema.optionalKey(Schema.NullOr(Schema.String)),
+  pastDueAt: Schema.DateFromString.pipe(Schema.NullOr, Schema.optionalKey),
+  priceId: Schema.String.pipe(Schema.NullOr, Schema.optionalKey),
   productId: Schema.String,
   recurringInterval: Schema.NullOr(Schema.String),
   /** The seats a seat-based subscription bills, and nothing for any other product. */
-  seats: Schema.optionalKey(Schema.NullOr(Schema.Int)),
+  seats: Schema.Int.pipe(Schema.NullOr, Schema.optionalKey),
   status: Schema.String,
 }).pipe(
   Schema.encodeKeys({

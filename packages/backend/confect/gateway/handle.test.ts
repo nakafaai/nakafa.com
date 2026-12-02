@@ -382,9 +382,9 @@ describe("Gateway embeddings", () => {
   it.effect("gives up on a call that never answers", () =>
     Effect.gen(function* () {
       const { gateway } = serve(() => new Promise(() => undefined));
-      const fiber = yield* Effect.forkChild(
-        Effect.flip(gateway.embed(["first"]))
-      );
+      const fiber = yield* gateway
+        .embed(["first"])
+        .pipe(Effect.flip, Effect.forkChild);
       yield* TestClock.adjust("30 seconds");
       expect(yield* Fiber.join(fiber)).toMatchObject({
         _tag: "GatewayFailure",

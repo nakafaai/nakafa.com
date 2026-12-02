@@ -96,7 +96,7 @@ const MetadataSchema = Schema.Struct({
  */
 const SearchResultSchema = Schema.Struct({
   description: Schema.optional(TextSchema),
-  metadata: Schema.optional(Schema.NullOr(MetadataSchema)),
+  metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
   snippet: Schema.optional(TextSchema),
   title: Schema.optional(TextSchema),
   url: Schema.optional(TextSchema),
@@ -104,14 +104,14 @@ const SearchResultSchema = Schema.Struct({
 
 /** The results of a search, grouped by the source they came from. */
 const SearchDataSchema = Schema.Struct({
-  news: Schema.optional(Schema.Array(SearchResultSchema)),
-  web: Schema.optional(Schema.Array(SearchResultSchema)),
+  news: SearchResultSchema.pipe(Schema.Array, Schema.optional),
+  web: SearchResultSchema.pipe(Schema.Array, Schema.optional),
 });
 
 /** What a page read returns: the page as markdown and its metadata. */
 const ScrapeDataSchema = Schema.Struct({
-  markdown: Schema.optional(Schema.NullOr(Schema.String)),
-  metadata: Schema.optional(Schema.NullOr(MetadataSchema)),
+  markdown: Schema.String.pipe(Schema.NullOr, Schema.optional),
+  metadata: MetadataSchema.pipe(Schema.NullOr, Schema.optional),
 });
 
 /** The answer of the search endpoint. The provider sets `success` to true. */

@@ -17,7 +17,7 @@ function silentModel() {
   const model = new MockLanguageModelV4({
     doStream: async () => {
       Deferred.doneUnsafe(begun, Effect.void);
-      await Effect.runPromise(Deferred.await(gate));
+      await gate.pipe(Deferred.await, Effect.runPromise);
       return ninaStream([
         { type: "stream-start", warnings: [] },
         { type: "text-start", id: "answer" },
@@ -36,7 +36,7 @@ function silentModel() {
     release: () => {
       Deferred.doneUnsafe(gate, Effect.void);
     },
-    started: Effect.runPromise(Deferred.await(begun)),
+    started: begun.pipe(Deferred.await, Effect.runPromise),
   };
 }
 

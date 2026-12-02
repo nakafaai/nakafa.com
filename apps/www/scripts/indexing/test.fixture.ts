@@ -47,7 +47,7 @@ export function memoryFiles(
         MutableHashSet.add(directories, path);
       }),
     readFileString: (path) =>
-      Effect.orDie(Effect.fromOption(MutableHashMap.get(files, path))),
+      files.pipe(MutableHashMap.get(path), Effect.fromOption, Effect.orDie),
     writeFileString: (path, text) =>
       Effect.fromOption(
         Option.liftPredicate(folderOf(path), (folder) =>
@@ -93,7 +93,7 @@ export function runToEnd<A, E>(effect: Effect.Effect<A, E>) {
 
 /** Runs an effect that must fail, and returns its typed failure. */
 export function runToFailure<A, E>(effect: Effect.Effect<A, E>) {
-  return runToEnd(Effect.flip(effect));
+  return effect.pipe(Effect.flip, runToEnd);
 }
 
 /** The state paths of the real checkout, read through the real path service. */

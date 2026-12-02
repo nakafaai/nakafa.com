@@ -75,7 +75,7 @@ export const DiscussionView = Schema.Struct({
  * check of every read.
  */
 export const messageValidator = Schema.Struct({
-  attachments: Schema.optionalKey(Schema.Array(attachmentValidator)),
+  attachments: attachmentValidator.pipe(Schema.Array, Schema.optionalKey),
   authorId: Id("tenantPeople"),
   channelId: Id("classroomChannels"),
   classId: Id("classes"),

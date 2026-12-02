@@ -27,8 +27,9 @@ const CompilerConfig = Schema.fromJsonString(
   Schema.Struct({
     compilerOptions: Schema.optionalKey(
       Schema.Struct({
-        plugins: Schema.optionalKey(
-          Schema.Array(Schema.Record(Schema.String, Schema.Unknown))
+        plugins: Schema.Record(Schema.String, Schema.Unknown).pipe(
+          Schema.Array,
+          Schema.optionalKey
         ),
       })
     ),

@@ -45,11 +45,9 @@ export const NinaPageInput = Schema.Struct({
  */
 export const NinaPrompt = Schema.Struct({
   text: Schema.NonEmptyString,
-  uploadIds: Schema.optionalKey(
-    Schema.mutable(
-      Schema.Array(Id("ninaUploads")).check(Schema.isMaxLength(NINA_FILE_COUNT))
-    )
-  ),
+  uploadIds: Schema.Array(Id("ninaUploads"))
+    .check(Schema.isMaxLength(NINA_FILE_COUNT))
+    .pipe(Schema.mutable, Schema.optionalKey),
 });
 
 export const NinaInput = Schema.Union([

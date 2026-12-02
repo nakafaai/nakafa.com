@@ -17,34 +17,49 @@ export const mathArithmeticInput = createEffectSchema(
 );
 export const mathAlgebraInput = createEffectSchema(
   MathAlgebraInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathAlgebraInputSchema))
+  MathAlgebraInputSchema.pipe(providerCompatibleObjectSchema, Result.getOrThrow)
 );
 export const mathEquationInput = createEffectSchema(
   MathEquationInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathEquationInputSchema))
+  MathEquationInputSchema.pipe(
+    providerCompatibleObjectSchema,
+    Result.getOrThrow
+  )
 );
 export const mathCalculusInput = createEffectSchema(MathCalculusInputSchema);
 export const mathSeriesInput = createEffectSchema(
   MathSeriesInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathSeriesInputSchema))
+  MathSeriesInputSchema.pipe(providerCompatibleObjectSchema, Result.getOrThrow)
 );
 export const mathMatrixInput = createEffectSchema(
   MathMatrixInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathMatrixInputSchema))
+  MathMatrixInputSchema.pipe(providerCompatibleObjectSchema, Result.getOrThrow)
 );
 export const mathStatisticsInput = createEffectSchema(
   MathStatisticsInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathStatisticsInputSchema))
+  MathStatisticsInputSchema.pipe(
+    providerCompatibleObjectSchema,
+    Result.getOrThrow
+  )
 );
 export const mathProbabilityInput = createEffectSchema(
   MathProbabilityInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathProbabilityInputSchema))
+  MathProbabilityInputSchema.pipe(
+    providerCompatibleObjectSchema,
+    Result.getOrThrow
+  )
 );
 export const mathGeometryInput = createEffectSchema(
   MathGeometryInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathGeometryInputSchema))
+  MathGeometryInputSchema.pipe(
+    providerCompatibleObjectSchema,
+    Result.getOrThrow
+  )
 );
 export const mathDiscreteInput = createEffectSchema(
   MathDiscreteInputSchema,
-  Result.getOrThrow(providerCompatibleObjectSchema(MathDiscreteInputSchema))
+  MathDiscreteInputSchema.pipe(
+    providerCompatibleObjectSchema,
+    Result.getOrThrow
+  )
 );

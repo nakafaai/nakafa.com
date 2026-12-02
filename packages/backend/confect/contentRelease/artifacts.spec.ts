@@ -8,7 +8,7 @@ export default GroupSpec.make().addFunction(
   FunctionSpec.internalMutation({
     name: "stageArtifactBatch",
     args: () => ({
-      artifactJson: Schema.mutable(Schema.Array(Schema.String)),
+      artifactJson: Schema.String.pipe(Schema.Array, Schema.mutable),
       batchIndex: Schema.Finite,
       releaseId: Schema.String,
     }),

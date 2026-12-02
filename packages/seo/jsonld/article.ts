@@ -147,7 +147,7 @@ const ArticleJsonLdInputSchema = Schema.Struct({
    * Visible ancestors from the site root, one list for each path that reaches the
    * page, such as each curriculum that places a lesson. The page ends every trail.
    */
-  trails: Schema.NonEmptyArray(Schema.Array(ArticleCrumbSchema)),
+  trails: ArticleCrumbSchema.pipe(Schema.Array, Schema.NonEmptyArray),
 });
 
 /** Signed content fields that describe one published article page. */

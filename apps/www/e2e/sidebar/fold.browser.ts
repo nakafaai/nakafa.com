@@ -69,7 +69,7 @@ const verifyFold = Effect.fn("NakafaE2E.verifySearchRowFold")(function* (
   const heights = yield* readHeights(page);
   yield* Effect.sync(() => {
     expect(heights.length).toBeGreaterThan(0);
-    expect(HashSet.size(HashSet.fromIterable(heights))).toBe(1);
+    HashSet.fromIterable(heights).pipe(HashSet.size, expect).toBe(1);
   });
 });
 

@@ -118,8 +118,8 @@ const main = Effect.gen(function* () {
   return yield* runAcceptanceCli(root, process.argv, acceptanceModes);
 });
 
-runMain(
-  withTerminal(main).pipe(
-    Effect.provide(Layer.mergeAll(layer, layerSecureRandom, FetchClient))
-  )
+main.pipe(
+  withTerminal,
+  Effect.provide(Layer.mergeAll(layer, layerSecureRandom, FetchClient)),
+  runMain
 );

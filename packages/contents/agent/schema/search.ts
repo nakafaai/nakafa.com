@@ -138,8 +138,10 @@ export const NakafaAgentSearchFactsSchema =
     limit: NakafaAgentSearchResultSchema.fields.limit,
     locale: LocaleSchema,
     offset: NakafaAgentSearchResultSchema.fields.offset,
-    queries: Schema.optionalKey(
-      Schema.mutable(Schema.Array(Schema.NonEmptyString))
+    queries: Schema.NonEmptyString.pipe(
+      Schema.Array,
+      Schema.mutable,
+      Schema.optionalKey
     ),
   }));
 export type NakafaAgentSearchInput = typeof NakafaAgentSearchOptionsSchema.Type;

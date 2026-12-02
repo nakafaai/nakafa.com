@@ -4,16 +4,12 @@ import { Schema } from "effect";
 /** Committed prompt presentation used while the first reactive page arrives. */
 const NinaPromptPreview = Schema.Struct({
   text: Schema.String,
-  files: Schema.mutable(
-    Schema.Array(
-      Schema.Struct({
-        type: Schema.Literal("file"),
-        url: Schema.String,
-        mediaType: Schema.String,
-        filename: Schema.optional(Schema.String),
-      })
-    )
-  ),
+  files: Schema.Struct({
+    type: Schema.Literal("file"),
+    url: Schema.String,
+    mediaType: Schema.String,
+    filename: Schema.optional(Schema.String),
+  }).pipe(Schema.Array, Schema.mutable),
 });
 
 export const NinaReceipt = Schema.Struct({

@@ -34,8 +34,11 @@ import type { TestConvex } from "convex-test";
 import { Effect, Schema } from "effect";
 
 const StagedReleaseOptionsSchema = Schema.Struct({
-  activeAppLocales: Schema.optionalKey(Schema.Array(ActiveAppLocaleCodeSchema)),
-  baseFamilies: Schema.optionalKey(Schema.Array(ContentFamilySchema)),
+  activeAppLocales: ActiveAppLocaleCodeSchema.pipe(
+    Schema.Array,
+    Schema.optionalKey
+  ),
+  baseFamilies: ContentFamilySchema.pipe(Schema.Array, Schema.optionalKey),
   checkedIndex: Schema.optionalKey(Schema.Finite),
   checkedItems: Schema.optionalKey(Schema.Finite),
   deleteCount: Schema.optionalKey(Schema.Finite),
@@ -44,7 +47,7 @@ const StagedReleaseOptionsSchema = Schema.Struct({
   originReleaseId: Schema.optionalKey(Schema.String),
   projectionCount: Schema.optionalKey(Schema.Finite),
   releaseId: Schema.optionalKey(Schema.String),
-  resultFamilies: Schema.optionalKey(Schema.Array(ContentFamilySchema)),
+  resultFamilies: ContentFamilySchema.pipe(Schema.Array, Schema.optionalKey),
   role: Schema.optionalKey(Schema.Literals(["candidate", "recovery"])),
   routeCount: Schema.optionalKey(Schema.Finite),
   scope: Schema.optionalKey(PublicationScopeSchema),

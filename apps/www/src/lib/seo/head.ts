@@ -67,7 +67,7 @@ type SeoHead = typeof SeoHead.Type;
 /** The facts of one page that decide its head. */
 const PageFacts = Schema.Struct({
   absoluteTitle: Schema.optionalKey(Schema.String),
-  alternates: Schema.optionalKey(Schema.Array(HeadAlternate)),
+  alternates: HeadAlternate.pipe(Schema.Array, Schema.optionalKey),
   canonicalPath: LocalizedPath,
   description: Schema.String,
   image: Schema.String,
@@ -76,7 +76,7 @@ const PageFacts = Schema.Struct({
   /** What the page is, which decides whether its title names the site (`createSEOTitle`). */
   kind: PageKind,
   locale: LocaleSchema,
-  parts: Schema.Array(Schema.UndefinedOr(Schema.String)),
+  parts: Schema.String.pipe(Schema.UndefinedOr, Schema.Array),
   type: SocialOpenGraphType,
 });
 

@@ -31,7 +31,8 @@ export default GroupSpec.make().addFunction(
   FunctionSpec.publicQuery({
     name: "getRecentlyViewed",
     args: () => getRecentlyViewedArgs,
-    returns: () => Schema.mutable(Schema.Array(recentlyViewedSubjectValidator)),
+    returns: () =>
+      recentlyViewedSubjectValidator.pipe(Schema.Array, Schema.mutable),
     error: () =>
       Schema.Union([
         RecentLearningIoErrorWire,

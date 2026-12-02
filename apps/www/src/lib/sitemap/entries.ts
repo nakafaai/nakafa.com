@@ -19,7 +19,7 @@ const SitemapAlternate = Schema.Struct({
 
 /** One canonical sitemap URL, with its alternates and its optional date as text. */
 const SitemapPageUrl = Schema.Struct({
-  alternates: Schema.optionalKey(Schema.Array(SitemapAlternate)),
+  alternates: SitemapAlternate.pipe(Schema.Array, Schema.optionalKey),
   lastModified: Schema.optionalKey(Schema.String),
   url: Schema.String,
 });

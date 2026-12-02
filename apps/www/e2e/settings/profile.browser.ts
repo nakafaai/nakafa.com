@@ -205,7 +205,7 @@ test("a learner typing a new username keeps the last answer under the field unti
       ).pipe(Effect.flatMap(Schema.decodeUnknownEffect(AnswerLine)));
       yield* Effect.sync(() => {
         expect(line.emptied).toBe(0);
-        expect(HashSet.size(HashSet.fromIterable(line.heights))).toBe(1);
+        HashSet.fromIterable(line.heights).pipe(HashSet.size, expect).toBe(1);
       });
     })
   );

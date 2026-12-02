@@ -59,6 +59,8 @@ describe("search answers", () => {
       "id\nbelajar",
       Result.fail(failure)
     );
-    expect(settled.answer).toStrictEqual(Option.some(Result.fail(failure)));
+    expect(settled.answer).toStrictEqual(
+      failure.pipe(Result.fail, Option.some)
+    );
   });
 });

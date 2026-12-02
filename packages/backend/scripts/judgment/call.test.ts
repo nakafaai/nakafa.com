@@ -58,7 +58,7 @@ const TIMEOUT = 30_000;
 const Arguments = Schema.fromJsonString(measureInputValidator);
 
 /** The arguments the CLI double logged, one call to a line. */
-const Calls = Schema.fromJsonString(Schema.Array(Schema.String));
+const Calls = Schema.String.pipe(Schema.Array, Schema.fromJsonString);
 
 /**
  * A CLI double that logs the arguments of each call to the file its first

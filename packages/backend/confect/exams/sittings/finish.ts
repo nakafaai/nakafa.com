@@ -28,7 +28,7 @@ export const finish = Effect.fn("exams.sittings.finish")(function* (args: {
     })
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   return null;

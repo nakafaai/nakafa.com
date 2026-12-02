@@ -367,7 +367,10 @@ export function shapeCandidates(
 ) {
   const props = JSX_PATTERN.test(file);
   const recursive = recursiveNames(nodes);
-  const declared = Arr.fromIterable(HashMap.values(localShapes(sourceFile)));
+  const declared = localShapes(sourceFile).pipe(
+    HashMap.values,
+    Arr.fromIterable
+  );
   const holdsValue = valueMembers(sourceFile);
   return Arr.flatMap(runtime, (node) => {
     if (!(isInterfaceDeclaration(node) || isTypeAliasDeclaration(node))) {

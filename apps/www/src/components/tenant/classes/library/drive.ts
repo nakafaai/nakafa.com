@@ -51,7 +51,7 @@ export class PickerUnavailable extends Data.TaggedError("PickerUnavailable") {}
 /** What the Picker answers each time it changes: its action, and the files of a pick. */
 const PickerAnswer = Schema.Struct({
   action: Schema.String,
-  docs: Schema.optionalKey(Schema.Array(PickedFile)),
+  docs: PickedFile.pipe(Schema.Array, Schema.optionalKey),
 });
 
 /** Adds Google's script to the page once, and waits for it. A wait that is given up takes the script away, so the next press asks again. */

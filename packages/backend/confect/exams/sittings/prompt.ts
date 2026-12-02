@@ -45,7 +45,7 @@ export const prompt = Effect.fn("exams.sittings.prompt")(function* (args: {
     )
     .pipe(
       Effect.catchTag("AttemptRefused", (refusal) =>
-        Effect.fail(toSittingError(refusal))
+        refusal.pipe(toSittingError, Effect.fail)
       )
     );
   const { media, reading } = live.question;

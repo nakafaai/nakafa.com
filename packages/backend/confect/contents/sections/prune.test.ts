@@ -105,14 +105,13 @@ function against(t: ReturnType<typeof createConvexTestWithAuth>) {
     );
   const fail = (releaseId: string) =>
     t.mutation((ctx) =>
-      Effect.runPromise(
-        Effect.flip(pruneSections({ cursor: null, releaseId })).pipe(
-          // A mutation returns Convex values, which an error is not.
-          Effect.map(({ _tag, code }) => ({ _tag, code })),
-          Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
-          )
-        )
+      pruneSections({ cursor: null, releaseId }).pipe(
+        Effect.flip,
+        Effect.map(({ _tag, code }) => ({ _tag, code })),
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+        ),
+        Effect.runPromise
       )
     );
   const rows = () =>

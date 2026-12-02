@@ -18,7 +18,7 @@ export function usePageSettled() {
       untilPageSettled.pipe(Effect.andThen(Effect.sync(() => setSettled(true))))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(waiting));
+      waiting.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 
@@ -38,7 +38,7 @@ export function AfterPageRead({ children }: { children: ReactNode }) {
       untilPageRead.pipe(Effect.andThen(Effect.sync(() => setRead(true))))
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(waiting));
+      waiting.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 

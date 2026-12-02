@@ -312,8 +312,10 @@ describe("a research provider request that fails", () => {
     () =>
       Effect.gen(function* () {
         fetcher.mockImplementation(badGateway);
-        const fiber = yield* inBackground(
-          Effect.flip(requestSearch(search).pipe(overFetch))
+        const fiber = yield* requestSearch(search).pipe(
+          overFetch,
+          Effect.flip,
+          inBackground
         );
         expect(fetcher).toHaveBeenCalledTimes(1);
 
@@ -353,8 +355,10 @@ describe("a research provider request that fails", () => {
         fetcher.mockImplementation(() =>
           Promise.resolve(new Response("", { status }))
         );
-        const fiber = yield* inBackground(
-          Effect.flip(requestScrape(page).pipe(overFetch))
+        const fiber = yield* requestScrape(page).pipe(
+          overFetch,
+          Effect.flip,
+          inBackground
         );
 
         yield* TestClock.adjust("1 minute");
@@ -369,13 +373,10 @@ describe("a research provider request that fails", () => {
     () =>
       Effect.gen(function* () {
         fetcher.mockImplementation(never);
-        const fiber = yield* inBackground(
-          Effect.flip(
-            requestSearch({ ...search, deadline: Duration.seconds(3) }).pipe(
-              overFetch
-            )
-          )
-        );
+        const fiber = yield* requestSearch({
+          ...search,
+          deadline: Duration.seconds(3),
+        }).pipe(overFetch, Effect.flip, inBackground);
 
         yield* TestClock.adjust("2999 millis");
         expect(fiber.pollUnsafe()).toBeUndefined();
@@ -393,13 +394,10 @@ describe("a research provider request that fails", () => {
   it.effect("counts the bad gateway retries in the deadline", () =>
     Effect.gen(function* () {
       fetcher.mockImplementationOnce(badGateway).mockImplementationOnce(never);
-      const fiber = yield* inBackground(
-        Effect.flip(
-          requestScrape({ ...page, deadline: Duration.seconds(2) }).pipe(
-            overFetch
-          )
-        )
-      );
+      const fiber = yield* requestScrape({
+        ...page,
+        deadline: Duration.seconds(2),
+      }).pipe(overFetch, Effect.flip, inBackground);
 
       yield* TestClock.adjust("1999 millis");
       expect(fiber.pollUnsafe()).toBeUndefined();

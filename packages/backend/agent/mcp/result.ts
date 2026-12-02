@@ -32,7 +32,7 @@ export function runMcpTool<Output extends Readonly<Record<string, unknown>>>(
       onFailure: (cause) => {
         const failure = Arr.findFirst(cause.reasons, Cause.isFailReason);
         if (Option.isSome(failure)) {
-          return Effect.succeed(toExpectedToolError(failure.value.error));
+          return failure.value.error.pipe(toExpectedToolError, Effect.succeed);
         }
         return Effect.logError(
           "Unexpected Nakafa MCP tool failure.",

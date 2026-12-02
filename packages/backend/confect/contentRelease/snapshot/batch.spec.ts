@@ -21,7 +21,7 @@ export const stageBatchArgsValidator = Schema.Struct({
   familyRows: Schema.Finite,
   manifestHash: Schema.String,
   releaseId: Schema.String,
-  rows: Schema.mutable(Schema.Array(PreparedRowSchema)),
+  rows: PreparedRowSchema.pipe(Schema.Array, Schema.mutable),
   snapshotId: Schema.String,
   totalRows: Schema.Finite,
 });

@@ -91,8 +91,9 @@ const NinaMemoryTopic = Schema.NonEmptyString.check(
 );
 
 /** The topics of one page, or the topics one memory is linked to. */
-export const NinaMemoryTopics = Schema.mutable(
-  Schema.Array(NinaMemoryTopic)
+export const NinaMemoryTopics = NinaMemoryTopic.pipe(
+  Schema.Array,
+  Schema.mutable
 ).check(Schema.isMaxLength(MEMORY_TOPIC_LIMIT));
 
 /**
@@ -199,7 +200,7 @@ export const NinaMemoryClaim = Schema.Struct({
 
 /** What one capture call proposes. Most messages yield none. */
 export const NinaMemoryCapture = Schema.Struct({
-  memories: Schema.mutable(Schema.Array(NinaMemoryClaim)).check(
+  memories: NinaMemoryClaim.pipe(Schema.Array, Schema.mutable).check(
     Schema.isMaxLength(MEMORY_CAPTURE_LIMIT)
   ),
 });
@@ -238,7 +239,7 @@ export const NinaLearnerProfile = Schema.Struct({
       exam: tryoutRouteKeyValidator,
       finishedAt: Schema.Finite,
       score: Schema.Finite,
-      sections: Schema.mutable(Schema.Array(NinaProfileSection)),
+      sections: NinaProfileSection.pipe(Schema.Array, Schema.mutable),
       set: tryoutRouteKeyValidator,
       status: tryoutScoreStatusValidator,
       total: Schema.Finite,
@@ -277,7 +278,7 @@ export const NinaLearner = Schema.Struct({
   paused: Schema.Boolean,
   portrait: Schema.optionalKey(NinaPortraitText),
   profile: NinaLearnerProfile,
-  recalled: Schema.mutable(Schema.Array(NinaMemoryNote)).check(
+  recalled: NinaMemoryNote.pipe(Schema.Array, Schema.mutable).check(
     Schema.isMaxLength(MEMORY_RECALL_LIMIT)
   ),
 });
@@ -288,7 +289,7 @@ export const NinaLearner = Schema.Struct({
  * then it finds none and the capability refuses.
  */
 const NinaLookup = Schema.Struct({
-  memories: Schema.mutable(Schema.Array(NinaMemoryNote)).check(
+  memories: NinaMemoryNote.pipe(Schema.Array, Schema.mutable).check(
     Schema.isMaxLength(MEMORY_LOOKUP_LIMIT)
   ),
   paused: Schema.Boolean,
@@ -301,7 +302,7 @@ const NinaLookup = Schema.Struct({
  * is empty while memory is paused.
  */
 export const NinaKnown = Schema.Struct({
-  known: Schema.mutable(Schema.Array(NinaMemoryNote)).check(
+  known: NinaMemoryNote.pipe(Schema.Array, Schema.mutable).check(
     Schema.isMaxLength(MEMORY_KNOWN_LIMIT)
   ),
   profile: NinaLearnerProfile,
@@ -413,10 +414,11 @@ export default GroupSpec.make()
     FunctionSpec.internalMutation({
       name: "capture",
       args: () => ({
-        candidates: Schema.mutable(Schema.Array(NinaMemoryCandidate)).check(
-          Schema.isMaxLength(MEMORY_CAPTURE_LIMIT)
-        ),
-        seen: Schema.mutable(Schema.Array(NinaMemorySeen)).check(
+        candidates: NinaMemoryCandidate.pipe(
+          Schema.Array,
+          Schema.mutable
+        ).check(Schema.isMaxLength(MEMORY_CAPTURE_LIMIT)),
+        seen: NinaMemorySeen.pipe(Schema.Array, Schema.mutable).check(
           Schema.isMaxLength(MEMORY_KNOWN_LIMIT)
         ),
         topics: NinaMemoryTopics,

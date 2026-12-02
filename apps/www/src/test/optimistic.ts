@@ -37,7 +37,7 @@ export function createLocalStore() {
   const store: OptimisticLocalStore.OptimisticLocalStore = {
     getAllQueries: (ref) =>
       Arr.flatMap(
-        Arr.fromIterable(MutableHashMap.values(rows)),
+        rows.pipe(MutableHashMap.values, Arr.fromIterable),
         ([name, args, value]) =>
           name === Ref.getConvexFunctionName(ref)
             ? [

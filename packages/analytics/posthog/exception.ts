@@ -13,7 +13,7 @@ const sourceSchema = Schema.Trimmed.check(Schema.isNonEmpty()).pipe(
 /** Exact minimized context admitted with an operational exception. */
 const OperationalExceptionPropertiesSchema = Schema.Struct({
   component: Schema.optional(shortTextSchema),
-  component_stack: Schema.optional(Schema.NullOr(componentStackSchema)),
+  component_stack: componentStackSchema.pipe(Schema.NullOr, Schema.optional),
   contentId: Schema.optional(identityTextSchema),
   contextMode: Schema.optional(shortTextSchema),
   convex_error_code: Schema.optional(shortTextSchema),

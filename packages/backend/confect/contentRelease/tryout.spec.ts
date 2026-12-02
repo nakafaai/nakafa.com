@@ -9,7 +9,7 @@ const tryoutSitemapCountValidator = Schema.Struct({
 });
 const tryoutSitemapPageValidator = Schema.Union([
   Schema.Struct({
-    paths: Schema.mutable(Schema.Array(Schema.String)),
+    paths: Schema.String.pipe(Schema.Array, Schema.mutable),
   }),
   Schema.Null,
 ]);
@@ -18,8 +18,8 @@ const taxonomyOptionValidator = Schema.Struct({
   label: Schema.String,
 });
 const tryoutTaxonomyValidator = Schema.Struct({
-  countries: Schema.mutable(Schema.Array(taxonomyOptionValidator)),
-  exams: Schema.mutable(Schema.Array(taxonomyOptionValidator)),
+  countries: taxonomyOptionValidator.pipe(Schema.Array, Schema.mutable),
+  exams: taxonomyOptionValidator.pipe(Schema.Array, Schema.mutable),
   routeCount: Schema.Finite,
 });
 

@@ -171,8 +171,9 @@ describe("Convex online state", () => {
   it.effect("refuses a call when the socket stays down for five seconds", () =>
     Effect.gen(function* () {
       const convex = client(DROPPED);
-      const fiber = yield* Effect.forkChild(
-        Effect.flip(requireConvexOnline(convex))
+      const fiber = yield* requireConvexOnline(convex).pipe(
+        Effect.flip,
+        Effect.forkChild
       );
       yield* TestClock.adjust("4999 millis");
       expect(fiber.pollUnsafe()).toBeUndefined();

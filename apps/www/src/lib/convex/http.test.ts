@@ -210,7 +210,7 @@ describe("Convex HTTP query retries", () => {
       const failure = new HttpClient.HttpClientError({
         cause: new Error("Uncaught Error: Surah not found."),
       });
-      const query = scriptQuery(Effect.fail(failure));
+      const query = failure.pipe(Effect.fail, scriptQuery);
       const messages = MutableList.make<unknown>();
 
       expect(
@@ -224,7 +224,7 @@ describe("Convex HTTP query retries", () => {
   it.effect("fails with the original error once retries run out", () =>
     Effect.gen(function* () {
       const failure = refused("ServiceUnavailable");
-      const query = scriptQuery(Effect.fail(failure));
+      const query = failure.pipe(Effect.fail, scriptQuery);
       const messages = MutableList.make<unknown>();
 
       expect(
@@ -240,7 +240,7 @@ describe("Convex HTTP query retries", () => {
   it.effect("returns other failures at once without logging", () =>
     Effect.gen(function* () {
       const failure = refused("Unauthenticated");
-      const query = scriptQuery(Effect.fail(failure));
+      const query = failure.pipe(Effect.fail, scriptQuery);
       const messages = MutableList.make<unknown>();
 
       expect(

@@ -52,7 +52,7 @@ export const MoleculeSchema = Schema.Struct({
   atoms: Schema.Array(AtomSchema),
   bonds: Schema.Array(BondSchema),
   ties: Schema.Array(Schema.Tuple([PointSchema, PointSchema])),
-  traces: Schema.Array(Schema.Array(PointSchema)),
+  traces: PointSchema.pipe(Schema.Array, Schema.Array),
 });
 export type Molecule = typeof MoleculeSchema.Type;
 
@@ -79,7 +79,7 @@ export type Rod = typeof RodSchema.Type;
 const ShapeSchema = Schema.Struct({
   balls: Schema.Array(BallSchema),
   rods: Schema.Array(RodSchema),
-  tubes: Schema.Array(Schema.Array(PointSchema)),
+  tubes: PointSchema.pipe(Schema.Array, Schema.Array),
 });
 export type Shape = typeof ShapeSchema.Type;
 

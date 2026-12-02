@@ -147,8 +147,10 @@ beforeEach(() => {
         "try-out/indonesia/snbt/2027/set-1/quantitative-knowledge",
       ]
     );
-    return Effect.succeed(
-      Option.getOrNull(HashMap.get(counterparts, publicPath))
+    return counterparts.pipe(
+      HashMap.get(publicPath),
+      Option.getOrNull,
+      Effect.succeed
     );
   });
 });

@@ -93,9 +93,11 @@ describe("A decision", () => {
       Effect.gen(function* () {
         vi.useFakeTimers();
         const doDecide = vi.fn<DoDecide>().mockRejectedValue(transient);
-        const fiber = yield* Effect.forkChild(
-          Effect.flip(decideWith(modelOf(doDecide), "Kelas 12 IPA.", questions))
-        );
+        const fiber = yield* decideWith(
+          modelOf(doDecide),
+          "Kelas 12 IPA.",
+          questions
+        ).pipe(Effect.flip, Effect.forkChild);
         yield* Effect.promise(() => vi.advanceTimersByTimeAsync(6000));
         expect(yield* Fiber.join(fiber)).toMatchObject({
           _tag: "GatewayFailure",
@@ -171,8 +173,9 @@ describe("A decision", () => {
           }
           return new Promise(() => undefined);
         });
-        const fiber = yield* Effect.forkChild(
-          Effect.flip(decideWith(hung, "Kelas 12 IPA.", questions))
+        const fiber = yield* decideWith(hung, "Kelas 12 IPA.", questions).pipe(
+          Effect.flip,
+          Effect.forkChild
         );
         yield* TestClock.adjust(Duration.seconds(10));
         expect(yield* Fiber.join(fiber)).toMatchObject({

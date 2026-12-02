@@ -126,6 +126,14 @@ which fail the typecheck until decided, and three off.
 | `promiseAllInEffect`                          | error    | Fixed at its source: a `Promise.all` inside an Effect becomes `Effect.forEach` or `Effect.all` with its concurrency named, so an interrupted fiber stops what it started (8 sites) |
 | `promiseRaceInEffect`                         | error    | No site                                                                                                                                                                            |
 
+### Compiler rules that `@effect/tsgo` 0.74 adds
+
+`@effect/tsgo` 0.74.1, the adopted release, patches tsrs 7.1.0-beta.tsrs5, widens `missedPipeableOpportunity` across two-call pipeable chains (excluding React hooks), and adds one rule. `packages/typescript-config/base.json` decides it in the same way in both repositories.
+
+| Rule                          | Decision | Owner, or the reason it stays off                                                                                                    |
+| ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
+| `sqlTaggedRowTypeToSqlSchema` | error    | Enforced from the start: an Effect `sql` tagged template must decode rows through `SqlSchema` rather than an unchecked type argument |
+
 ### Schema error brands
 
 A missing brand lets a structurally equal value pass for a Schema class instance,

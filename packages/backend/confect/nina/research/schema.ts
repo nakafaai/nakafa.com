@@ -89,11 +89,11 @@ const WebSearchInputSchema = Schema.Struct({
       `,
       }),
     }),
-  sites: Schema.optionalKey(
-    Schema.Array(HostnameSchema).pipe(
-      Schema.mutable,
-      Schema.check(Schema.isMaxLength(webSearchMaxSites))
-    )
+  sites: HostnameSchema.pipe(
+    Schema.Array,
+    Schema.mutable,
+    Schema.check(Schema.isMaxLength(webSearchMaxSites)),
+    Schema.optionalKey
   ).annotate({
     description: createPrompt({
       taskContext: `
@@ -132,8 +132,10 @@ const WebSearchOutputSchema = Schema.Struct({
    * search that found nothing says so in words (`search/format.ts`), because
    * the limit may be why it found nothing.
    */
-  sites: Schema.optional(
-    Schema.NonEmptyArray(Schema.String).pipe(Schema.mutable)
+  sites: Schema.String.pipe(
+    Schema.NonEmptyArray,
+    Schema.mutable,
+    Schema.optional
   ),
   sources: Schema.Array(WebSearchSourceSchema).pipe(Schema.mutable),
 })

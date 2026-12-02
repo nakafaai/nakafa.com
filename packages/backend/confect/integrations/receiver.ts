@@ -13,8 +13,9 @@ const ADDRESS_RECORDS = [1, 28];
 
 /** What the resolver answers: the records of a name, which a name without any leaves out. */
 const ResolverAnswer = Schema.Struct({
-  Answer: Schema.optionalKey(
-    Schema.Array(Schema.Struct({ data: Schema.String, type: Schema.Finite }))
+  Answer: Schema.Struct({ data: Schema.String, type: Schema.Finite }).pipe(
+    Schema.Array,
+    Schema.optionalKey
   ),
 });
 

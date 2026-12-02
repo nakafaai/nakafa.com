@@ -92,8 +92,9 @@ export function UserSettingsDeleteAccount() {
   /** Ends the stale session before returning to the localized sign-in page. */
   function handleReauthenticate() {
     startTransition(async () => {
-      const result = await Effect.runPromise(
-        Effect.result(signOutSession(convex))
+      const result = await signOutSession(convex).pipe(
+        Effect.result,
+        Effect.runPromise
       );
       if (Result.isSuccess(result)) {
         window.location.replace(

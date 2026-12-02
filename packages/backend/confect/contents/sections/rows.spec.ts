@@ -43,7 +43,7 @@ export default GroupSpec.make()
     FunctionSpec.internalQuery({
       name: "stored",
       args: () => knownInputValidator.fields,
-      returns: () => Schema.mutable(Schema.Array(Schema.Boolean)),
+      returns: () => Schema.Boolean.pipe(Schema.Array, Schema.mutable),
     })
   )
   .addFunction(

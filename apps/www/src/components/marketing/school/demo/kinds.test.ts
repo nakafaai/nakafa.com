@@ -62,8 +62,9 @@ const DocumentText = Schema.fromJsonString(
   Schema.Struct({
     content: Schema.Array(
       Schema.Struct({
-        content: Schema.optionalKey(
-          Schema.Array(Schema.Struct({ type: Schema.String }))
+        content: Schema.Struct({ type: Schema.String }).pipe(
+          Schema.Array,
+          Schema.optionalKey
         ),
       })
     ),

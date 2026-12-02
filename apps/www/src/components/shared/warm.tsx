@@ -13,7 +13,7 @@ export function NavigationWarmth() {
   useEffect(() => {
     let running = Effect.runFork(warmLinks(router));
     const warm = () => {
-      Effect.runFork(Fiber.interrupt(running));
+      running.pipe(Fiber.interrupt, Effect.runFork);
       running = Effect.runFork(warmLinks(router));
     };
     const stopFollowing = router.subscribe("onResolved", warm);
@@ -25,7 +25,7 @@ export function NavigationWarmth() {
     return () => {
       stopFollowing();
       window.removeEventListener("scrollend", warm, { capture: true });
-      Effect.runFork(Fiber.interrupt(running));
+      running.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [router]);
 

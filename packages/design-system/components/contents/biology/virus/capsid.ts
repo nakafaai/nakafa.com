@@ -135,16 +135,20 @@ export function capsomeres(frequency: number, extra = 0) {
       );
     }
   );
-  return Arr.map(Arr.fromIterable(HashMap.values(merged)), (spot) => {
-    const normal = unit(spot.normal);
-    const belt = Math.abs(spot.position[1]) < RING_HEIGHT - SAME;
-    const lean = belt ? 1 + extra / RING_HEIGHT : 1;
-    return {
-      kind: spot.corner ? ("penton" as const) : ("hexon" as const),
-      normal: unit([normal[0], normal[1] / lean, normal[2]]),
-      position: elongate(spot.position, extra),
-    };
-  });
+  return merged.pipe(
+    HashMap.values,
+    Arr.fromIterable,
+    Arr.map((spot) => {
+      const normal = unit(spot.normal);
+      const belt = Math.abs(spot.position[1]) < RING_HEIGHT - SAME;
+      const lean = belt ? 1 + extra / RING_HEIGHT : 1;
+      return {
+        kind: spot.corner ? ("penton" as const) : ("hexon" as const),
+        normal: unit([normal[0], normal[1] / lean, normal[2]]),
+        position: elongate(spot.position, extra),
+      };
+    })
+  );
 }
 
 /**

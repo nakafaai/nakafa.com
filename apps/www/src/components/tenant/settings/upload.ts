@@ -36,23 +36,19 @@ export function storeSchoolLogo<ReserveError, SaveError>({
     fileId: (typeof LogoReserved.Type)["fileId"]
   ) => Promise<Result.Result<typeof LogoAnswer.Type, SaveError>>;
 }) {
-  return Effect.runPromise(
-    Effect.result(
-      Effect.gen(function* () {
-        const reserved = yield* awaited(reserve);
-        if (reserved._tag === "LogoRefused") {
-          return yield* new LogoNotSaved();
-        }
-        const { putFile } = yield* Effect.tryPromise(
-          () => import("@/lib/files/put")
-        );
-        yield* putFile(reserved.address, file);
-        const answer = yield* awaited(() => save(reserved.fileId));
-        if (logoAnswerOutcome(answer) === "refused") {
-          return yield* new LogoNotSaved();
-        }
-        return answer;
-      })
-    )
-  );
+  return Effect.gen(function* () {
+    const reserved = yield* awaited(reserve);
+    if (reserved._tag === "LogoRefused") {
+      return yield* new LogoNotSaved();
+    }
+    const { putFile } = yield* Effect.tryPromise(
+      () => import("@/lib/files/put")
+    );
+    yield* putFile(reserved.address, file);
+    const answer = yield* awaited(() => save(reserved.fileId));
+    if (logoAnswerOutcome(answer) === "refused") {
+      return yield* new LogoNotSaved();
+    }
+    return answer;
+  }).pipe(Effect.result, Effect.runPromise);
 }

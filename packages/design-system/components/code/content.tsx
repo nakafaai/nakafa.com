@@ -112,7 +112,7 @@ export function CodeBlockContent({
     );
 
     return () => {
-      Effect.runFork(Fiber.interrupt(fiber));
+      fiber.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, [request, serverHtml]);
 

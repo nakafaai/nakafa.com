@@ -60,9 +60,9 @@ const AiStateSchema = Schema.Struct({
    * Who the draft belongs to: an account, `null` for a visitor, and undefined
    * while the session has no answer, so text written then waits to be saved.
    */
-  draftOwner: Schema.UndefinedOr(Schema.NullOr(Schema.String)),
+  draftOwner: Schema.String.pipe(Schema.NullOr, Schema.UndefinedOr),
   /** The last answered owner, which stays through a session that stops answering. */
-  lastDraftOwner: Schema.UndefinedOr(Schema.NullOr(Schema.String)),
+  lastDraftOwner: Schema.String.pipe(Schema.NullOr, Schema.UndefinedOr),
   /**
    * The uploads the server refused. No file holds one any more, so no send takes
    * one again, but the server counts its place until a release gives it back.

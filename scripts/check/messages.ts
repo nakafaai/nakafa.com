@@ -170,13 +170,13 @@ export const messageFindings = Effect.fn("RepositoryPolicy.messageFindings")(
       )
     );
     const routes = HashSet.filter(files, (file) => ROUTE_PATTERN.test(file));
-    const walks = HashMap.fromIterable(
-      Arr.map(Arr.fromIterable(routes), (route) =>
-        Tuple.make(route, walk(facts, own, route))
-      )
+    const walks = routes.pipe(
+      Arr.fromIterable,
+      Arr.map((route) => Tuple.make(route, walk(facts, own, route))),
+      HashMap.fromIterable
     );
     const gaps = Arr.flatMap(
-      Arr.sort(Str.Order)(Arr.fromIterable(routes)),
+      routes.pipe(Arr.fromIterable, Arr.sort(Str.Order)),
       (route) => {
         const loaded = Arr.reduce(
           layouts(routes, route),
@@ -201,7 +201,11 @@ export const messageFindings = Effect.fn("RepositoryPolicy.messageFindings")(
         );
       }
     );
-    const modules = Arr.sort(Str.Order)(Arr.fromIterable(HashMap.keys(facts)));
+    const modules = facts.pipe(
+      HashMap.keys,
+      Arr.fromIterable,
+      Arr.sort(Str.Order)
+    );
     // A package draws no route and cannot import the app's provider, so the rule holds the app's modules alone.
     const providers = Arr.filter(
       modules,

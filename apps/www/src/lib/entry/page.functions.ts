@@ -4,7 +4,7 @@ import { Schema } from "effect";
 
 /** The intent and the locale of the onboarding page, decoded at the server boundary. */
 const OnboardingInput = Schema.Struct({
-  intent: Schema.optionalKey(Schema.UndefinedOr(Schema.String)),
+  intent: Schema.String.pipe(Schema.UndefinedOr, Schema.optionalKey),
   locale: LocaleSchema,
 });
 

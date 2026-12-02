@@ -39,7 +39,10 @@ export function usernameReply({
   readonly current: string | undefined;
   readonly typed: string;
 }) {
-  const stored = Option.getOrUndefined(Result.getSuccess(readUsername(typed)));
+  const stored = readUsername(typed).pipe(
+    Result.getSuccess,
+    Option.getOrUndefined
+  );
   if (stored !== undefined && stored === current) {
     return { canSave: false, message: undefined };
   }

@@ -93,7 +93,7 @@ export function AdMount({ unit }: { unit: AdUnit }) {
       )
     );
     return () => {
-      Effect.runFork(Fiber.interrupt(asking));
+      asking.pipe(Fiber.interrupt, Effect.runFork);
     };
   }, []);
 

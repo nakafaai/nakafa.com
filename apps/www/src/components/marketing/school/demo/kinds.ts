@@ -37,7 +37,7 @@ const MOMENTA = [
 /** One question of the paper: its prompt, its interactions, and the key that scores them. */
 const PaperQuestion = Schema.Struct({
   answers: Schema.Array(InteractionSchema),
-  key: Schema.NullOr(Schema.Array(InteractionKeySchema)),
+  key: InteractionKeySchema.pipe(Schema.Array, Schema.NullOr),
   prompt: Schema.String,
 });
 

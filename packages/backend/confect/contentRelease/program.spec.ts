@@ -7,28 +7,28 @@ const programCatalogValidator = Schema.Struct({
   activeManifestHash: Schema.Union([Schema.String, Schema.Null]),
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
   managed: Schema.Boolean,
-  programJson: Schema.mutable(Schema.Array(Schema.String)),
-  routeJson: Schema.mutable(Schema.Array(Schema.String)),
+  programJson: Schema.String.pipe(Schema.Array, Schema.mutable),
+  routeJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   snapshotId: Schema.Union([Schema.String, Schema.Null]),
   sourceRevision: Schema.Union([Schema.String, Schema.Null]),
 });
 const programRouteValidator = Schema.Struct({
   activeManifestHash: Schema.Union([Schema.String, Schema.Null]),
   activeReleaseId: Schema.Union([Schema.String, Schema.Null]),
-  alternateJson: Schema.mutable(Schema.Array(Schema.String)),
-  ancestorJson: Schema.mutable(Schema.Array(Schema.String)),
-  childJson: Schema.mutable(Schema.Array(Schema.String)),
-  contextJson: Schema.mutable(Schema.Array(Schema.String)),
-  groupJson: Schema.mutable(Schema.Array(Schema.String)),
+  alternateJson: Schema.String.pipe(Schema.Array, Schema.mutable),
+  ancestorJson: Schema.String.pipe(Schema.Array, Schema.mutable),
+  childJson: Schema.String.pipe(Schema.Array, Schema.mutable),
+  contextJson: Schema.String.pipe(Schema.Array, Schema.mutable),
+  groupJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   managed: Schema.Boolean,
-  materialJson: Schema.mutable(Schema.Array(Schema.String)),
+  materialJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   programJson: Schema.Union([Schema.String, Schema.Null]),
   routeJson: Schema.Union([Schema.String, Schema.Null]),
   snapshotId: Schema.Union([Schema.String, Schema.Null]),
   sourceRevision: Schema.Union([Schema.String, Schema.Null]),
 });
 const programPlacementValidator = Schema.Struct({
-  ancestorJson: Schema.mutable(Schema.Array(Schema.String)),
+  ancestorJson: Schema.String.pipe(Schema.Array, Schema.mutable),
   groupJson: Schema.String,
   mappingJson: Schema.String,
   parentJson: Schema.String,
@@ -39,20 +39,16 @@ const programPathValidator = Schema.Struct({
   routeJson: Schema.Union([Schema.String, Schema.Null]),
 });
 const programBucketsValidator = Schema.Struct({
-  buckets: Schema.mutable(Schema.Array(Schema.String)),
+  buckets: Schema.String.pipe(Schema.Array, Schema.mutable),
   managed: Schema.Boolean,
   routeCount: Schema.Finite,
 });
 const programSitemapValidator = Schema.Union([
   Schema.Null,
   Schema.Struct({
-    routes: Schema.mutable(
-      Schema.Array(
-        Schema.Struct({
-          publicPath: Schema.String,
-        })
-      )
-    ),
+    routes: Schema.Struct({
+      publicPath: Schema.String,
+    }).pipe(Schema.Array, Schema.mutable),
   }),
 ]);
 
@@ -81,7 +77,8 @@ export default GroupSpec.make()
         parentPath: Schema.String,
         publicPath: Schema.String,
       }),
-      returns: () => Schema.mutable(Schema.Array(programPlacementValidator)),
+      returns: () =>
+        programPlacementValidator.pipe(Schema.Array, Schema.mutable),
       error: () => ReleaseError,
     })
   )

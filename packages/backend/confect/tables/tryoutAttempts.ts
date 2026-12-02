@@ -41,8 +41,11 @@ export default Table.make(() =>
     scoring: ScoringStrategySchema,
     status: tryoutStatusValidator,
     /** The set's sections in order, frozen from its catalog rows, its paper, and its profile. */
-    sections: Schema.mutable(Schema.Array(tryoutSectionValidator)),
-    completedSectionKeys: Schema.mutable(Schema.Array(tryoutRouteKeyValidator)),
+    sections: tryoutSectionValidator.pipe(Schema.Array, Schema.mutable),
+    completedSectionKeys: tryoutRouteKeyValidator.pipe(
+      Schema.Array,
+      Schema.mutable
+    ),
     attemptNumber: Schema.Finite,
     totalCorrect: Schema.Finite,
     totalQuestions: Schema.Finite,
