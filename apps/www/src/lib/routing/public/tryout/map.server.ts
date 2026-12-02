@@ -76,19 +76,6 @@ const readLocale = Effect.fn("www.routing.tryoutMap.locale")(function* (
   return Rec.get(yield* readMap(), appLocale);
 });
 
-/** The hub of "Try out" in one locale: its countries, in order, none without a map. */
-export const readMappedHubPage = Effect.fn("www.routing.tryoutMap.hub")(
-  function* (args: { readonly appLocale: ActiveAppLocaleCode }) {
-    const locale = yield* readLocale(args.appLocale);
-    return {
-      countries: Option.match(locale, {
-        onNone: () => [],
-        onSome: (map) => map.countries,
-      }),
-    };
-  }
-);
-
 /** One exam with its groups, or null when the catalog serves no such exam. */
 export const readMappedExamPage = Effect.fn("www.routing.tryoutMap.exam")(
   function* (args: {

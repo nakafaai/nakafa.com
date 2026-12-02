@@ -10,8 +10,8 @@ const SIGN_IN_SEGMENT = "auth";
 /** The try-out family segment, which every locale spells the same way. */
 const TRYOUT_SEGMENT = "try-out";
 
-/** The segments of a try-out section's path: `/<locale>/try-out/<country>/<exam>/<group>/<track>/<set>/<section>`. */
-const TRYOUT_SECTION_SEGMENTS = 9;
+/** The segments of a try-out set's path: `/<locale>/try-out/<country>/<exam>/<group>/<track>/<set>`. */
+const TRYOUT_SET_SEGMENTS = 8;
 
 /** The Quran family segment, which every locale spells the same way. */
 const QURAN_SEGMENT = "quran";
@@ -21,15 +21,16 @@ const SEARCH_SEGMENT = "search";
 
 /**
  * Whether the sitemap leaves out a page that the build still writes, because
- * its head keeps it out of search indexes: a try-out section, which its set
- * stands for in search; the Quran index and every surah, whose text comes from
- * third parties; and the search page, a search box with no content of its own.
+ * its head keeps it out of search indexes: a try-out set and its sections,
+ * which their parent track stands for in search; the Quran index and every
+ * surah, whose text comes from third parties; and the search page, a search
+ * box with no content of its own.
  */
 export function isUnlistedPath(path: string): boolean {
   const segments = path.split("/");
   const family = segments[2];
   if (family === TRYOUT_SEGMENT) {
-    return segments.length === TRYOUT_SECTION_SEGMENTS;
+    return segments.length >= TRYOUT_SET_SEGMENTS;
   }
   return family === QURAN_SEGMENT || family === SEARCH_SEGMENT;
 }

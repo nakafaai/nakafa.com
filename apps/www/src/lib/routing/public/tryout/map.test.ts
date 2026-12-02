@@ -127,10 +127,6 @@ describe("readTryoutMap", () => {
 
         expect(file.path).toBe("_moved/tryout.json");
         expect(map.id).toEqual({
-          countries: [
-            { countryCode: "ID", publicPath: "try-out/indonesia" },
-            { countryCode: "XX", publicPath: "try-out/gone" },
-          ],
           exams: {
             [SNBT]: {
               exam: { groupAxis: "year" },

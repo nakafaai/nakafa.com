@@ -34,26 +34,28 @@ function cardPaths(page: Page, name: RegExp) {
 }
 
 /**
- * Every page belongs to one country: the address of Try out opens the
- * locale's own country, and a country's page shows its own exams alone, while
- * its crumb opens the other countries.
+ * The address of Try out is an indexable catalog hub listing every published
+ * country and its exams at HTTP 200, while each country page shows its own
+ * exams alone and its crumb opens every other country.
  */
 for (const [locale, country] of [
   ["en", INDONESIA],
   ["id", "/id/try-out/indonesia"],
   ["de", "/de/try-out/deutschland"],
 ] as const) {
-  test(`the address of Try out opens one country in ${locale}`, async ({
+  test(`the address of Try out serves the catalog hub at HTTP 200 in ${locale}`, async ({
+    page,
     request,
   }) => {
     const response = await request.get(`/${locale}/try-out`, {
       maxRedirects: 0,
     });
 
-    expect(response.status()).toBe(307);
-    expect(
-      new URL(response.headers().location ?? "", "https://x").pathname
-    ).toBe(country);
+    expect(response.status()).toBe(200);
+    await visit(page, `/${locale}/try-out`);
+    await expect(
+      page.locator(`main a[href="${country}"]`).first()
+    ).toBeVisible();
   });
 }
 

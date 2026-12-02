@@ -1,7 +1,7 @@
 // @vitest-environment node
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
-import { readTryoutHubRoute } from "@/components/tryout/route/catalog.server";
+import { readTryoutEntryPath } from "@/components/tryout/route/hub.server";
 import { getShellArticleNavigation } from "@/lib/content/article/navigation";
 import { getShellPageNavigation } from "@/lib/content/page/navigation";
 import { readMarketingShell } from "@/lib/marketing/shell.server";
@@ -16,13 +16,9 @@ vi.mock("@/lib/content/page/navigation", () => ({
   getShellPageNavigation: vi.fn(() => Effect.succeed(null)),
 }));
 
-vi.mock("@/components/tryout/route/catalog.server", () => ({
-  readTryoutHubRoute: vi.fn((locale: string) =>
-    Effect.succeed(
-      locale === "id"
-        ? { entryPath: "try-out/indonesia", kind: "entry" }
-        : { kind: "notFound" }
-    )
+vi.mock("@/components/tryout/route/hub.server", () => ({
+  readTryoutEntryPath: vi.fn((locale: string) =>
+    Effect.succeed(locale === "id" ? "try-out/indonesia" : null)
   ),
 }));
 
@@ -38,7 +34,7 @@ describe("marketing shell", () => {
         });
         expect(getShellArticleNavigation).toHaveBeenCalledWith("id");
         expect(getShellPageNavigation).toHaveBeenCalledWith("id");
-        expect(readTryoutHubRoute).toHaveBeenCalledWith("id");
+        expect(readTryoutEntryPath).toHaveBeenCalledWith("id");
       })
   );
 
