@@ -6,8 +6,7 @@ import { ThemePicker } from "@/components/shared/theme/picker";
 import { SchoolStart } from "@/components/tenant/start/questionnaire";
 import { readSchoolStartPageFn } from "@/lib/entry/page.functions";
 import { readRenderedRouteMessages } from "@/lib/i18n/rendered";
-import { getAppSocialArtwork } from "@/lib/og/app";
-import { createSeoHead, toRouterHead } from "@/lib/seo/head";
+import { createPrivateSeoHead, toRouterHead } from "@/lib/seo/head";
 
 /**
  * The page where anyone opens a Nakafa School by answering five questions. It
@@ -45,25 +44,14 @@ export const Route = createFileRoute("/$locale/_entry/school/new")({
       title: `${t("metadata-title")} - ${metadata("title")}`,
     };
   },
-  head: ({ loaderData, params }) =>
+  head: ({ loaderData }) =>
     loaderData === undefined
       ? {}
       : toRouterHead(
-          createSeoHead({
+          createPrivateSeoHead({
             absoluteTitle: loaderData.title,
-            canonicalPath: `/${params.locale}`,
             description: loaderData.description,
-            image: getAppSocialArtwork({
-              key: "home",
-              locale: params.locale,
-              publicPath: "",
-            }),
-            indexable: false,
-            jsonLd: [],
-            kind: "account",
-            locale: params.locale,
             parts: [],
-            type: "website",
           })
         ),
   component: SchoolNewPage,

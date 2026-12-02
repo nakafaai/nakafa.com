@@ -37,7 +37,7 @@ import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 import {
   ARTICLES_TARGET,
   articleCategoryTarget,
-  HOME_TARGET,
+  LANDING_TARGET,
 } from "@/lib/routing/target";
 import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
@@ -244,7 +244,7 @@ function ArticleCategoryPage() {
     <Page width="column">
       <BreadcrumbHeader
         value={{
-          home: HOME_TARGET,
+          home: LANDING_TARGET,
           homeLabel: tCommon("home"),
           items: [
             { label: tCommon("articles"), target: ARTICLES_TARGET },

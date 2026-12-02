@@ -13,9 +13,10 @@ import {
 } from "@repo/design-system/components/ui/sidebar-menu";
 import type { ReactNode } from "react";
 import { useTranslations } from "use-intl";
+import { useLiveSession } from "@/components/providers/live";
 import type { LinkTarget } from "@/lib/routing/link";
 import { Link, useRouteMatched } from "@/lib/routing/link";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { HOME_TARGET, LANDING_TARGET } from "@/lib/routing/target";
 import { EXACT_ACTIVE_OPTIONS, LOCALE_ROUTE } from "@/lib/routing/tree";
 
 /** Where the inbox lives. */
@@ -25,16 +26,22 @@ const NOTIFICATIONS_TARGET = {
 } satisfies LinkTarget;
 
 /**
- * The sidebar's first rows, above Study and Explore: the learner's home and
- * their notifications (owner's home sketch, 13 Nov).
+ * The sidebar's first rows, above Study and Explore: the learner's home (or the
+ * public landing when signed out, so prerendered public pages pass link equity
+ * to the indexable locale root instead of the noindex account shell) and their
+ * notifications (owner's home sketch, 13 Nov).
  */
 export function NavTop() {
   const tCommon = useTranslations("Common");
+  const isSignedIn = useLiveSession((state) => state.sessionId !== null);
   return (
     <SidebarGroup>
       <SidebarGroupContent>
         <SidebarMenu>
-          <TopLink target={HOME_TARGET}>
+          <TopLink
+            exact={!isSignedIn}
+            target={isSignedIn ? HOME_TARGET : LANDING_TARGET}
+          >
             <HugeIcons icon={Home01Icon} />
             <span className="truncate">{tCommon("home")}</span>
           </TopLink>
@@ -51,12 +58,14 @@ export function NavTop() {
 /** One of the first rows, marked while its page is open. */
 function TopLink({
   children,
+  exact = false,
   target,
 }: {
   children: ReactNode;
+  exact?: boolean;
   target: LinkTarget;
 }) {
-  const isActive = useRouteMatched(target.to, { exact: false });
+  const isActive = useRouteMatched(target.to, { exact });
   return (
     <SidebarMenuItem>
       <SidebarMenuButton

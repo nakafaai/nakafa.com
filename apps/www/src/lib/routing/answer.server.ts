@@ -16,6 +16,7 @@ import {
   readMigrationResponse,
   readMovedResponse,
   readRemovedAddressNotFound,
+  readRobotsResponse,
   readRootRedirectResponse,
   readSlashRedirectResponse,
   readSpellingRedirectResponse,
@@ -171,6 +172,11 @@ export const answerRequest = Effect.fn("www.routing.answer.request")(function* (
   request: Request,
   route: RouterHandler
 ) {
+  const robots = readRobotsResponse(request);
+  if (Option.isSome(robots)) {
+    return robots.value;
+  }
+
   const mainSite = readMainSiteRedirect(request);
   if (Option.isSome(mainSite)) {
     return mainSite.value;

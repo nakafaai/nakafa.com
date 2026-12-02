@@ -5,7 +5,7 @@ import type { BreadcrumbHeaderItem } from "@/components/shared/breadcrumb/header
 import { BreadcrumbHeaderPath } from "@/components/shared/breadcrumb/header";
 import { PageHeader } from "@/components/shared/page/header";
 import type { TryoutSectionPart } from "@/components/tryout/section/model";
-import { HOME_TARGET } from "@/lib/routing/target";
+import { LANDING_TARGET } from "@/lib/routing/target";
 
 /** The paper the try-out player shows, which its page provides (`TryoutPaperProvider`). */
 const PaperContext = createContext<Omit<
@@ -64,7 +64,7 @@ export function TryoutPlayerHeader({ children }: { children: ReactNode }) {
   return (
     <PageHeader title={paper?.title ?? ""}>
       <BreadcrumbHeaderPath
-        home={HOME_TARGET}
+        home={LANDING_TARGET}
         homeLabel={tCommon("home")}
         items={paper?.path ?? []}
       />

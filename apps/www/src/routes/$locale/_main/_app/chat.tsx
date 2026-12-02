@@ -16,6 +16,7 @@ const readChatSidebar = createIsomorphicFn()
 
 export const Route = createFileRoute("/$locale/_main/_app/chat")({
   loader: () => readChatSidebar(),
+  headers: () => ({ "X-Robots-Tag": "noindex, nofollow" }),
   component: ChatLayout,
 });
 

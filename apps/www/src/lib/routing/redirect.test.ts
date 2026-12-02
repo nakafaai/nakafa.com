@@ -14,6 +14,7 @@ import {
   readMigrationResponse,
   readMovedResponse,
   readRemovedAddressNotFound,
+  readRobotsResponse,
   readRootRedirectResponse,
   readSlashRedirectResponse,
   readSpellingRedirectResponse,
@@ -38,6 +39,64 @@ const request = (address: string, acceptLanguage?: string) =>
       : { headers: { "accept-language": acceptLanguage } }
   );
 
+describe("readRobotsResponse", () => {
+  it.effect(
+    "serves the production policy on the main site and disallows all crawling on school and refused subdomains",
+    () =>
+      Effect.gen(function* () {
+        const apex = Option.getOrThrow(
+          readRobotsResponse(
+            new Request("https://nakafa.com/robots.txt", {
+              headers: { host: "nakafa.com" },
+            })
+          )
+        );
+        expect(apex.status).toBe(200);
+        expect(apex.headers.get("content-type")).toBe(
+          "text/plain; charset=utf-8"
+        );
+        expect(yield* Effect.promise(() => apex.text())).toContain(
+          "Sitemap: https://nakafa.com/sitemap.xml"
+        );
+
+        const school = Option.getOrThrow(
+          readRobotsResponse(
+            new Request("https://demo.nakafa.com/robots.txt", {
+              headers: { host: "demo.nakafa.com" },
+            })
+          )
+        );
+        expect(school.status).toBe(200);
+        expect(yield* Effect.promise(() => school.text())).toBe(
+          "User-Agent: *\nDisallow: /\n"
+        );
+
+        const head = Option.getOrThrow(
+          readRobotsResponse(
+            new Request("https://demo.nakafa.com/robots.txt", {
+              headers: { host: "demo.nakafa.com" },
+              method: "HEAD",
+            })
+          )
+        );
+        expect(yield* Effect.promise(() => head.text())).toBe("");
+      })
+  );
+
+  it("ignores non-robots paths and non-read methods", () => {
+    expect(
+      Option.isNone(readRobotsResponse(new Request("https://nakafa.com/en")))
+    ).toBe(true);
+    expect(
+      Option.isNone(
+        readRobotsResponse(
+          new Request("https://nakafa.com/robots.txt", { method: "POST" })
+        )
+      )
+    ).toBe(true);
+  });
+});
+
 describe("readRootRedirectResponse", () => {
   it("answers the root with the negotiated locale, a 307 and its Vary headers", () => {
     const found = Option.getOrThrow(
@@ -47,6 +106,18 @@ describe("readRootRedirectResponse", () => {
     expect(found.status).toBe(307);
     expect(found.headers.get("location")).toBe("/id");
     expect(found.headers.get("vary")).toBe("Accept-Language, Cookie");
+    expect(found.headers.get("cache-control")).toBeNull();
+  });
+
+  it("answers a crawler request without language headers with a non-cached 308 to /id", () => {
+    const found = Option.getOrThrow(
+      readRootRedirectResponse(request("https://nakafa.com/"))
+    );
+
+    expect(found.status).toBe(308);
+    expect(found.headers.get("location")).toBe("/id");
+    expect(found.headers.get("vary")).toBe("Accept-Language, Cookie");
+    expect(found.headers.get("cache-control")).toBe("no-store");
   });
 
   it("leaves a school host's home and every other path to the next decision", () => {

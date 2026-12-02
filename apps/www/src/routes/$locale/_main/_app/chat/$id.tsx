@@ -28,11 +28,14 @@ export const Route = createFileRoute("/$locale/_main/_app/chat/$id")({
   loader: ({ params }) =>
     readChatScreen({ id: params.id, locale: params.locale }),
   head: ({ loaderData }) => ({
-    // A chat Nina has not named yet keeps the title of the new chat page.
-    meta:
-      loaderData?.title && loaderData.title !== DEFAULT_TITLE
+    // Every saved chat stays out of search indexes; an unnamed chat keeps the new-chat title.
+    meta: [
+      ...(loaderData?.title && loaderData.title !== DEFAULT_TITLE
         ? [{ title: loaderData.title }]
-        : [],
+        : []),
+      { content: "noindex,nofollow", name: "robots" },
+      { content: "noindex,nofollow,noimageindex", name: "googlebot" },
+    ],
   }),
   component: ChatRoute,
 });

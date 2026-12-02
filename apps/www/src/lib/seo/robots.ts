@@ -30,3 +30,12 @@ export function renderRobotsTxt() {
   ];
   return `${Arr.join(lines, "\n")}\n`;
 }
+
+/**
+ * Renders the robots.txt for every non-apex host (school subdomains, product
+ * redirect hosts, and refused labels) so crawlers never index private school
+ * hosts or see the main sitemap advertised there.
+ */
+export function renderPrivateRobotsTxt() {
+  return "User-Agent: *\nDisallow: /\n";
+}
