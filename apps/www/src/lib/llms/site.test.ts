@@ -4,9 +4,13 @@ import { beforeEach, describe, expect, it } from "@effect/vitest";
 import en from "@repo/internationalization/dictionaries/en.json" with {
   type: "json",
 };
-import { Effect } from "effect";
+import { Array as Arr, Effect } from "effect";
 import { buildSiteLlmsEntries } from "@/lib/llms/entries";
 import { readSiteLlmsEntries } from "@/lib/llms/site";
+import {
+  CONSUMER_FEATURE_SLUGS,
+  SCHOOL_CAPABILITY_SLUGS,
+} from "@/lib/marketing/features";
 import { testPageProjection } from "@/test/published/page";
 
 const catalogMock = vi.hoisted(() => vi.fn());
@@ -49,6 +53,16 @@ describe("site llms entries", () => {
               route: "/school/pricing",
               title: en.SchoolSite["pricing-metadata-title"],
             },
+            ...Arr.map(CONSUMER_FEATURE_SLUGS, (slug) => ({
+              description: en.Features[slug]["metadata-description"],
+              route: `/features/${slug}`,
+              title: en.Features[slug]["metadata-title"],
+            })),
+            ...Arr.map(SCHOOL_CAPABILITY_SLUGS, (slug) => ({
+              description: en.SchoolPages[slug]["metadata-description"],
+              route: `/school/${slug}`,
+              title: en.SchoolPages[slug]["metadata-title"],
+            })),
           ]
         )
       );
