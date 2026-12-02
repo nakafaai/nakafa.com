@@ -74,6 +74,7 @@ describe("readTryoutSetRoute", () => {
         head: {
           ...head,
           description: "set-metadata-description 160 Set 1, SNBT 2027 UTBK",
+          indexable: false,
           title: "set-search-title 160 Set 1, SNBT 2027 UTBK",
         },
         kind: "catalog",

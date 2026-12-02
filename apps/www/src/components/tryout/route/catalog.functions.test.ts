@@ -14,6 +14,7 @@ const catalog = vi.hoisted(() => ({
   getAksaraTreeUrl: vi.fn(),
   getAppSocialArtwork: vi.fn(),
   getOgUrl: vi.fn(),
+  readRuntimeCurriculumCatalog: vi.fn(),
   readServerTranslator: vi.fn(),
   readTryoutCountryPage: vi.fn(),
   readTryoutGroupPage: vi.fn(),
@@ -36,6 +37,10 @@ vi.mock("@/components/tryout/catalog/source.server", () => ({
 }));
 vi.mock("@/lib/content/repository", () => ({
   getAksaraTreeUrl: catalog.getAksaraTreeUrl,
+}));
+vi.mock("@/lib/curriculum/model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/curriculum/model")>()),
+  readRuntimeCurriculumCatalog: catalog.readRuntimeCurriculumCatalog,
 }));
 vi.mock("@/lib/og/app", () => ({
   getAppSocialArtwork: catalog.getAppSocialArtwork,
@@ -76,6 +81,9 @@ beforeEach(() => {
   );
   catalog.readTryoutGroupPage.mockReturnValue(Effect.void);
   catalog.readTryoutTrackPage.mockReturnValue(Effect.void);
+  catalog.readRuntimeCurriculumCatalog.mockReturnValue(
+    Effect.succeed({ entries: [], sourceRevision: null })
+  );
 });
 
 describe("try-out catalog server functions", () => {

@@ -6,8 +6,6 @@ import type { CatalogQuery } from "@/components/tryout/catalog/table/query";
 import {
   readTryoutCountryRoute,
   readTryoutGroupRoute,
-  readTryoutHubHandler,
-  readTryoutHubRoute,
   readTryoutTrackRoute,
   readTryoutTrackSetList,
 } from "@/components/tryout/route/catalog.server";
@@ -15,6 +13,7 @@ import {
 const catalog = vi.hoisted(() => ({
   getAppSocialArtwork: vi.fn(),
   getOgUrl: vi.fn(),
+  readRuntimeCurriculumCatalog: vi.fn(),
   readServerTranslator: vi.fn(),
   readTryoutCountryPage: vi.fn(),
   readTryoutGroupPage: vi.fn(),
@@ -35,6 +34,10 @@ vi.mock("@/components/tryout/catalog/source.server", () => ({
   readTryoutMetadata: catalog.readTryoutMetadata,
   readTryoutSetList: catalog.readTryoutSetList,
   readTryoutTrackPage: catalog.readTryoutTrackPage,
+}));
+vi.mock("@/lib/curriculum/model", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("@/lib/curriculum/model")>()),
+  readRuntimeCurriculumCatalog: catalog.readRuntimeCurriculumCatalog,
 }));
 vi.mock("@/lib/og/app", () => ({
   getAppSocialArtwork: catalog.getAppSocialArtwork,
@@ -80,12 +83,17 @@ const groupPage = {
   tracks: [],
 };
 const trackPage = {
-  country: { countryKey: "id" },
+  country: {
+    countryCode: "ID",
+    countryKey: "id",
+    publicPath: COUNTRY,
+    title: "Indonesia",
+  },
   exam: { examKey: "snbt", groupAxis: "year", title: "SNBT" },
   group: { groupKey: "2027", publicPath: GROUP, title: "2027" },
   groups,
   publicPath: TRACK,
-  track: { title: "UTBK", trackKey: "2027" },
+  track: { publicPath: TRACK, title: "UTBK", trackKey: "2027" },
 };
 const hub = {
   countries: [
@@ -123,6 +131,9 @@ beforeEach(() => {
   catalog.readTryoutSetList.mockReturnValue(
     Effect.succeed({ isDone: true, page: [] })
   );
+  catalog.readRuntimeCurriculumCatalog.mockReturnValue(
+    Effect.succeed({ entries: [], sourceRevision: null })
+  );
   catalog.getOgUrl.mockReturnValue("og-url");
   catalog.getAppSocialArtwork.mockReturnValue("og-app");
   catalog.readTryoutHubPage.mockReturnValue(Effect.succeed(hub));
@@ -140,74 +151,37 @@ beforeEach(() => {
   publishRoute(publishedRoute);
 });
 
-describe("readTryoutHubRoute", () => {
-  it.effect("opens the locale's own country, else the catalog's first", () =>
-    Effect.gen(function* () {
-      expect(yield* readTryoutHubRoute("de")).toEqual({
-        entryPath: "try-out/de",
-        kind: "entry",
-      });
-      expect(yield* readTryoutHubRoute("en")).toEqual({
-        entryPath: COUNTRY,
-        kind: "entry",
-      });
-      catalog.readTryoutHubPage.mockReturnValueOnce(
-        Effect.succeed({ countries: [], sourceRevision: undefined })
-      );
-      expect(yield* readTryoutHubRoute("en")).toEqual({ kind: "notFound" });
-    })
-  );
-  it("answers the hub through its server handler", async () => {
-    expect(await readTryoutHubHandler({ data: { locale: "id" } })).toEqual({
-      entryPath: COUNTRY,
-      kind: "entry",
-    });
-  });
-});
+/** Reads the country route of the fixture address. */
+const readCountry = () =>
+  readTryoutCountryRoute({ country: "id", locale: "en" });
 
 describe("readTryoutCountryRoute", () => {
-  it.effect("answers not found when the catalog has no country page", () =>
-    Effect.gen(function* () {
-      catalog.readTryoutCountryPage.mockReturnValue(Effect.succeedNone);
+  it.effect(
+    "answers not found when the country page or its head is missing",
+    () =>
+      Effect.gen(function* () {
+        catalog.readTryoutCountryPage.mockReturnValueOnce(Effect.succeedNone);
+        expect(yield* readCountry()).toEqual({ kind: "notFound" });
 
-      const route = yield* readTryoutCountryRoute({
-        country: "id",
-        locale: "en",
-      });
-
-      expect(route).toEqual({ kind: "notFound" });
-    })
-  );
-
-  it.effect("answers not found when the country has no head", () =>
-    Effect.gen(function* () {
-      publishRoute(undefined);
-
-      const route = yield* readTryoutCountryRoute({
-        country: "id",
-        locale: "en",
-      });
-
-      expect(route).toEqual({ kind: "notFound" });
-    })
+        publishRoute(undefined);
+        expect(yield* readCountry()).toEqual({ kind: "notFound" });
+      })
   );
 
   it.effect(
     "gives a country page its own design as its social image, and the generated image otherwise",
     () =>
       Effect.gen(function* () {
-        expect(
-          yield* readTryoutCountryRoute({ country: "id", locale: "en" })
-        ).toMatchObject({ head: { image: "og-url" } });
+        expect(yield* readCountry()).toMatchObject({
+          head: { image: "og-url" },
+        });
         catalog.readTryoutCountryPage.mockReturnValueOnce(
           Effect.succeedSome({
             ...countryPage,
             country: { countryKey: "indonesia" },
           })
         );
-        expect(
-          yield* readTryoutCountryRoute({ country: "id", locale: "en" })
-        ).toMatchObject({
+        expect(yield* readCountry()).toMatchObject({
           head: { image: "/open-graph/tryout/indonesia/en-index.png" },
         });
       })
@@ -217,10 +191,7 @@ describe("readTryoutCountryRoute", () => {
     "shows each exam with its card artwork where the catalog names one",
     () =>
       Effect.gen(function* () {
-        const route = yield* readTryoutCountryRoute({
-          country: "id",
-          locale: "en",
-        });
+        const route = yield* readCountry();
 
         expect(route).toMatchObject({
           kind: "found",
@@ -370,9 +341,10 @@ describe("readTryoutTrackRoute", () => {
         catalog.readTryoutTrackPage.mockReturnValueOnce(
           Effect.succeed({
             ...trackPage,
-            country: { countryKey: "indonesia" },
+            country: { ...trackPage.country, countryKey: "indonesia" },
             exam: { examKey: "tka", groupAxis: "grade", title: "TKA" },
             track: {
+              publicPath: TRACK,
               title: "Compulsory Mathematics",
               trackKey: "compulsory-mathematics",
             },
@@ -448,26 +420,61 @@ describe("readTryoutTrackRoute", () => {
         );
       })
   );
+
+  it.effect(
+    "reads the unfiltered default window for the track guide when a filter is active",
+    () =>
+      Effect.gen(function* () {
+        const setRow = {
+          durationSeconds: 3600,
+          entrySection: {
+            questionCount: 30,
+            sectionKey: "math",
+            timeLimitSeconds: 3600,
+            title: "Mathematics",
+            visibility: "internal-entry",
+          },
+          questionCount: 30,
+          sections: [],
+        };
+        catalog.readTryoutSetList
+          .mockReturnValueOnce(Effect.succeed({ isDone: true, page: [] }))
+          .mockReturnValueOnce(
+            Effect.succeed({ isDone: true, page: [setRow] })
+          );
+
+        const route = yield* readTryoutTrackRoute({
+          country: "id",
+          exam: "snbt",
+          group: "2027",
+          locale: "en",
+          search: { ...TRACK_SEARCH, level: "hard" },
+          track: "utbk",
+        });
+
+        expect(catalog.readTryoutSetList).toHaveBeenCalledTimes(2);
+        expect(route).toMatchObject({
+          guide: {
+            examName: "SNBT 2027 UTBK",
+            setCount: 1,
+            subtests: [
+              { minutes: 60, questionCount: 30, title: "Mathematics" },
+            ],
+          },
+          kind: "found",
+        });
+      })
+  );
 });
 
 describe("readTryoutTrackSetList", () => {
-  const search = {
-    direction: "asc",
-    level: "all",
-    sort: "title",
-    status: "all",
-  } satisfies CatalogQuery;
   const track = { countryKey: "id", examKey: "snbt", trackKey: "2027" };
 
   it.effect("reads one window of the list with the query of the address", () =>
     Effect.gen(function* () {
-      catalog.readTryoutSetList.mockReturnValue(
-        Effect.succeed({ page: [], isDone: true })
-      );
-
       const list = yield* readTryoutTrackSetList({
         locale: "en",
-        search,
+        search: { ...TRACK_SEARCH, sort: "title" },
         track,
       });
 

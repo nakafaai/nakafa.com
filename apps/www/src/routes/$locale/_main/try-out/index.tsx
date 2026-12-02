@@ -1,26 +1,83 @@
-import { createFileRoute, notFound, redirect } from "@tanstack/react-router";
+import {
+  makeBreadcrumbNodes,
+  makeCollectionPageNode,
+} from "@repo/seo/jsonld/node";
+import { SITE_ORIGIN } from "@repo/seo/origin";
+import { createFileRoute } from "@tanstack/react-router";
+import { BreadcrumbHeader } from "@/components/shared/breadcrumb/header";
+import { PageStack, PageState } from "@/components/shared/page/body";
+import { CatalogPage } from "@/components/shared/page/frame";
+import { ComingSoon } from "@/components/shared/upcoming";
+import { TryoutHubPageClient } from "@/components/tryout/catalog/hub";
 import { readTryoutHubFn } from "@/components/tryout/route/catalog.functions";
+import { readTryoutCatalogHeaders } from "@/components/tryout/route/headers";
+import { LANDING_TARGET } from "@/lib/routing/target";
+import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
 /**
- * The address of "Try out", which is no page of its own: Indonesia and Germany
- * never share a page, so it opens one country's page, the locale's own country,
- * else the catalog's first. Every link of the app opens that country itself
- * (`useLinkDestination`), the sidebar a learner's last choice, and the Worker
- * answers a request for the address the same way, so only an address written
- * by hand reaches this loader in the browser.
+ * The public try-out catalog hub (`/{locale}/try-out`): lists every published country,
+ * exam family, and track at HTTP 200 so learners and crawlers can browse the entire
+ * try-out catalog from one indexable page.
  */
 export const Route = createFileRoute("/$locale/_main/try-out/")({
-  loader: async ({ params }) => {
-    const route = await readStaticData(readTryoutHubFn, {
+  loader: ({ params }) =>
+    readStaticData(readTryoutHubFn, {
       locale: params.locale,
-    });
-    if (route.kind === "notFound") {
-      throw notFound();
+    }),
+  head: ({ loaderData, params }) => {
+    if (loaderData === undefined) {
+      return {};
     }
-    throw redirect({
-      href: `/${params.locale}/${route.entryPath}`,
-      statusCode: 307,
-    });
+    const { breadcrumbs, canonicalPath, description, image, items, title } =
+      loaderData.head;
+    return toRouterHead(
+      createSeoHead({
+        canonicalPath,
+        description,
+        image,
+        indexable: true,
+        jsonLd: [
+          ...makeBreadcrumbNodes(breadcrumbs),
+          makeCollectionPageNode({
+            description,
+            items,
+            name: title,
+            url: new URL(canonicalPath, SITE_ORIGIN).href,
+          }),
+        ],
+        kind: "hub",
+        locale: params.locale,
+        parts: [title],
+        type: "website",
+      })
+    );
   },
+  headers: readTryoutCatalogHeaders,
+  component: TryoutHubPage,
 });
+
+function TryoutHubPage() {
+  const route = Route.useLoaderData();
+  return (
+    <CatalogPage>
+      <BreadcrumbHeader
+        value={{
+          home: LANDING_TARGET,
+          homeLabel: route.labels.home,
+          items: [{ label: route.title }],
+          title: route.title,
+        }}
+      />
+      {route.countries.length > 0 ? (
+        <PageStack>
+          <TryoutHubPageClient countries={route.countries} />
+        </PageStack>
+      ) : (
+        <PageState>
+          <ComingSoon />
+        </PageState>
+      )}
+    </CatalogPage>
+  );
+}
