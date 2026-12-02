@@ -25,7 +25,6 @@ packages/design-system/components/contents/biology/glucose
 packages/design-system/components/contents/biology/heart
 packages/design-system/components/contents/biology/hormone
 packages/design-system/components/contents/biology/implantation
-packages/design-system/components/contents/biology/joint
 packages/design-system/components/contents/biology/key
 packages/design-system/components/contents/biology/kingdom
 packages/design-system/components/contents/biology/lactase
