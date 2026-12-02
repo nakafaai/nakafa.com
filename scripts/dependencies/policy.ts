@@ -187,7 +187,7 @@ function exactCohortHolds(
  * whole, so encoding the workerd config of the www preview, about 67 MB of server
  * modules, took 54 seconds, twice per build; 0.0.17 doubles the segment and takes
  * about one second; https://github.com/alchemy-run/alchemy/issues/3452 asks Alchemy
- * to take 0.0.17, which ends this override. `seroval` 1.8.3 and `seroval-plugins`
+ * to take 0.0.17, which ends this override. `seroval` 1.8.4 and `seroval-plugins`
  * 1.8.0 are one copy each
  * for TanStack Start's serializer, its web plugins, and the prerender
  * (`apps/www/prerender.config.ts`): the TanStack packages declare `^1.6.7`, and Bun
@@ -243,12 +243,12 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
   },
   { approved: "catalog:", dependency: "@vitest/ui", minimumDeclarations: 1 },
   {
-    approved: "1.3.3",
+    approved: "1.4.0",
     dependency: "@polar-sh/sdk",
     minimumDeclarations: 1,
   },
   {
-    approved: "0.4.16",
+    approved: "0.5.0",
     dependency: "@convex-dev/workpool",
     minimumDeclarations: 1,
   },

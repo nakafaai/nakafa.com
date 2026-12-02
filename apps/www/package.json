@@ -99,7 +99,7 @@
     "afdocs": "0.24.0",
     "alchemy": "catalog:",
     "jsdom": "^31.0.1",
-    "seroval": "1.8.3",
+    "seroval": "1.8.4",
     "tsrs": "catalog:",
     "vite": "catalog:",
     "vitest": "catalog:"

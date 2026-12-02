@@ -78,8 +78,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "tsrs@latest",
-    "7.1.0-beta.tsrs7",
-    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-beta.tsrs5, the newest release that @effect/tsgo 0.74.1 patches. 7.1.0-beta.tsrs7 is the latest release and waits for @effect/tsgo 0.74.3 (or newer) on npm, because every typecheck runs the patched compiler. Checked 2 December 2026.",
+    "7.1.0-beta.tsrs8",
+    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-beta.tsrs5, the newest release that @effect/tsgo 0.74.1 patches. 7.1.0-beta.tsrs8 is the latest release and waits for a newer @effect/tsgo release on npm, because every typecheck runs the patched compiler. Checked 2 December 2026.",
   ],
   [
     "ai@latest",
@@ -108,13 +108,13 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@polar-sh/sdk@latest",
-    "1.3.3",
-    "1.3.3 is the latest release and the adopted one. 1.3.3 keeps node:timers/promises solely in the @polar-sh/sdk/outpost subpath, which nothing here imports, so @polar-sh/sdk/2026-10 bundles cleanly in Convex's default runtime. Checked 24 November 2026.",
+    "1.4.0",
+    "1.4.0 is the latest release and the adopted one. 1.4.0 keeps node:timers/promises solely in the @polar-sh/sdk/outpost subpath, which nothing here imports, so @polar-sh/sdk/2026-10 bundles cleanly in Convex's default runtime. Checked 2 December 2026.",
   ],
   [
     "@convex-dev/workpool@latest",
     "0.5.0",
-    "The backend stays on 0.4.16. Its one pool is the child that @convex-dev/workflow installs (workflow/workpool); Workflow 0.5.1 now admits @convex-dev/workpool ^0.5.0 alongside ^0.4.16, but Workpool 0.5.0 changes the queue format irreversibly and requires the one-off migration migrations:backfillPendingStartIds to run on every deployment before upgrading (bunx convex run --component workflow/workpool migrations:backfillPendingStartIds). Move to 0.5.0 in its own deploy once that migration has been confirmed on dev and production. Checked 2 December 2026.",
+    "0.5.0 is the latest release and the adopted one. Workflow 0.5.1 admits @convex-dev/workpool ^0.5.0, and the one-off migration migrations:backfillPendingStartIds completed cleanly on both dev and production (0 updated, 0 deleted) on 2 December 2026 before adopting 0.5.0. 0.5.0 orders queues by commit timestamp, recovers near-term scheduled work that commits behind the queue cursor, and requires convex 1.47 or later. Checked 2 December 2026.",
   ],
   [
     "@types/node@26",
