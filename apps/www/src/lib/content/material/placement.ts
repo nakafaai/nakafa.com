@@ -122,16 +122,19 @@ function readTrailLevel(trail: MaterialPlacement["trail"]) {
 }
 
 /**
- * The subject and the level of a lesson's lead place, such as Matematika Kelas 12,
- * which its title names right after the lesson's name, as a learner searches for a
- * lesson of their grade. Only a trail of three places or more names both, after its curriculum; a
- * lesson that no curriculum places names none.
+ * The subject and optional level of a lesson's lead place, such as Matematika
+ * Kelas 12 or Physics, which its title names right after the lesson's name. A
+ * three-place trail names subject plus level; a two-place trail names its
+ * subject directly; an unplaced lesson names none.
  */
 export function readLeadSubject(placements: readonly MaterialPlacement[]) {
   return Option.flatMap(Arr.head(placements), ({ trail }) => {
-    const [, level, subject] = trail;
-    return level === undefined || subject === undefined
-      ? Option.none()
-      : Option.some(`${subject.label} ${level.label}`);
+    const [, second, third] = trail;
+    if (second === undefined) {
+      return Option.none();
+    }
+    return third === undefined
+      ? Option.some(second.label)
+      : Option.some(`${third.label} ${second.label}`);
   });
 }

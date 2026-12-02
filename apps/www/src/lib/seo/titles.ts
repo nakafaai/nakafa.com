@@ -1,6 +1,6 @@
 import { Schema } from "effect";
 
-const TITLE_LENGTH = 55;
+const TITLE_LENGTH = 62;
 const TITLE_SEPARATOR = " - ";
 
 /** What a page is, which decides whether its title names the site. */

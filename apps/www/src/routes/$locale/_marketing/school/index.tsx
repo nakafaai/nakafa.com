@@ -4,6 +4,7 @@ import {
   makeBreadcrumbNodes,
   makeFaqPageNode,
   makePlanNode,
+  makeSoftwareApplicationNode,
 } from "@repo/seo/jsonld/node";
 import { createFileRoute } from "@tanstack/react-router";
 import { Array as Arr } from "effect";
@@ -111,6 +112,14 @@ export const Route = createFileRoute("/$locale/_marketing/school/")({
             makeFaqPageNode({
               inLanguage: params.locale,
               items: loaderData.faqs,
+              url,
+            }),
+            makeSoftwareApplicationNode({
+              description: loaderData.description,
+              inLanguage: params.locale,
+              isAccessibleForFree: false,
+              name: `${COMPANY_IDENTITY.brandName} School`,
+              offers: Arr.flatMap(schoolProductOffers, ({ offers }) => offers),
               url,
             }),
             ...Arr.map(schoolProductOffers, (product) =>

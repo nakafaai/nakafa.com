@@ -103,7 +103,9 @@ const decodeJsonText = Schema.decodeUnknownEffect(JsonTextSchema);
 const isArticleDocument = Schema.is(
   Schema.TupleWithRest(
     Schema.Tuple([
-      Schema.Struct({ "@type": Schema.Literal("Article") }),
+      Schema.Struct({
+        "@type": Schema.Literals(["Article", "ScholarlyArticle"]),
+      }),
       Schema.Unknown,
     ]),
     [Schema.Unknown]

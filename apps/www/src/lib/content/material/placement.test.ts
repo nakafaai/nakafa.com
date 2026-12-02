@@ -191,7 +191,10 @@ describe("lesson title", () => {
     expect(readLeadSubject([leveled, placeIn("cambridge")])).toStrictEqual(
       Option.some("Matematika Kelas 12")
     );
-    expect(readLeadSubject([placeIn("merdeka")])).toStrictEqual(Option.none());
+    expect(readLeadSubject([placeIn("merdeka")])).toStrictEqual(
+      Option.some("Mathematics")
+    );
+    expect(readLeadSubject([place("functions")])).toStrictEqual(Option.none());
     expect(readLeadSubject([])).toStrictEqual(Option.none());
   });
 });
