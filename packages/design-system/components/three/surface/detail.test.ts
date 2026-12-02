@@ -269,4 +269,27 @@ describe("paintDetail", () => {
     expect(darkest("cork")).toBeLessThan(darkest("paper") - 30);
     expect(darkest("foam")).toBeLessThan(darkest("paper") - 30);
   });
+
+  it("combs fur in directional matte strands that slope more across the coat than along it", () => {
+    const { finish, normal } = paintDetail("fur", 128);
+    const lean = (channel: number) =>
+      Arr.reduce(
+        Arr.makeBy(128 * 128, (pixel) =>
+          Math.abs(Number(normal[pixel * 4 + channel]) - 127.5)
+        ),
+        0,
+        (sum, value) => sum + value
+      ) /
+      (128 * 128);
+    const meanRoughness =
+      Arr.reduce(
+        Arr.makeBy(128 * 128, (pixel) => Number(finish[pixel * 4 + 1])),
+        0,
+        (sum, value) => sum + value
+      ) /
+      (128 * 128);
+
+    expect(lean(1)).toBeGreaterThan(lean(0) * 1.4);
+    expect(meanRoughness).toBeGreaterThan(220);
+  });
 });
