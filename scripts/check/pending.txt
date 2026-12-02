@@ -131,7 +131,6 @@ packages/design-system/components/contents/chemistry/silicate
 packages/design-system/components/contents/chemistry/spectrometer
 packages/design-system/components/contents/chemistry/subatomic-particles
 packages/design-system/components/contents/chemistry/subatomic-particles-properties
-packages/design-system/components/contents/chemistry/titration
 packages/design-system/components/contents/chemistry/tracks
 packages/design-system/components/contents/mathematics
 packages/design-system/components/contents/mathematics/abacus
