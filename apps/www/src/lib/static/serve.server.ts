@@ -26,6 +26,7 @@ import {
   readArticleIndexFn,
 } from "@/lib/content/article/listing.functions";
 import { readMaterialFn } from "@/lib/content/material/lesson.functions";
+import { readMaterialTopicFn } from "@/lib/content/material/topic.functions";
 import { readLegalPageFn } from "@/lib/content/page/read.functions";
 import { readQuranIndexFn } from "@/lib/content/quran/catalog.functions";
 import { readSurahFn } from "@/lib/content/quran/surah.functions";
@@ -55,6 +56,7 @@ const STATIC_FUNCTIONS = HashSet.make(
   readLegalPageFn.url,
   readMarketingShellFn.url,
   readMaterialFn.url,
+  readMaterialTopicFn.url,
   readQuranIndexFn.url,
   readRouteMessages.url,
   readSurahFn.url,

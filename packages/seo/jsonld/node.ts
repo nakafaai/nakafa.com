@@ -38,6 +38,15 @@ const CollectionPageInput = Schema.Struct({
   url: Schema.String,
 });
 
+/** The ordered list of entries that one hub or topic page presents. */
+const ItemListInput = Schema.Struct({
+  description: Schema.String,
+  inLanguage: Schema.String,
+  items: Schema.Array(CollectionItem),
+  name: Schema.String,
+  url: Schema.String,
+});
+
 /** One question of a FAQ page, with the answer that the page gives it. */
 const FaqItem = Schema.Struct({
   answer: Schema.String,
@@ -155,6 +164,34 @@ export function makeCollectionPageNode(input: typeof CollectionPageInput.Type) {
     ...(input.datePublished === undefined
       ? {}
       : { datePublished: input.datePublished }),
+  };
+}
+
+/**
+ * The ordered ItemList node of one hub or topic page, naming each entry at its
+ * canonical 1-based position so search engines and answer services read the
+ * exact sequence of lessons.
+ *
+ * @see https://schema.org/ItemList
+ */
+export function makeItemListNode(input: typeof ItemListInput.Type) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "ItemList",
+    name: input.name,
+    description: input.description,
+    url: input.url,
+    inLanguage: input.inLanguage,
+    numberOfItems: input.items.length,
+    itemListElement: Arr.map(input.items, (item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      url: item.url,
+      ...(item.description === undefined
+        ? {}
+        : { description: item.description }),
+    })),
   };
 }
 

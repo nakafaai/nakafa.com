@@ -121,11 +121,23 @@ describe("public path targets", () => {
         })
       )
     );
+    expect(publicPathTarget("subjects/mathematics/algebra/functions")).toEqual(
+      Option.some(
+        expect.objectContaining({
+          params: {
+            _splat: "functions",
+            subject: "mathematics",
+            topic: "algebra",
+          },
+          to: "/$locale/materials/$subject/$topic/$",
+        })
+      )
+    );
     expect(publicPathTarget("subjects/mathematics/algebra")).toEqual(
       Option.some(
         expect.objectContaining({
-          params: { _splat: "", subject: "mathematics", topic: "algebra" },
-          search: {},
+          params: { subject: "mathematics", topic: "algebra" },
+          to: "/$locale/materials/$subject/$topic",
         })
       )
     );
