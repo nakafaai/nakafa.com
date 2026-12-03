@@ -1,7 +1,7 @@
 import { Schema } from "effect";
 
 /** One FAQ question and answer pair rendered on a marketing surface. */
-const MarketingFaqItemSchema = Schema.Struct({
+export const MarketingFaqItemSchema = Schema.Struct({
   answer: Schema.String,
   question: Schema.String,
 });

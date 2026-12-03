@@ -1,6 +1,6 @@
 import { QueryResult, useQuery } from "@confect/react";
 import { Diamond02Icon } from "@hugeicons/core-free-icons";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import billingRefs from "@repo/backend/confect/_generated/refs/billing";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Spinner } from "@repo/design-system/components/ui/spinner";

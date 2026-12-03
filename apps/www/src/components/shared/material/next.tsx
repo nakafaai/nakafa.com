@@ -1,7 +1,7 @@
 "use client";
 
 import { StarsIcon, Target01Icon } from "@hugeicons/core-free-icons";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import { Button } from "@repo/design-system/components/ui/button";
 import {
   Card,

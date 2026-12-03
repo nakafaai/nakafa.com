@@ -1,17 +1,5 @@
 import { Array as Arr, Schema, String as Str } from "effect";
-
-/** Public slugs for buyer-intent comparison pages under `/{locale}/compare/{slug}`, in lexical order. */
-export const COMPARE_SLUGS = [
-  "nakafa-school-vs-google-classroom",
-  "nakafa-school-vs-quizizz",
-  "nakafa-vs-brilliant",
-  "nakafa-vs-cerebrum",
-  "nakafa-vs-colearn",
-  "nakafa-vs-khan-academy",
-  "nakafa-vs-pahamify",
-  "nakafa-vs-quipper",
-  "nakafa-vs-ruangguru",
-] as const;
+import { COMPARE_SLUGS } from "@/lib/marketing/slugs";
 
 /** Canonical relative paths for every comparison page, in lexical order. */
 export const COMPARE_ROUTES = Arr.map(

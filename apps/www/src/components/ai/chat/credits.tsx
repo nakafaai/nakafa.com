@@ -1,7 +1,7 @@
 import { QueryResult, useQuery } from "@confect/react";
 import type { Tick01Icon } from "@hugeicons/core-free-icons";
 import { Coins01Icon, Diamond02Icon } from "@hugeicons/core-free-icons";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import billingRefs from "@repo/backend/confect/_generated/refs/billing";
 import {
   getPlanCreditConfig,

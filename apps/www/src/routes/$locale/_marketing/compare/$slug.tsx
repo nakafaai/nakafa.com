@@ -1,10 +1,4 @@
 import { buttonVariants } from "@repo/design-system/lib/button";
-import { COMPANY_IDENTITY } from "@repo/seo/company";
-import {
-  makeBreadcrumbNodes,
-  makeFaqPageNode,
-  makePlanNode,
-} from "@repo/seo/jsonld/node";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { Array as Arr, Match, Option } from "effect";
 import { useLocale, useMessages, useTimeZone } from "use-intl";
@@ -12,7 +6,6 @@ import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { homeSections } from "@/components/marketing/about/later";
 import { schoolSections } from "@/components/marketing/school/later";
-import { openLaterCode } from "@/components/marketing/shared/code";
 import type {
   CompareFitPoint,
   CompareMatrixRow,
@@ -50,13 +43,10 @@ import {
   readConsumerFactsForLocale,
   readSchoolFactsForLocale,
 } from "@/lib/marketing/features";
-import { schoolProductOffers } from "@/lib/marketing/school";
-import { getAppSocialArtwork } from "@/lib/og/app";
+import { createComparePageHead } from "@/lib/marketing/head";
 import { Link, TargetLink } from "@/lib/routing/link";
 import { TRYOUT_TARGET } from "@/lib/routing/target";
 import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
-import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
-import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
 const COMPARE_BASE_NAMESPACES = ["Common", "Compare"] as const;
@@ -68,34 +58,14 @@ const COMPARE_SCHOOL_NAMESPACES = [
   "Exams",
 ] as const;
 
-/** Preloads the code for one live interactive showcase widget used by a comparison page. */
-function openCompareWidget(widget: CompareWidget) {
-  return Match.value(widget).pipe(
-    Match.when("home-lesson", () => openLaterCode(homeSections.lesson)),
-    Match.when("home-nina", () => openLaterCode(homeSections.nina)),
-    Match.when("home-tryout", () => openLaterCode(homeSections.tryout)),
-    Match.when("school-exams", () => openLaterCode(schoolSections.exams)),
-    Match.when("school-forum", () => openLaterCode(schoolSections.forum)),
-    Match.when("school-player", () => openLaterCode(schoolSections.player)),
-    Match.exhaustive
-  );
-}
-
 /** Dynamic buyer-intent comparison route serving all nine Nakafa vs competitor pages across four locales. */
 export const Route = createFileRoute("/$locale/_marketing/compare/$slug")({
   beforeLoad: async ({ params, preload }) => {
-    const slugOption = decodeCompareSlug(params.slug);
-    if (Option.isNone(slugOption)) {
-      throw notFound();
-    }
     if (!preload) {
-      const profile = readCompareProfile(slugOption.value);
-      await Promise.all([
-        Promise.all(Arr.map(profile.widgets, openCompareWidget)),
-        profile.category === "school"
-          ? openLaterCode(schoolSections.closing)
-          : openLaterCode(homeSections.closing),
-      ]);
+      const { openCompareSections } = await import(
+        "@/components/marketing/shared/open"
+      );
+      await openCompareSections(params.slug);
     }
   },
   loader: async ({ params }) => {
@@ -232,69 +202,10 @@ export const Route = createFileRoute("/$locale/_marketing/compare/$slug")({
       },
     };
   },
-  head: ({ loaderData, params }) => {
-    if (loaderData === undefined) {
-      return {};
-    }
-    const { profile } = loaderData;
-    const isSchool = profile.category === "school";
-    const canonicalPath = `/${params.locale}/compare/${profile.slug}` as const;
-    const url = `${COMPANY_IDENTITY.url}${canonicalPath}`;
-    const image = getAppSocialArtwork({
-      key: isSchool ? "school" : "landing",
-      locale: params.locale,
-      publicPath: isSchool ? "school" : "",
-    });
-    const breadcrumbTrail = isSchool
-      ? [
-          { name: loaderData.breadcrumb.home, path: "" },
-          { name: loaderData.breadcrumb.school, path: "/school" },
-          {
-            name: loaderData.breadcrumb.page,
-            path: `/compare/${profile.slug}`,
-          },
-        ]
-      : [
-          { name: loaderData.breadcrumb.home, path: "" },
-          {
-            name: loaderData.breadcrumb.page,
-            path: `/compare/${profile.slug}`,
-          },
-        ];
-    return toRouterHead(
-      createSeoHead({
-        canonicalPath,
-        description: loaderData.description,
-        image,
-        indexable: true,
-        jsonLd: [
-          ...makeBreadcrumbNodes(
-            createBreadcrumbItems(params.locale, breadcrumbTrail)
-          ),
-          makeFaqPageNode({
-            inLanguage: params.locale,
-            items: loaderData.faqs,
-            url,
-          }),
-          ...(isSchool
-            ? Arr.map(schoolProductOffers, (product) =>
-                makePlanNode({
-                  description: loaderData.description,
-                  image: new URL(image, COMPANY_IDENTITY.url).href,
-                  name: product.name,
-                  offers: product.offers,
-                  url: `${COMPANY_IDENTITY.url}/${params.locale}/school/pricing`,
-                })
-              )
-            : []),
-        ],
-        kind: "marketing",
-        locale: params.locale,
-        parts: [loaderData.title],
-        type: "website",
-      })
-    );
-  },
+  head: ({ loaderData, params }) =>
+    loaderData === undefined
+      ? {}
+      : createComparePageHead(params.locale, loaderData),
   component: ComparePage,
 });
 

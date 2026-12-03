@@ -10,10 +10,7 @@ import { useTranslations } from "use-intl";
 import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { DeferredSchoolToys } from "@/components/marketing/school/deferred";
-import {
-  openSchoolPricing,
-  pricingSections,
-} from "@/components/marketing/school/pricing/later";
+import { pricingSections } from "@/components/marketing/school/pricing/later";
 import { SchoolPlans } from "@/components/marketing/school/pricing/plans";
 import { PageField } from "@/components/marketing/shared/field";
 import { LaterSection } from "@/components/marketing/shared/later";
@@ -39,6 +36,9 @@ export const Route = createFileRoute("/$locale/_marketing/school/pricing")({
   // reaches by scrolling, which a navigation opens here before the page commits.
   beforeLoad: async ({ preload }) => {
     if (!preload) {
+      const { openSchoolPricing } = await import(
+        "@/components/marketing/school/pricing/later"
+      );
       await openSchoolPricing();
     }
   },

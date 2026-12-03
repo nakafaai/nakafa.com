@@ -10,10 +10,7 @@ import { Array as Arr, Effect, Schema } from "effect";
 import { useTranslations } from "use-intl";
 import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
-import {
-  openPricingSections,
-  pricingSections,
-} from "@/components/marketing/about/later";
+import { pricingSections } from "@/components/marketing/about/later";
 import { PricingButton } from "@/components/marketing/about/pricing/button";
 import { PricingComparison } from "@/components/marketing/about/pricing/comparison";
 import { DeferredPricingToys } from "@/components/marketing/about/pricing/deferred";
@@ -53,6 +50,9 @@ export const Route = createFileRoute("/$locale/_marketing/pricing")({
   // reaches by scrolling, which a navigation opens here before the page commits.
   beforeLoad: async ({ preload }) => {
     if (!preload) {
+      const { openPricingSections } = await import(
+        "@/components/marketing/about/later"
+      );
       await openPricingSections();
     }
   },

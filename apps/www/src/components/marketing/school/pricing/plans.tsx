@@ -4,7 +4,7 @@ import {
   SparklesIcon,
   UserGroupIcon,
 } from "@hugeicons/core-free-icons";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import type {
   SchoolPaidTierKey,
   SchoolTierKey,

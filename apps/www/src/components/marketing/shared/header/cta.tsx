@@ -1,4 +1,4 @@
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import { buttonVariants } from "@repo/design-system/lib/button";
 import { useLocale, useTranslations } from "use-intl";
 import { Link } from "@/lib/routing/link";

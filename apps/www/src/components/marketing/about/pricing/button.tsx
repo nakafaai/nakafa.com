@@ -1,6 +1,6 @@
 import { Diamond02Icon } from "@hugeicons/core-free-icons";
 import { useMounted } from "@mantine/hooks";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import { Button } from "@repo/design-system/components/ui/button";
 import { Spinner } from "@repo/design-system/components/ui/spinner";
 import { useEarlyPress } from "@repo/design-system/hooks/press";

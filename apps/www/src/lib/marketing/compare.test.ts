@@ -4,10 +4,10 @@ import {
   COMPARE_FIT_KEYS,
   COMPARE_MATRIX_KEYS,
   COMPARE_ROUTES,
-  COMPARE_SLUGS,
   decodeCompareSlug,
   readCompareProfile,
 } from "@/lib/marketing/compare";
+import { COMPARE_SLUGS } from "@/lib/marketing/slugs";
 
 describe("marketing comparison profiles", () => {
   it("lists all nine comparison slugs and routes in canonical lexical order", () => {

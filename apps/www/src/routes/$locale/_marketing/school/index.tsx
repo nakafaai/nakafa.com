@@ -14,10 +14,7 @@ import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { DeferredSchoolToys } from "@/components/marketing/school/deferred";
 import { SchoolHero } from "@/components/marketing/school/hero";
-import {
-  openSchoolLanding,
-  schoolSections,
-} from "@/components/marketing/school/later";
+import { schoolSections } from "@/components/marketing/school/later";
 import { PageField } from "@/components/marketing/shared/field";
 import { LaterSection } from "@/components/marketing/shared/later";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
@@ -44,6 +41,9 @@ export const Route = createFileRoute("/$locale/_marketing/school/")({
   // reaches by scrolling, which a navigation opens here before the page commits.
   beforeLoad: async ({ preload }) => {
     if (!preload) {
+      const { openSchoolLanding } = await import(
+        "@/components/marketing/school/later"
+      );
       await openSchoolLanding();
     }
   },

@@ -1,4 +1,4 @@
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import { getPlanCreditConfig } from "@repo/backend/confect/credits/constants";
 import {
   Card,
