@@ -1,6 +1,7 @@
 import { createCircleOutlinePoints } from "@repo/design-system/components/contents/mathematics/circle";
 import type { RelationMapping } from "@repo/design-system/components/contents/mathematics/function/relation";
 import { resolveRelation } from "@repo/design-system/components/contents/mathematics/function/relation";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 import {
   CoordinateControls,
   CoordinateProvider,
@@ -51,7 +52,7 @@ function SetOf({
   items: readonly { id: string; label: ReactNode }[];
 }) {
   if (!Arr.isReadonlyArrayNonEmpty(items)) {
-    return "\u2205";
+    return <InlineMath math="\emptyset" />;
   }
   return (
     <>

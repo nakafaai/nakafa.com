@@ -170,7 +170,11 @@ export function PlantGrowthCurveLab({
           />
           <VisualFactTabular
             label={labels.rate}
-            value={`${sample.rate >= 0 ? "+" : ""}${(sample.rate * 100).toFixed(1)}`}
+            value={
+              <InlineMath
+                math={`${sample.rate >= 0 ? "+" : ""}${quantity(sample.rate * 100, "", 1)}`}
+              />
+            }
           />
           {labels.phase === undefined ? null : (
             <VisualFact

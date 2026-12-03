@@ -59,6 +59,8 @@ function ScatterFacts({
   const locale = useLocale();
   const separator = intervalSeparator(locale);
   const formatNumber = (value: number) => format.number(value, "math");
+  const formatMath = (value: number) =>
+    formatNumber(value).replaceAll(",", "{,}");
   const xs = Arr.map(points, (point) => point.x);
   const ys = Arr.map(points, (point) => point.y);
 
@@ -66,7 +68,7 @@ function ScatterFacts({
     <VisualCardFacts>
       <VisualFact
         label={t("points")}
-        value={format.number(points.length, "math")}
+        value={<InlineMath math={formatMath(points.length)} />}
       />
       <VisualFact
         label={<InlineMath math="x" />}
@@ -86,7 +88,7 @@ function ScatterFacts({
       />
       <VisualFact
         label={t("mean")}
-        value={formatNumber(totalOf(ys) / ys.length)}
+        value={<InlineMath math={formatMath(totalOf(ys) / ys.length)} />}
       />
     </VisualCardFacts>
   );

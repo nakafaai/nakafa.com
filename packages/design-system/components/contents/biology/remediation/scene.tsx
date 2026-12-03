@@ -10,6 +10,7 @@ import {
   SimulationTicker,
   simulationStep,
 } from "@repo/design-system/components/contents/simulation/ticker";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { isNarrowThreeScene } from "@repo/design-system/components/three/scene";
@@ -22,8 +23,6 @@ import { BOTANY_COLORS } from "@repo/design-system/lib/material/botany";
 import { Array as Arr } from "effect";
 import { useCallback, useMemo, useRef } from "react";
 import type { Group } from "three";
-
-const METAL_SYMBOLS = ["Pb²⁺", "Cd²⁺", "Zn²⁺"] as const;
 
 function RemediationCamera() {
   const narrow = isNarrowThreeScene(
@@ -75,7 +74,6 @@ export function PhytoremediationScene({
     () =>
       Arr.makeBy(9, (index) => ({
         id: `ion-${index}`,
-        symbol: METAL_SYMBOLS[index % METAL_SYMBOLS.length] ?? "Pb²⁺",
         x: -0.82 + (index % 5) * 0.41,
         y: 0.14 + (index % 3) * 0.08,
         z: index < 5 ? 0.46 : -0.18,
@@ -139,7 +137,9 @@ export function PhytoremediationScene({
         <span>{parts.rootZone}</span>
       </ThreeLabel>
       <ThreeLabel color={ink} fontSize="compact" position={[0.68, 0.58, 0.2]}>
-        <span>{`${parts.metalIon} (Pb²⁺)`}</span>
+        <span>
+          {parts.metalIon} (<InlineMath math="\mathrm{Pb}^{2+}" />)
+        </span>
       </ThreeLabel>
       <ThreeLabel color={ink} fontSize="compact" position={[-0.78, 0.16, 0.52]}>
         <span>{reading.isAquatic ? parts.waterChannel : parts.soilBed}</span>

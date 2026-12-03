@@ -1,24 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Array as Arr } from "effect";
 import { sceneKey } from "@/lib/content/renderer/client/base/visual/key";
-import type { Notation } from "@/lib/content/renderer/client/base/visual/notation";
 import type {
   PlaneVisual,
   SpaceVisual,
 } from "@/lib/content/renderer/client/base/visual/scene";
-
-/** Writes runs as one string, a power as `^{...}`, so a test reads the shape. */
-function flat(runs: readonly Notation[]): string {
-  return Arr.join(
-    Arr.map(runs, (run) => {
-      if (run.kind === "sup") {
-        return `^{${flat(run.runs)}}`;
-      }
-      return run.kind === "sub" ? `_{${flat(run.runs)}}` : run.text;
-    }),
-    ""
-  );
-}
 
 const write = (value: number) => String(Math.round(value * 100) / 100);
 const frame = {
@@ -35,14 +21,14 @@ function plane(
   return { frame, labels, objects, space: "plane", view: { kind: "fit" } };
 }
 
-/** Reads a scene's key as `name: value` rows. */
+/** Reads a scene's key as `name: tex` rows. */
 function rows(
   scene: PlaneVisual | SpaceVisual,
   scope: Readonly<Record<string, number>> = {}
 ) {
   return Arr.map(
     sceneKey(scene, scope, write),
-    (fact) => `${fact.key}: ${flat(fact.value)}`
+    (fact) => `${fact.key}: ${fact.value}`
   );
 }
 
@@ -53,7 +39,7 @@ const anchor = (key: string, objectId: string) => ({
 });
 
 describe("sceneKey", () => {
-  it("names each labelled object once, in anchor order, with what it reads as on the axes", () => {
+  it("names each labelled object once, in anchor order, with its KaTeX expression", () => {
     const scene = plane(
       [
         { appearance: "primary", at: { x: 2, y: -3 }, id: "p", kind: "point" },
@@ -106,12 +92,12 @@ describe("sceneKey", () => {
       ]
     );
     expect(rows(scene)).toStrictEqual([
-      "P: (2, −3)",
+      "P: (2, -3)",
       "v: (3, 4)",
       "l: y = 2x + 1",
-      "c: (x − 1)^{2} + (y + 2)^{2} = 9",
-      "q: y = x^{2} − 3x + 2",
-      "f: y = 3(1 − x)",
+      "c: (x - 1)^{2} + (y + 2)^{2} = 9",
+      "q: y = x^{2} - 3x + 2",
+      "f: y = 3(1 - x)",
     ]);
     expect(sceneKey(scene, {}, write)[0]).toMatchObject({
       appearance: "primary",
@@ -173,7 +159,7 @@ describe("sceneKey", () => {
     expect(rows(scene)).toStrictEqual([
       "t: (0, 0), (3, 0), (0, 4)",
       "u: x = 3",
-      "a: 60°",
+      "a: 60^{\\circ}",
     ]);
   });
 
@@ -191,10 +177,13 @@ describe("sceneKey", () => {
       ],
     } as const;
     expect(rows(plane([shape], [anchor("s", "s")]))).toStrictEqual([
-      "x: [−4; 4]",
-      "y: [−0.5; 4]",
+      "x: [-4;\\ 4]",
+      "y: [-0.5;\\ 4]",
     ]);
-    expect(rows(plane([shape]))).toStrictEqual(["x: [−4; 4]", "y: [−0.5; 4]"]);
+    expect(rows(plane([shape]))).toStrictEqual([
+      "x: [-4;\\ 4]",
+      "y: [-0.5;\\ 4]",
+    ]);
   });
 
   it("reads a space scene's points, vectors and boxes, and its three axes otherwise", () => {
@@ -222,15 +211,18 @@ describe("sceneKey", () => {
       space: "space",
       view: { kind: "fit" },
     };
-    expect(rows(scene)).toStrictEqual(["A: (1, 2, 3)", "box: 3 × 2 × 1"]);
+    expect(rows(scene)).toStrictEqual([
+      "A: (1, 2, 3)",
+      "box: 3 \\times 2 \\times 1",
+    ]);
     expect(rows({ ...scene, labels: [] })).toStrictEqual([
-      "x: [−4; 4]",
-      "y: [−0.5; 4]",
-      "z: [0; 2]",
+      "x: [-4;\\ 4]",
+      "y: [-0.5;\\ 4]",
+      "z: [0;\\ 2]",
     ]);
   });
 
-  it("writes every curve's equation and drops a label whose formula does not parse", () => {
+  it("writes every curve's KaTeX equation and drops a label whose formula does not parse", () => {
     const scene = plane(
       [
         {
@@ -324,12 +316,12 @@ describe("sceneKey", () => {
     );
     expect(rows(scene)).toStrictEqual([
       "i: x^{2} + y^{2} = 4",
-      "r: y < 2x + 1, x \u2265 0",
-      "pa: (cos(t), sin(t))",
-      "po: r = 2\u03b8",
+      "r: y < 2x + 1, x \\ge 0",
+      "pa: (\\cos(t), \\sin(t))",
+      "po: r = 2 \\theta",
       "fy: x = y^{2}",
-      "qy: x = 2y^{2} \u2212 1",
-      "ra: y = \u2212x",
+      "qy: x = 2y^{2} - 1",
+      "ra: y = -x",
       "se: (0, 0), (1, 2)",
       "o: x^{2} + y^{2} = 4",
     ]);
@@ -377,9 +369,9 @@ describe("sceneKey", () => {
     ]);
     const { labels: _, ...unlabelled } = scene;
     expect(rows(unlabelled)).toStrictEqual([
-      "x: [\u22124; 4]",
-      "y: [\u22120.5; 4]",
-      "z: [0; 2]",
+      "x: [-4;\\ 4]",
+      "y: [-0.5;\\ 4]",
+      "z: [0;\\ 2]",
     ]);
   });
 });

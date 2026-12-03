@@ -60,7 +60,7 @@ export function ReadingRoomProblem({
           description={description}
           title={
             <>
-              {widthLabel} × {heightLabel}
+              {widthLabel} <InlineMath math="\times" /> {heightLabel}
             </>
           }
         />
@@ -132,7 +132,8 @@ export function ReadingRoomProblem({
           })}
         </CoordinateSystem>
         <p className="sr-only">
-          {widthLabel} × {heightLabel}; <InlineMath math="4x^2" />.
+          {widthLabel} <InlineMath math="\times" /> {heightLabel};{" "}
+          <InlineMath math="4x^2" />.
         </p>
         <CoordinateControls />
         <VisualCardFooter>

@@ -371,14 +371,15 @@ function VisualCardTable(props: Omit<ComponentProps<"div">, "className">) {
 }
 
 /**
- * The readouts of a visual in its footer: a grid of `VisualFact` terms and
- * values in two columns at every width, so every row is full. A card gives an
- * even number of readouts; a lone last one spans both columns.
+ * The readouts of a visual in its footer: a wrapping list of `VisualFact`
+ * terms and values that pairs into two equal columns whenever every key fits
+ * on one line in half the card, and gives a wider key its own full row instead
+ * of squeezing the key onto two lines. A lone last readout fills the row.
  */
 function VisualCardFacts(props: Omit<ComponentProps<"dl">, "className">) {
   return (
     <dl
-      className="grid grid-cols-2 gap-x-6 gap-y-3 [&>:last-child:nth-child(odd)]:col-span-2"
+      className="flex flex-wrap gap-x-6 gap-y-3"
       data-slot="visual-card-facts"
       {...props}
     />

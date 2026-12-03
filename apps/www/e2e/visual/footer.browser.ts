@@ -27,26 +27,44 @@ const BAND_ORDER = [
  * ends in, and whether its footer holds facts or prose.
  */
 function readBands(card: Locator) {
-  return card.evaluate((element) => ({
-    bodyControls: element.querySelectorAll(
-      '[data-slot="visual-card-body"] :is(button, input, select, textarea, table, dl)'
-    ).length,
-    footerBands: Array.from(element.children).filter((child) => {
-      const slot = child.getAttribute("data-slot");
-      return slot === "visual-card-footer" || slot === "visual-card-table";
-    }).length,
-    noteBands: element.querySelectorAll('[data-slot="visual-card-note"]')
-      .length,
-    footerFacts: element.querySelectorAll(
-      ':is([data-slot="visual-card-footer"] [data-slot="visual-card-facts"] > *, [data-slot="visual-card-table"] tbody tr)'
-    ).length,
-    plainFooterParagraphs: element.querySelectorAll(
-      '[data-slot="visual-card-footer"] p'
-    ).length,
-    slots: Array.from(element.children, (child) =>
-      child.getAttribute("data-slot")
-    ),
-  }));
+  return card.evaluate((element) => {
+    const factsList = element.querySelector('[data-slot="visual-card-facts"]');
+    const factsWidth = factsList?.getBoundingClientRect().width ?? 0;
+    const wrappedFactKeys = Array.from(
+      element.querySelectorAll('[data-slot="visual-card-facts"] dt')
+    ).filter((dt) => {
+      const style = getComputedStyle(dt);
+      const lineHeight =
+        Number.parseFloat(style.lineHeight) ||
+        Number.parseFloat(style.fontSize) * 1.4;
+      const rect = dt.getBoundingClientRect();
+      return rect.height > lineHeight * 1.6 && dt.scrollWidth < factsWidth - 1;
+    }).length;
+    return {
+      bodyControls: element.querySelectorAll(
+        '[data-slot="visual-card-body"] :is(button, input, select, textarea, table, dl)'
+      ).length,
+      fakeMathTags: element.querySelectorAll(
+        '[data-slot="visual-card-footer"] :is(var, sup, sub)'
+      ).length,
+      footerBands: Array.from(element.children).filter((child) => {
+        const slot = child.getAttribute("data-slot");
+        return slot === "visual-card-footer" || slot === "visual-card-table";
+      }).length,
+      footerFacts: element.querySelectorAll(
+        ':is([data-slot="visual-card-footer"] [data-slot="visual-card-facts"] > *, [data-slot="visual-card-table"] tbody tr)'
+      ).length,
+      noteBands: element.querySelectorAll('[data-slot="visual-card-note"]')
+        .length,
+      plainFooterParagraphs: element.querySelectorAll(
+        '[data-slot="visual-card-footer"] p'
+      ).length,
+      slots: Array.from(element.children, (child) =>
+        child.getAttribute("data-slot")
+      ),
+      wrappedFactKeys,
+    };
+  });
 }
 
 /** The slot a card's last band takes: its one footer band. */
@@ -137,11 +155,13 @@ const expectBandsInOrder = Effect.fn("NakafaE2E.expectVisualBandsInOrder")(
         Arr.filter(BAND_ORDER, (slot) => Arr.contains(known, slot))
       );
       expect(bands.bodyControls).toBe(0);
+      expect(bands.fakeMathTags).toBe(0);
       expect(bands.noteBands).toBe(0);
       expect(bands.footerBands).toBe(1);
       expect(bands.footerFacts).toBeGreaterThan(0);
       expect(Option.getOrElse(Arr.last(known), () => "")).toMatch(FOOTER_SLOT);
       expect(bands.plainFooterParagraphs).toBe(0);
+      expect(bands.wrappedFactKeys).toBe(0);
     });
   }
 );

@@ -6,6 +6,8 @@ import { evaluateTransport } from "@repo/design-system/components/contents/biolo
 import { MembranePumpScene } from "@repo/design-system/components/contents/biology/pump/scene";
 import { ViewReset } from "@repo/design-system/components/contents/biology/reset";
 import { toggleColumns } from "@repo/design-system/components/contents/simulation/columns";
+import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
 import { ScienceStage } from "@repo/design-system/components/three/stage";
 import {
@@ -72,6 +74,7 @@ export function ActiveTransportPumpLab({
 }) {
   const [selected, setSelected] = useState<TransportMode>(modes[0]);
   const [gradVal, setGradVal] = useState(gradient.value);
+  const quantity = useQuantity();
 
   const active = Arr.contains(modes, selected) ? selected : modes[0];
   const reading = evaluateTransport(active, gradVal);
@@ -155,7 +158,11 @@ export function ActiveTransportPumpLab({
           {labels.atpUse === undefined ? null : (
             <VisualFactTabular
               label={labels.atpUse}
-              value={`${reading.atpPerCycle} ATP`}
+              value={
+                <InlineMath
+                  math={quantity(reading.atpPerCycle, "\\text{ ATP}", 0)}
+                />
+              }
             />
           )}
         </VisualCardFacts>

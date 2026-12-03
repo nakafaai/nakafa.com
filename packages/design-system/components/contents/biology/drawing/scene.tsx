@@ -22,6 +22,7 @@ import {
   SimulationTicker,
   simulationStep,
 } from "@repo/design-system/components/contents/simulation/ticker";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { PrintFace } from "@repo/design-system/components/three/print/layer";
@@ -266,7 +267,7 @@ export function DrawingScene({
           gap={0.01}
           position={[-0.1, 0.024, 0.285]}
         >
-          {`${drawingMm} mm`}
+          <InlineMath math={`${drawingMm}\\text{ mm}`} />
         </ThreeLabel>
 
         {!faulty && magnificationText !== undefined ? (
@@ -276,7 +277,7 @@ export function DrawingScene({
             gap={0.01}
             position={[0, 0.024, -0.265]}
           >
-            {magnificationText}
+            <InlineMath math={magnificationText} />
           </ThreeLabel>
         ) : null}
       </group>

@@ -30,6 +30,12 @@ const BANNED_NOTE_TAGS = HashSet.make(
   "VisualCardNote",
   "VisualCardNoteProvider"
 );
+const BANNED_MATH_TAGS = HashSet.make("var", "sup", "sub");
+const UNICODE_MATH_TEXT = /[²³⁴⁵⁶⁷⁸⁹⁰⁺⁻√∛≤≥≠≈±×÷πθλΔΩΣ∫⇌∅₀₁₂₃₄₅₆₇₈₉]/u;
+const CONTENT_MATH_SCOPE =
+  /^(?:packages\/design-system\/components\/contents|apps\/www\/src\/lib\/content\/renderer)\//u;
+const MATH_EXPRESSION_RULE =
+  "Render mathematical and chemical expressions with KaTeX (<InlineMath> or <BlockMath>), never with HTML <var>/<sup>/<sub> tags or plain Unicode math symbols in JSX.";
 const CHILDREN = "children";
 const COMPONENT_PATTERN = /^[A-Z]/u;
 /** What a visual's header names: the visual, and the one sentence that says what it shows. */
@@ -211,7 +217,36 @@ export function inspectVisualSource(file: string, sourceFile: SourceFile) {
         `${place(file, sourceFile, node)}: a VisualCardFooter holds plain text instead of structured key-value VisualCardFacts. ${FOOTER_RULE}`
     )
   );
-  return Arr.flatten([headless, unnamed, notes, doubleFooters, plainFooters]);
+  const mathViolations = CONTENT_MATH_SCOPE.test(file)
+    ? Arr.flatten([
+        Arr.filterMap(nodes, (node) =>
+          Option.match(opening(node), {
+            onNone: () => Result.failVoid,
+            onSome: ({ tag }) =>
+              HashSet.has(BANNED_MATH_TAGS, tag)
+                ? Result.succeed(
+                    `${place(file, sourceFile, node)}: <${tag}> is banned in content and visual renderers. ${MATH_EXPRESSION_RULE}`
+                  )
+                : Result.failVoid,
+          })
+        ),
+        Arr.filterMap(nodes, (node) =>
+          isJsxText(node) && UNICODE_MATH_TEXT.test(node.text)
+            ? Result.succeed(
+                `${place(file, sourceFile, node)}: plain Unicode math symbol in JSX text. ${MATH_EXPRESSION_RULE}`
+              )
+            : Result.failVoid
+        ),
+      ])
+    : [];
+  return Arr.flatten([
+    headless,
+    unnamed,
+    notes,
+    doubleFooters,
+    plainFooters,
+    mathViolations,
+  ]);
 }
 
 type Resolve = ReturnType<typeof componentGraph>["resolve"];

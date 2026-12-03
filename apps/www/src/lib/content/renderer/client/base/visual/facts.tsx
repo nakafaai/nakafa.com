@@ -1,4 +1,5 @@
 import type { MathVisual } from "@nakafa/aksara-contracts/math/visual";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 import {
   VisualCardFacts,
   VisualCardFooter,
@@ -11,52 +12,20 @@ import { Array as Arr, Option } from "effect";
 import { useFormatter } from "use-intl";
 import { readoutValues } from "@/lib/content/renderer/client/base/visual/formula";
 import { sceneKey } from "@/lib/content/renderer/client/base/visual/key";
-import type { Notation } from "@/lib/content/renderer/client/base/visual/notation";
+import { texNumber } from "@/lib/content/renderer/client/base/visual/notation";
 import { resolveMathAppearance } from "@/lib/content/renderer/client/base/visual/palette";
 import {
   useParameters,
   useParameterValues,
 } from "@/lib/content/renderer/client/base/visual/sliders";
 
-/** Draws one run of math as text: its signs and digits, a variable in italics, or a raised or lowered run. */
-function NotationRun({ run }: { readonly run: Notation }) {
-  if (run.kind === "text") {
-    return run.text;
-  }
-  if (run.kind === "name") {
-    return <var>{run.text}</var>;
-  }
-  return run.kind === "sup" ? (
-    <sup>
-      <NotationText runs={run.runs} />
-    </sup>
-  ) : (
-    <sub>
-      <NotationText runs={run.runs} />
-    </sub>
-  );
-}
-
-/** Draws runs of math in order, each run before the rest, so no run needs a key of its own. */
-function NotationText({ runs }: { readonly runs: readonly Notation[] }) {
-  const [run, ...rest] = runs;
-  if (run === undefined) {
-    return null;
-  }
-  return (
-    <>
-      <NotationRun run={run} />
-      <NotationText runs={rest} />
-    </>
-  );
-}
-
 /**
  * The footer of every scene, read again whenever a slider moves: the readouts
  * it authors, each beside its rich label, or, for a scene that authors none,
- * its key (`sceneKey`), each labelled object dotted in its color beside what it
- * reads as on the axes. A scene always shows one, so its card always ends in
- * one footer band. A readout that is not finite shows a dash.
+ * its key (`sceneKey`), each labelled object dotted in its color beside the
+ * KaTeX expression it reads as on the axes. A scene always shows one, so its
+ * card always ends in one footer band. A readout that is not finite shows a
+ * dash.
  */
 export function MathFacts({ scene }: { readonly scene: MathVisual }) {
   const { labels, readouts } = useParameters();
@@ -74,7 +43,9 @@ export function MathFacts({ scene }: { readonly scene: MathVisual }) {
                 label={labels[key]}
                 value={Option.match(value, {
                   onNone: () => "-",
-                  onSome: write,
+                  onSome: (reading) => (
+                    <InlineMath math={texNumber(reading, write)} />
+                  ),
                 })}
               />
             ))
@@ -90,10 +61,10 @@ export function MathFacts({ scene }: { readonly scene: MathVisual }) {
                   fact.kind === "label" ? (
                     labels[fact.key]
                   ) : (
-                    <var>{fact.key}</var>
+                    <InlineMath math={fact.key} />
                   )
                 }
-                value={<NotationText runs={fact.value} />}
+                value={<InlineMath math={fact.value} />}
               />
             ))}
       </VisualCardFacts>
