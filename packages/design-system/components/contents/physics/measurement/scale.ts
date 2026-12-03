@@ -1,33 +1,12 @@
 import { mix } from "@repo/design-system/components/contents/physics/canvas/paint";
 import { getColor } from "@repo/design-system/lib/color";
 import { CAR_COLORS } from "@repo/design-system/lib/material/car";
-import type p5 from "p5";
 
 /**
- * Painting helpers the measurement sketches share: the engraved marks of a
- * scale and the brushed steel most instruments are made of. Every number a
- * scale carries is written in the card, never on the canvas.
+ * Painting helpers the measurement sketches share: tick tiers for a scale and
+ * the brushed steel most instruments are made of. Every number a scale carries
+ * is written in the card, never on the canvas.
  */
-
-/** The marks of one straight scale, in pixels. */
-interface Ticks {
-  /** The engraving color. */
-  readonly color: string;
-  /** How many marks the scale draws, from its first one. */
-  readonly count: number;
-  /** Which way the marks grow from the edge: up is -1, down is 1. */
-  readonly direction: -1 | 1;
-  /** The length of a mark by its index, in pixels. */
-  readonly length: (index: number) => number;
-  /** Where the first mark stands across the canvas. */
-  readonly start: number;
-  /** The distance between two marks. */
-  readonly step: number;
-  /** The stroke width of a mark. */
-  readonly weight: number;
-  /** The edge the marks grow from. */
-  readonly y: number;
-}
 
 /**
  * The length of the mark at `index` on a scale whose every `major`th mark is
@@ -45,19 +24,6 @@ export function tier(
     return lengths[1];
   }
   return lengths[2];
-}
-
-/** Engraves the marks of a straight scale, each from the scale's edge. */
-export function paintTicks(sketch: p5, ticks: Ticks) {
-  sketch.push();
-  sketch.stroke(ticks.color);
-  sketch.strokeWeight(ticks.weight);
-  sketch.strokeCap(sketch.SQUARE);
-  for (let index = 0; index < ticks.count; index += 1) {
-    const x = ticks.start + index * ticks.step;
-    sketch.line(x, ticks.y, x, ticks.y + ticks.direction * ticks.length(index));
-  }
-  sketch.pop();
 }
 
 /**
