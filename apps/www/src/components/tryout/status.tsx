@@ -31,7 +31,7 @@ export function TryoutStatus({ status }: { status: TryoutProgress }) {
   return (
     <Badge variant={STATUS_BADGES[statusLook(status).tone]}>
       <TryoutStatusIcon status={status} />
-      <TryoutStatusLabel className="truncate" status={status} />
+      <TryoutStatusLabel className="min-w-0 truncate" status={status} />
     </Badge>
   );
 }

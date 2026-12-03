@@ -32,13 +32,15 @@ export function TableText({ children }: { children: ReactNode }) {
 
 /**
  * A known value in a table, such as a status, a role or a unit's name: one line in the width its column holds, cut with
- * an ellipsis past it and whole on hover. A badge keeps its one compact size and cuts its own name inside that width, so
- * a long state never grows a bubble. The cut leaves room above and below for the focus ring of a badge that opens more.
+ * an ellipsis past it and whole on hover. `contain-inline-size` keeps the cell from widening its column without setting
+ * `width: 0`, because WebKit can resolve a child badge's `max-width: 100%` against `width: 0` on initial layout and
+ * collapse the badge down to its icon alone. The cut leaves room above and below for the focus ring of a badge that
+ * opens more.
  */
 export function TableValue({ children }: { children: ReactNode }) {
   return (
     <span
-      className="-my-1 block w-0 min-w-full truncate py-1 [&_[data-slot=badge]]:max-w-full"
+      className="-my-1 block truncate py-1 contain-inline-size [&_[data-slot=badge]]:max-w-full"
       dir="auto"
       onPointerEnter={showWhole}
     >

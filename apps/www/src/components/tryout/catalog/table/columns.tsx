@@ -81,7 +81,7 @@ export function useTryoutSetColumns() {
     setColumns.choice((row) => row.attemptStatus ?? "not-started", {
       badge: true,
       cell: (info) => (
-        <span className="contents" data-progress>
+        <span className="inline-flex align-middle" data-progress>
           <TryoutStatus status={info.row.original.attemptStatus} />
         </span>
       ),
