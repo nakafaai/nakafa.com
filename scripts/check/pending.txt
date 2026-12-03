@@ -51,7 +51,6 @@ packages/design-system/components/contents/biology/plasmolysis
 packages/design-system/components/contents/biology/potometer
 packages/design-system/components/contents/biology/protein
 packages/design-system/components/contents/biology/pump
-packages/design-system/components/contents/biology/quadrat
 packages/design-system/components/contents/biology/reflex
 packages/design-system/components/contents/biology/remediation
 packages/design-system/components/contents/biology/respirometer

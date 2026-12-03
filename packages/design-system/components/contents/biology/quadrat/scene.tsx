@@ -1,11 +1,5 @@
 import { useFrame, useThree } from "@react-three/fiber";
-import { useBroadleafTree } from "@repo/design-system/components/contents/biology/canopy";
-import {
-  useCloverCluster,
-  useFernRosette,
-  useFoliageMaterial,
-  useMossCushion,
-} from "@repo/design-system/components/contents/biology/flora";
+import { useLabelInk } from "@repo/design-system/components/contents/biology/cell/parts";
 import type {
   QuadratOrganism,
   SamplingMethod,
@@ -15,45 +9,75 @@ import {
   simulationStep,
 } from "@repo/design-system/components/contents/simulation/ticker";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import type { Blade } from "@repo/design-system/components/three/flora/blade";
+import { Foliage } from "@repo/design-system/components/three/flora/foliage";
+import { growSward } from "@repo/design-system/components/three/flora/habit";
+import { SpecimenPlots } from "@repo/design-system/components/three/flora/specimen";
+import {
+  SurveyFlag,
+  SurveyFrame,
+  SurveyTape,
+} from "@repo/design-system/components/three/flora/survey";
+import { Tree } from "@repo/design-system/components/three/flora/tree";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { MetalMaterial } from "@repo/design-system/components/three/physical";
-import { isNarrowThreeScene } from "@repo/design-system/components/three/scene";
-import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
-import { useVisualScene } from "@repo/design-system/components/visual/card";
-import { BIOME_COLORS } from "@repo/design-system/lib/material/biome";
+import {
+  useVisualScene,
+  useVisualStop,
+} from "@repo/design-system/components/visual/card";
+import { FLORA_COLORS } from "@repo/design-system/lib/material/flora";
 import { Array as Arr } from "effect";
-import { useRef } from "react";
+import { useMemo, useRef } from "react";
 import type { Group } from "three";
 
 const PLOTS = [
+  { id: "p6", x: -0.82, yaw: 0.5, z: 0.82 },
   { id: "p0", x: -0.82, yaw: 0.2, z: -0.82 },
   { id: "p1", x: 0, yaw: 1.1, z: -0.82 },
   { id: "p2", x: 0.82, yaw: 2.3, z: -0.82 },
   { id: "p3", x: -0.82, yaw: 0.8, z: 0 },
   { id: "p4", x: 0, yaw: 1.7, z: 0 },
   { id: "p5", x: 0.82, yaw: 2.9, z: 0 },
-  { id: "p6", x: -0.82, yaw: 0.5, z: 0.82 },
   { id: "p7", x: 0, yaw: 1.9, z: 0.82 },
   { id: "p8", x: 0.82, yaw: 2.6, z: 0.82 },
 ] as const;
 
-const SUBGRID_OFFSETS = [-0.21, -0.07, 0.07, 0.21] as const;
-const TAPE_TICKS = Arr.makeBy(11, (i) => -1.1 + i * 0.22);
+/** One blade of meadow grass: narrow, keeled along its midrib and arching to its tip. */
+const GRASS: Blade = {
+  arch: 0.38,
+  columns: 2,
+  fold: 0.55,
+  length: 1,
+  outline: "linear",
+  relief: 0,
+  rows: 6,
+  teeth: 0,
+  veins: 1,
+  wave: 0,
+  width: 0.075,
+};
 
-function QuadratCamera() {
-  const narrow = isNarrowThreeScene(
-    useThree((state) => state.size),
-    1.25
-  );
-  return (
-    <CameraControls
-      cameraPosition={narrow ? [0.42, 2.35, 4.0] : [0.36, 2.08, 3.45]}
-      cameraTarget={[-0.08, 0.34, -0.1]}
-      fov={36}
-      maxDistance={6.6}
-      minDistance={1.4}
-    />
-  );
+const SURVEY = {
+  x: { max: 1.4, min: -1.24 },
+  y: { max: 0.45, min: 0 },
+  z: { max: 1.2, min: -1.2 },
+} as const;
+
+/** Places the quadrat frame label beside its frame without touching the static survey labels. */
+function frameLabelOffset(
+  x: number,
+  z: number
+): readonly [number, number, number] {
+  if (z < 0) {
+    return x < 0 ? [0, 0.06, 0.44] : [0, 0.08, -0.46];
+  }
+  if (z === 0) {
+    return [0, 0.16, -0.46];
+  }
+  if (x < 0) {
+    return [0, 0.04, 0.44];
+  }
+  return x === 0 ? [-0.36, 0.04, 0.44] : [-0.62, 0.04, 0.04];
 }
 
 export function QuadratSamplingScene({
@@ -73,263 +97,142 @@ export function QuadratSamplingScene({
   readonly quadratCount: number;
 }) {
   const playing = useVisualScene((card) => card.playing, false);
-  const frameRef = useRef<Group>(null);
-  const phaseRef = useRef(0);
-
-  const clover = useCloverCluster(21);
-  const fern = useFernRosette(22);
-  const moss = useMossCushion(23);
-  const canopyTree = useBroadleafTree(24);
-  const foliageMat = useFoliageMaterial();
-
-  useFrame((_, delta) => {
-    if (!playing || frameRef.current === null) {
-      return;
-    }
-    phaseRef.current += simulationStep(delta) * 1.4;
-    const idx = Math.floor(phaseRef.current) % PLOTS.length;
-    const plot = method === "beltTransect" ? PLOTS[(idx % 3) + 3] : PLOTS[idx];
-    frameRef.current.position.x = plot.x;
-    frameRef.current.position.z = plot.z;
-  });
-
-  const sampledCount = Math.min(
+  const frame = useRef<Group>(null);
+  const frameLabel = useRef<Group>(null);
+  const phase = useRef(0);
+  const invalidate = useThree((state) => state.invalidate);
+  const sward = useMemo(
+    () => growSward({ blade: 0.027, count: 12_000, radius: 2.85, seed: 5 }),
+    []
+  );
+  const ink = useLabelInk();
+  const belt = method === "beltTransect";
+  const count = Math.min(
     PLOTS.length,
     Math.max(2, Math.round(quadratCount / 2))
   );
-  const activePlot =
-    method === "beltTransect" ? PLOTS[4] : PLOTS[sampledCount % PLOTS.length];
-  let specimenGeometry = moss;
-  if (organism === "clover") {
-    specimenGeometry = clover;
-  } else if (organism === "fern") {
-    specimenGeometry = fern;
-  }
+  const active = belt ? PLOTS[5] : PLOTS[0];
+  const activeLabel = frameLabelOffset(active.x, active.z);
+
+  useVisualStop(() => {
+    phase.current = 0;
+    frame.current?.position.set(active.x, 0, active.z);
+    frameLabel.current?.position.set(
+      activeLabel[0],
+      activeLabel[1],
+      activeLabel[2]
+    );
+    invalidate();
+  });
+
+  useFrame((_, delta) => {
+    if (!playing || frame.current === null) {
+      return;
+    }
+    phase.current += simulationStep(delta) * 1.4;
+    const step = Math.floor(phase.current);
+    const plot = belt ? PLOTS[((step + 1) % 3) + 4] : PLOTS[step % count];
+    const offset = frameLabelOffset(plot.x, plot.z);
+    frame.current.position.set(plot.x, 0, plot.z);
+    frameLabel.current?.position.set(offset[0], offset[1], offset[2]);
+  });
 
   return (
     <group>
       <SimulationTicker running={playing} />
-      <QuadratCamera />
+      <CameraControls
+        cameraPosition={[0.3, 3.8, 3.3]}
+        cameraTarget={[0, 0.2, -0.12]}
+        fov={34}
+        framing="content"
+      />
 
-      {/* Fiberglass surveyor transect measuring tape with metric black ticks */}
-      <group position={[0, 0.014, 0]}>
-        <mesh receiveShadow>
-          <boxGeometry args={[2.52, 0.008, 0.068]} />
-          <meshStandardMaterial
-            color={BIOME_COLORS.transectYellow}
-            opacity={method === "beltTransect" ? 1 : 0.45}
-            roughness={0.42}
-            transparent={method !== "beltTransect"}
-          />
-        </mesh>
-        {Arr.map(TAPE_TICKS, (tx) => (
-          <mesh key={`tick-${tx}`} position={[tx, 0.006, 0]}>
-            <boxGeometry args={[0.012, 0.003, 0.056]} />
-            <meshStandardMaterial
-              color={BIOME_COLORS.transectBlack}
-              opacity={method === "beltTransect" ? 0.9 : 0.35}
-              transparent={method !== "beltTransect"}
-            />
-          </mesh>
-        ))}
-        {/* Steel anchor pegs holding the tape taut */}
-        <mesh castShadow position={[-1.24, 0.06, 0]}>
-          <cylinderGeometry args={[0.012, 0.006, 0.14, 10]} />
-          <MetalMaterial color={BIOME_COLORS.wireSteel} roughness={0.35} />
-        </mesh>
+      <CameraBounds bounds={SURVEY}>
+        <group position={[0, 0, 0.39]}>
+          <SurveyTape marked={belt} />
+        </group>
+        <SpecimenPlots plots={PLOTS} seed={21} specimen={organism} />
+        {Arr.map(PLOTS, (plot, index) => {
+          const sampled = belt ? plot.z === 0 : index < count;
+          return sampled ? (
+            <group key={plot.id} position={[plot.x + 0.28, 0, plot.z + 0.21]}>
+              <SurveyFlag />
+            </group>
+          ) : null;
+        })}
+        <group position={[1.24, 0, 0.17]}>
+          <SurveyFlag boundary />
+        </group>
+      </CameraBounds>
+
+      <group position={[active.x, 0, active.z]} ref={frame}>
+        <CameraBounds exclude>
+          <SurveyFrame />
+        </CameraBounds>
+        <group
+          position={[activeLabel[0], activeLabel[1], activeLabel[2]]}
+          ref={frameLabel}
+        >
+          <ThreeLabel
+            anchorY="middle"
+            color={ink}
+            fontSize="compact"
+            position={[0, 0, 0]}
+            visible={!playing}
+          >
+            {parts.quadratFrame}
+          </ThreeLabel>
+        </group>
       </group>
 
-      {/* Botanically sculpted plant specimens across meadow plots + surveyor sample pin flags */}
-      {Arr.map(PLOTS, (plot, index) => {
-        const isSampled =
-          method === "beltTransect"
-            ? Math.abs(plot.z) < 0.1
-            : index < sampledCount;
-        return (
-          <group key={plot.id} position={[plot.x, 0, plot.z]}>
-            <mesh
-              castShadow
-              geometry={specimenGeometry}
-              material={foliageMat}
-              receiveShadow
-              rotation={[0, plot.yaw, 0]}
-              scale={organism === "fern" ? 0.92 : 1.15}
-            />
-            {isSampled ? (
-              <group position={[0.27, 0, 0.22]}>
-                <mesh castShadow position={[0, 0.14, 0]}>
-                  <cylinderGeometry args={[0.004, 0.004, 0.28, 6]} />
-                  <MetalMaterial
-                    color={BIOME_COLORS.wireSteel}
-                    roughness={0.3}
-                  />
-                </mesh>
-                <mesh
-                  castShadow
-                  position={[0.045, 0.24, 0]}
-                  rotation={[0, 0.15, 0]}
-                >
-                  <boxGeometry args={[0.088, 0.052, 0.004]} />
-                  <meshStandardMaterial
-                    color={BIOME_COLORS.transectYellow}
-                    roughness={0.45}
-                  />
-                </mesh>
-              </group>
-            ) : null}
-          </group>
-        );
-      })}
+      <CameraBounds>
+        <group position={[-0.66, 0, -1.34]} scale={0.74}>
+          <Tree habit="broadleaf" seed={24} />
+        </group>
+      </CameraBounds>
 
-      {/* Authentic timber 1m^2 field quadrat frame with brass corners & taut nylon sub-grid */}
-      <group position={[activePlot.x, 0.045, activePlot.z]} ref={frameRef}>
-        {/* Four textured wood rails */}
-        <mesh castShadow position={[0, 0, -0.35]} receiveShadow>
-          <boxGeometry args={[0.74, 0.042, 0.042]} />
-          <SurfaceMaterial
-            bump={0.6}
-            color={BIOME_COLORS.quadratWood}
-            repeat={[3, 1]}
-            roughness={0.65}
-            surface="wood"
-          />
-        </mesh>
-        <mesh castShadow position={[0, 0, 0.35]} receiveShadow>
-          <boxGeometry args={[0.74, 0.042, 0.042]} />
-          <SurfaceMaterial
-            bump={0.6}
-            color={BIOME_COLORS.quadratWood}
-            repeat={[3, 1]}
-            roughness={0.65}
-            surface="wood"
-          />
-        </mesh>
-        <mesh castShadow position={[-0.35, 0, 0]} receiveShadow>
-          <boxGeometry args={[0.042, 0.042, 0.74]} />
-          <SurfaceMaterial
-            bump={0.6}
-            color={BIOME_COLORS.quadratWood}
-            repeat={[1, 3]}
-            roughness={0.65}
-            surface="wood"
-          />
-        </mesh>
-        <mesh castShadow position={[0.35, 0, 0]} receiveShadow>
-          <boxGeometry args={[0.042, 0.042, 0.74]} />
-          <SurfaceMaterial
-            bump={0.6}
-            color={BIOME_COLORS.quadratWood}
-            repeat={[1, 3]}
-            roughness={0.65}
-            surface="wood"
-          />
-        </mesh>
-        {/* Brass corner reinforcement brackets */}
-        {Arr.map(
-          [
-            [-0.35, -0.35],
-            [0.35, -0.35],
-            [-0.35, 0.35],
-            [0.35, 0.35],
-          ] as const,
-          ([cx, cz]) => (
-            <mesh key={`corner-${cx}-${cz}`} position={[cx, 0.004, cz]}>
-              <boxGeometry args={[0.054, 0.048, 0.054]} />
-              <MetalMaterial color={BIOME_COLORS.brassMetal} roughness={0.34} />
-            </mesh>
-          )
-        )}
-        {/* Internal 5x5 taut white nylon sub-grid strings */}
-        {Arr.map(SUBGRID_OFFSETS, (off) => (
-          <group key={`grid-${off}`}>
-            <mesh position={[0, 0.008, off]}>
-              <boxGeometry args={[0.68, 0.004, 0.004]} />
-              <meshStandardMaterial
-                color={BIOME_COLORS.boneIvory}
-                roughness={0.6}
-              />
-            </mesh>
-            <mesh position={[off, 0.008, 0]}>
-              <boxGeometry args={[0.004, 0.004, 0.68]} />
-              <meshStandardMaterial
-                color={BIOME_COLORS.boneIvory}
-                roughness={0.6}
-              />
-            </mesh>
-          </group>
-        ))}
-      </group>
-
-      {/* Realistic spreading broadleaf shade canopy tree at upper-left field edge */}
-      <group position={[-1.18, 0, -1.08]} scale={1.15}>
-        <mesh castShadow geometry={canopyTree.trunk} receiveShadow>
-          <SurfaceMaterial
-            bump={0.95}
-            color={BIOME_COLORS.barkWarm}
-            repeat={[2, 4]}
-            roughness={0.9}
-            surface="bark"
-          />
-        </mesh>
-        <mesh
-          castShadow
-          geometry={canopyTree.foliage}
-          material={foliageMat}
-          receiveShadow
+      <CameraBounds exclude>
+        <Foliage
+          blade={GRASS}
+          deep={FLORA_COLORS.grassDeep}
+          leaves={sward}
+          sun={FLORA_COLORS.grassTip}
+          sway={0.16}
         />
-      </group>
+      </CameraBounds>
 
-      {/* Primary orange surveyor boundary pin flag at east end of transect */}
-      <group position={[1.26, 0, 0]}>
-        <mesh castShadow position={[0, 0.25, 0]}>
-          <cylinderGeometry args={[0.008, 0.008, 0.5, 8]} />
-          <MetalMaterial color={BIOME_COLORS.wireSteel} roughness={0.28} />
-        </mesh>
-        <mesh castShadow position={[0.1, 0.44, 0]} rotation={[0, -0.18, 0]}>
-          <boxGeometry args={[0.19, 0.11, 0.008]} />
-          <meshPhysicalMaterial
-            clearcoat={0.25}
-            color={BIOME_COLORS.predatorOrange}
-            roughness={0.42}
-          />
-        </mesh>
-      </group>
-
-      {/* Labels */}
       <ThreeLabel
-        color={BIOME_COLORS.labelInk}
+        anchorX="left"
+        color={ink}
         fontSize="compact"
-        position={[activePlot.x, 0.36, activePlot.z + 0.44]}
+        position={[-0.24, 0.9, -1.48]}
       >
-        <span>{parts.quadratFrame}</span>
+        {parts.canopy}
       </ThreeLabel>
       <ThreeLabel
-        color={BIOME_COLORS.labelInk}
+        anchorX="right"
+        anchorY="top"
+        color={ink}
         fontSize="compact"
-        position={[-0.28, 0.28, -0.24]}
+        position={[1.38, 0.34, 0.17]}
       >
-        <span>{parts.transectLine}</span>
+        {parts.markerFlag}
       </ThreeLabel>
       <ThreeLabel
-        color={BIOME_COLORS.labelInk}
+        anchorY="top"
+        color={ink}
         fontSize="compact"
-        position={[-0.44, 1.06, -0.95]}
+        position={[0.66, 0.025, 0.45]}
       >
-        <span>{parts.canopy}</span>
+        {parts.transectLine}
       </ThreeLabel>
       <ThreeLabel
-        color={BIOME_COLORS.labelInk}
+        anchorY="top"
+        color={ink}
         fontSize="compact"
-        position={[1.32, 0.64, 0]}
+        position={[0.78, 0.015, 1.12]}
       >
-        <span>{parts.markerFlag}</span>
-      </ThreeLabel>
-      <ThreeLabel
-        color={BIOME_COLORS.labelInk}
-        fontSize="compact"
-        position={[-0.85, 0.22, 1.12]}
-      >
-        <span>{parts.gridPlot}</span>
+        {parts.gridPlot}
       </ThreeLabel>
     </group>
   );
