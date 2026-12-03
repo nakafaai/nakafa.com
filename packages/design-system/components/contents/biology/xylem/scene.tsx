@@ -2,40 +2,37 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLabelInk } from "@repo/design-system/components/contents/biology/cell/parts";
 import type { LiftForce } from "@repo/design-system/components/contents/biology/xylem/model";
 import { evaluateXylemLift } from "@repo/design-system/components/contents/biology/xylem/model";
-import { XylemVesselCutaway } from "@repo/design-system/components/contents/biology/xylem/vessels";
 import {
   SimulationTicker,
   simulationStep,
 } from "@repo/design-system/components/contents/simulation/ticker";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { SapDroplet } from "@repo/design-system/components/three/flora/sap";
+import { XylemVesselCutaway } from "@repo/design-system/components/three/flora/vessel";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { isNarrowThreeScene } from "@repo/design-system/components/three/scene";
 import {
-  useVisualReset,
   useVisualScene,
   useVisualStop,
 } from "@repo/design-system/components/visual/card";
-import { BOTANY_COLORS } from "@repo/design-system/lib/material/botany";
 import { Array as Arr } from "effect";
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import type { Group } from "three";
 
 const COHESION_BEADS = [0, 0.25, 0.5, 0.75] as const;
 
-function XylemCamera() {
-  const narrow = isNarrowThreeScene(
-    useThree((state) => state.size),
-    1.25
-  );
-  return (
-    <CameraControls
-      cameraPosition={narrow ? [0, 1.55, 3.4] : [0, 1.35, 2.8]}
-      cameraTarget={[0, 0.72, 0]}
-      fov={38}
-      maxDistance={5.8}
-      minDistance={1.4}
-    />
-  );
+function placeWater(group: Group | null, phase: number, columnHeight: number) {
+  if (group === null) {
+    return;
+  }
+  for (let index = 0; index < COHESION_BEADS.length; index += 1) {
+    const t = (phase + Number(COHESION_BEADS[index])) % 1;
+    group.children[index]?.position.set(
+      0,
+      0.22 + t * (columnHeight - 0.06),
+      0.138
+    );
+  }
 }
 
 export function XylemCohesionScene({
@@ -58,76 +55,65 @@ export function XylemCohesionScene({
   const phaseRef = useRef(0);
   const lift = evaluateXylemLift(force, heightMeters);
 
-  const rewind = useCallback(() => {
-    phaseRef.current = 0;
-  }, []);
-  useVisualStop(rewind);
-  useVisualReset(rewind);
-
   const columnRatio = Math.min(
     1,
     lift.maxReachMeters / Math.max(1, heightMeters)
   );
   const columnHeight = 0.24 + columnRatio * 0.74;
+  const invalidate = useThree((state) => state.invalidate);
+  useVisualStop(() => {
+    phaseRef.current = 0;
+    placeWater(chainRef.current, 0, columnHeight);
+    invalidate();
+  });
 
   useFrame((_, delta) => {
-    if (!playing || chainRef.current === null) {
+    if (!playing) {
       return;
     }
     phaseRef.current =
       (phaseRef.current + simulationStep(delta) * lift.flowSpeed * 0.55) % 1;
-    Arr.forEach(chainRef.current.children, (child, idx) => {
-      const t = (phaseRef.current + (COHESION_BEADS[idx] ?? 0)) % 1;
-      child.position.set(0, 0.22 + t * (columnHeight - 0.06), 0.21);
-    });
+    placeWater(chainRef.current, phaseRef.current, columnHeight);
   });
 
   return (
     <group>
       <SimulationTicker running={playing} />
-      <XylemCamera />
-      <XylemVesselCutaway
-        columnHeight={columnHeight}
-        reachesTop={lift.reachesTop}
+      <CameraControls
+        cameraPosition={[0.14, 1.31, 3.4]}
+        cameraTarget={[0, 0.76, 0]}
+        fov={34}
+        framing="content"
       />
+      <CameraBounds
+        bounds={{
+          x: { min: -0.69, max: 0.69 },
+          y: { min: 0, max: 1.57 },
+          z: { min: -0.62, max: 0.62 },
+        }}
+      >
+        <XylemVesselCutaway
+          columnHeight={columnHeight}
+          reachesTop={lift.reachesTop}
+        />
 
-      {/* Rising cohesive H2O droplets linked by glowing hydrogen-bond strands */}
-      <group ref={chainRef}>
-        {Arr.map(COHESION_BEADS, (offset) => (
-          <group
-            key={offset}
-            position={[0, 0.22 + offset * (columnHeight - 0.06), 0.21]}
-          >
-            <mesh>
-              <sphereGeometry args={[0.036, 14, 12]} />
-              <meshPhysicalMaterial
-                clearcoat={1}
-                color={BOTANY_COLORS.cohesionCyan}
-                emissive={BOTANY_COLORS.cohesionCyan}
-                emissiveIntensity={0.22}
-                roughness={0.12}
-              />
-            </mesh>
-            <mesh position={[0, 0.065, 0]}>
-              <cylinderGeometry args={[0.008, 0.008, 0.075, 8]} />
-              <meshStandardMaterial
-                color={BOTANY_COLORS.vaporMist}
-                emissive={BOTANY_COLORS.cohesionCyan}
-                emissiveIntensity={0.45}
-                opacity={0.75}
-                transparent
-              />
-            </mesh>
-          </group>
-        ))}
-      </group>
-
-      {/* Non-overlapping theme-aware labels */}
+        {/* Rising cohesive H2O droplets linked by glowing hydrogen-bond strands */}
+        <group ref={chainRef}>
+          {Arr.map(COHESION_BEADS, (offset) => (
+            <group
+              key={offset}
+              position={[0, 0.22 + offset * (columnHeight - 0.06), 0.138]}
+            >
+              <SapDroplet fluid="water" />
+            </group>
+          ))}
+        </group>
+      </CameraBounds>
       <ThreeLabel
-        anchorX="right"
+        anchorX="left"
         color={ink}
         fontSize="compact"
-        position={[-0.58, 1.38, 0]}
+        position={[0.26, 1.42, 0.14]}
       >
         <span>{parts.stoma}</span>
       </ThreeLabel>
@@ -135,7 +121,7 @@ export function XylemCohesionScene({
         anchorX="left"
         color={ink}
         fontSize="compact"
-        position={[0.48, 0.94, 0]}
+        position={[0.24, 0.94, 0.1]}
       >
         <span>{parts.ligninWall}</span>
       </ThreeLabel>
@@ -143,7 +129,7 @@ export function XylemCohesionScene({
         anchorX="right"
         color={ink}
         fontSize="compact"
-        position={[-0.48, 0.68, 0.06]}
+        position={[-0.22, 0.69, 0.1]}
       >
         <span>{parts.waterColumn}</span>
       </ThreeLabel>
@@ -151,7 +137,7 @@ export function XylemCohesionScene({
         anchorX="left"
         color={ink}
         fontSize="compact"
-        position={[0.48, 0.54, 0.14]}
+        position={[0.15, 0.47, 0.18]}
       >
         <span>{parts.cohesionBond}</span>
       </ThreeLabel>
@@ -159,7 +145,7 @@ export function XylemCohesionScene({
         anchorX="right"
         color={ink}
         fontSize="compact"
-        position={[-0.56, 0.16, 0]}
+        position={[-0.54, 0.18, 0.27]}
       >
         <span>{parts.rootCell}</span>
       </ThreeLabel>

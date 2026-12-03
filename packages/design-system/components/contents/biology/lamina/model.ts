@@ -1,16 +1,7 @@
+import type { LaminaLayer } from "@repo/design-system/components/three/flora/mesophyll";
 import { Match, Schema } from "effect";
 
-const LeafLayerSchema = Schema.Literals([
-  "cuticle",
-  "upperEpidermis",
-  "palisade",
-  "spongy",
-  "vascular",
-  "lowerEpidermis",
-  "stoma",
-]);
-
-export type LeafLayer = typeof LeafLayerSchema.Type;
+export type LeafLayer = LaminaLayer;
 
 const ChloroplastDensitySchema = Schema.Literals([
   "high",

@@ -2,40 +2,33 @@ import { useFrame, useThree } from "@react-three/fiber";
 import { useLabelInk } from "@repo/design-system/components/contents/biology/cell/parts";
 import type { RingMode } from "@repo/design-system/components/contents/biology/phloem/model";
 import { evaluatePhloemFlow } from "@repo/design-system/components/contents/biology/phloem/model";
-import { PhloemVascularBundle } from "@repo/design-system/components/contents/biology/phloem/vascular";
 import {
   SimulationTicker,
   simulationStep,
 } from "@repo/design-system/components/contents/simulation/ticker";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { SapDroplet } from "@repo/design-system/components/three/flora/sap";
+import { PhloemVascularBundle } from "@repo/design-system/components/three/flora/sieve";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { isNarrowThreeScene } from "@repo/design-system/components/three/scene";
 import {
-  useVisualReset,
   useVisualScene,
   useVisualStop,
 } from "@repo/design-system/components/visual/card";
-import { BOTANY_COLORS } from "@repo/design-system/lib/material/botany";
 import { Array as Arr } from "effect";
-import { useCallback, useRef } from "react";
+import { useRef } from "react";
 import type { Group } from "three";
 
 const SUCROSE_DROPS = [0, 0.25, 0.5, 0.75] as const;
 
-function PhloemCamera() {
-  const narrow = isNarrowThreeScene(
-    useThree((state) => state.size),
-    1.25
-  );
-  return (
-    <CameraControls
-      cameraPosition={narrow ? [0, 1.55, 3.4] : [0, 1.32, 2.8]}
-      cameraTarget={[0, 0.68, 0]}
-      fov={38}
-      maxDistance={5.8}
-      minDistance={1.4}
-    />
-  );
+function placeSucrose(group: Group | null, phase: number, travel: number) {
+  if (group === null) {
+    return;
+  }
+  for (let index = 0; index < SUCROSE_DROPS.length; index += 1) {
+    const t = (phase + Number(SUCROSE_DROPS[index])) % 1;
+    group.children[index]?.position.set(0, 1.16 - t * travel, 0.08);
+  }
 }
 
 export function PhloemTranslocationScene({
@@ -58,70 +51,72 @@ export function PhloemTranslocationScene({
   const phaseRef = useRef(0);
   const flow = evaluatePhloemFlow(mode, sourceSucrose);
 
-  const rewind = useCallback(() => {
+  const travel = mode === "ringed" ? 0.4 : 0.96;
+  const invalidate = useThree((state) => state.invalidate);
+  useVisualStop(() => {
     phaseRef.current = 0;
-  }, []);
-  useVisualStop(rewind);
-  useVisualReset(rewind);
+    placeSucrose(sucroseRef.current, 0, travel);
+    invalidate();
+  });
 
   useFrame((_, delta) => {
-    if (!playing || sucroseRef.current === null) {
+    if (!playing) {
       return;
     }
     phaseRef.current =
       (phaseRef.current + simulationStep(delta) * flow.flowRate * 0.6) % 1;
-    Arr.forEach(sucroseRef.current.children, (child, idx) => {
-      const t = (phaseRef.current + (SUCROSE_DROPS[idx] ?? 0)) % 1;
-      const y = mode === "ringed" ? 1.16 - t * 0.4 : 1.16 - t * 0.96;
-      child.position.set(Math.sin(t * 10 + idx) * 0.035, y, 0.08);
-    });
+    placeSucrose(sucroseRef.current, phaseRef.current, travel);
   });
 
   return (
     <group>
       <SimulationTicker running={playing} />
-      <PhloemCamera />
-      <PhloemVascularBundle bulgeScale={flow.bulgeScale} mode={mode} />
+      <CameraControls
+        cameraPosition={[0.15, 1.32, 3.4]}
+        cameraTarget={[0, 0.76, 0]}
+        fov={34}
+        framing="content"
+      />
+      <CameraBounds
+        bounds={{
+          x: { min: -0.61, max: 0.77 },
+          y: { min: 0, max: 1.56 },
+          z: { min: -0.3, max: 0.25 },
+        }}
+      >
+        <PhloemVascularBundle
+          bulgeScale={flow.bulgeScale}
+          ringed={mode === "ringed"}
+        />
 
-      {/* Flowing translucent golden sucrose-solution droplets */}
-      <group ref={sucroseRef}>
-        {Arr.map(SUCROSE_DROPS, (offset) => {
-          const y =
-            mode === "ringed" ? 1.16 - offset * 0.4 : 1.16 - offset * 0.96;
-          return (
-            <mesh key={offset} position={[0, y, 0.08]}>
-              <sphereGeometry args={[0.038, 14, 12]} />
-              <meshPhysicalMaterial
-                clearcoat={0.9}
-                color={BOTANY_COLORS.sucroseGold}
-                emissive={BOTANY_COLORS.agarGlow}
-                emissiveIntensity={0.28}
-                opacity={0.9}
-                roughness={0.14}
-                transparent
-              />
-            </mesh>
-          );
-        })}
-      </group>
-
-      {/* Non-overlapping theme-aware labels */}
+        {/* Flowing translucent golden sucrose-solution droplets */}
+        <group ref={sucroseRef}>
+          {Arr.map(SUCROSE_DROPS, (offset) => {
+            const y = 1.16 - offset * travel;
+            return (
+              <group key={offset} position={[0, y, 0.08]}>
+                <SapDroplet fluid="sucrose" />
+              </group>
+            );
+          })}
+        </group>
+      </CameraBounds>
       <ThreeLabel
         anchorX="right"
         color={ink}
         fontSize="compact"
-        position={[-0.64, 1.02, 0]}
+        position={[-0.52, 1.02, 0.08]}
       >
         <span>{parts.xylem}</span>
       </ThreeLabel>
-      <ThreeLabel color={ink} fontSize="compact" position={[-0.08, 1.38, 0]}>
+      <ThreeLabel color={ink} fontSize="compact" position={[-0.08, 1.28, 0.2]}>
         <span>{parts.sieveTube}</span>
       </ThreeLabel>
       <ThreeLabel
         anchorX="right"
         color={ink}
         fontSize="compact"
-        position={[-0.62, 0.68, 0.08]}
+        position={[-0.18, 0.72, 0.13]}
       >
         <span>{parts.sievePlate}</span>
       </ThreeLabel>
@@ -129,7 +124,7 @@ export function PhloemTranslocationScene({
         anchorX="left"
         color={ink}
         fontSize="compact"
-        position={[0.54, 0.94, 0]}
+        position={[0.34, 0.94, 0.12]}
       >
         <span>{parts.companionCell}</span>
       </ThreeLabel>
@@ -137,7 +132,7 @@ export function PhloemTranslocationScene({
         anchorX="left"
         color={ink}
         fontSize="compact"
-        position={[0.52, 0.44, 0.08]}
+        position={[0.17, 0.76, 0.16]}
       >
         <span>{parts.sucrose}</span>
       </ThreeLabel>
