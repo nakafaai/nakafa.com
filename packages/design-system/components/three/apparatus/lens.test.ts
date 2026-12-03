@@ -24,5 +24,17 @@ describe("the camera of a close view", () => {
   it("keeps the subject between its near and far planes", () => {
     expect(lens.near).toBeLessThan(distance);
     expect(lens.far).toBeGreaterThan(distance);
+    expect(lens.rotation).toEqual([0, 0, 0]);
+  });
+
+  it("looks straight down from above when framed from the top", () => {
+    const top = lensOf([1.26, 0.004, 0.036], 0.18, "top");
+    const height = top.camera[1] - 0.004;
+    expect(top.camera[0]).toBe(1.26);
+    expect(top.camera[2]).toBe(0.036);
+    expect(height).toBeGreaterThan(0);
+    expect(top.rotation).toEqual([-Math.PI / 2, 0, 0]);
+    const seen = 2 * height * Math.tan(((LENS.fov / 2) * Math.PI) / 180);
+    expect(seen).toBeCloseTo(0.18, 9);
   });
 });
