@@ -128,65 +128,38 @@ describe("analytics/posthog-capture", () => {
   );
 
   it.effect(
-    "holds a funnel event until the client is published and sends immediately once published",
+    "holds analytics events until published, sends immediately once published, and bounds queued events",
     () =>
       Effect.gen(function* () {
         const capture = yield* loadCapture();
         const client = createClient();
 
-        capture.captureFunnelEvent({
-          name: "marketing cta clicked",
-          properties: { cta: "pro-upgrade", locale: "id", surface: "pricing" },
-        });
+        for (let index = 0; index < 25; index += 1) {
+          capture.captureAnalyticsEvent("marketing cta clicked", {
+            index,
+          });
+        }
         expect(client.capture).not.toHaveBeenCalled();
 
         capture.publishAnalyticsClient(client);
-        expect(client.capture).toHaveBeenCalledExactlyOnceWith(
+        expect(client.capture).toHaveBeenCalledTimes(20);
+        expect(client.capture).toHaveBeenNthCalledWith(
+          1,
           "marketing cta clicked",
-          { cta: "pro-upgrade", locale: "id", surface: "pricing" }
+          { index: 0 }
+        );
+        expect(client.capture).toHaveBeenLastCalledWith(
+          "marketing cta clicked",
+          { index: 19 }
         );
 
-        capture.captureFunnelEvent({
-          name: "nina paywall viewed",
-          properties: { plan: "free", surface: "nina-chat" },
+        capture.captureAnalyticsEvent("nina paywall viewed", {
+          plan: "free",
         });
-        expect(client.capture).toHaveBeenCalledTimes(2);
+        expect(client.capture).toHaveBeenCalledTimes(21);
         expect(client.capture).toHaveBeenLastCalledWith("nina paywall viewed", {
           plan: "free",
-          surface: "nina-chat",
         });
       })
-  );
-
-  it.effect("drops invalid funnel events and bounds queued funnel events", () =>
-    Effect.gen(function* () {
-      const capture = yield* loadCapture();
-      const client = createClient();
-
-      const invalidProperties = {
-        cta: "pro-upgrade" as const,
-        email: "hidden@example.com",
-        locale: "en" as const,
-        surface: "pricing" as const,
-      };
-      capture.captureFunnelEvent({
-        name: "marketing cta clicked",
-        properties: invalidProperties,
-      });
-
-      for (let index = 0; index < 25; index += 1) {
-        capture.captureFunnelEvent({
-          name: "nina paywall clicked",
-          properties: {
-            action: "upgrade-pro",
-            plan: "free",
-            surface: "nina-chat",
-          },
-        });
-      }
-
-      capture.publishAnalyticsClient(client);
-      expect(client.capture).toHaveBeenCalledTimes(20);
-    })
   );
 });

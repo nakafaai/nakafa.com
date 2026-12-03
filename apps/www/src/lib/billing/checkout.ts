@@ -1,8 +1,8 @@
 import type { Ref } from "@confect/core";
 import { useAction } from "@confect/react";
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
 import type { FunnelOfferSurface } from "@repo/analytics/posthog/funnel";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import billing from "@repo/backend/confect/_generated/refs/billing";
 import type { ToastCopy } from "@repo/design-system/lib/toast/notify";
 import { toast } from "@repo/design-system/lib/toast/notify";

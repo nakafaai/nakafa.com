@@ -7,11 +7,11 @@ import en from "@repo/internationalization/dictionaries/en.json" with {
 import { Array as Arr, Effect } from "effect";
 import { buildSiteLlmsEntries } from "@/lib/llms/entries";
 import { readSiteLlmsEntries } from "@/lib/llms/site";
-import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
+  COMPARE_SLUGS,
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
-} from "@/lib/marketing/features";
+} from "@/lib/marketing/slugs";
 import { testPageProjection } from "@/test/published/page";
 
 const catalogMock = vi.hoisted(() => vi.fn());

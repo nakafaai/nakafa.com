@@ -1,16 +1,21 @@
 import { describe, expect, it } from "@effect/vitest";
+import { Option } from "effect";
 import {
   BESPOKE_FAQ_KEYS,
   BESPOKE_PROOF_KEYS_3,
   BESPOKE_PROOF_KEYS_4,
   BESPOKE_STEP_KEYS,
   CONSUMER_FEATURE_ROUTES,
-  CONSUMER_FEATURE_SLUGS,
+  decodeConsumerFeatureSlug,
+  decodeSchoolCapabilitySlug,
   readConsumerFactsForLocale,
   readSchoolFactsForLocale,
   SCHOOL_CAPABILITY_ROUTES,
-  SCHOOL_CAPABILITY_SLUGS,
 } from "@/lib/marketing/features";
+import {
+  CONSUMER_FEATURE_SLUGS,
+  SCHOOL_CAPABILITY_SLUGS,
+} from "@/lib/marketing/slugs";
 
 describe("bespoke marketing feature helpers", () => {
   it("lists all consumer feature and School capability routes in lexical order", () => {
@@ -87,5 +92,17 @@ describe("bespoke marketing feature helpers", () => {
     const enSchool = readSchoolFactsForLocale("en");
     expect(enSchool.proMonthlyFormatted).toContain("109");
     expect(enSchool.maxMonthlyFormatted).toContain("499");
+  });
+
+  it("decodes known feature and school capability slugs and rejects unknown slugs", () => {
+    for (const slug of CONSUMER_FEATURE_SLUGS) {
+      expect(decodeConsumerFeatureSlug(slug)).toEqual(Option.some(slug));
+    }
+    expect(decodeConsumerFeatureSlug("unknown")).toEqual(Option.none());
+
+    for (const slug of SCHOOL_CAPABILITY_SLUGS) {
+      expect(decodeSchoolCapabilitySlug(slug)).toEqual(Option.some(slug));
+    }
+    expect(decodeSchoolCapabilitySlug("unknown")).toEqual(Option.none());
   });
 });

@@ -1,6 +1,6 @@
 import type { BillingCurrency } from "@repo/backend/confect/billing/catalog";
 import type { Locale } from "@repo/internationalization/src/locale";
-import { Array as Arr, Match } from "effect";
+import { Array as Arr, Match, Schema } from "effect";
 import {
   formatStorageMegabytes,
   PRODUCT_FACTS,
@@ -8,25 +8,10 @@ import {
   readSchoolTierSummary,
 } from "@/lib/marketing/facts";
 
-/** Public slugs for bespoke consumer feature pages under `/{locale}/features/*`. */
-export const CONSUMER_FEATURE_SLUGS = [
-  "3d-labs",
-  "ai-tutor",
-  "curriculum",
-  "for-parents",
-  "practice",
-  "tryout",
-] as const;
-
-/** Public slugs for bespoke Nakafa School capability pages under `/{locale}/school/*`. */
-export const SCHOOL_CAPABILITY_SLUGS = [
-  "classroom",
-  "exams",
-  "insight",
-  "parents",
-  "reports",
-  "security",
-] as const;
+import {
+  CONSUMER_FEATURE_SLUGS,
+  SCHOOL_CAPABILITY_SLUGS,
+} from "@/lib/marketing/slugs";
 
 /** Canonical relative paths for every consumer feature page, in lexical order. */
 export const CONSUMER_FEATURE_ROUTES = Arr.map(
@@ -51,6 +36,25 @@ export const BESPOKE_PROOF_KEYS_3 = ["1", "2", "3"] as const;
 
 /** Numbered proof metric keys for 4-card bespoke proof sections. */
 export const BESPOKE_PROOF_KEYS_4 = ["1", "2", "3", "4"] as const;
+
+const ConsumerFeatureSlugSchema = Schema.Literals(CONSUMER_FEATURE_SLUGS);
+const SchoolCapabilitySlugSchema = Schema.Literals(SCHOOL_CAPABILITY_SLUGS);
+const decodeConsumerFeatureSlugOption = Schema.decodeUnknownOption(
+  ConsumerFeatureSlugSchema
+);
+const decodeSchoolCapabilitySlugOption = Schema.decodeUnknownOption(
+  SchoolCapabilitySlugSchema
+);
+
+/** Decodes a route slug into a known consumer feature slug. */
+export function decodeConsumerFeatureSlug(slug: string) {
+  return decodeConsumerFeatureSlugOption(slug);
+}
+
+/** Decodes a route slug into a known Nakafa School capability slug. */
+export function decodeSchoolCapabilitySlug(slug: string) {
+  return decodeSchoolCapabilitySlugOption(slug);
+}
 
 /** Maps a display locale to the primary billing currency used in static copy examples. */
 function currencyForLocale(locale: Locale): BillingCurrency {

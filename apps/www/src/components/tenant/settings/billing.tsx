@@ -5,7 +5,7 @@ import {
   Mail01Icon,
   UserAdd01Icon,
 } from "@hugeicons/core-free-icons";
-import { captureFunnelEvent } from "@repo/analytics/posthog/capture";
+import { captureFunnelEvent } from "@repo/analytics/posthog/track";
 import billing from "@repo/backend/confect/_generated/refs/billing";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
 import type { TenantSlug } from "@repo/backend/confect/tenancy/slug";

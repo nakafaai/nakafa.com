@@ -10,10 +10,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { Array as Arr } from "effect";
 import { createTranslator } from "use-intl/core";
 import { Hero } from "@/components/marketing/about/hero";
-import {
-  homeSections,
-  openHomeSections,
-} from "@/components/marketing/about/later";
+import { homeSections } from "@/components/marketing/about/later";
 import { CLASS_HERD } from "@/components/marketing/about/toys/herd";
 import { HomeToys } from "@/components/marketing/about/toys/intent";
 import { PageField } from "@/components/marketing/shared/field";
@@ -37,6 +34,9 @@ export const Route = createFileRoute("/$locale/_marketing/")({
   // reaches by scrolling, which a navigation opens here before the page commits.
   beforeLoad: async ({ preload }) => {
     if (!preload) {
+      const { openHomeSections } = await import(
+        "@/components/marketing/about/later"
+      );
       await openHomeSections();
     }
   },

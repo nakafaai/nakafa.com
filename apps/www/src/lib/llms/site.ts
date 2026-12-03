@@ -5,11 +5,11 @@ import { Array as Arr, Effect } from "effect";
 import type { Locale } from "use-intl";
 import { readPublishedPageCatalog } from "@/lib/content/page/catalog";
 import { buildSiteLlmsEntries } from "@/lib/llms/entries";
-import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
+  COMPARE_SLUGS,
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
-} from "@/lib/marketing/features";
+} from "@/lib/marketing/slugs";
 
 /** Reads site entries from the active signed Page catalog. */
 export const readSiteLlmsEntries = Effect.fn("www.llms.site.entries")(

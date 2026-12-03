@@ -3,11 +3,11 @@ import { APPLICATION_ROUTE_ROOTS } from "@repo/contents/route/root";
 import type { PublicRouteAppSegment } from "@repo/contents/route/surface";
 import { PUBLIC_ROUTE_SURFACES } from "@repo/contents/route/surface";
 import { Array as Arr, HashSet, Option, Record as Rec } from "effect";
-import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
+  COMPARE_SLUGS,
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
-} from "@/lib/marketing/features";
+} from "@/lib/marketing/slugs";
 import { isProfileTab, readProfileRoot } from "@/lib/profile/route";
 import { userSettingsSections } from "@/lib/settings/routes";
 import type { FileRouteTypes } from "@/routeTree.gen";

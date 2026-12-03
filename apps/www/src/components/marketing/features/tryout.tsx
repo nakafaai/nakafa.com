@@ -1,13 +1,9 @@
 import { buttonVariants } from "@repo/design-system/lib/button";
-import { COMPANY_IDENTITY } from "@repo/seo/company";
-import { makeBreadcrumbNodes, makeFaqPageNode } from "@repo/seo/jsonld/node";
-import { createFileRoute } from "@tanstack/react-router";
+import { getRouteApi } from "@tanstack/react-router";
 import { Array as Arr } from "effect";
 import { useLocale, useMessages, useTimeZone } from "use-intl";
-import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { homeSections } from "@/components/marketing/about/later";
-import { openLaterCode } from "@/components/marketing/shared/code";
 import { MarketingFaq } from "@/components/marketing/shared/faq";
 import { PageField } from "@/components/marketing/shared/field";
 import {
@@ -34,129 +30,23 @@ import {
   StepNumber,
   StepTitle,
 } from "@/components/marketing/shared/steps";
-import { readRouteMessages } from "@/lib/i18n/messages.functions";
 import { MessagesProvider } from "@/lib/i18n/provider";
-import type { MarketingFaqItem } from "@/lib/marketing/faq";
-import {
-  BESPOKE_FAQ_KEYS,
-  BESPOKE_PROOF_KEYS_3,
-  BESPOKE_STEP_KEYS,
-} from "@/lib/marketing/features";
-import { getAppSocialArtwork } from "@/lib/og/app";
 import { Link, TargetLink } from "@/lib/routing/link";
 import { TRYOUT_TARGET } from "@/lib/routing/target";
 import { EXACT_ACTIVE_OPTIONS } from "@/lib/routing/tree";
-import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
-import { createSeoHead, toRouterHead } from "@/lib/seo/head";
-import { readStaticData } from "@/lib/static/data";
 
-/** Dedicated try-out and UTBK SNBT exam simulator feature page. */
-export const Route = createFileRoute("/$locale/_marketing/features/tryout")({
-  beforeLoad: async ({ preload }) => {
-    if (!preload) {
-      await Promise.all([
-        openLaterCode(homeSections.tryout),
-        openLaterCode(homeSections.closing),
-      ]);
-    }
-  },
-  loader: async ({ params }) => {
-    const messages = await readStaticData(readRouteMessages, {
-      locale: params.locale,
-      namespaces: ["Common", "Features"],
-    });
-    const t = createTranslator({
-      locale: params.locale,
-      messages,
-      namespace: "Features.tryout",
-    });
-    const tCommon = createTranslator({
-      locale: params.locale,
-      messages,
-      namespace: "Common",
-    });
-    return {
-      breadcrumb: { home: tCommon("home"), page: t("eyebrow") },
-      copy: {
-        darkLead: t("dark-lead"),
-        darkTitle: t("dark-title"),
-        eyebrow: t("eyebrow"),
-        faqTitle: t("faq-title"),
-        heroLead: t("hero-lead"),
-        heroTitle: t("hero-title"),
-        primaryCta: t("primary-cta"),
-        proofTitle: t("proof-title"),
-        secondaryCta: t("secondary-cta"),
-        stepsTitle: t("steps-title"),
-      },
-      description: t("metadata-description"),
-      faqs: Arr.map(
-        BESPOKE_FAQ_KEYS,
-        (key): MarketingFaqItem => ({
-          answer: t(`faq.${key}.answer`),
-          question: t(`faq.${key}.question`),
-        })
-      ),
-      messages,
-      proofs: Arr.map(BESPOKE_PROOF_KEYS_3, (key) => ({
-        key,
-        label: t(`proof.${key}.label`),
-        note: t(`proof.${key}.note`),
-        value: t(`proof.${key}.value`),
-      })),
-      steps: Arr.map(BESPOKE_STEP_KEYS, (key) => ({
-        body: t(`steps.${key}.body`),
-        key,
-        title: t(`steps.${key}.title`),
-      })),
-      title: t("metadata-title"),
-    };
-  },
-  head: ({ loaderData, params }) => {
-    if (loaderData === undefined) {
-      return {};
-    }
-    const canonicalPath = `/${params.locale}/features/tryout` as const;
-    const url = `${COMPANY_IDENTITY.url}${canonicalPath}`;
-    return toRouterHead(
-      createSeoHead({
-        canonicalPath,
-        description: loaderData.description,
-        image: getAppSocialArtwork({
-          key: "landing",
-          locale: params.locale,
-          publicPath: "",
-        }),
-        indexable: true,
-        jsonLd: [
-          ...makeBreadcrumbNodes(
-            createBreadcrumbItems(params.locale, [
-              { name: loaderData.breadcrumb.home, path: "" },
-              { name: loaderData.breadcrumb.page, path: "/features/tryout" },
-            ])
-          ),
-          makeFaqPageNode({
-            inLanguage: params.locale,
-            items: loaderData.faqs,
-            url,
-          }),
-        ],
-        kind: "marketing",
-        locale: params.locale,
-        parts: [loaderData.title],
-        type: "website",
-      })
-    );
-  },
-  component: TryoutFeaturePage,
-});
+const featureRoute = getRouteApi("/$locale/_marketing/features/$slug");
 
 /** Renders the bespoke online try-out simulator page with live interactive question player. */
-function TryoutFeaturePage() {
-  const { copy, faqs, messages, proofs, steps } = Route.useLoaderData();
+export function TryoutFeaturePage() {
+  const data = featureRoute.useLoaderData();
   const locale = useLocale();
   const parentMessages = useMessages();
   const timeZone = useTimeZone();
+  if (data.slug !== "tryout") {
+    return null;
+  }
+  const { copy, faqs, messages, proofs, steps } = data;
 
   return (
     <MessagesProvider

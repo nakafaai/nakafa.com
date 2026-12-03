@@ -16,7 +16,11 @@ import {
   Result,
   String as Str,
 } from "effect";
-import { COMPARE_SLUGS } from "@/lib/marketing/compare";
+import {
+  COMPARE_SLUGS,
+  CONSUMER_FEATURE_SLUGS,
+  SCHOOL_CAPABILITY_SLUGS,
+} from "@/lib/marketing/slugs";
 import {
   isApplicationRoutePath,
   isApplicationRouteRoot,
@@ -65,7 +69,16 @@ function addressOf(segments: readonly string[]) {
     if (!Str.startsWith("$")(segment)) {
       return segment;
     }
-    return segments[0] === "compare" ? COMPARE_SLUGS[0] : "nabil";
+    if (segments[0] === "compare") {
+      return COMPARE_SLUGS[0];
+    }
+    if (segments[0] === "features") {
+      return CONSUMER_FEATURE_SLUGS[0];
+    }
+    if (segments[0] === "school") {
+      return SCHOOL_CAPABILITY_SLUGS[0];
+    }
+    return "nabil";
   });
   const { pathname } = routeRewrite.output({
     url: new URL(Arr.join(Arr.prepend(sample, "en"), "/"), SITE_ORIGIN),
