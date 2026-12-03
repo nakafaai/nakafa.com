@@ -3,6 +3,8 @@ import { COMPANY_IDENTITY } from "@repo/seo/company";
 import { makeArticleJsonLd } from "@repo/seo/jsonld/article";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cn } from "cn";
+import { PageBody } from "@/components/shared/page/body";
+import { Page } from "@/components/shared/page/frame";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
 import { readLegalPageFn } from "@/lib/content/page/read.functions";
 import { createSeoHead, toHeadAlternates, toRouterHead } from "@/lib/seo/head";
@@ -69,12 +71,14 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
   component: LegalPage,
 });
 
-/** The legal page: the reviewed body, which the server renders as a server component tree. */
+/** The legal page: the reviewed body inside the shared reading column, rendered as a server component tree. */
 function LegalPage() {
   const { body } = Route.useLoaderData();
   return (
-    <article className="mx-auto w-full max-w-3xl px-6 py-20">
-      <div className={cn(monospace, "contents")}>{body}</div>
-    </article>
+    <Page width="column">
+      <PageBody>
+        <div className={cn(monospace, "py-16")}>{body}</div>
+      </PageBody>
+    </Page>
   );
 }

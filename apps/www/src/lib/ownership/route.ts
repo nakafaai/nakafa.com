@@ -3,6 +3,11 @@ import { APPLICATION_ROUTE_ROOTS } from "@repo/contents/route/root";
 import type { PublicRouteAppSegment } from "@repo/contents/route/surface";
 import { PUBLIC_ROUTE_SURFACES } from "@repo/contents/route/surface";
 import { Array as Arr, HashSet, Option, Record as Rec } from "effect";
+import { COMPARE_SLUGS } from "@/lib/marketing/compare";
+import {
+  CONSUMER_FEATURE_SLUGS,
+  SCHOOL_CAPABILITY_SLUGS,
+} from "@/lib/marketing/features";
 import { isProfileTab, readProfileRoot } from "@/lib/profile/route";
 import { userSettingsSections } from "@/lib/settings/routes";
 import type { FileRouteTypes } from "@/routeTree.gen";
@@ -69,7 +74,13 @@ export function isApplicationRouteRoot(locale: PublicLocale, root: string) {
  * account's School entry, the page where an account opens its own school, and
  * the pricing. No school can take these addresses.
  */
-export const MAIN_HOST_SCHOOL_PAGES = ["", "enter", "new", "pricing"];
+export const MAIN_HOST_SCHOOL_PAGES = [
+  "",
+  ...SCHOOL_CAPABILITY_SLUGS,
+  "enter",
+  "new",
+  "pricing",
+];
 
 /** The first segment of one route path below the locale, which names the route's root. */
 type RootOf<Path> = Path extends `/$locale/${infer Rest}`
@@ -106,7 +117,10 @@ const ROOT_RULES: { readonly [Root in ApplicationRoot]: RootRule } = {
   auth: isRootPage,
   chat: (segments) => segments.length <= 1,
   comment: (segments) => segments.length === 1,
+  compare: (segments) => Arr.contains(COMPARE_SLUGS, Arr.join(segments, "/")),
   contributor: isRootPage,
+  features: (segments) =>
+    Arr.contains(CONSUMER_FEATURE_SLUGS, Arr.join(segments, "/")),
   home: isRootPage,
   notifications: isRootPage,
   onboarding: isRootPage,
