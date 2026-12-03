@@ -3,6 +3,8 @@ import {
   ROTOR,
   rotorRate,
   spinnerProfile,
+  streamRadius,
+  windShare,
 } from "@repo/design-system/components/three/energy/rotor";
 import { Array as Arr, Option } from "effect";
 
@@ -11,6 +13,24 @@ describe("rotorRate", () => {
     expect(rotorRate(8, 40)).toBeCloseTo(1.4, 9);
     expect(rotorRate(8, 40) * 40).toBeCloseTo(56, 9);
     expect(rotorRate(4, 40)).toBeCloseTo(0.7, 9);
+  });
+});
+
+describe("windShare", () => {
+  it("slows from free wind upwind to two thirds at the rotor and a third far behind", () => {
+    expect(windShare(-100)).toBeCloseTo(1, 3);
+    expect(windShare(0)).toBeCloseTo(2 / 3, 9);
+    expect(windShare(100)).toBeCloseTo(1 / 3, 3);
+  });
+});
+
+describe("streamRadius", () => {
+  it("widens the stream tube behind the rotor and bends outer streaks round it", () => {
+    expect(streamRadius(0.5, 0)).toBeCloseTo(0.5, 9);
+    expect(streamRadius(0.5, 5)).toBeGreaterThan(0.5);
+    expect(streamRadius(0.5, -5)).toBeLessThan(0.5);
+    expect(streamRadius(1.2, 0)).toBeCloseTo(1.2, 9);
+    expect(streamRadius(1.2, 5)).toBeGreaterThan(1.2);
   });
 });
 

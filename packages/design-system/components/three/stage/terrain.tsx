@@ -7,7 +7,10 @@ import {
   GROUNDS,
   paintSweep,
 } from "@repo/design-system/components/three/stage/land";
-import { useLawn } from "@repo/design-system/components/three/stage/lawn";
+import {
+  useGrassCover,
+  useLawn,
+} from "@repo/design-system/components/three/stage/lawn";
 import {
   FLAT_REACHES,
   landGrid,
@@ -161,13 +164,14 @@ export function GroundMaterial({
   const maps = useSurfaceMaps(surface, repeat[0], repeat[1]);
   const sweep = useSweep(kind);
   const lawn = useLawn();
+  const fallbackCover = useGrassCover(kind === "grass" && lawn === null);
   const lay = useLay(
     {
       inner: (indoor ? ROOM.inner : HORIZON_FADE_INNER) * reach,
       outer: (indoor ? ROOM.outer : HORIZON_FADE_OUTER) * reach,
       sweep,
     },
-    kind === "grass" ? lawn : null
+    kind === "grass" ? (lawn ?? fallbackCover) : null
   );
 
   return (
