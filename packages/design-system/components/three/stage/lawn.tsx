@@ -53,6 +53,59 @@ export function useLawn() {
 }
 
 /**
+ * Provides the distant meadow cover for grass terrain drawn outside `<Lawn>`,
+ * such as hills and valley ridges where flat `y = 0` blades cannot sit.
+ */
+export function useGrassCover(enabled: boolean): Growth | null {
+  const cover = useMemo(() => {
+    if (!enabled) {
+      return null;
+    }
+    const texture = new DataTexture(
+      paintCover(COVER_PIXELS),
+      COVER_PIXELS,
+      COVER_PIXELS,
+      RGBAFormat
+    );
+    texture.wrapS = RepeatWrapping;
+    texture.wrapT = RepeatWrapping;
+    texture.magFilter = LinearFilter;
+    texture.minFilter = LinearMipmapLinearFilter;
+    texture.generateMipmaps = true;
+    texture.needsUpdate = true;
+    const pressed = new DataTexture(
+      new Uint8Array([0, 0, 0, 255]),
+      1,
+      1,
+      RGBAFormat
+    );
+    pressed.needsUpdate = true;
+    const uniforms: Growth = {
+      uBlade: { value: BLADE_HEIGHT },
+      uCover: { value: texture },
+      uFlat: { value: 0.001 },
+      uFocus: { value: new Vector2(1e6, 1e6) },
+      uPixel: { value: 0 },
+      uPressed: { value: pressed },
+      uRadius: { value: 0.001 },
+      uTime: { value: 0 },
+      uWidth: { value: 0 },
+    };
+    return { pressed, texture, uniforms };
+  }, [enabled]);
+
+  useEffect(
+    () => () => {
+      cover?.texture.dispose();
+      cover?.pressed.dispose();
+    },
+    [cover]
+  );
+
+  return cover?.uniforms ?? null;
+}
+
+/**
  * What one lawn is drawn from, made once and freed with the lawn: its
  * painted cover, the map of what lies on the ground and presses the grass
  * down with the camera that draws it from below, the mesh of its blades,
