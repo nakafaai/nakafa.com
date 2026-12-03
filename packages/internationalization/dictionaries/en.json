@@ -5881,8 +5881,7 @@
     "discard-confirm-cta": "Leave session",
     "part-running-label": "In progress",
     "part-waiting-label": "Finish active part first",
-    "practice-part-facts": "{count, number} questions, no timer",
-    "hub-tracks-label": "Exam tracks"
+    "practice-part-facts": "{count, number} questions, no timer"
   },
   "Unsubscribe": {
     "ask-title": "Stop emails from Nakafa",

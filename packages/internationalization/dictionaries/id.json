@@ -5881,8 +5881,7 @@
     "discard-confirm-cta": "Ya, batalkan",
     "part-running-label": "Sedang berjalan",
     "part-waiting-label": "Selesaikan bagian aktif dulu",
-    "practice-part-facts": "{count, number} soal, tanpa waktu",
-    "hub-tracks-label": "Pilihan tes"
+    "practice-part-facts": "{count, number} soal, tanpa waktu"
   },
   "Unsubscribe": {
     "ask-title": "Berhenti menerima email dari Nakafa",

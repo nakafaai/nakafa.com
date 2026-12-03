@@ -6,7 +6,6 @@ import { Array as Arr, Effect, Option } from "effect";
 import { readLocaleCountry } from "@/components/tryout/catalog/options";
 import {
   readTryoutCountryPage,
-  readTryoutGroupPage,
   readTryoutHubPage,
 } from "@/components/tryout/catalog/source.server";
 import { withExamArtwork } from "@/components/tryout/route/catalog.server";
@@ -14,9 +13,6 @@ import { readTryoutRouteLabels } from "@/components/tryout/route/metadata.server
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
 import { getOgUrl } from "@/lib/seo/social";
 import { serverHandler } from "@/lib/server/fn";
-
-/** Segments of a group public path (`try-out/<country>/<exam>/<group>`), whose tracks the hub lists under its exam. */
-const GROUP_PATH_SEGMENTS = 4;
 
 /**
  * The locale's default try-out country entry path, for the sidebar and shell shortcuts that open
@@ -34,7 +30,7 @@ export const readTryoutEntryPath = Effect.fn("www.tryout.route.readEntryPath")(
   }
 );
 
-/** Reads one country of the try-out hub with its exams, reviewed artwork, and multi-track group tracks. */
+/** Reads one country of the try-out hub with its exams and reviewed artwork. */
 const readHubCountry = Effect.fn("www.tryout.route.readHubCountry")(function* (
   locale: Locale,
   countryPublicPath: string
@@ -45,17 +41,7 @@ const readHubCountry = Effect.fn("www.tryout.route.readHubCountry")(function* (
   }
   const { country, exams: rawExams } = countryPage.value;
   const exams = yield* Effect.forEach(rawExams, (exam) =>
-    Effect.gen(function* () {
-      const withArt = yield* withExamArtwork(locale, country.countryKey, exam);
-      const group =
-        exam.entryPath.split("/").length === GROUP_PATH_SEGMENTS
-          ? yield* readTryoutGroupPage(locale, exam.entryPath)
-          : null;
-      return {
-        ...withArt,
-        tracks: group ? group.tracks : [],
-      };
-    })
+    withExamArtwork(locale, country.countryKey, exam)
   );
   return Option.some({ country, exams });
 });
@@ -76,7 +62,7 @@ function makeHubItem(
 
 /**
  * Reads the public try-out catalog hub (`/{locale}/try-out`): every published country with its
- * exam families and multi-track subjects, plus the head metadata and CollectionPage entries.
+ * exam families, plus the head metadata and CollectionPage entries.
  */
 export const readTryoutHubRoute = Effect.fn("www.tryout.route.readHub")(
   function* (locale: Locale) {
@@ -110,17 +96,9 @@ export const readTryoutHubRoute = Effect.fn("www.tryout.route.readHub")(
         country.publicPath,
         country.description
       ),
-      ...Arr.flatMap(exams, (exam) => [
-        makeHubItem(locale, exam.title, exam.entryPath, exam.description),
-        ...Arr.map(exam.tracks, (track) =>
-          makeHubItem(
-            locale,
-            `${exam.title} ${track.title}`,
-            track.publicPath,
-            track.description
-          )
-        ),
-      ]),
+      ...Arr.map(exams, (exam) =>
+        makeHubItem(locale, exam.title, exam.entryPath, exam.description)
+      ),
     ]);
     const items = Arr.dedupeWith(
       rawItems,

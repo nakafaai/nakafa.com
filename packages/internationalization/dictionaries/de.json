@@ -5881,8 +5881,7 @@
     "discard-confirm-cta": "Sitzung verlassen",
     "part-running-label": "Läuft",
     "part-waiting-label": "Erst aktiven Teil beenden",
-    "practice-part-facts": "{count, number} Fragen, ohne Timer",
-    "hub-tracks-label": "Prüfungsbereiche"
+    "practice-part-facts": "{count, number} Fragen, ohne Timer"
   },
   "Unsubscribe": {
     "ask-title": "Keine E-Mails mehr von Nakafa",
