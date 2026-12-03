@@ -1,6 +1,7 @@
 import { COMPANY_IDENTITY } from "@repo/seo/company";
+import { toPersonId, toPersonUrl } from "@repo/seo/jsonld/person";
 import { COMPANY_SOCIAL_PROFILE_URLS } from "@repo/seo/profiles";
-import { Array as Arr } from "effect";
+import { Array as Arr, Option } from "effect";
 import type {
   EducationalOrganizationLeaf,
   IdReference,
@@ -60,9 +61,12 @@ export const ORGANIZATION: EducationalOrganizationLeaf = {
   ],
 };
 
+const FOUNDER_NAME = "Nabil Akbarazzima Fatih";
+
 export const FOUNDER: Person = {
   "@type": "Person",
-  name: "Nabil Akbarazzima Fatih",
+  "@id": Option.getOrThrow(toPersonId(FOUNDER_NAME)),
+  name: FOUNDER_NAME,
   description: `Founder of ${COMPANY_IDENTITY.brandName}.`,
-  url: new URL("/en/contributor", COMPANY_IDENTITY.url).href,
+  url: toPersonUrl("en", FOUNDER_NAME),
 };

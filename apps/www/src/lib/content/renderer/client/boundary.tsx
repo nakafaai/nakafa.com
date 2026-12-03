@@ -7,6 +7,7 @@ import { Deferred, Effect, Exit, Fiber, Option } from "effect";
 import type { ComponentType, ReactNode } from "react";
 import { Activity, Suspense, use, useEffect, useRef, useState } from "react";
 import { isStaleChunkError } from "@/lib/chunks/stale";
+import { ServedVisual } from "@/lib/content/renderer/client/served";
 import { SETTLED_RENDERER } from "@/lib/static/settle";
 
 /** How far past the screen a visual of a served lesson starts to hydrate, as a share of the screen. */
@@ -99,6 +100,7 @@ export function withHydrationBoundary<P extends object>(
         ? Option.none<ScreenWait>()
         : Option.some(makeScreenWait())
     );
+    const [recovered, setRecovered] = useState(false);
 
     useEffect(() => {
       const target = box.current?.firstElementChild ?? box.current;
@@ -132,13 +134,16 @@ export function withHydrationBoundary<P extends object>(
               });
             }
           }}
+          onReset={() => setRecovered(true)}
           report={false}
         >
           <Activity mode="visible">
             <Suspense fallback={null}>
-              <UntilNearScreen wait={wait}>
-                <Renderer {...props} />
-              </UntilNearScreen>
+              <ServedVisual value={Option.isSome(wait) && !recovered}>
+                <UntilNearScreen wait={wait}>
+                  <Renderer {...props} />
+                </UntilNearScreen>
+              </ServedVisual>
             </Suspense>
           </Activity>
         </ErrorBoundary>

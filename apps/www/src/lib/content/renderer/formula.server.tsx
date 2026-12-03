@@ -1,8 +1,6 @@
-import { MathFontPreload } from "@repo/design-system/components/markdown/fonts";
 import type { MathComponentProps } from "@repo/design-system/components/markdown/math";
 import { MathBlockFrame } from "@repo/design-system/components/markdown/math";
 import { drawMath } from "@repo/design-system/lib/markdown/draw";
-import { readMathFonts } from "@repo/design-system/lib/markdown/fonts";
 import { FormulaDrawing } from "@/lib/content/renderer/client/base/formula";
 import { IN_PROP } from "@/lib/content/renderer/prop";
 
@@ -12,14 +10,15 @@ import { IN_PROP } from "@/lib/content/renderer/prop";
  * KaTeX's markup weighed the page twice, about 1.9 MB of a 3.3 MB lesson for its
  * 627 formulas. So the data carries the formula's TeX, `FormulaDrawing` draws it
  * into the page's HTML when the build renders it, and the browser keeps that
- * markup. The faces the formula draws with are read here, from KaTeX's markup,
- * so the page preloads them and a navigation loads them before it shows the page.
+ * markup. The KaTeX font faces for the entire content tree are collected once
+ * in `readRenderedBody` (`fonts.ts`), avoiding hundreds of duplicate
+ * `MathFontPreload` elements inside the RSC Flight stream.
  *
- * A formula inside another renderer's prop, such as a scene's label, can mount
- * where the server never renders it: in a canvas overlay, which only the browser
- * draws. It carries the markup drawn here, so the browser shows it without KaTeX
- * (ADR 0039 D13). Such a formula is a few characters, and the body's formulas
- * still carry only their TeX.
+ * A formula inside another renderer's non-header prop, such as a scene's label,
+ * can mount where the server never renders it: in a canvas overlay, which only
+ * the browser draws. It carries the markup drawn here, so the browser shows it
+ * without KaTeX (ADR 0039 D13). Such a formula is a few characters, while the
+ * body's and visual header's formulas carry only their TeX.
  */
 function Formula({
   children,
@@ -31,17 +30,16 @@ function Formula({
   readonly inProp: boolean;
 }) {
   const tex = math ?? children;
-  const html = drawMath(tex, display);
-  return (
-    <>
-      <MathFontPreload fonts={readMathFonts(html)} />
-      {inProp ? (
-        <FormulaDrawing display={display} markup={html} math={tex} />
-      ) : (
-        <FormulaDrawing display={display} math={tex} />
-      )}
-    </>
-  );
+  if (inProp) {
+    return (
+      <FormulaDrawing
+        display={display}
+        markup={drawMath(tex, display)}
+        math={tex}
+      />
+    );
+  }
+  return <FormulaDrawing display={display} math={tex} />;
 }
 
 /** A lesson's block formula, in the card every block formula takes; inside another renderer's prop it carries its markup. */

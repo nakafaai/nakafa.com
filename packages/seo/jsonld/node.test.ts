@@ -173,18 +173,19 @@ describe("makeSurahNode", () => {
 });
 
 describe("makeContributorsNode", () => {
-  it("lists each person in order, with the profiles they have", () => {
+  it("lists each person in order, linking their canonical @id, profile anchor, and social profiles", () => {
     const node = makeContributorsNode({
       description: "The people who build Nakafa.",
       inLanguage: "en",
       name: "Contributor",
       people: [
         {
-          name: "Nabil",
+          name: "Nabil Akbarazzima Fatih",
           profiles: ["https://github.com/nabilfatih"],
           username: "nabilfatih",
         },
-        { name: "Sita", profiles: [], username: "sita" },
+        { name: "Nur Sita Utami", profiles: [], username: "utamisita" },
+        { name: "---", profiles: [], username: "fallback" },
       ],
       url: "https://nakafa.com/en/contributor",
     });
@@ -194,9 +195,9 @@ describe("makeContributorsNode", () => {
         "@type": "ListItem",
         item: {
           "@type": "Person",
-          "@id": "https://nakafa.com/#person-nabilfatih",
-          name: "Nabil",
-          url: "https://nakafa.com/en/contributor",
+          "@id": "https://nakafa.com/#person-nabil-akbarazzima-fatih",
+          name: "Nabil Akbarazzima Fatih",
+          url: "https://nakafa.com/en/contributor#person-nabil-akbarazzima-fatih",
           sameAs: ["https://github.com/nabilfatih"],
         },
         position: 1,
@@ -205,11 +206,21 @@ describe("makeContributorsNode", () => {
         "@type": "ListItem",
         item: {
           "@type": "Person",
-          "@id": "https://nakafa.com/#person-sita",
-          name: "Sita",
-          url: "https://nakafa.com/en/contributor",
+          "@id": "https://nakafa.com/#person-nur-sita-utami",
+          name: "Nur Sita Utami",
+          url: "https://nakafa.com/en/contributor#person-nur-sita-utami",
         },
         position: 2,
+      },
+      {
+        "@type": "ListItem",
+        item: {
+          "@type": "Person",
+          "@id": "https://nakafa.com/#person-fallback",
+          name: "---",
+          url: "https://nakafa.com/en/contributor",
+        },
+        position: 3,
       },
     ]);
   });

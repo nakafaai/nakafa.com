@@ -1,14 +1,16 @@
 import "@tanstack/react-start/server-only";
 
 import type { SignedContentArtifact } from "@nakafa/aksara-contracts/content";
+import { MathFontPreload } from "@repo/design-system/components/markdown/fonts";
 import { renderServerComponent } from "@tanstack/react-start/rsc";
-import { Effect, Schema } from "effect";
+import { Array as Arr, Effect, Schema } from "effect";
 import type { ReactNode } from "react";
 import { createElement } from "react";
 import { ContentBlocks } from "@/components/shared/content/blocks";
 import { captureServerExceptionSafely } from "@/lib/analytics/exception.server";
 import { renderVerifiedArtifact } from "@/lib/content/published/artifact";
 import { ContentExecutionError } from "@/lib/content/published/errors";
+import { readContentMathFonts } from "@/lib/content/renderer/fonts";
 
 /** The render failure of one body, which names the content and the stage and nothing else. */
 const renderFailure = (artifact: SignedContentArtifact) =>
@@ -52,7 +54,17 @@ export const readRenderedBody = Effect.fn("NakafaContent.readRenderedBody")(
     arrange: (blocks: readonly ReactNode[]) => readonly ReactNode[]
   ) {
     const rendered = yield* renderVerifiedArtifact({ artifact });
-    const blocks = arrange(rendered.blocks);
+    const arranged = arrange(rendered.blocks);
+    const fonts = readContentMathFonts(artifact.payload.contentTree);
+    const blocks = Arr.isReadonlyArrayEmpty(fonts)
+      ? arranged
+      : [
+          createElement(MathFontPreload, {
+            fonts,
+            key: "math-font-preload",
+          }),
+          ...arranged,
+        ];
     return yield* Effect.tryPromise({
       try: () =>
         renderServerComponent(createElement(ContentBlocks, null, ...blocks)),

@@ -12,7 +12,14 @@ import { headingIdOf } from "@repo/contents/toc";
 import { baseComponentNames } from "@repo/design-system/lib/markdown/names";
 import { mathTailVariants } from "@repo/design-system/lib/prose";
 import type { MDXComponents } from "@repo/design-system/types/markdown";
-import { Array as Arr, Effect, Option, Predicate, Record as Rec } from "effect";
+import {
+  Array as Arr,
+  Effect,
+  HashSet,
+  Option,
+  Predicate,
+  Record as Rec,
+} from "effect";
 import type { ReactElement, ReactNode } from "react";
 import { createElement, Fragment } from "react";
 import { splitTouching } from "@/lib/content/renderer/glue";
@@ -22,6 +29,23 @@ import { RendererImplementationMissing } from "@/lib/content/renderer/selection"
 
 /** The element that renders its children without an element of its own. */
 const FRAGMENT = "fragment";
+
+/**
+ * Top-level visual card props that always render inside `VisualCardHeader`
+ * during SSR and hydrate in place. Keeping them out of `IN_PROP` avoids
+ * serializing KaTeX HTML markup into the RSC payload for visual titles and
+ * descriptions. `Mermaid` also renders its title and description inside a
+ * client-mounted dialog on click, so its props stay in `IN_PROP`.
+ */
+const HYDRATED_FIGURE_PROPS = HashSet.make("title", "description");
+
+/** Whether one top-level prop of an element hydrates from server-drawn HTML in place. */
+function isHydratedProp(elementName: string, propName: string): boolean {
+  return (
+    elementName !== baseComponentNames.mermaid &&
+    HashSet.has(HYDRATED_FIGURE_PROPS, propName)
+  );
+}
 
 /** Checks whether one tree value is an element rather than JSON data or a list. */
 function isElement(value: ContentTreeValue): value is ContentTreeElement {
@@ -90,21 +114,27 @@ function renderChildren(
 
 /**
  * Renders one prop value: nested elements become React elements, JSON data passes
- * through. Every element of a prop renders as one inside a prop (`IN_PROP`).
+ * through. Props that may mount only in the browser render with `IN_PROP`, while
+ * server-hydrated header props stay in normal hydration mode.
  */
 function renderValue(
   value: ContentTreeValue,
   components: MDXComponents,
-  locale: ArtifactLocale
+  locale: ArtifactLocale,
+  inProp: boolean
 ): unknown {
   if (isElement(value)) {
-    return renderElement(value, components, locale, true);
+    return renderElement(value, components, locale, inProp);
   }
   if (isList(value)) {
-    return Arr.map(value, (item) => renderValue(item, components, locale));
+    return Arr.map(value, (item) =>
+      renderValue(item, components, locale, inProp)
+    );
   }
   if (isRecord(value)) {
-    return Rec.map(value, (item) => renderValue(item, components, locale));
+    return Rec.map(value, (item) =>
+      renderValue(item, components, locale, inProp)
+    );
   }
   return value;
 }
@@ -130,8 +160,13 @@ function renderElement(
       ? Fragment
       : (components[element.name] ?? element.name);
   const type = inProp ? inPropType(named) : named;
-  const rendered = Rec.map(element.props, (value) =>
-    renderValue(value, components, locale)
+  const rendered = Rec.map(element.props, (value, key) =>
+    renderValue(
+      value,
+      components,
+      locale,
+      inProp || !isHydratedProp(element.name, key)
+    )
   );
   const props = Option.match(headingIdOf(element), {
     onNone: () => rendered,

@@ -9,6 +9,7 @@ import type {
   ContentTreeProps,
 } from "@nakafa/aksara-contracts/tree";
 import { contentOutline } from "@repo/contents/toc";
+import { baseComponentNames } from "@repo/design-system/lib/markdown/names";
 import { semanticMdxComponents } from "@repo/design-system/lib/markdown/semantic";
 import { Array as Arr, Effect, Schema } from "effect";
 import type { ReactNode } from "react";
@@ -75,11 +76,36 @@ function InlineMath(props: { readonly math: string }) {
   return createElement("i", null, props.math);
 }
 
+/** Test visual component that renders its SSR header props and browser-mounted label prop. */
+function CardProbe(props: {
+  readonly description?: ReactNode;
+  readonly labels?: Readonly<Record<string, ReactNode>>;
+  readonly title?: ReactNode;
+}) {
+  return createElement(
+    "figure",
+    null,
+    props.title,
+    props.description,
+    props.labels?.a
+  );
+}
+
+/** Test Mermaid stand-in whose dialog mounts title and description in the browser. */
+function MermaidProbe(props: {
+  readonly description?: ReactNode;
+  readonly title?: ReactNode;
+}) {
+  return createElement("figure", null, props.title, props.description);
+}
+
 const components = {
   ...semanticMdxComponents,
+  CardProbe,
   Formula,
   InlineMath,
   Localized,
+  [baseComponentNames.mermaid]: MermaidProbe,
   Probe,
   Values,
 };
@@ -293,6 +319,34 @@ describe("content tree rendering", () => {
 
         expect(renderToStaticMarkup(element)).toBe(
           "<i>body:x</i><span>scene at <b>prop:F_1</b></span>"
+        );
+      })
+  );
+
+  it.effect(
+    "keeps visual title and description in body mode while leaving labels and Mermaid in prop mode",
+    () =>
+      Effect.gen(function* () {
+        const element = yield* renderTree(
+          root([
+            node("CardProbe", [], {
+              description: node("fragment", [
+                node("Formula", [], { math: "y" }),
+              ]),
+              labels: {
+                a: node("Formula", [], { math: "z" }),
+              },
+              title: node("Formula", [], { math: "x" }),
+            }),
+            node(baseComponentNames.mermaid, [], {
+              description: node("Formula", [], { math: "d" }),
+              title: node("Formula", [], { math: "t" }),
+            }),
+          ])
+        );
+
+        expect(renderToStaticMarkup(element)).toBe(
+          "<figure><i>body:x</i><i>body:y</i><b>prop:z</b></figure><figure><b>prop:t</b><b>prop:d</b></figure>"
         );
       })
   );

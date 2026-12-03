@@ -58,8 +58,9 @@ describe("article JSON-LD", () => {
         author: [
           {
             "@type": "Person",
+            "@id": "https://nakafa.com/#person-nabil-akbarazzima-fatih",
             name: "Nabil Akbarazzima Fatih",
-            url: "https://nakafa.com/id/contributor",
+            url: "https://nakafa.com/id/contributor#person-nabil-akbarazzima-fatih",
           },
         ],
         publisher: {
@@ -185,18 +186,36 @@ describe("article JSON-LD", () => {
     expect(article.author).toStrictEqual([article.publisher]);
   });
 
-  it("gives every author a node of their own", () => {
-    const [article] = makeArticleJsonLd({
-      ...lesson,
-      authors: [
-        { name: "Nabil Akbarazzima Fatih" },
-        { name: "Nur Sita Utami" },
-      ],
-    });
+  it("gives every author a node of their own with per-person anchors and falls back when a name has no slug", () => {
+    const [article] = readPublishedJsonLd(
+      makeArticleJsonLd({
+        ...lesson,
+        authors: [
+          { name: "Nabil Akbarazzima Fatih" },
+          { name: "Nur Sita Utami" },
+          { name: "---" },
+        ],
+      })
+    );
 
-    expect(Arr.map(article.author, (author) => author.name)).toStrictEqual([
-      "Nabil Akbarazzima Fatih",
-      "Nur Sita Utami",
+    expect(article.author).toStrictEqual([
+      {
+        "@type": "Person",
+        "@id": "https://nakafa.com/#person-nabil-akbarazzima-fatih",
+        name: "Nabil Akbarazzima Fatih",
+        url: "https://nakafa.com/id/contributor#person-nabil-akbarazzima-fatih",
+      },
+      {
+        "@type": "Person",
+        "@id": "https://nakafa.com/#person-nur-sita-utami",
+        name: "Nur Sita Utami",
+        url: "https://nakafa.com/id/contributor#person-nur-sita-utami",
+      },
+      {
+        "@type": "Person",
+        name: "---",
+        url: "https://nakafa.com/id/contributor",
+      },
     ]);
   });
 
@@ -375,7 +394,14 @@ describe("makeLearningResourceNode", () => {
   it("names the lesson, its authors, its dates and its license at the article's address", () => {
     expect(makeLearningResourceNode(lesson, [], [])).toMatchObject({
       "@type": "LearningResource",
-      author: [{ "@type": "Person", name: "Nabil Akbarazzima Fatih" }],
+      author: [
+        {
+          "@type": "Person",
+          "@id": "https://nakafa.com/#person-nabil-akbarazzima-fatih",
+          name: "Nabil Akbarazzima Fatih",
+          url: "https://nakafa.com/id/contributor#person-nabil-akbarazzima-fatih",
+        },
+      ],
       dateModified: "2026-09-23T00:00:00.000Z",
       datePublished: "2025-05-26T00:00:00.000Z",
       description: lesson.description,
