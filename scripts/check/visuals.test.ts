@@ -12,6 +12,8 @@ const HEADLESS =
 const FOOTER_RULE =
   "A VisualCard holds exactly one footer band (VisualCardFooter with structured key-value VisualCardFacts, or VisualCardTable) on every path it renders: never none, never a band behind && or in a component that may return null, never stacked double footers, VisualCardNote, or plain-text paragraphs.";
 const BARE = `a VisualCard can render without a footer band. ${FOOTER_RULE}`;
+const MATH_RULE =
+  "Render mathematical and chemical expressions with KaTeX (<InlineMath> or <BlockMath>), never with HTML <var>/<sup>/<sub> tags or plain Unicode math symbols in JSX.";
 const FACTS = "packages/design-system/components/contents/facts.tsx";
 
 /** Inspects modules with the footer policy alone, which follows components across them. */
@@ -284,5 +286,43 @@ export function Looped() {
         ]
       );
     })
+  );
+  it.effect(
+    "rejects HTML math tags and plain Unicode math symbols in content and renderer JSX",
+    () =>
+      Effect.gen(function* () {
+        assert.deepStrictEqual(
+          yield* inspect(
+            `
+export function BadMath() {
+  return (
+    <div>
+      <var>x</var>
+      <sup>2</sup>
+      <sub>0</sub>
+      <span>50×</span>
+    </div>
+  );
+}`,
+            "apps/www/src/lib/content/renderer/example.tsx"
+          ),
+          [
+            `apps/www/src/lib/content/renderer/example.tsx:5: <var> is banned in content and visual renderers. ${MATH_RULE}`,
+            `apps/www/src/lib/content/renderer/example.tsx:6: <sup> is banned in content and visual renderers. ${MATH_RULE}`,
+            `apps/www/src/lib/content/renderer/example.tsx:7: <sub> is banned in content and visual renderers. ${MATH_RULE}`,
+            `apps/www/src/lib/content/renderer/example.tsx:8: plain Unicode math symbol in JSX text. ${MATH_RULE}`,
+          ]
+        );
+        assert.deepStrictEqual(
+          yield* inspect(
+            `
+export function NonContent() {
+  return <span><sup>2</sup>50×</span>;
+}`,
+            "apps/www/src/components/example.tsx"
+          ),
+          []
+        );
+      })
   );
 });

@@ -190,7 +190,13 @@ export function CirclePlaceholder({
             />
             <VisualFact
               label={labels.radian}
-              value={formatNumber(getRadians(UNIT_CIRCLE_DEFAULT_ANGLE))}
+              value={
+                <InlineMath
+                  math={formatNumber(
+                    getRadians(UNIT_CIRCLE_DEFAULT_ANGLE)
+                  ).replaceAll(",", "{,}")}
+                />
+              }
             />
             <VisualFact
               label={<InlineMath math="\sin\theta" />}

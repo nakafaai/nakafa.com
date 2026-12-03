@@ -170,7 +170,7 @@ export function SpecimenDrawingLab({
           {labels.magnification !== undefined && (
             <VisualFactTabular
               label={labels.magnification}
-              value={magnification}
+              value={<InlineMath math={magnification} />}
             />
           )}
 

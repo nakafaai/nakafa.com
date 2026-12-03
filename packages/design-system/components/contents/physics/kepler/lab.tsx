@@ -155,7 +155,11 @@ export function KeplerOrbitPeriodLab({
           {labels.speed === undefined ? null : (
             <VisualFactTabular
               label={labels.speed}
-              value={`${reading.speedRatio.toFixed(2)}x`}
+              value={
+                <InlineMath
+                  math={`${quantity(reading.speedRatio, "", 2)}\\times`}
+                />
+              }
             />
           )}
         </VisualCardFacts>

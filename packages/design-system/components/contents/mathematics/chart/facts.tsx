@@ -1,5 +1,6 @@
 import { useChartData } from "@repo/design-system/components/contents/mathematics/chart/context";
 import { summarizeSeries } from "@repo/design-system/components/contents/mathematics/chart/summary";
+import { InlineMath } from "@repo/design-system/components/markdown/math";
 
 import { VisualCardFacts } from "@repo/design-system/components/visual/card";
 import { VisualFact } from "@repo/design-system/components/visual/fact";
@@ -22,20 +23,35 @@ export function ChartSummaryFacts() {
   }
 
   const { highest, lowest, mean, range } = summary.value;
-  const formatNumber = (value: number) => format.number(value, "math");
+  const formatMath = (value: number) =>
+    format.number(value, "math").replaceAll(",", "{,}");
 
   return (
     <VisualCardFacts>
       <VisualFact
         label={t("highest")}
-        value={`${highest.category}: ${formatNumber(highest.value)}`}
+        value={
+          <>
+            {highest.category}: <InlineMath math={formatMath(highest.value)} />
+          </>
+        }
       />
       <VisualFact
         label={t("lowest")}
-        value={`${lowest.category}: ${formatNumber(lowest.value)}`}
+        value={
+          <>
+            {lowest.category}: <InlineMath math={formatMath(lowest.value)} />
+          </>
+        }
       />
-      <VisualFact label={t("range")} value={formatNumber(range)} />
-      <VisualFact label={t("mean")} value={formatNumber(mean)} />
+      <VisualFact
+        label={t("range")}
+        value={<InlineMath math={formatMath(range)} />}
+      />
+      <VisualFact
+        label={t("mean")}
+        value={<InlineMath math={formatMath(mean)} />}
+      />
     </VisualCardFacts>
   );
 }

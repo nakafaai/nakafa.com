@@ -199,7 +199,13 @@ function Content() {
           />
           <VisualFact
             label={t("radian")}
-            value={format.number(getRadians(angleValue), "trig")}
+            value={
+              <InlineMath
+                math={format
+                  .number(getRadians(angleValue), "trig")
+                  .replaceAll(",", "{,}")}
+              />
+            }
           />
           <VisualFact
             label={<InlineMath math="\sin\theta" />}

@@ -28,10 +28,12 @@ export function magnificationOf(drawingMm: number, actualUm: number): number {
   return (drawingMm * 1000) / actualUm;
 }
 
-/** Format a magnification ratio cleanly with the multiplication sign. */
+/** Format a magnification ratio cleanly as KaTeX TeX with `\times`. */
 export function formatMagnification(value: number): string {
   const rounded = Math.round(value * 10) / 10;
-  return Number.isInteger(rounded) ? `×${rounded}` : `×${rounded.toFixed(1)}`;
+  return Number.isInteger(rounded)
+    ? `\\times ${rounded}`
+    : `\\times ${rounded.toFixed(1)}`;
 }
 
 /** Map the slider length in millimetres to a visual scale on the paper sheet. */

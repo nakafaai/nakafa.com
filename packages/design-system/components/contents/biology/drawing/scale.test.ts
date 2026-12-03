@@ -16,9 +16,9 @@ describe("magnificationOf", () => {
 });
 
 describe("formatMagnification", () => {
-  it("formats whole and fractional magnifications cleanly", () => {
-    expect(formatMagnification(400)).toBe("×400");
-    expect(formatMagnification(125.46)).toBe("×125.5");
+  it("formats whole and fractional magnifications as KaTeX", () => {
+    expect(formatMagnification(400)).toBe("\\times 400");
+    expect(formatMagnification(125.46)).toBe("\\times 125.5");
   });
 });
 

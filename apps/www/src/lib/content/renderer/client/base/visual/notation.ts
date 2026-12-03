@@ -1,41 +1,16 @@
 import type { FormulaNode } from "@nakafa/aksara-contracts/math/formula/syntax";
 import { Array as Arr, Match, Option, Record as Rec, Schema } from "effect";
 
-/**
- * One run of math written as text, the way a scene's footer shows it without
- * KaTeX: signs and digits, a variable in italics, or a raised or lowered run.
- */
-export type Notation =
-  | { readonly kind: "text"; readonly text: string }
-  | { readonly kind: "name"; readonly text: string }
-  | { readonly kind: "sup"; readonly runs: readonly Notation[] }
-  | { readonly kind: "sub"; readonly runs: readonly Notation[] };
-
-const NotationRunsSchema = Schema.Array(
-  Schema.suspend((): Schema.Codec<Notation> => NotationSchema)
-);
-
-/** The schema of one run of math written as text. */
-export const NotationSchema: Schema.Codec<Notation> = Schema.Union([
-  Schema.Struct({ kind: Schema.Literal("text"), text: Schema.String }),
-  Schema.Struct({ kind: Schema.Literal("name"), text: Schema.String }),
-  Schema.Struct({ kind: Schema.Literal("sup"), runs: NotationRunsSchema }),
-  Schema.Struct({ kind: Schema.Literal("sub"), runs: NotationRunsSchema }),
-]);
-
 /** Writes one number in the reader's locale: `0.5` in English, `0,5` in Indonesian and German. */
 export type WriteNumber = (value: number) => string;
 
 /** A value this close to zero reads as zero, so a float's dust never shows. */
 const ZERO_TOLERANCE = 1e-9;
-const MINUS = "−";
 const DIGIT_START = /^\d/u;
-const WORD_START = /^[a-z]/u;
-
-const text = (value: string): Notation => ({ kind: "text", text: value });
-const name = (value: string): Notation => ({ kind: "name", text: value });
-const sup = (runs: readonly Notation[]): Notation => ({ kind: "sup", runs });
-const sub = (runs: readonly Notation[]): Notation => ({ kind: "sub", runs });
+const FRAC_START = /^\\frac\b/u;
+const COMMAND_START = /^\\/u;
+const COMMAND_END = /\\[a-zA-Z]+$/u;
+const LETTER_START = /^[a-zA-Z]/u;
 
 /** How tightly each form binds its operands, from a sum to a single symbol. */
 const SUM = 1;
@@ -51,19 +26,38 @@ const OPERATOR_PRECEDENCE = {
   "^": POWER,
 } as const;
 
-/** The symbols a formula's names stand for: a constant or an angle written as its letter. */
-const SYMBOLS: Readonly<Record<string, Notation>> = {
-  pi: text("π"),
-  theta: name("θ"),
+/** The symbols a formula's names stand for: a constant or an angle written as its TeX command. */
+const SYMBOLS: Readonly<Record<string, string>> = {
+  pi: "\\pi",
+  theta: "\\theta",
 };
 
-/** The functions that read as a word before their argument, with the word a textbook writes. */
-const FUNCTION_WORDS: Readonly<Record<string, string>> = {
-  acos: "arccos",
-  asin: "arcsin",
-  atan: "arctan",
-  sign: "sgn",
-};
+/** Built-in KaTeX operator commands for mathematical functions. */
+const FUNCTION_COMMANDS = {
+  acos: "\\arccos",
+  asin: "\\arcsin",
+  atan: "\\arctan",
+  cos: "\\cos",
+  cosh: "\\cosh",
+  cot: "\\cot",
+  csc: "\\csc",
+  ln: "\\ln",
+  log: "\\log",
+  max: "\\max",
+  min: "\\min",
+  sec: "\\sec",
+  sign: "\\operatorname{sgn}",
+  sin: "\\sin",
+  sinh: "\\sinh",
+  tan: "\\tan",
+  tanh: "\\tanh",
+} as const;
+
+/** Formats one finite number as locale-aware KaTeX TeX, protecting decimal commas from punctuation spacing. */
+export function texNumber(value: number, write: WriteNumber): string {
+  const snapped = Math.abs(value) < ZERO_TOLERANCE ? 0 : value;
+  return write(snapped).replaceAll(",", "{,}").replaceAll("\u2212", "-");
+}
 
 /** How tightly a node binds, so a looser operand takes parentheses. */
 function precedenceOf(node: FormulaNode): number {
@@ -76,43 +70,14 @@ function precedenceOf(node: FormulaNode): number {
   return ATOM;
 }
 
-const grouped = (runs: readonly Notation[]) => [text("("), ...runs, text(")")];
+const grouped = (tex: string) => `(${tex})`;
 
-/** Joins groups of runs with a separator between each two, such as the arguments of a call. */
-export function joinRuns(
-  groups: readonly (readonly Notation[])[],
-  separator: string
-): readonly Notation[] {
-  return Arr.flatMap(groups, (group, index) =>
-    index === 0 ? group : [text(separator), ...group]
-  );
-}
-
-/** Whether a node is a quotient, which a product groups so `(1/2)x` never reads as `1/(2x)`. */
+/** Whether a node is a quotient, which takes a fraction in KaTeX. */
 const isQuotient = (node: FormulaNode) =>
   node.kind === "binary" && node.operator === "/";
 
-/** A run that starts with a digit, which a product joins with a dot rather than side by side. */
-function startsWithDigit(runs: readonly Notation[]) {
-  return Option.exists(
-    Arr.head(runs),
-    (run) => run.kind === "text" && DIGIT_START.test(run.text)
-  );
-}
-
-/** A run that starts with a function's word, which stands a space apart from a factor before it. */
-function startsWithWord(runs: readonly Notation[]) {
-  return Option.exists(
-    Arr.head(runs),
-    (run) => run.kind === "text" && WORD_START.test(run.text)
-  );
-}
-
-/** Writes a formula tree as runs of text: `3(1 − x)`, `x²`, `√(x + 1)`, `log₂(x)`. */
-export function notateFormula(
-  node: FormulaNode,
-  write: WriteNumber
-): readonly Notation[] {
+/** Writes a formula tree as clean KaTeX TeX: `3(1 - x)`, `x^{2}`, `\sqrt{x + 1}`, `\log_{2}(x)`. */
+export function notateFormula(node: FormulaNode, write: WriteNumber): string {
   const notate = (inner: FormulaNode) => notateFormula(inner, write);
   const operand = (inner: FormulaNode, minimum: number) =>
     precedenceOf(inner) < minimum ? grouped(notate(inner)) : notate(inner);
@@ -121,129 +86,122 @@ export function notateFormula(
     Match.discriminatorsExhaustive("kind")({
       binary: ({ left, operator, right }) =>
         Match.value(operator).pipe(
-          Match.when("+", () => [
-            ...operand(left, SUM),
-            text(" + "),
-            ...operand(right, PRODUCT),
-          ]),
-          Match.when("-", () => [
-            ...operand(left, SUM),
-            text(` ${MINUS} `),
-            ...operand(right, PRODUCT),
-          ]),
+          Match.when(
+            "+",
+            () => `${operand(left, SUM)} + ${operand(right, PRODUCT)}`
+          ),
+          Match.when(
+            "-",
+            () => `${operand(left, SUM)} - ${operand(right, PRODUCT)}`
+          ),
           Match.when("*", () => {
-            const factors = [
-              isQuotient(left) ? grouped(notate(left)) : operand(left, PRODUCT),
+            const leftTex = isQuotient(left)
+              ? notate(left)
+              : operand(left, PRODUCT);
+            const rightTex =
               precedenceOf(right) === NEGATION
                 ? grouped(notate(right))
-                : operand(right, PRODUCT),
-            ] as const;
-            if (startsWithDigit(factors[1])) {
-              return [...factors[0], text("·"), ...factors[1]];
+                : operand(right, PRODUCT);
+            if (DIGIT_START.test(rightTex) || FRAC_START.test(rightTex)) {
+              return `${leftTex} \\cdot ${rightTex}`;
             }
-            return startsWithWord(factors[1])
-              ? [...factors[0], text(" "), ...factors[1]]
-              : [...factors[0], ...factors[1]];
+            const needsSpace =
+              COMMAND_START.test(rightTex) ||
+              isQuotient(left) ||
+              (COMMAND_END.test(leftTex) && LETTER_START.test(rightTex));
+            return needsSpace
+              ? `${leftTex} ${rightTex}`
+              : `${leftTex}${rightTex}`;
           }),
-          Match.when("/", () => [
-            ...operand(left, PRODUCT),
-            text("/"),
-            ...operand(right, NEGATION),
-          ]),
-          Match.when("^", () => [...operand(left, ATOM), sup(notate(right))]),
+          Match.when("/", () => `\\frac{${notate(left)}}{${notate(right)}}`),
+          Match.when("^", () => `${operand(left, ATOM)}^{${notate(right)}}`),
           Match.exhaustive
         ),
       call: ({ args, callee }) => {
         const [first] = args;
         return Match.value(callee).pipe(
-          Match.when("abs", () => [text("|"), ...notate(first), text("|")]),
-          Match.when("sqrt", () => [text("√"), ...operand(first, ATOM)]),
-          Match.when("cbrt", () => [text("∛"), ...operand(first, ATOM)]),
-          Match.when("floor", () => [text("⌊"), ...notate(first), text("⌋")]),
-          Match.when("ceil", () => [text("⌈"), ...notate(first), text("⌉")]),
-          Match.when("exp", () => [name("e"), sup(notate(first))]),
-          Match.orElse((word) => [
-            text(
-              `${Option.getOrElse(Rec.get(FUNCTION_WORDS, word), () => word)}(`
-            ),
-            ...joinRuns(Arr.map(args, notate), ", "),
-            text(")"),
-          ])
+          Match.when("abs", () => `|${notate(first)}|`),
+          Match.when("sqrt", () => `\\sqrt{${notate(first)}}`),
+          Match.when("cbrt", () => `\\sqrt[3]{${notate(first)}}`),
+          Match.when("floor", () => `\\lfloor ${notate(first)} \\rfloor`),
+          Match.when("ceil", () => `\\lceil ${notate(first)} \\rceil`),
+          Match.when("exp", () => `e^{${notate(first)}}`),
+          Match.orElse(
+            (word) =>
+              `${FUNCTION_COMMANDS[word]}(${Arr.join(Arr.map(args, notate), ", ")})`
+          )
         );
       },
-      logarithm: ({ base, value }) => [
-        text("log"),
-        sub(notate(base)),
-        text("("),
-        ...notate(value),
-        text(")"),
-      ],
-      name: ({ name: written }) => [
-        Option.getOrElse(Rec.get(SYMBOLS, written), () => name(written)),
-      ],
-      negate: ({ operand: inner }) => [text(MINUS), ...operand(inner, POWER)],
-      number: ({ value }) => [text(write(value))],
+      logarithm: ({ base, value }) =>
+        `\\log_{${notate(base)}}(${notate(value)})`,
+      name: ({ name: written }) =>
+        Option.getOrElse(Rec.get(SYMBOLS, written), () => written),
+      negate: ({ operand: inner }) => `-${operand(inner, POWER)}`,
+      number: ({ value }) => texNumber(value, write),
     })
   );
 }
 
-/** One term of a polynomial: its coefficient and the power of a variable it multiplies, none for the constant. */
+/** One term of a polynomial: its coefficient and the variable factor it multiplies, empty for the constant. */
 const TermSchema = Schema.Struct({
   coefficient: Schema.Finite,
-  variable: Schema.Array(NotationSchema),
+  variable: Schema.String,
 });
 type Term = typeof TermSchema.Type;
 
+/** The leading or joining sign of one non-zero term in a sum. */
+function termSign(negative: boolean, leading: boolean): string {
+  if (leading) {
+    return negative ? "-" : "";
+  }
+  return negative ? " - " : " + ";
+}
+
 /**
- * Writes a sum of terms as a textbook does: `2x² − 3x + 1`, skipping the zero
+ * Writes a sum of terms as KaTeX TeX: `2x^{2} - 3x + 1`, skipping the zero
  * terms, writing a coefficient of one as its variable alone, and `0` when every
  * term is zero.
  */
-export function notateSum(
-  terms: readonly Term[],
-  write: WriteNumber
-): readonly Notation[] {
+export function notateSum(terms: readonly Term[], write: WriteNumber): string {
   const written = Arr.filter(
     terms,
     ({ coefficient }) => Math.abs(coefficient) >= ZERO_TOLERANCE
   );
   if (!Arr.isReadonlyArrayNonEmpty(written)) {
-    return [text(write(0))];
+    return texNumber(0, write);
   }
-  return Arr.flatMap(written, ({ coefficient, variable }, index) => {
-    const magnitude = Math.abs(coefficient);
-    const sign =
-      index === 0
-        ? [...(coefficient < 0 ? [text(MINUS)] : [])]
-        : [text(coefficient < 0 ? ` ${MINUS} ` : " + ")];
-    const factor =
-      Arr.isReadonlyArrayNonEmpty(variable) &&
-      Math.abs(magnitude - 1) < ZERO_TOLERANCE
-        ? []
-        : [text(write(magnitude))];
-    return [...sign, ...factor, ...variable];
-  });
+  return Arr.join(
+    Arr.map(written, ({ coefficient, variable }, index) => {
+      const magnitude = Math.abs(coefficient);
+      const sign = termSign(coefficient < 0, index === 0);
+      const factor =
+        variable !== "" && Math.abs(magnitude - 1) < ZERO_TOLERANCE
+          ? ""
+          : texNumber(magnitude, write);
+      return `${sign}${factor}${variable}`;
+    }),
+    ""
+  );
 }
 
-/** A variable raised to a power: `x` for the first power, `x²` for the second. */
+/** A variable raised to a power: `x` for the first power, `x^{2}` for the second. */
 export function power(variable: string, exponent: number, write: WriteNumber) {
   return exponent === 1
-    ? [name(variable)]
-    : [name(variable), sup([text(write(exponent))])];
+    ? variable
+    : `${variable}^{${texNumber(exponent, write)}}`;
 }
 
-/** Writes a point or a vector's components as a tuple, separated by semicolons where a decimal comma would blur them. */
+/** Writes a point or a vector's components as a KaTeX tuple, separated by semicolons where a decimal comma would blur them. */
 export function notateTuple(
   values: readonly number[],
   write: WriteNumber
-): readonly Notation[] {
-  const written = Arr.map(values, (value) =>
-    write(Math.abs(value) < ZERO_TOLERANCE ? 0 : value).replace("-", MINUS)
+): string {
+  const raw = Arr.map(values, (value) =>
+    write(Math.abs(value) < ZERO_TOLERANCE ? 0 : value)
   );
-  const separator = Arr.some(written, (value) => value.includes(","))
-    ? "; "
+  const separator = Arr.some(raw, (value) => value.includes(","))
+    ? ";\\ "
     : ", ";
-  return [text(`(${Arr.join(written, separator)})`)];
+  const parts = Arr.map(values, (value) => texNumber(value, write));
+  return `(${Arr.join(parts, separator)})`;
 }
-
-export { MINUS, name, sup, text };

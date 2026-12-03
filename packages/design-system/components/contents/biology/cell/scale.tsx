@@ -74,7 +74,7 @@ export function CellScaleLab({
           <div className="flex items-center justify-between gap-4 text-sm">
             <span>{labels.zoom}</span>
             <span className="tabular-nums">
-              {Math.round(50 / viewWidth(zoom))}×
+              <InlineMath math={`${Math.round(50 / viewWidth(zoom))}\\times`} />
             </span>
           </div>
           <Slider
