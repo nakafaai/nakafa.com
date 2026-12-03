@@ -65,7 +65,7 @@ function TaxonRankTier({
   const depth = 2.7 - index * 0.33;
   const y = index * 0.068;
   const side = index % 2 === 0 ? -1 : 1;
-  const labelX = index === 6 ? 0 : side * Math.max(0.42, width / 2 - 0.36);
+  const labelX = index === 6 ? 0 : side * Math.max(0.56, width / 2 - 0.32);
   const labelZ =
     index === 6
       ? -depth / 2 - 0.16
