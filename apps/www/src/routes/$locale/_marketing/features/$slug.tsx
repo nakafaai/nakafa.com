@@ -61,18 +61,16 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
         namespace: "Features.3d-labs",
       });
       return {
-        breadcrumb: { home, page: t("eyebrow") },
+        breadcrumb: { home, page: t("metadata-title") },
         copy: {
           darkLead: t("dark-lead"),
           darkTitle: t("dark-title"),
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta"),
           proofTitle: t("proof-title"),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -115,16 +113,14 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
         proPrice: facts.monthlyFormatted,
       };
       return {
-        breadcrumb: { home, page: t("eyebrow") },
+        breadcrumb: { home, page: t("metadata-title") },
         copy: {
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta"),
           proofTitle: t("proof-title"),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -161,9 +157,8 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
         namespace: "Features.curriculum",
       });
       return {
-        breadcrumb: { home, page: t("eyebrow") },
+        breadcrumb: { home, page: t("metadata-title") },
         copy: {
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
@@ -211,9 +206,8 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
         yearlyPrice: facts.yearlyFormatted,
       };
       return {
-        breadcrumb: { home, page: t("eyebrow") },
+        breadcrumb: { home, page: t("metadata-title") },
         copy: {
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
@@ -258,9 +252,8 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
         proPrice: facts.monthlyFormatted,
       };
       return {
-        breadcrumb: { home, page: t("eyebrow") },
+        breadcrumb: { home, page: t("metadata-title") },
         copy: {
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
@@ -300,11 +293,10 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
       namespace: "Features.tryout",
     });
     return {
-      breadcrumb: { home, page: t("eyebrow") },
+      breadcrumb: { home, page: t("metadata-title") },
       copy: {
         darkLead: t("dark-lead"),
         darkTitle: t("dark-title"),
-        eyebrow: t("eyebrow"),
         faqTitle: t("faq-title"),
         heroLead: t("hero-lead"),
         heroTitle: t("hero-title"),

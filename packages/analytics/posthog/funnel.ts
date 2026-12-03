@@ -10,13 +10,11 @@ const FunnelCtaSurfaceSchema = Schema.Literals([
   "header",
   "hero",
   "landing-pricing",
-  "lesson-next",
   "pricing",
   "school-pricing",
 ]);
 
 const FunnelCtaSchema = Schema.Literals([
-  "ask-nina",
   "free-signup",
   "pro-upgrade",
   "start-learning",
@@ -42,7 +40,7 @@ const FunnelPaywallActionSchema = Schema.Literals([
   "upgrade-pro",
 ]);
 
-/** A learner or visitor pressed a marketing or post-lesson call to action. */
+/** A learner or visitor pressed a marketing call to action. */
 export const marketingCtaClickedEventSchema = Schema.Struct({
   name: Schema.Literal("marketing cta clicked"),
   properties: Schema.Struct({

@@ -77,17 +77,15 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
         proStorage: facts.proStorage,
       };
       return {
-        breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+        breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
         copy: {
           closingPricingCta,
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta"),
           proofTitle: t("proof-title"),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -131,18 +129,16 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
         trialDays: facts.trialDays,
       };
       return {
-        breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+        breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
         copy: {
           closingPricingCta,
           darkLead: t("dark-lead"),
           darkTitle: t("dark-title"),
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta", values),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -183,19 +179,17 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
         trialDays: facts.trialDays,
       };
       return {
-        breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+        breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
         copy: {
           closingPricingCta,
           darkLead: t("dark-lead"),
           darkTitle: t("dark-title"),
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta", values),
           proofTitle: t("proof-title"),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -236,16 +230,14 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
         trialDays: facts.trialDays,
       };
       return {
-        breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+        breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
         copy: {
           closingPricingCta,
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta", values),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -287,16 +279,14 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
         trialDays: facts.trialDays,
       };
       return {
-        breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+        breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
         copy: {
           closingPricingCta,
-          eyebrow: t("eyebrow"),
           faqTitle: t("faq-title"),
           heroLead: t("hero-lead"),
           heroTitle: t("hero-title"),
           primaryCta: t("primary-cta", values),
           secondaryCta: t("secondary-cta"),
-          showcaseEyebrow: t("showcase-eyebrow"),
           showcaseLead: t("showcase-lead"),
           showcaseTitle: t("showcase-title"),
           stepsTitle: t("steps-title"),
@@ -335,17 +325,15 @@ export const Route = createFileRoute("/$locale/_marketing/school/$slug")({
       trialDays: facts.trialDays,
     };
     return {
-      breadcrumb: { ...baseBreadcrumb, page: t("eyebrow") },
+      breadcrumb: { ...baseBreadcrumb, page: t("metadata-title") },
       copy: {
         closingPricingCta,
-        eyebrow: t("eyebrow"),
         faqTitle: t("faq-title"),
         heroLead: t("hero-lead"),
         heroTitle: t("hero-title"),
         primaryCta: t("primary-cta"),
         proofTitle: t("proof-title"),
         secondaryCta: t("secondary-cta"),
-        showcaseEyebrow: t("showcase-eyebrow"),
         showcaseLead: t("showcase-lead"),
         showcaseTitle: t("showcase-title"),
         stepsTitle: t("steps-title"),

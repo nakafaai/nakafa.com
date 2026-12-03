@@ -1,7 +1,6 @@
 import type { Locale } from "@repo/internationalization/src/locale";
 import { readServerTranslator } from "@repo/internationalization/src/translator";
 import { Array as Arr, Effect, Option } from "effect";
-import { buildTryoutTrackGuide } from "@/components/tryout/catalog/overview";
 import {
   readTryoutCountryPage,
   readTryoutGroupPage,
@@ -10,7 +9,6 @@ import {
   readTryoutTrackPage,
 } from "@/components/tryout/catalog/source.server";
 import type { CatalogQuery } from "@/components/tryout/catalog/table/query";
-import { CATALOG_QUERY_DEFAULTS } from "@/components/tryout/catalog/table/query";
 import { TRYOUT_SET_PAGE_SIZE } from "@/components/tryout/catalog/table/types";
 import {
   readTryoutRouteHead,
@@ -22,10 +20,6 @@ import {
   buildCountryTrail,
   buildTryoutTrail,
 } from "@/components/tryout/route/trail";
-import {
-  readRuntimeCurriculumCatalog,
-  readRuntimeCurriculumOptions,
-} from "@/lib/curriculum/model";
 import { serverHandler } from "@/lib/server/fn";
 import {
   getTryoutCountryPageArtwork,
@@ -49,16 +43,6 @@ export const withExamArtwork = Effect.fn("www.tryout.route.examArtwork")(
       : exam;
   }
 );
-
-/** Whether a track catalog query matches the default unfiltered set order. */
-function isDefaultTrackQuery(search: CatalogQuery) {
-  return (
-    search.status === CATALOG_QUERY_DEFAULTS.status &&
-    search.level === CATALOG_QUERY_DEFAULTS.level &&
-    search.sort === CATALOG_QUERY_DEFAULTS.sort &&
-    search.direction === CATALOG_QUERY_DEFAULTS.direction
-  );
-}
 
 /** A country page: its exam families, each with the artwork the catalog names. */
 export const readTryoutCountryRoute = Effect.fn("www.tryout.route.readCountry")(
@@ -187,73 +171,42 @@ export const readTryoutTrackRoute = Effect.fn("www.tryout.route.readTrack")(
       group: input.group,
     });
     const countryPath = getTryoutPublicPath({ country: input.country });
-    const [
-      page,
-      group,
-      countryPage,
-      hub,
-      head,
-      labels,
-      tTryouts,
-      curriculumCatalog,
-    ] = yield* Effect.all(
-      [
-        readTryoutTrackPage(input.locale, trackPath),
-        readTryoutGroupPage(input.locale, groupPath),
-        readTryoutCountryPage(input.locale, countryPath),
-        readTryoutHubPage(input.locale),
-        readTryoutRouteHead({
-          kind: "track",
-          locale: input.locale,
-          publicPath: trackPath,
-        }),
-        readTryoutRouteLabels(input.locale),
-        Effect.promise(() =>
-          readServerTranslator({ locale: input.locale, namespace: "Tryouts" })
-        ),
-        readRuntimeCurriculumCatalog(input.locale),
-      ],
-      { concurrency: "unbounded" }
-    );
+    const [page, group, countryPage, hub, head, labels, tTryouts] =
+      yield* Effect.all(
+        [
+          readTryoutTrackPage(input.locale, trackPath),
+          readTryoutGroupPage(input.locale, groupPath),
+          readTryoutCountryPage(input.locale, countryPath),
+          readTryoutHubPage(input.locale),
+          readTryoutRouteHead({
+            kind: "track",
+            locale: input.locale,
+            publicPath: trackPath,
+          }),
+          readTryoutRouteLabels(input.locale),
+          Effect.promise(() =>
+            readServerTranslator({ locale: input.locale, namespace: "Tryouts" })
+          ),
+        ],
+        { concurrency: "unbounded" }
+      );
     if (!(page && group) || Option.isNone(countryPage) || Option.isNone(head)) {
       return { kind: "notFound" as const };
     }
-    const trackIdentity = {
-      countryKey: page.country.countryKey,
-      examKey: page.exam.examKey,
-      trackKey: page.track.trackKey,
-    };
     // The set list needs the track's keys, so it follows the page here, on the
     // server beside the database, rather than in a second request from the browser.
     const list = yield* readTryoutTrackSetList({
       locale: input.locale,
       search: input.search,
-      track: trackIdentity,
-    });
-    const overviewList = isDefaultTrackQuery(input.search)
-      ? list
-      : yield* readTryoutTrackSetList({
-          locale: input.locale,
-          search: CATALOG_QUERY_DEFAULTS,
-          track: trackIdentity,
-        });
-    const guide = buildTryoutTrackGuide(
-      {
-        country: page.country,
-        curricula: readRuntimeCurriculumOptions(curriculumCatalog),
-        exam: page.exam,
-        group: page.group,
-        hasMoreSets: !overviewList.result.isDone,
-        sets: overviewList.result.page,
-        siblings: group.tracks,
-        track: page.track,
+      track: {
+        countryKey: page.country.countryKey,
+        examKey: page.exam.examKey,
+        trackKey: page.track.trackKey,
       },
-      (key, values) => tTryouts(key, values)
-    );
+    });
     // A track's own name is a subject or a test, so the page names its exam and group too.
     const exam = `${page.exam.title} ${page.group.title} ${page.track.title}`;
     return {
-      guide,
       head: {
         ...head.value,
         description:

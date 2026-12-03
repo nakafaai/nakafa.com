@@ -6,7 +6,6 @@ import { Array as Arr, Effect, Option, Schema } from "effect";
 import { createTranslator } from "use-intl/core";
 import { readPublishedMaterialPlacements } from "@/lib/content/material/context";
 import type { MaterialLessonInput } from "@/lib/content/material/lesson.functions";
-import { buildMaterialLinks } from "@/lib/content/material/links";
 import { toMaterialMetadataCopy } from "@/lib/content/material/metadata";
 import {
   toMaterialHref,
@@ -24,9 +23,9 @@ import { toHeadAlternates } from "@/lib/seo/head";
 import { serverHandler } from "@/lib/server/fn";
 
 /**
- * Reads one signed lesson from the active release. A route without a lesson
- * segment is a 404 on the lesson catch-all (topic pillar hubs serve the topic
- * index route), as is a lesson the active publication does not hold.
+ * Reads one signed lesson from the active release. A topic row groups
+ * curriculum cards and has no page of its own, so a route without a lesson
+ * segment is a 404, as is a lesson the active publication does not hold.
  */
 export const readMaterialPage = Effect.fn("www.materials.material.read")(
   function* (data: typeof MaterialLessonInput.Type) {
@@ -64,10 +63,6 @@ export const readMaterialPage = Effect.fn("www.materials.material.read")(
       messages,
       namespace: "Common",
     });
-    const orderedPlacements = orderPlacements(
-      placements,
-      Arr.map(catalog.entries, ({ program }) => program.key)
-    );
     return outcome("Found", {
       page: {
         alternates: toHeadAlternates(
@@ -86,14 +81,12 @@ export const readMaterialPage = Effect.fn("www.materials.material.read")(
           home: tCommon("home"),
           onThisPage: tCommon("on-this-page"),
         },
-        links: buildMaterialLinks({
-          placements: orderedPlacements,
-          route,
-          siblings: model.siblings,
-        }),
         locale,
         metadata: published.metadata,
-        placements: orderedPlacements,
+        placements: orderPlacements(
+          placements,
+          Arr.map(catalog.entries, ({ program }) => program.key)
+        ),
         navigation: toMaterialNavigationPage({
           kind: "published",
           route,

@@ -64,7 +64,7 @@ export function CompareMatrix({
 
         <Card className="min-w-0 gap-0 py-0">
           <div className="bg-muted/40 border-border hidden border-b px-6 py-4 md:grid md:grid-cols-5 md:items-center md:gap-6">
-            <p className="text-muted-foreground font-mono text-xs font-medium tracking-wider uppercase md:col-span-1">
+            <p className="text-muted-foreground text-xs font-medium md:col-span-1">
               {dimensionLabel}
             </p>
             <div className="flex items-center md:col-span-2">
@@ -82,13 +82,13 @@ export function CompareMatrix({
                 key={row.key}
               >
                 <div className="min-w-0 md:col-span-1">
-                  <p className="text-foreground font-mono text-xs font-medium tracking-wider uppercase md:pt-0.5">
+                  <p className="text-foreground text-sm font-medium md:pt-0.5">
                     {row.dimension}
                   </p>
                 </div>
 
                 <div className="bg-primary/5 ring-primary/15 grid min-w-0 gap-1.5 rounded-lg p-3.5 ring-1 md:col-span-2 md:bg-transparent md:p-0 md:ring-0">
-                  <p className="text-primary font-mono text-xs font-medium tracking-wider uppercase md:hidden">
+                  <p className="text-primary text-xs font-medium md:hidden">
                     {nakafaLabel}
                   </p>
                   <p className="text-foreground text-sm leading-relaxed text-pretty">
@@ -97,7 +97,7 @@ export function CompareMatrix({
                 </div>
 
                 <div className="bg-muted/40 grid min-w-0 gap-1.5 rounded-lg p-3.5 md:col-span-2 md:bg-transparent md:p-0">
-                  <p className="text-muted-foreground font-mono text-xs font-medium tracking-wider uppercase md:hidden">
+                  <p className="text-muted-foreground text-xs font-medium md:hidden">
                     {competitorLabel}
                   </p>
                   <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
@@ -125,7 +125,6 @@ export function CompareVerdict({
   competitorPoints,
   competitorSummary,
   competitorTitle,
-  eyebrow,
   nakafaPoints,
   nakafaSummary,
   nakafaTitle,
@@ -135,7 +134,6 @@ export function CompareVerdict({
   competitorPoints: readonly CompareFitPoint[];
   competitorSummary: string;
   competitorTitle: string;
-  eyebrow: string;
   nakafaPoints: readonly CompareFitPoint[];
   nakafaSummary: string;
   nakafaTitle: string;
@@ -146,9 +144,6 @@ export function CompareVerdict({
     <MarketingSection id="verdict" labelledBy={titleId}>
       <div className="mx-auto grid w-full max-w-6xl gap-10">
         <div className="grid max-w-2xl gap-3">
-          <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
-            {eyebrow}
-          </p>
           <h2
             className="text-3xl tracking-tight text-balance sm:text-4xl"
             id={titleId}

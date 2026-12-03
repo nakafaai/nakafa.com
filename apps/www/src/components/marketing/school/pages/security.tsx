@@ -9,7 +9,6 @@ import { PageField } from "@/components/marketing/shared/field";
 import {
   HeroActions,
   HeroCopy,
-  HeroEyebrow,
   HeroLead,
   HeroTitle,
   MarketingHero,
@@ -70,7 +69,6 @@ export function SchoolSecurityPage() {
       <div className="relative grid grid-cols-1">
         <MarketingHero layout="center">
           <HeroCopy align="center">
-            <HeroEyebrow>{copy.eyebrow}</HeroEyebrow>
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <HeroActions>
@@ -110,9 +108,6 @@ export function SchoolSecurityPage() {
               title={copy.showcaseTitle}
               titleId="school-security-showcase"
             >
-              <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
-                {copy.showcaseEyebrow}
-              </p>
               <p className="text-muted-foreground text-lg text-pretty">
                 {copy.showcaseLead}
               </p>

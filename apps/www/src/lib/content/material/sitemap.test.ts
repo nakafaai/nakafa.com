@@ -3,12 +3,10 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { ReleaseIdSchema } from "@nakafa/aksara-contracts/ids";
 import { createTestPublication } from "@repo/backend/test/content/publication";
-import { Array as Arr, Effect, Layer, Option, Order } from "effect";
+import { Array as Arr, Effect, Layer, Order } from "effect";
 import {
   readPublishedMaterialBuckets,
   readPublishedMaterialSitemap,
-  readPublishedMaterialTopicLead,
-  readPublishedMaterialTopics,
 } from "@/lib/content/material/sitemap";
 import { activateTestRelease } from "@/test/active";
 import { makeMaterialRuntimeSource } from "@/test/content/material";
@@ -197,93 +195,5 @@ describe("published material sitemap", () => {
         });
       }
     })
-  );
-  it.effect(
-    "derives topic hub routes and deterministic lead lessons across material buckets",
-    () =>
-      Effect.gen(function* () {
-        runtimeQueryMock.mockImplementation((reference) =>
-          Effect.succeed(
-            reference.convexFunctionName.endsWith("sitemapBuckets")
-              ? {
-                  activeReleaseId,
-                  buckets: ["002", "001"],
-                  managed: true,
-                  materialCount: 3,
-                }
-              : {
-                  routes: [
-                    {
-                      contentKey: "circle-tangents",
-                      lastModified: "2026-08-22",
-                      publicPath: "subjects/mathematics/circle/tangents",
-                    },
-                    {
-                      contentKey: "circle-basics",
-                      lastModified: "2026-07-01",
-                      publicPath: "subjects/mathematics/circle/basics",
-                    },
-                    {
-                      contentKey: "vectors-dot",
-                      lastModified: "2026-06-15",
-                      publicPath: "subjects/mathematics/vectors/dot-product",
-                    },
-                  ],
-                }
-          )
-        );
-
-        expect(yield* readPublishedMaterialTopics("en")).toEqual([
-          {
-            lastModified: "2026-08-22",
-            path: "/subjects/mathematics/circle",
-          },
-          {
-            lastModified: "2026-06-15",
-            path: "/subjects/mathematics/vectors",
-          },
-        ]);
-        expect(
-          yield* readPublishedMaterialTopicLead(
-            "en",
-            "subjects/mathematics/circle"
-          )
-        ).toEqual(Option.some("subjects/mathematics/circle/basics"));
-        expect(
-          yield* readPublishedMaterialTopicLead(
-            "en",
-            "subjects/mathematics/missing"
-          )
-        ).toEqual(Option.none());
-        // Buckets + one batched sitemap page are read once and reused across calls.
-        expect(runtimeQueryMock).toHaveBeenCalledTimes(2);
-      })
-  );
-  it.effect(
-    "fails with PublishedProjectionError when a material sitemap batch returns null",
-    () =>
-      Effect.gen(function* () {
-        runtimeQueryMock.mockImplementation((reference) =>
-          Effect.succeed(
-            reference.convexFunctionName.endsWith("sitemapBuckets")
-              ? {
-                  activeReleaseId,
-                  buckets: ["001"],
-                  managed: true,
-                  materialCount: 1,
-                }
-              : null
-          )
-        );
-
-        const failure = yield* readPublishedMaterialTopics("en").pipe(
-          Effect.flip
-        );
-        expect(failure).toMatchObject({
-          _tag: "PublishedProjectionError",
-          appLocale: "en",
-          publicPath: "materials",
-        });
-      })
   );
 });

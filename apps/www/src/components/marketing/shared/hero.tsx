@@ -57,15 +57,6 @@ export function HeroCopy({
   return <div className={heroCopyVariants({ align })}>{children}</div>;
 }
 
-/** Short monospace domain eyebrow above a bespoke hero heading. */
-export function HeroEyebrow({ children }: { children: ReactNode }) {
-  return (
-    <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
-      {children}
-    </p>
-  );
-}
-
 /** Primary H1 heading of a bespoke marketing page. */
 export function HeroTitle({ children }: { children: ReactNode }) {
   return (

@@ -52,12 +52,6 @@ const QuranSitemapPageSchema = Schema.Struct({
   locale: ActiveAppLocaleCodeSchema,
 });
 
-const TopicSitemapPageSchema = Schema.Struct({
-  id: Schema.String,
-  kind: Schema.Literal("topic"),
-  locale: ActiveAppLocaleCodeSchema,
-});
-
 const TryoutSitemapPageSchema = Schema.Struct({
   id: Schema.String,
   kind: Schema.Literal("tryout"),
@@ -70,7 +64,6 @@ const SitemapPageSchema = Schema.Union([
   SitemapFamilyPageSchema,
   PageSitemapPageSchema,
   QuranSitemapPageSchema,
-  TopicSitemapPageSchema,
   TryoutSitemapPageSchema,
 ]);
 
@@ -116,11 +109,6 @@ export function formatQuranPage(locale: Locale) {
   return `quran_${locale}`;
 }
 
-/** Formats the complete signed material topic hub sitemap page id for one locale. */
-export function formatTopicPage(locale: Locale) {
-  return `topic_${locale}`;
-}
-
 /** Formats one bounded signed try-out sitemap page id. */
 export function formatTryoutPage(locale: Locale, page: number) {
   return `tryout_${locale}_${page}`;
@@ -142,7 +130,7 @@ export function getSitemapPageDescriptor(
   }
   const locale = decodedLocale.value;
 
-  if (prefix === "quran" || prefix === "page" || prefix === "topic") {
+  if (prefix === "quran" || prefix === "page") {
     return segments.length === 2
       ? Option.some({ id, kind: prefix, locale })
       : Option.none();
@@ -214,13 +202,6 @@ export function isQuranSitemapPage(
   page: SitemapPage
 ): page is typeof QuranSitemapPageSchema.Type {
   return "kind" in page && page.kind === "quran";
-}
-
-/** Checks whether one page targets signed material topic pillar hubs. */
-export function isTopicSitemapPage(
-  page: SitemapPage
-): page is typeof TopicSitemapPageSchema.Type {
-  return "kind" in page && page.kind === "topic";
 }
 
 /** Checks whether one page targets signed try-out routes. */
