@@ -13,20 +13,6 @@ export const SARS_COV_2_VIRION_ASSET = {
     "gltf-transform weld, then simplify --ratio 0.35 --error 0.002",
 } as const;
 
-export const TERRA_SATELLITE_ASSET = {
-  path: "/models/biology/terra-nasa.glb",
-  sourceTitle: "Terra",
-  sourceUrl: "https://science.nasa.gov/3d-resources/terra/",
-  license: "NASA media usage guidelines",
-  licenseUrl: "https://www.nasa.gov/nasa-brand-center/images-and-media/",
-  originalSha256:
-    "8794857595f7a7d416184fe926ecb50e11bf267dbe471d1cf2728a85e8d017fa",
-  processedSha256:
-    "35c73fda2c751995aefbd3dfb303524cdea3667128983009227e3874b164d04c",
-  processedWith:
-    "Removed missing external TGA texture references; retained material colors.",
-} as const;
-
 export const BLUE_MARBLE_EARTH_TEXTURE_ASSET = {
   path: "/textures/biology/blue-marble-january-2048.jpg",
   sourceTitle:
