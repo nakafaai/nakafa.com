@@ -1,31 +1,84 @@
-import { Line, useGLTF, useTexture } from "@react-three/drei";
-import {
-  BLUE_MARBLE_EARTH_TEXTURE_ASSET,
-  TERRA_SATELLITE_ASSET,
-} from "@repo/design-system/components/contents/biology/assets";
-import { useBiologyColors } from "@repo/design-system/components/contents/biology/context";
-import type { BiologySceneColors } from "@repo/design-system/components/contents/biology/data";
 import type { BiologyLabProps } from "@repo/design-system/components/contents/biology/lab";
 import { BiologyLabFrame } from "@repo/design-system/components/contents/biology/lab";
-import { FloatingGroup } from "@repo/design-system/components/contents/biology/motion";
-import type { NarrowCameraPose } from "@repo/design-system/lib/geometry/camera";
-import { Array as Arr } from "effect";
-import { useMemo } from "react";
-import type { Group, Material } from "three";
+import { RotatingGroup } from "@repo/design-system/components/contents/biology/motion";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import {
-  Box3,
-  Mesh,
-  MeshStandardMaterial,
-  SRGBColorSpace,
-  Vector3,
-} from "three";
+  Air,
+  Planet,
+} from "@repo/design-system/components/three/habitat/planet";
+import { Satellite } from "@repo/design-system/components/three/habitat/satellite";
+import { Stars } from "@repo/design-system/components/three/habitat/sky";
+import { Swath } from "@repo/design-system/components/three/habitat/swath";
+import { useStage } from "@repo/design-system/components/three/stage/context";
+import type { NarrowCameraPose } from "@repo/design-system/lib/geometry/camera";
+import { ECOLOGY_COLORS } from "@repo/design-system/lib/material/ecology";
+import { Euler, Vector3 } from "three";
 
 const CLIMATE_OBSERVATION_VIEW = {
   cameraPosition: [2.55, 1.58, 3.48],
   cameraTarget: [0.02, 0.12, 0.02],
-  narrowCameraPosition: [3.18, 2.02, 4.2],
+  narrowCameraPosition: [2.55, 1.58, 3.48],
 } satisfies NarrowCameraPose;
 
+/** The Earth's radius in the scene. */
+const EARTH = 1.14;
+
+/**
+ * How fast the air thins with height and how far its haze reaches, both a
+ * little deeper than the real atmosphere so the limb reads at this size.
+ */
+const AIR = { depth: 0.014, reach: EARTH * 1.14 } as const;
+
+/** How far away the stars stand. */
+const STAR_DISTANCE = 40;
+
+/** Where the satellite flies and how it is turned, beside the turning Earth. */
+const ORBIT = {
+  place: new Vector3(1.152, 1.416, 0.696),
+  turn: new Euler(0.12, -0.58, 0.08),
+} as const;
+
+/** The direction from the Earth's middle up to the satellite. */
+const ZENITH = ORBIT.place.clone().normalize();
+
+/** The axis the instrument's mirror swings about: the way the satellite flies. */
+const HEADING = new Vector3()
+  .crossVectors(ZENITH, new Vector3(0, 1, 0))
+  .cross(ZENITH)
+  .normalize();
+
+/** How far to each side of the point below the satellite the instrument scans, in radians. */
+const HALF_SWATH = 0.2;
+
+/** Half the width of the scanned band on the ground, in scene units. */
+const BAND_HALF = 0.02;
+
+/** Where the nadir optical instrument looks out toward Earth. */
+const INSTRUMENT = new Vector3(0, 0, -0.36)
+  .applyEuler(ORBIT.turn)
+  .add(ORBIT.place)
+  .addScaledVector(ZENITH, -0.14);
+
+const FROM: readonly [number, number, number] = [
+  INSTRUMENT.x,
+  INSTRUMENT.y,
+  INSTRUMENT.z,
+];
+const HEADING_VEC: readonly [number, number, number] = [
+  HEADING.x,
+  HEADING.y,
+  HEADING.z,
+];
+const ZENITH_VEC: readonly [number, number, number] = [
+  ZENITH.x,
+  ZENITH.y,
+  ZENITH.z,
+];
+
+/**
+ * Earth seen from orbit under drifting weather, with a procedural
+ * Earth-observing spacecraft scanning a swath across ocean, cloud and land.
+ */
 export function ClimateObservationLab(props: BiologyLabProps) {
   return (
     <BiologyLabFrame
@@ -37,130 +90,54 @@ export function ClimateObservationLab(props: BiologyLabProps) {
   );
 }
 
+/**
+ * The scene: the Earth turning under its weather against the stars, and the
+ * procedural Earth-observing spacecraft above it with the strip its nadir
+ * instrument scans.
+ */
 function ClimateObservationScene() {
-  const colors = useBiologyColors();
+  const { sun } = useStage();
 
   return (
-    <group position={[0, -0.04, 0]} rotation={[-0.08, -0.3, 0.02]} scale={1.2}>
-      <EarthIndicators />
-      <SensorSwath color={colors.ice} />
-
-      <FloatingGroup speed={0.72} travel={0.035}>
-        <group position={[0.96, 1.18, 0.58]} rotation={[0.12, -0.58, 0.08]}>
-          <TerraSatelliteModel colors={colors} />
+    <group position={[0, -0.04, 0]}>
+      <CameraBounds exclude>
+        <Stars backdrop radius={STAR_DISTANCE} />
+        <Air
+          depth={AIR.depth}
+          radius={EARTH}
+          reach={AIR.reach}
+          strength={0.9}
+          sun={sun}
+        />
+      </CameraBounds>
+      <group rotation={[-0.08, -0.3, 0.02]}>
+        <RotatingGroup speed={0.012}>
+          <Globe />
+        </RotatingGroup>
+        <Swath
+          bandHalf={BAND_HALF}
+          color={ECOLOGY_COLORS.sensorSwath}
+          from={FROM}
+          halfSwath={HALF_SWATH}
+          heading={HEADING_VEC}
+          planetRadius={EARTH}
+          zenith={ZENITH_VEC}
+        />
+        <group position={ORBIT.place} rotation={ORBIT.turn}>
+          <Satellite />
         </group>
-      </FloatingGroup>
+      </group>
     </group>
   );
 }
 
-function EarthIndicators() {
-  const earthTexture = useTexture(BLUE_MARBLE_EARTH_TEXTURE_ASSET.path);
-  earthTexture.colorSpace = SRGBColorSpace;
+/** The Earth, lit from where the stage's sun stands. */
+function Globe() {
+  const { sun } = useStage();
 
   return (
-    <group>
-      <mesh rotation={[0.08, -1.35, 0]} scale={[0.96, 0.94, 0.96]}>
-        <sphereGeometry args={[1, 96, 48]} />
-        <meshBasicMaterial map={earthTexture} />
-      </mesh>
+    <group rotation={[0.08, -1.35, 0]}>
+      <Planet body="earth" radius={EARTH} sun={sun} />
     </group>
   );
 }
-
-function SensorSwath({ color }: { color: string }) {
-  return (
-    <group>
-      <Line
-        color={color}
-        lineWidth={1}
-        points={[
-          [0.82, 1.02, 0.48],
-          [0.26, 0.3, 0.9],
-        ]}
-        toneMapped={false}
-      />
-      <Line
-        color={color}
-        lineWidth={1}
-        points={[
-          [0.82, 1.02, 0.48],
-          [-0.18, 0.58, 0.78],
-        ]}
-        toneMapped={false}
-      />
-    </group>
-  );
-}
-
-function TerraSatelliteModel({ colors }: { colors: BiologySceneColors }) {
-  const { scene } = useGLTF(TERRA_SATELLITE_ASSET.path);
-  const satellite = useMemo(
-    () => prepareSatelliteScene(scene, colors),
-    [scene, colors]
-  );
-
-  return <primitive object={satellite} />;
-}
-
-function prepareSatelliteScene(source: Group, colors: BiologySceneColors) {
-  const satellite = source.clone(true);
-  const bounds = new Box3().setFromObject(satellite);
-  const center = bounds.getCenter(new Vector3());
-  const size = bounds.getSize(new Vector3());
-  const scale = 0.95 / Math.max(size.x, size.y, size.z);
-
-  satellite.scale.setScalar(scale);
-  satellite.position.set(
-    -center.x * scale,
-    -center.y * scale,
-    -center.z * scale
-  );
-
-  satellite.traverse((child) => {
-    if (!(child instanceof Mesh)) {
-      return;
-    }
-
-    child.geometry.computeVertexNormals();
-    child.castShadow = true;
-    child.receiveShadow = true;
-    child.material = createSatelliteMaterial(child.material, colors);
-  });
-
-  return satellite;
-}
-
-function createSatelliteMaterial(
-  material: Material | Material[],
-  colors: BiologySceneColors
-) {
-  const baseMaterial = Arr.isArray(material) ? material[0] : material;
-  const materialName = baseMaterial?.name.toLowerCase() ?? "";
-
-  if (materialName.includes("panel")) {
-    return new MeshStandardMaterial({
-      color: colors.ocean,
-      emissive: colors.ocean,
-      emissiveIntensity: 0.06,
-      roughness: 0.72,
-    });
-  }
-
-  if (materialName.includes("gold")) {
-    return new MeshStandardMaterial({
-      color: colors.animal,
-      metalness: 0.18,
-      roughness: 0.58,
-    });
-  }
-
-  return new MeshStandardMaterial({
-    color: materialName.includes("thruster") ? colors.text : colors.muted,
-    metalness: 0.08,
-    roughness: 0.66,
-  });
-}
-
-useGLTF.preload(TERRA_SATELLITE_ASSET.path);
-useTexture.preload(BLUE_MARBLE_EARTH_TEXTURE_ASSET.path);

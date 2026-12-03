@@ -16,6 +16,7 @@ import { MicroscopeStand } from "@repo/design-system/components/contents/biology
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { SimulationTicker } from "@repo/design-system/components/contents/simulation/ticker";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { ObjectiveTurret } from "@repo/design-system/components/three/optic/turret";
 import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
 import { ScienceStage } from "@repo/design-system/components/three/stage";
 import {
@@ -100,7 +101,12 @@ export function MicroscopeLab({
   const length = cell ?? TYPICAL_CELL[specimen];
 
   return (
-    <VisualCard>
+    <VisualCard
+      onReset={() => {
+        setObjective(objectives[0]);
+        setView("eyepiece");
+      }}
+    >
       <VisualCardHeader description={description} title={title} />
 
       <VisualCardToolbar>
@@ -166,7 +172,12 @@ export function MicroscopeLab({
                 objectives={objectives}
                 onObjective={setObjective}
               />
-              <MicroscopeStand objective={objective} objectives={objectives} />
+              <MicroscopeStand objective={objective}>
+                <ObjectiveTurret
+                  objective={objective}
+                  objectives={objectives}
+                />
+              </MicroscopeStand>
             </Suspense>
           </ScienceStage>
         )}

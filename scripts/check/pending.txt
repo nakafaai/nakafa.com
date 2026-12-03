@@ -35,7 +35,6 @@ packages/design-system/components/contents/biology/meiosis
 packages/design-system/components/contents/biology/menstrual
 packages/design-system/components/contents/biology/meristem
 packages/design-system/components/contents/biology/metamorphosis
-packages/design-system/components/contents/biology/microscope
 packages/design-system/components/contents/biology/mineral
 packages/design-system/components/contents/biology/mitochondrion
 packages/design-system/components/contents/biology/monohybrid
