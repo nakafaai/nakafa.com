@@ -13,15 +13,18 @@ import { SurfaceMaterial } from "@repo/design-system/components/three/surface/ma
 import { INSTRUMENT_COLORS } from "@repo/design-system/lib/material/instrument";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
-import { useRef } from "react";
+import { useLayoutEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { Path, Shape } from "three";
 
-/** How far the main scale runs, in millimetres. */
-const RANGE = 150;
+/** Default length of the main scale, in millimetres. */
+const DEFAULT_RANGE = 150;
 
-/** The beam: how tall and thick it is, and where it ends past the fixed jaw's face. */
-const BEAM = { end: 200, tall: 16, thick: 3.2 } as const;
+/** Extra beam length past the last main-scale mark, in millimetres. */
+const BEAM_TAIL = 50;
+
+/** The beam: how tall and thick it is, in millimetres. */
+const BEAM = { tall: 16, thick: 3.2 } as const;
 
 /** How far the vernier zero stands from the sliding jaw's face, and so the main zero from the fixed one. */
 const ZERO = 6;
@@ -72,20 +75,22 @@ function cut(thick: number, chamfer: number) {
 }
 
 /** The beam with its fixed outside jaw below and its fixed inside nib above, in one piece. */
-const BEAM_SHAPE = outline([
-  [BEAM.end, 0],
-  [BEAM.end, BEAM.tall],
-  [0, BEAM.tall],
-  [0, 31],
-  [-2.4, 31],
-  [-9, 19],
-  [-9, BEAM.tall],
-  [-17, BEAM.tall],
-  [-17, -7],
-  [-3.6, -JAW],
-  [0, -JAW],
-  [0, 0],
-]);
+function beamShape(end: number) {
+  return outline([
+    [end, 0],
+    [end, BEAM.tall],
+    [0, BEAM.tall],
+    [0, 31],
+    [-2.4, 31],
+    [-9, 19],
+    [-9, BEAM.tall],
+    [-17, BEAM.tall],
+    [-17, -7],
+    [-3.6, -JAW],
+    [0, -JAW],
+    [0, 0],
+  ]);
+}
 
 /** The sliding outside jaw, hanging from the slide. */
 const JAW_SHAPE = outline([
@@ -128,21 +133,20 @@ const JAW_CUT = cut(BEAM.thick, 0.22);
 /** The cut of the thin vernier plate. */
 const PLATE_CUT = cut(PLATE, 0.05);
 
-/** The main scale: a mark every millimetre, longer at every fifth and tenth. */
-const MAIN_MARKS = straightMarks({
-  count: RANGE + 1,
-  direction: 1,
-  edge: EDGE,
-  every: [10, 5],
-  face: BEAM.thick,
-  lengths: [4.4, 3.4, 2.4],
-  start: ZERO,
-  step: 1,
-  width: 0.13,
-});
-
-/** The centimetre numerals of the main scale. */
-const CENTIMETRES = Arr.makeBy(RANGE / 10 + 1, (index) => index);
+/** The main scale marks for a caliper spanning `range` millimetres. */
+function mainMarks(range: number) {
+  return straightMarks({
+    count: range + 1,
+    direction: 1,
+    edge: EDGE,
+    every: [10, 5],
+    face: BEAM.thick,
+    lengths: [4.4, 3.4, 2.4],
+    start: ZERO,
+    step: 1,
+    width: 0.13,
+  });
+}
 
 /** The satin chrome of the slide. */
 function Chrome() {
@@ -192,12 +196,14 @@ function Steel() {
  * @param divisions - How many divisions the vernier has
  * @param hold - Which part stays in place
  * @param pointed - The two marks of the reading to pick out, each in its colour: the main mark at `main` millimetres and the vernier line `line`
+ * @param range - How far the main scale runs, in millimetres (defaults to 150)
  */
 export function Caliper({
   children,
   divisions = 10,
   hold = "beam",
   pointed,
+  range = DEFAULT_RANGE,
   reading,
 }: {
   readonly children?: ReactNode;
@@ -207,22 +213,43 @@ export function Caliper({
     readonly line: readonly [index: number, color: string];
     readonly main: readonly [millimetres: number, color: string];
   };
+  readonly range?: number;
   readonly reading: number;
 }) {
   const beam = useRef<Group>(null);
   const slide = useRef<Group>(null);
+  const beamEnd = range + BEAM_TAIL;
+  const shape = useMemo(() => beamShape(beamEnd), [beamEnd]);
+  const marks = useMemo(() => mainMarks(range), [range]);
+  const centimetres = useMemo(
+    () => Arr.makeBy(Math.floor(range / 10) + 1, (index) => index),
+    [range]
+  );
   const step = (divisions - 1) / divisions;
-  const vernier = straightMarks({
-    count: divisions + 1,
-    direction: -1,
-    edge: EDGE,
-    every: [divisions, 5],
-    face: BEAM.thick + PLATE,
-    lengths: [3, 3, 2],
-    start: ZERO,
-    step,
-    width: 0.13,
-  });
+  const vernier = useMemo(
+    () =>
+      straightMarks({
+        count: divisions + 1,
+        direction: -1,
+        edge: EDGE,
+        every: [divisions, 5],
+        face: BEAM.thick + PLATE,
+        lengths: [3, 3, 2],
+        start: ZERO,
+        step,
+        width: 0.13,
+      }),
+    [divisions, step]
+  );
+
+  // Position the beam and slide before the first frame paints so off-screen
+  // `<RenderTexture>` close-ups show the exact reading immediately on mount.
+  const initialReading = useRef(reading);
+  useLayoutEffect(() => {
+    const opening = initialReading.current;
+    beam.current?.position.setX(hold === "slide" ? -opening : 0);
+    slide.current?.position.setX(hold === "slide" ? 0 : opening);
+  }, [hold]);
 
   useGlide(reading, GLIDE, (opening) => {
     beam.current?.position.setX(hold === "slide" ? -opening : 0);
@@ -237,10 +264,10 @@ export function Caliper({
     >
       <group ref={beam}>
         <mesh castShadow receiveShadow>
-          <extrudeGeometry args={[BEAM_SHAPE, BEAM_CUT]} />
+          <extrudeGeometry args={[shape, BEAM_CUT]} />
           <Steel />
         </mesh>
-        <Marks placements={MAIN_MARKS} />
+        <Marks placements={marks} />
         {pointed ? (
           <Pointers
             color={pointed.main[1]}
@@ -256,7 +283,7 @@ export function Caliper({
             ]}
           />
         ) : null}
-        {Arr.map(CENTIMETRES, (centimetre) => (
+        {Arr.map(centimetres, (centimetre) => (
           <Numeral
             at={[ZERO + centimetre * 10, EDGE + 6.3, BEAM.thick + 0.02]}
             height={2.5}
@@ -265,7 +292,7 @@ export function Caliper({
           />
         ))}
         <Numeral
-          at={[RANGE + ZERO + 14, EDGE + 6.3, BEAM.thick + 0.02]}
+          at={[range + ZERO + 14, EDGE + 6.3, BEAM.thick + 0.02]}
           height={2.1}
           text="mm"
         />
@@ -396,10 +423,12 @@ export function Caliper({
             surface="knurl"
           />
         </mesh>
-        <mesh castShadow position={[(SLIDE.long + BEAM.end) / 2, 7.6, -0.5]}>
-          <boxGeometry args={[BEAM.end - SLIDE.long, 2.6, 0.9]} />
-          <Steel />
-        </mesh>
+        {range <= 200 ? (
+          <mesh castShadow position={[(SLIDE.long + beamEnd) / 2, 7.6, -0.5]}>
+            <boxGeometry args={[beamEnd - SLIDE.long, 2.6, 0.9]} />
+            <Steel />
+          </mesh>
+        ) : null}
       </group>
     </group>
   );
