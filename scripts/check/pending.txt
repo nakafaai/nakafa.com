@@ -28,7 +28,6 @@ packages/design-system/components/contents/biology/implantation
 packages/design-system/components/contents/biology/key
 packages/design-system/components/contents/biology/kingdom
 packages/design-system/components/contents/biology/lactase
-packages/design-system/components/contents/biology/lamina
 packages/design-system/components/contents/biology/limb
 packages/design-system/components/contents/biology/locomotion
 packages/design-system/components/contents/biology/meiosis
@@ -46,7 +45,6 @@ packages/design-system/components/contents/biology/neuron
 packages/design-system/components/contents/biology/osmosis
 packages/design-system/components/contents/biology/paddy
 packages/design-system/components/contents/biology/pedigree
-packages/design-system/components/contents/biology/phloem
 packages/design-system/components/contents/biology/photosynthesis
 packages/design-system/components/contents/biology/placenta
 packages/design-system/components/contents/biology/planes
@@ -77,7 +75,6 @@ packages/design-system/components/contents/biology/vertebra
 packages/design-system/components/contents/biology/virus
 packages/design-system/components/contents/biology/waste
 packages/design-system/components/contents/biology/water
-packages/design-system/components/contents/biology/xylem
 packages/design-system/components/contents/biology/yeast
 packages/design-system/components/contents/chemistry
 packages/design-system/components/contents/chemistry/addition
