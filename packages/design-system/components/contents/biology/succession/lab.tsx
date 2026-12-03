@@ -146,7 +146,7 @@ export function EcologicalSuccessionLab({
         className={threeSceneFrameVariants()}
         render={<section />}
       >
-        <ScienceStage floor={0} ground="soil" reach={2.8} setting="field">
+        <ScienceStage floor={0} reach={2.8} setting="lab">
           <Suspense fallback={null}>
             <EcologicalSuccessionScene
               parts={labels.parts}

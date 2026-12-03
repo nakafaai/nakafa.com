@@ -69,7 +69,7 @@ const DRESS = {
       teeth: 0,
       veins: 1,
       wave: 0,
-      width: 0.07,
+      width: 0.19,
     },
     deep: FLORA_COLORS.needleDeep,
     skin: "bark",

@@ -24,7 +24,7 @@ import { mergeGeometries } from "three/examples/jsm/utils/BufferGeometryUtils.js
 const UP = new Vector3(0, 1, 0);
 
 /** Converts any geometry into non-indexed vertex-colored form safe for merging. */
-export function colorizeGeometry(
+function colorizeGeometry(
   raw: BufferGeometry,
   base: Color,
   tip?: Color,
@@ -317,41 +317,6 @@ export function useMossCushion(seed = 4) {
       ];
     });
     return mergeGeometries([...mounds, ...spores]);
-  }, [seed]);
-  useEffect(() => () => geometry.dispose(), [geometry]);
-  return geometry;
-}
-
-/** Builds a ruffled foliose pioneer lichen rosette hugging bare rock. */
-export function useLichenPatch(seed = 5) {
-  const geometry = useMemo(() => {
-    const edge = new Color(BIOME_COLORS.lichenLime);
-    const center = new Color(BIOME_COLORS.lichenSage);
-    const parts = Arr.map(Arr.range(0, 3), (k) => {
-      const ang = (k / 4) * Math.PI * 2 + hashUnit(seed + k, 2);
-      const dist = k === 0 ? 0 : 0.12;
-      const dome = new SphereGeometry(
-        0.14,
-        20,
-        10,
-        0,
-        Math.PI * 2,
-        0,
-        Math.PI * 0.48
-      );
-      const pos = dome.getAttribute("position");
-      for (let i = 0; i < pos.count; i += 1) {
-        const vx = pos.getX(i);
-        const vy = pos.getY(i);
-        const vz = pos.getZ(i);
-        const lobe = 0.8 + 0.28 * Math.sin(Math.atan2(vz, vx) * 7 + k * 1.4);
-        pos.setXYZ(i, vx * lobe, vy * 0.16, vz * lobe);
-      }
-      dome.translate(Math.cos(ang) * dist, 0, Math.sin(ang) * dist);
-      dome.computeVertexNormals();
-      return colorizeGeometry(dome, center, edge, 0.03);
-    });
-    return mergeGeometries(parts);
   }, [seed]);
   useEffect(() => () => geometry.dispose(), [geometry]);
   return geometry;
