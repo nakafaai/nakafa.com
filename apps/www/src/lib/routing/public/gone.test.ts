@@ -28,10 +28,22 @@ describe("gone addresses", () => {
     expect(isGoneAddress("/sitemap/program_de_829.xml")).toBe(true);
   });
 
+  it("answers the retired four-segment material topic hubs in every locale", () => {
+    for (const pathname of [
+      "/de/faecher/biologie/blatt",
+      "/en/subjects/mathematics/analytic-geometry",
+      "/id/materi/biologi/keanekaragaman-makhluk-hidup",
+      "/ms/subjek/fizik/gelombang",
+    ]) {
+      expect(isGoneAddress(pathname), pathname).toBe(true);
+    }
+  });
+
   it("keeps every live page and the live sitemaps", () => {
     for (const pathname of [
       "/",
       "/id",
+      "/en/articles/politics/regional-elections-turmoil",
       "/id/materi/matematika/geometri-analitik/elips",
       "/en/subjects/mathematics/analytic-geometry/ellipse",
       "/de/faecher/mathematik/funktionen-und-modelle/exponentialfunktion",
