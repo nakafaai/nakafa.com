@@ -1006,6 +1006,555 @@
     "start": "Mula",
     "stop": "Henti"
   },
+  "Compare": {
+    "shared": {
+      "breadcrumb": "Bandingkan",
+      "dimension": "Aspek",
+      "eyebrow-consumer": "Perbandingan jujur",
+      "eyebrow-school": "Perbandingan platform sekolah",
+      "faq-title": "Soalan tentang Nakafa vs {competitor}",
+      "fit-eyebrow": "Panduan kesesuaian jujur",
+      "fit-title": "Platform mana yang lebih sesuai buat kamu?",
+      "matrix-subtitle": "Perbandingan terbuka tentang seni bina, cara belajar, dan harga telus antara {nakafa} dan {competitor}.",
+      "matrix-title": "{nakafa} vs {competitor} sepintas lalu",
+      "methodology": "Nota perbandingan: angka Nakafa dibaca terus daripada katalog harga dan konfigurasi produk aktif kami ({locales} bahasa disokong). Penerangan {competitor} merujuk model produk awamnya dan bukan harga promosi sementara.",
+      "nakafa-consumer": "Nakafa",
+      "nakafa-school": "Nakafa School",
+      "when-competitor": "Bila {competitor} lebih sesuai",
+      "when-nakafa": "Bila {nakafa} lebih sesuai"
+    },
+    "nakafa-school-vs-google-classroom": {
+      "metadata-title": "Nakafa School vs Google Classroom",
+      "metadata-description": "Bandingkan Nakafa School dan Google Classroom bagi peperiksaan STEM bermasa, buku gred automatik, kad laporan PDF, forum kelas, dan harga sekolah.",
+      "hero-title": "Nakafa School vs Google Classroom untuk kelas dan peperiksaan",
+      "hero-lead": "Google Classroom kemas untuk mengurus fail Drive dan pengumuman kelas. Nakafa School menambah peperiksaan LaTeX bermasa, buku gred automatik, kad laporan PDF, dan portal ibu bapa dalam satu ruang kerja tenang.",
+      "primary-cta": "Cuba percuma {trialDays} hari",
+      "secondary-cta": "Lihat harga School",
+      "rows": {
+        "1": {
+          "dimension": "Bilik darjah & perbincangan",
+          "nakafa": "Forum kelas mengikut topik, tugasan berstruktur, dan perpustakaan bahan subjek tersusun di bawah subdomain sekolah kamu.",
+          "competitor": "Suapan aliran kelas yang dipadankan dengan folder Google Drive dan tugasan Docs dalam Google Workspace for Education."
+        },
+        "2": {
+          "dimension": "Peperiksaan digital & STEM",
+          "nakafa": "Editor peperiksaan matematik LaTeX terbina, pemain sesi bermasa dengan jam pelayan serentak, dan kunci pemarkahan tepat.",
+          "competitor": "Bergantung pada kuiz Google Forms atau tambahan pihak ketiga untuk rumus matematik, mod terkunci, dan sesi peperiksaan formal."
+        },
+        "3": {
+          "dimension": "Buku gred & kad laporan",
+          "nakafa": "Pemberat gred seragam sekolah menggabungkan markah tugasan dan peperiksaan terus ke buku gred kohort serta kad laporan PDF.",
+          "competitor": "Merekod markah tugasan setiap kelas dan mengeksport ke Google Sheets, manakala kad laporan rasmi bergantung pada sistem lain."
+        },
+        "4": {
+          "dimension": "Capaian ibu bapa",
+          "nakafa": "Portal penjaga khusus memaparkan tugasan, keputusan peperiksaan, dan kad laporan tanpa mendedahkan nombor peribadi guru.",
+          "competitor": "Menawarkan ringkasan e-mel berkala tentang kerja tertunggak dan aktiviti kelas, bukan portal interaktif penuh."
+        },
+        "5": {
+          "dimension": "Harga & kuota",
+          "nakafa": "Percubaan percuma {trialDays} hari ({schoolFreeAccounts} akaun). School Pro ialah {schoolProPrice}/bln bagi {schoolProAccounts} akaun dan storan {schoolProStorage} dalam {locales} bahasa.",
+          "competitor": "Classroom asas percuma bagi sekolah layak dalam Google Workspace for Education Fundamentals; keselamatan dan analitik lanjutan memerlukan edisi berbayar."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa School apabila sekolah kamu mahukan kelas harian, peperiksaan STEM rasmi, buku gred kohort, dan kad laporan PDF dalam satu sistem bersepadu.",
+        "nakafa-1": "Sekolah kerap mengadakan peperiksaan matematik, sains, atau esei dan memerlukan LaTeX asli serta sesi bermasa tanpa menambah plugin luar.",
+        "nakafa-2": "Guru mahu markah tugasan dan peperiksaan mengalir automatik ke buku gred sekolah dan kad laporan PDF sedia cetak.",
+        "nakafa-3": "Sekolah menginginkan pelan menyeluruh ({schoolProPrice}/bln untuk {schoolProAccounts} akaun) termasuk kredit AI dan portal ibu bapa.",
+        "competitor-summary": "Pilih Google Classroom jika sekolah kamu sudah bergantung penuh pada Google Workspace dan hanya perlukan aliran tugasan Drive yang ringan.",
+        "competitor-1": "Guru sudah menyediakan semua bahan pengajaran dalam Google Docs, Slides, dan Meet dengan akaun Gmail sekolah.",
+        "competitor-2": "Sekolah sudah menggunakan sistem peperiksaan dan laporan berasingan dan cuma mahu ruang hantar tugasan tanpa lesen tambahan.",
+        "competitor-3": "Kerjasama penyuntingan langsung dalam Google Docs dan Sheets menjadi aliran kerja harian utama kelas."
+      },
+      "faq": {
+        "1": {
+          "question": "Bolehkah sekolah menguji Nakafa School sebelum beralih daripada Google Classroom?",
+          "answer": "Ya, setiap sekolah baharu menerima percubaan percuma {trialDays} hari sehingga {schoolFreeAccounts} akaun untuk mencuba forum, tugasan, dan peperiksaan bermasa sebenar."
+        },
+        "2": {
+          "question": "Perlukah pelajar mempunyai akaun Google Workspace untuk menggunakan Nakafa School?",
+          "answer": "Tidak, pelajar, guru, dan ibu bapa log masuk terus melalui subdomain Nakafa khusus milik sekolah kamu tanpa bergantung pada domain Google."
+        },
+        "3": {
+          "question": "Adakah peperiksaan dan kad laporan PDF dikenakan caj tambahan?",
+          "answer": "Tidak, School Pro ({schoolProPrice}/bln bagi {schoolProAccounts} akaun) merangkumi forum, pustaka, peperiksaan bermasa, Insight, portal ibu bapa, dan kad laporan PDF."
+        }
+      }
+    },
+    "nakafa-school-vs-quizizz": {
+      "metadata-title": "Nakafa School vs Quizizz",
+      "metadata-description": "Bandingkan Nakafa School dan Quizizz bagi peperiksaan sekolah bermasa rasmi, penulisan rumus, aliran bilik darjah, kad laporan, dan harga sekolah.",
+      "hero-title": "Nakafa School vs Quizizz untuk peperiksaan dan bilik darjah",
+      "hero-lead": "Quizizz menyerlah untuk kuiz permainan pantas di dalam kelas. Nakafa School dibina untuk peperiksaan STEM bermasa yang rasmi, ruang bilik darjah harian, buku gred kohort, dan kad laporan cetak.",
+      "primary-cta": "Cuba percuma {trialDays} hari",
+      "secondary-cta": "Lihat harga School",
+      "rows": {
+        "1": {
+          "dimension": "Fokus pentaksiran",
+          "nakafa": "Peperiksaan digital bermasa rasmi dengan jam pelayan serentak, esei berstruktur, pemarkahan objektif automatik, dan paparan tenang.",
+          "competitor": "Kuiz bergamifikasi, slaid interaktif, tinjauan, dan kad imbas yang dibina untuk penglibatan langsung dan papan pendahulu."
+        },
+        "2": {
+          "dimension": "Pembinaan soalan",
+          "nakafa": "Editor peperiksaan visual dengan rumus LaTeX asli, soalan berperingkat, rajah, dan kunci pemarkahan seragam untuk seluruh jabatan.",
+          "competitor": "Pembina kuiz pantas bersama perpustakaan awam luas berisi set soalan aneka pilihan yang dikongsi guru."
+        },
+        "3": {
+          "dimension": "Aliran seluruh sekolah",
+          "nakafa": "Menghubungkan peperiksaan terus kepada forum kelas, tugasan kerja rumah, pustaka bahan, papan pemuka Insight, dan kad laporan PDF.",
+          "competitor": "Berfungsi sebagai lapisan kuiz dan penglibatan yang lazimnya mengeksport markah ke LMS atau buku gred berasingan."
+        },
+        "4": {
+          "dimension": "Capaian pentadbir & ibu bapa",
+          "nakafa": "Analitik Insight mengikut peranan untuk pengetua dan guru serta portal penjaga bagi tugasan, keputusan, dan laporan penggal.",
+          "competitor": "Menyediakan laporan ketepatan bagi setiap kuiz serta pilihan ringkasan e-mel ibu bapa untuk aktiviti kuiz selesai."
+        },
+        "5": {
+          "dimension": "Struktur harga",
+          "nakafa": "Percubaan percuma {trialDays} hari ({schoolFreeAccounts} akaun). School Pro bermula pada {schoolProPrice}/bln untuk {schoolProAccounts} akaun dalam {locales} bahasa.",
+          "competitor": "Pelan freemium bagi guru individu dengan naik taraf berbayar setiap guru serta sebut harga khas bagi sekolah."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa School apabila sekolah perlukan platform peperiksaan dan LMS tenang yang menyalurkan markah terus ke kad laporan rasmi.",
+        "nakafa-1": "Sekolah menjalankan ujian pertengahan tahun, peperiksaan akhir, atau penilaian STEM yang mengutamakan tumpuan dan kejelasan rumus.",
+        "nakafa-2": "Sekolah mahu satu ruang kerja meliputi forum, tugasan, pustaka, sesi peperiksaan bermasa, dan kad laporan PDF.",
+        "nakafa-3": "Sekolah menghargai harga telus ({schoolProPrice}/bln bagi {schoolProAccounts} akaun) dengan percubaan penuh {trialDays} hari.",
+        "competitor-summary": "Pilih Quizizz jika guru lebih mengutamakan permainan ulang kaji pantas dan bank kuiz komuniti sedia pakai.",
+        "competitor-1": "Matlamat utama ialah pertandingan kuiz langsung bertenaga, aktiviti pemanas badan, dan motivasi kerja rumah bergaya permainan.",
+        "competitor-2": "Guru kerap mengubah suai set kuiz aneka pilihan awam dalam beberapa minit.",
+        "competitor-3": "Sekolah sudah mempunyai LMS dan sistem laporan tetap dan cuma mahu alat kuiz sokongan."
+      },
+      "faq": {
+        "1": {
+          "question": "Bolehkah Nakafa School mengendalikan soalan objektif dan esei serentak?",
+          "answer": "Ya, soalan objektif dinilai secara automatik manakala jawapan esei dan formula disusun kemas mengikut sesi untuk semakan guru sebelum dikeluarkan."
+        },
+        "2": {
+          "question": "Perlukah pelajar memasang aplikasi untuk menduduki peperiksaan Nakafa School?",
+          "answer": "Tidak, pemain peperiksaan bermasa berjalan lancar dalam pelayar komputer, tablet, dan telefon dengan masa disegerakkan pelayan."
+        },
+        "3": {
+          "question": "Sejauh mana Nakafa School boleh menampung saiz sekolah?",
+          "answer": "Mulakan percubaan {trialDays} hari dengan sehingga {schoolFreeAccounts} akaun, naik ke {schoolProAccounts} akaun dalam School Pro, atau {schoolMaxAccounts} akaun dalam School Max serta akaun tambahan."
+        }
+      }
+    },
+    "nakafa-vs-brilliant": {
+      "metadata-title": "Nakafa vs Brilliant",
+      "metadata-description": "Bandingkan Nakafa dan Brilliant bagi makmal 3D STEM interaktif, kurikulum sekolah lengkap, tutor AI Nina, pelbagai bahasa, dan harga telus.",
+      "hero-title": "Nakafa vs Brilliant untuk pembelajaran STEM interaktif",
+      "hero-lead": "Brilliant menumpukan teka-teki visual ringkas bagi membina intuisi konsep. Nakafa menggabungkan makmal 3D STEM interaktif dengan kurikulum sekolah lengkap, simulasi ujian bermasa, dan tutor AI Nina.",
+      "primary-cta": "Terokai kurikulum percuma",
+      "secondary-cta": "Bandingkan pelan",
+      "rows": {
+        "1": {
+          "dimension": "Model STEM interaktif",
+          "nakafa": "Pelajaran berasaskan bacaan tersusun bersama makmal 3D STEM interaktif yang boleh kamu ubah sendiri dalam topik sekolah sebenar.",
+          "competitor": "Kad teka-teki bergamifikasi ringkas langkah demi langkah untuk latihan intuisi harian."
+        },
+        "2": {
+          "dimension": "Kedalaman kurikulum",
+          "nakafa": "Merangkumi kurikulum sekolah dan persediaan universiti tersusun dalam {locales} bahasa mengikut silibus dan peperiksaan sebenar.",
+          "competitor": "Laluan pengayaan mengikut topik dalam matematik, logik, data, dan sains komputer dan bukan silibus lengkap sekolah kebangsaan."
+        },
+        "3": {
+          "dimension": "Bimbingan AI",
+          "nakafa": "Nina AI menjawab soalan susulan terus dalam pelajaran secara berperingkat bersama semakan enjin matematik berverifikasi.",
+          "competitor": "Menyediakan petunjuk interaktif dan penjelasan bertulis sedia ada tanpa tutor AI perbualan."
+        },
+        "4": {
+          "dimension": "Persediaan peperiksaan",
+          "nakafa": "Menyertakan simulasi peperiksaan bermasa dan set latihan yang berpaut terus kepada pelajaran konsep berkaitan.",
+          "competitor": "Tertumpu pada teka-teki konsep dan konsistensi harian, bukan simulasi peperiksaan kemasukan bermasa."
+        },
+        "5": {
+          "dimension": "Akses & harga",
+          "nakafa": "Semua pelajaran dan makmal 3D percuma dibaca dengan {freeCredits} kredit harian Nina. Pro ialah {proPrice}/bln ({proCredits} kredit bulanan, tanpa iklan).",
+          "competitor": "Menawarkan pratonton percuma terhad; akses penuh kursus memerlukan langganan Premium bulanan atau tahunan."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan visual 3D STEM yang berhubung terus dengan kurikulum sekolah lengkap, simulasi peperiksaan, dan tutor AI.",
+        "nakafa-1": "Kamu mahu akses percuma kepada pelajaran tersusun penuh dan makmal 3D dalam {locales} bahasa tanpa sekatan bayaran bab.",
+        "nakafa-2": "Kamu perlukan liputan silibus sekolah sebenar dan latihan peperiksaan bermasa di samping kefahaman konsep visual.",
+        "nakafa-3": "Kamu mahu bertanya soalan susulan kepada Nina bila-bila masa ada rumus yang mengelirukan ({freeCredits} kredit harian percuma, atau Pro {proPrice}/bln).",
+        "competitor-summary": "Pilih Brilliant apabila kamu mahukan teka-teki harian berbahasa Inggeris dalam logik dan STEM untuk pengayaan kendiri.",
+        "competitor-1": "Kamu gemar rutin pantas 5 hingga 15 minit menyelesaikan teka-teki visual ringkas di telefon.",
+        "competitor-2": "Kamu belajar atas rasa ingin tahu peribadi atau penyegaran kemahiran tanpa mengikuti silibus sekolah rasmi.",
+        "competitor-3": "Kamu lebih selesa dengan jujukan teka-teki berstruktur tetap berbanding bacaan mendalam dan bimbingan AI."
+      },
+      "faq": {
+        "1": {
+          "question": "Adakah makmal 3D STEM Nakafa dikunci di sebalik langganan berbayar?",
+          "answer": "Tidak, pelajaran tersusun dan makmal 3D interaktif bebas diterokai secara percuma. Pro pilihan ({proPrice}/bln) membuang iklan dan memberi {proCredits} kredit bulanan Nina AI."
+        },
+        "2": {
+          "question": "Apakah bahasa yang disokong Nakafa berbanding Brilliant?",
+          "answer": "Nakafa menyokong {locales} bahasa (Melayu, Inggeris, Indonesia, dan Jerman) bersama format matematik setempat."
+        },
+        "3": {
+          "question": "Adakah Nakafa turut menyediakan soalan latihan selain bacaan?",
+          "answer": "Ya, setiap pelajaran memadankan visual interaktif dengan latihan berstruktur serta sesi simulasi ujian bermasa."
+        }
+      }
+    },
+    "nakafa-vs-cerebrum": {
+      "metadata-title": "Nakafa vs Cerebrum",
+      "metadata-description": "Bandingkan Nakafa dan Cerebrum bagi simulasi UTBK SNBT, pelajaran konsep STEM, penjelasan AI Nina, dan harga telus.",
+      "hero-title": "Nakafa vs Cerebrum untuk simulasi UTBK SNBT dan kefahaman",
+      "hero-lead": "Cerebrum pakar dalam latihan simulasi UTBK SNBT dan kedudukan skor. Nakafa menghubungkan simulasi bermasa terus kepada pelajaran konsep, makmal 3D, dan penjelasan langkah demi langkah Nina.",
+      "primary-cta": "Cuba simulasi bermasa",
+      "secondary-cta": "Lihat harga",
+      "rows": {
+        "1": {
+          "dimension": "Pengalaman simulasi",
+          "nakafa": "Pemain peperiksaan bermasa mengikut bahagian dengan rentak realistik, semakan segera, serta jalan kerja matematik yang kemas.",
+          "competitor": "Platform khusus UTBK SNBT dengan sesi simulasi berkala, pemarkahan IRT, dan kedudukan peserta kebangsaan."
+        },
+        "2": {
+          "dimension": "Membaiki konsep lemah",
+          "nakafa": "Setiap simulasi bersambung terus kepada pelajaran konsep lengkap dan makmal 3D STEM bagi membaiki punca kesilapan.",
+          "competitor": "Menumpukan latih tubi simulasi, perbincangan soalan, dan pakej persediaan kemasukan universiti dan bukan perpustakaan teks lengkap."
+        },
+        "3": {
+          "dimension": "Bantuan langkah demi langkah",
+          "nakafa": "Tanya Nina AI terus apabila satu langkah penyelesaian belum jelas, disokong semakan matematik simbolik.",
+          "competitor": "Menyediakan video perbincangan rakaman dan kelas ulang kaji berjadual dalam pakej persediaan peperiksaan."
+        },
+        "4": {
+          "dimension": "Bahasa & skop",
+          "nakafa": "Menyokong kurikulum serantau dan antarabangsa dalam {locales} bahasa supaya kekal berguna melepasi satu musim peperiksaan.",
+          "competitor": "Dibina khusus dalam bahasa Indonesia untuk calon peperiksaan kemasukan universiti Indonesia seperti UTBK SNBT."
+        },
+        "5": {
+          "dimension": "Model harga",
+          "nakafa": "Pelajaran percuma, akses simulasi, dan {freeCredits} kredit harian Nina. Pro ialah {proPrice}/bln dengan {proCredits} kredit bulanan tanpa iklan.",
+          "competitor": "Menawarkan simulasi percubaan percuma bersama pakej berbayar bertingkat bagi himpunan simulasi, video, dan bimbingan."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan simulasi bermasa yang disokong pelajaran konsep mendalam, visual 3D, dan tutor AI bila-bila masa buntu.",
+        "nakafa-1": "Latih tubi semata-mata belum cukup dan kamu mahu benar-benar menguasai konsep matematik serta sains di sebaliknya.",
+        "nakafa-2": "Kamu mahu bertanya soalan sukar terus kepada Nina pada bila-bila masa ({freeCredits} kredit harian percuma, atau Pro {proPrice}/bln).",
+        "nakafa-3": "Kamu mahukan satu ruang belajar tenang yang kekal membantu dari sekolah menengah hingga asas universiti.",
+        "competitor-summary": "Pilih Cerebrum apabila asas konsep kamu sudah kukuh dan keutamaan kamu ialah kekerapan simulasi UTBK SNBT serta kedudukan skor.",
+        "competitor-1": "Kamu mahu menyertai sesi simulasi serentak berkala untuk melihat kedudukan persentil dan sasaran jurusan.",
+        "competitor-2": "Kamu bermotivasi dengan jadual latih tubi intensif khusus UTBK bersama komuniti calon peperiksaan.",
+        "competitor-3": "Kamu mengutamakan video ulasan rakaman yang menumpu khusus pada corak soalan kemasukan universiti Indonesia."
+      },
+      "faq": {
+        "1": {
+          "question": "Bolehkah Nakafa digunakan bersama persediaan UTBK SNBT?",
+          "answer": "Ya, ramai pelajar menggabungkan simulasi bermasa di Nakafa dengan pelajaran tersusun dan Nina AI setiap kali topik kuantitatif atau sains masih mencabar."
+        },
+        "2": {
+          "question": "Bagaimanakah Nina membantu kesilapan pengiraan dalam simulasi?",
+          "answer": "Nina menghuraikan setiap langkah dengan sabar dan menyemak kiraan algebra serta kalkulus melalui enjin matematik berverifikasi."
+        },
+        "3": {
+          "question": "Perlukah membeli pakej simulasi berasingan di Nakafa?",
+          "answer": "Tidak, pelajaran percuma dibaca, akaun percuma menerima {freeCredits} kredit harian, dan satu pelan Pro ({proPrice}/bln) membuka {proCredits} kredit bulanan tanpa iklan."
+        }
+      }
+    },
+    "nakafa-vs-colearn": {
+      "metadata-title": "Nakafa vs CoLearn",
+      "metadata-description": "Bandingkan Nakafa dan CoLearn bagi tutor AI matematik, kelas langsung berjadual, pelajaran 3D STEM kendiri, dan harga telus.",
+      "hero-title": "Nakafa vs CoLearn untuk bantuan STEM dan penguasaan konsep",
+      "hero-lead": "CoLearn menggabungkan bantuan foto kerja rumah dengan kelas berkumpulan langsung berjadual. Nakafa menyediakan tutor AI Nina sentiasa sedia bersama pelajaran penuh, makmal 3D, dan simulasi bermasa.",
+      "primary-cta": "Tanya Nina percuma",
+      "secondary-cta": "Bandingkan pelan",
+      "rows": {
+        "1": {
+          "dimension": "Apabila kamu buntu",
+          "nakafa": "Berbual dengan Nina AI bila-bila masa untuk panduan langkah demi langkah yang disahkan enjin matematik simbolik.",
+          "competitor": "Imbasan foto soalan kerja rumah bersama video jawapan serta sesi kelas bimbingan berkumpulan langsung berjadual."
+        },
+        "2": {
+          "dimension": "Kurikulum kendiri",
+          "nakafa": "Pelajaran berasaskan bacaan lengkap bersama makmal 3D STEM interaktif yang percuma diterokai merentas subjek dan tahap.",
+          "competitor": "Disusun sekitar kelas dalam talian mingguan, set latihan, dan carian kerja rumah berbanding perpustakaan teks interaktif terbuka."
+        },
+        "3": {
+          "dimension": "Fleksibiliti masa",
+          "nakafa": "Sepenuhnya mengikut jadual kamu di telefon atau komputer riba, sama ada lewat malam atau sebelum peperiksaan.",
+          "competitor": "Sesi bimbingan langsung mengikuti jadual mingguan tetap bersama mentor dan kumpulan kelas."
+        },
+        "4": {
+          "dimension": "Latihan peperiksaan",
+          "nakafa": "Simulasi bermasa dan latihan berstruktur berada seiring dengan pelajaran bab dan penjelasan Nina.",
+          "competitor": "Lembaran kerja dan sesi ulang kaji terikat kepada aliran program kelas langsung yang disertai."
+        },
+        "5": {
+          "dimension": "Harga & kredit",
+          "nakafa": "Pelajaran percuma dan {freeCredits} kredit harian Nina. Satu pelan Pro pada {proPrice}/bln memberi {proCredits} kredit bulanan dalam {locales} bahasa.",
+          "competitor": "Ciri carian foto soalan percuma bersama pakej langganan berbayar bagi kelas bimbingan langsung dalam talian."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan panduan AI yang sabar bila-bila masa di samping pelajaran STEM interaktif mengikut rentak sendiri.",
+        "nakafa-1": "Kamu mahu bertanya soalan susulan berkali-kali sehingga benar-benar faham dan bukan sekadar menonton satu klip jawapan.",
+        "nakafa-2": "Kamu lebih selesa belajar kendiri dengan bacaan jelas, makmal 3D interaktif, dan simulasi bermasa tanpa terikat jadual tetap.",
+        "nakafa-3": "Kamu menginginkan harga ringkas dan telus ({freeCredits} kredit harian percuma, atau Pro {proPrice}/bln dengan {proCredits} kredit).",
+        "competitor-summary": "Pilih CoLearn apabila pelajar perlukan disiplin jadual mingguan bersama guru manusia dalam kelas berkumpulan langsung.",
+        "competitor-1": "Kamu belajar paling baik melalui kelas langsung mingguan yang dipandu guru bersama rakan sekelas.",
+        "competitor-2": "Keperluan utama kamu ialah mengambil foto latihan daripada buku bercetak untuk menonton video langkah ringkas.",
+        "competitor-3": "Ibu bapa menginginkan jadual kehadiran kelas langsung yang teratur berbanding pembelajaran kendiri."
+      },
+      "faq": {
+        "1": {
+          "question": "Adakah Nina sekadar memberikan jawapan akhir kerja rumah?",
+          "answer": "Tidak, Nina membimbing langkah pemikiran satu persatu, menyemak ketepatan matematik, dan membantu kamu memahami sebab di sebalik setiap langkah."
+        },
+        "2": {
+          "question": "Bolehkah kamu mencuba Nina tanpa memasukkan maklumat pembayaran?",
+          "answer": "Ya, setiap akaun percuma menerima {freeCredits} kredit harian untuk bertanya kepada Nina sambil membaca mana-mana pelajaran Nakafa secara percuma."
+        },
+        "3": {
+          "question": "Adakah Nakafa selesa digunakan pada telefon pintar?",
+          "answer": "Ya, pelajaran, makmal 3D, simulasi bermasa, dan sembang Nina berjalan lancar dalam pelayar telefon tanpa muat turun besar."
+        }
+      }
+    },
+    "nakafa-vs-khan-academy": {
+      "metadata-title": "Nakafa vs Khan Academy",
+      "metadata-description": "Bandingkan Nakafa dan Khan Academy bagi pelajaran bacaan bersama makmal 3D STEM vs video kuliah, kurikulum pelbagai bahasa, tutor AI, dan simulasi ujian.",
+      "hero-title": "Nakafa vs Khan Academy untuk pembelajaran STEM tersusun",
+      "hero-lead": "Khan Academy ialah perpustakaan video dan latihan percuma berasaskan piawaian AS. Nakafa menawarkan pelajaran bacaan bersama makmal 3D STEM, kurikulum pelbagai negara, simulasi ujian, dan Nina AI terbina.",
+      "primary-cta": "Mula belajar percuma",
+      "secondary-cta": "Lihat pelan",
+      "rows": {
+        "1": {
+          "dimension": "Format pelajaran utama",
+          "nakafa": "Pelajaran bacaan tenang dengan simulasi 3D STEM interaktif yang boleh kamu gerakkan, uji, dan imbas mengikut rentak sendiri.",
+          "competitor": "Video kuliah papan tulis rakaman yang digabungkan dengan artikel ringkas dan latihan penguasaan berjujukan."
+        },
+        "2": {
+          "dimension": "Penjajaran kurikulum",
+          "nakafa": "Struktur pelbagai kurikulum asli merentas {locales} bahasa termasuk laluan serantau dan antarabangsa.",
+          "competitor": "Dibina terutamanya mengikut piawaian Common Core, AP, dan SAT AS bersama terjemahan setempat di pelbagai wilayah."
+        },
+        "3": {
+          "dimension": "Akses tutor AI",
+          "nakafa": "Nina AI terbina dalam setiap akaun dengan {freeCredits} kredit harian percuma serta semakan matematik simbolik.",
+          "competitor": "Menawarkan Khanmigo sebagai tambahan AI berbayar berasingan dengan ketersediaan tertumpu pada pasaran terpilih."
+        },
+        "4": {
+          "dimension": "Simulasi peperiksaan bermasa",
+          "nakafa": "Simulator ujian bermasa mengikut bahagian untuk peperiksaan kebangsaan dan kemasukan universiti.",
+          "competitor": "Menyediakan persediaan SAT rasmi dan ujian unit tanpa simulator khusus bagi peperiksaan kemasukan serantau lain."
+        },
+        "5": {
+          "dimension": "Kelestarian & harga",
+          "nakafa": "Bacaan dan makmal 3D percuma disokong Pro pilihan ({proPrice}/bln bagi {proCredits} kredit bulanan dan bebas iklan).",
+          "competitor": "Platform bukan untung yang dibiayai sumbangan, mengekalkan video teras dan latihan percuma tanpa iklan paparan."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu lebih gemar bacaan pantas dengan makmal 3D STEM interaktif, penjajaran kurikulum tempatan, simulasi ujian, dan tutor AI terbina.",
+        "nakafa-1": "Kamu lebih cepat faham dengan membaca penjelasan kemas dan menguji simulasi 3D berbanding menonton video panjang.",
+        "nakafa-2": "Kamu mengikuti kurikulum serantau atau pelbagai bahasa ({locales} bahasa) dan mahukan simulasi ujian dalam ruang sama.",
+        "nakafa-3": "Kamu mahukan tutor AI siap sedia dari hari pertama ({freeCredits} kredit harian percuma, atau Pro {proPrice}/bln dengan {proCredits} kredit).",
+        "competitor-summary": "Pilih Khan Academy apabila kamu suka mendengar kuliah video tenang atau mengikuti laluan K-12, AP, dan SAT Amerika Syarikat.",
+        "competitor-1": "Kamu paling mudah menangkap topik matematik baharu melalui penjelasan suara di atas papan tulis digital.",
+        "competitor-2": "Kamu sedang bersedia untuk Common Core AS, peperiksaan AP, atau latihan rasmi SAT.",
+        "competitor-3": "Kamu mahukan perpustakaan tajaan derma dengan sistem mata penguasaan klasik tanpa iklan pada tahap percuma."
+      },
+      "faq": {
+        "1": {
+          "question": "Adakah Nakafa percuma dibaca seperti Khan Academy?",
+          "answer": "Ya, pelajaran tersusun dan makmal 3D STEM Nakafa percuma dibaca dalam semua {locales} bahasa bersama {freeCredits} kredit harian Nina."
+        },
+        "2": {
+          "question": "Mengapa Nakafa menumpukan bacaan dan makmal 3D berbanding video panjang?",
+          "answer": "Bacaan interaktif membolehkan kamu melangkau bahagian yang sudah dikuasai, menguji pemboleh ubah dalam 3D, dan bertanya terus kepada Nina dalam beberapa saat."
+        },
+        "3": {
+          "question": "Bolehkah sekolah turut menggunakan Nakafa?",
+          "answer": "Ya, Nakafa School menambah forum kelas, peperiksaan LaTeX bermasa, buku gred, dan kad laporan PDF di bawah subdomain sekolah khusus."
+        }
+      }
+    },
+    "nakafa-vs-pahamify": {
+      "metadata-title": "Nakafa vs Pahamify",
+      "metadata-description": "Bandingkan Nakafa dan Pahamify bagi simulasi UTBK SNBT, pelajaran bacaan bersama makmal 3D vs video animasi, tutor AI, dan harga.",
+      "hero-title": "Nakafa vs Pahamify untuk kefahaman konsep dan persediaan UTBK",
+      "hero-lead": "Pahamify menggabungkan video penceritaan animasi dengan acara simulasi UTBK SNBT. Nakafa memadukan bacaan pantas, makmal 3D STEM interaktif, simulasi bermasa, dan Nina AI pada bila-bila masa.",
+      "primary-cta": "Cuba simulasi bermasa",
+      "secondary-cta": "Bandingkan pelan",
+      "rows": {
+        "1": {
+          "dimension": "Gaya pengajaran konsep",
+          "nakafa": "Bacaan tersusun mudah diimbas bersama simulasi 3D interaktif yang kamu kawal terus bagi melihat tindak balas rumus.",
+          "competitor": "Video pembelajaran animasi berpenceritaan, ringkasan konsep, dan kad imbas visual bagi pelajar sekolah menengah Indonesia."
+        },
+        "2": {
+          "dimension": "Simulasi UTBK & peperiksaan",
+          "nakafa": "Simulasi bermasa mengikut bahagian pada bila-bila masa yang bersambung terus kepada pelajaran mendalam dan bantuan Nina.",
+          "competitor": "Acara simulasi UTBK SNBT kebangsaan berjadual bersama anggaran skor IRT, kedudukan peserta, dan ciri pemilihan jurusan."
+        },
+        "3": {
+          "dimension": "Sokongan tutor AI",
+          "nakafa": "Nina AI menghuraikan langkah sukar secara perbualan dalam mana-mana pelajaran atau soalan dengan semakan matematik berverifikasi.",
+          "competitor": "Menumpu pada video penerangan rakaman, nota ringkas, dan sesi persediaan peperiksaan berbanding tutor AI berverifikasi matematik."
+        },
+        "4": {
+          "dimension": "Bahasa & kegunaan jangka panjang",
+          "nakafa": "Menyokong {locales} bahasa dan laluan STEM merentas tahap yang terus membantu dari sekolah menengah hingga universiti.",
+          "competitor": "Dibina terutamanya dalam bahasa Indonesia untuk sukatan SMA dan persediaan kemasukan universiti Indonesia."
+        },
+        "5": {
+          "dimension": "Akses & harga",
+          "nakafa": "Bacaan dan makmal 3D percuma serta {freeCredits} kredit harian Nina. Satu pelan Pro pada {proPrice}/bln membuka {proCredits} kredit bulanan.",
+          "competitor": "Aplikasi freemium dengan pakej langganan berbayar untuk membuka perpustakaan video animasi penuh, himpunan simulasi, dan kelas langsung."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan penerokaan 3D STEM secara langsung, ulang kaji teks pantas, simulasi fleksibel, dan bantuan AI tanpa pakej rumit.",
+        "nakafa-1": "Kamu lebih gemar mengimbas nota jelas dan mencuba makmal 3D berbanding menonton senarai video berbilang bahagian.",
+        "nakafa-2": "Kamu mahukan pelajaran penuh percuma bila-bila masa bersama {freeCredits} kredit harian Nina (atau Pro {proPrice}/bln bagi {proCredits} kredit).",
+        "nakafa-3": "Kamu perlukan ruang belajar web tenang dalam {locales} bahasa yang kekal relevan selepas peperiksaan tamat.",
+        "competitor-summary": "Pilih Pahamify apabila video penceritaan animasi dan jadual simulasi UTBK kebangsaan paling menaikkan semangat kamu.",
+        "competitor-1": "Kamu mudah mengingati konsep melalui video animasi bercerita berbahasa Indonesia yang santai.",
+        "competitor-2": "Kamu suka menyertai gelombang simulasi serentak bagi menanda aras skor bersama calon UTBK lain.",
+        "competitor-3": "Kamu mahukan aplikasi mudah alih khusus SMA dan UTBK bersama kad imbas dan ringkasan animasi."
+      },
+      "faq": {
+        "1": {
+          "question": "Adakah pelajaran Nakafa percuma dibaca sebelum melanggan?",
+          "answer": "Ya, setiap pelajaran dan makmal 3D STEM yang diterbitkan di Nakafa terbuka percuma untuk dibaca tanpa yuran langganan."
+        },
+        "2": {
+          "question": "Secepat mana kamu boleh mengulang kaji satu topik sebelum ujian di Nakafa?",
+          "answer": "Kerana berformat bacaan dengan rumus dan visual 3D terus di halaman, kamu boleh terus menuju rumus atau graf yang dicari dalam beberapa saat."
+        },
+        "3": {
+          "question": "Apakah kelebihan Nakafa Pro di atas akses percuma?",
+          "answer": "Pro ({proPrice}/bln) membuang iklan dan memberi {proCredits} kredit bulanan bagi bimbingan Nina AI merentas pelajaran, latihan, dan simulasi."
+        }
+      }
+    },
+    "nakafa-vs-quipper": {
+      "metadata-title": "Nakafa vs Quipper",
+      "metadata-description": "Bandingkan Nakafa dan Quipper bagi simulasi pelajar kendiri serta aliran LMS dan peperiksaan sekolah dengan harga telus.",
+      "hero-title": "Nakafa vs Quipper untuk pelajar dan sekolah",
+      "hero-lead": "Quipper memisahkan video rakaman pelajar (Quipper Video) daripada pengagihan tugasan guru (Quipper School). Nakafa menyatukan pembelajaran 3D interaktif, Nina AI, serta peperiksaan dan kad laporan Nakafa School.",
+      "primary-cta": "Terokai simulasi ujian",
+      "secondary-cta": "Terokai Nakafa School",
+      "rows": {
+        "1": {
+          "dimension": "Model belajar pelajar",
+          "nakafa": "Pelajaran bacaan percuma, makmal 3D STEM interaktif, simulasi bermasa, dan tutor AI Nina dalam satu ruang web.",
+          "competitor": "Quipper Video tertumpu pada video kuliah rakaman tutor, panduan belajar, dan himpunan soalan latihan."
+        },
+        "2": {
+          "dimension": "LMS & peperiksaan sekolah",
+          "nakafa": "Nakafa School menggabungkan forum kelas, pustaka, peperiksaan LaTeX bermasa, Insight kohort, portal penjaga, dan kad laporan PDF.",
+          "competitor": "Quipper School menumpukan pemberian pakej kurikulum sedia ada, kuiz kerja rumah, dan pemantauan siap tugasan kelas."
+        },
+        "3": {
+          "dimension": "AI & semakan matematik",
+          "nakafa": "Nina AI membimbing langkah demi langkah dengan semakan matematik simbolik ({freeCredits} kredit harian percuma untuk individu).",
+          "competitor": "Bergantung terutamanya pada video penerangan rakaman dan pakej tutor berbanding tutor AI berverifikasi matematik."
+        },
+        "4": {
+          "dimension": "Liputan pelbagai bahasa",
+          "nakafa": "Dibina asli dalam {locales} bahasa untuk pelajar dan sekolah dengan kurikulum serantau serta antarabangsa.",
+          "competitor": "Mengendalikan katalog serantau berasingan dengan kandungan Indonesia tertumpu pada aliran sekolah kebangsaan dan UTBK."
+        },
+        "5": {
+          "dimension": "Ketelusan harga",
+          "nakafa": "Pelajar: pelajaran percuma, Pro {proPrice}/bln ({proCredits} kredit). Sekolah: percubaan percuma {trialDays} hari, School Pro {schoolProPrice}/bln ({schoolProAccounts} akaun).",
+          "competitor": "Quipper Video menawarkan pakej langganan pelajar bertingkat manakala penggunaan Quipper School mengikut perjanjian institusi berasingan."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan pelajaran 3D STEM moden dan tutor AI untuk pelajar, atau platform peperiksaan hingga kad laporan lengkap untuk sekolah.",
+        "nakafa-1": "Pelajar mendapat pelajaran percuma, simulasi bermasa, dan Nina AI tanpa perlu membeli himpunan kursus video panjang.",
+        "nakafa-2": "Sekolah memperoleh peperiksaan LaTeX bermasa, forum kelas, portal ibu bapa, dan kad laporan PDF cetak di bawah satu subdomain.",
+        "nakafa-3": "Harga pengguna (Pro {proPrice}/bln) dan harga sekolah (School Pro {schoolProPrice}/bln) diterbitkan dengan jelas sejak awal.",
+        "competitor-summary": "Pilih Quipper apabila kamu lebih menggemari video kuliah tutor rakaman tradisional atau sekolah sudah menggunakan pakej Quipper School.",
+        "competitor-1": "Pelajar lebih gemar menonton rakaman kuliah bergaya kelas tuisyen daripada tutor Indonesia.",
+        "competitor-2": "Guru sudah biasa mengedarkan pakej pelajaran dan soalan siap sedia daripada katalog Quipper School.",
+        "competitor-3": "Sekolah cuma perlukan pakej latihan tambahan tanpa menggantikan peperiksaan rasmi, forum, dan kad laporan."
+      },
+      "faq": {
+        "1": {
+          "question": "Bolehkah pelajar individu dan seluruh sekolah menggunakan Nakafa?",
+          "answer": "Ya, pelajar individu belajar secara percuma di Nakafa (dengan Pro pilihan pada {proPrice}/bln), manakala sekolah menjalankan kelas dan peperiksaan di Nakafa School bermula percubaan percuma {trialDays} hari."
+        },
+        "2": {
+          "question": "Bolehkah guru di Nakafa School membina kertas peperiksaan sendiri?",
+          "answer": "Ya, guru menulis soalan objektif, matematik, dan esei terus dalam editor LaTeX visual dan menjalankan sesi bermasa."
+        },
+        "3": {
+          "question": "Berapakah bilangan akaun yang termasuk dalam Nakafa School Pro?",
+          "answer": "School Pro ({schoolProPrice}/bln) merangkumi {schoolProAccounts} akaun dan storan {schoolProStorage}, boleh berkembang sehingga {schoolMaxAccounts} akaun dalam School Max serta akaun tambahan."
+        }
+      }
+    },
+    "nakafa-vs-ruangguru": {
+      "metadata-title": "Nakafa vs Ruangguru",
+      "metadata-description": "Bandingkan Nakafa dan Ruangguru bagi ruang belajar 3D STEM tenang vs ekosistem tuisyen video dan fizikal, AI Nina, dan harga telus.",
+      "hero-title": "Nakafa vs Ruangguru untuk pembelajaran kendiri yang tenang",
+      "hero-lead": "Ruangguru ialah ekosistem tuisyen besar merangkumi video animasi, kelas langsung, dan pusat fizikal. Nakafa ialah ruang belajar tenang dengan pelajaran 3D STEM percuma, simulasi ujian, dan Nina AI.",
+      "primary-cta": "Mula belajar percuma",
+      "secondary-cta": "Lihat harga ringkas",
+      "rows": {
+        "1": {
+          "dimension": "Format pembelajaran",
+          "nakafa": "Pelajaran bacaan yang tenang bersama makmal 3D STEM interaktif, tipografi kemas, dan tanpa pop-up mengganggu.",
+          "competitor": "Kursus video animasi (ruangbelajar), misi bergamifikasi, kelas tuisyen langsung dalam talian, dan pusat pembelajaran fizikal."
+        },
+        "2": {
+          "dimension": "Kurikulum & keterbukaan",
+          "nakafa": "Pelajaran tersusun dalam {locales} bahasa merangkumi kurikulum serantau dan antarabangsa, percuma dibuka bila-bila masa.",
+          "competitor": "Katalog K-12 dan UTBK Indonesia yang luas tetapi dibahagikan kepada beberapa barisan produk dan langganan tambahan."
+        },
+        "3": {
+          "dimension": "Bimbingan AI",
+          "nakafa": "Nina AI membimbing langkah demi langkah dengan semakan matematik simbolik dalam setiap pelajaran dan simulasi.",
+          "competitor": "Menawarkan carian foto kerja rumah dan soal jawab tutor di samping mentor manusia dalam pakej tuisyen peringkat lebih tinggi."
+        },
+        "4": {
+          "dimension": "Keringkasan harga",
+          "nakafa": "Pelajaran percuma dan {freeCredits} kredit harian Nina. Satu tahap Pro pada {proPrice}/bln ({proCredits} kredit bulanan, tanpa iklan) tanpa pakej mengelirukan.",
+          "competitor": "Pelbagai peringkat langganan dan promosi bermusim yang terpisah antara kursus video, Brain Academy langsung, dan cawangan fizikal."
+        },
+        "5": {
+          "dimension": "Pengalaman peranti",
+          "nakafa": "Aplikasi web pantas yang ringan pada telefon dan komputer riba tanpa memaksa muat turun aplikasi besar.",
+          "competitor": "Ekosistem tertumpu pada aplikasi mudah alih untuk penstriman video, kuiz interaktif, dan bilik kelas langsung."
+        }
+      },
+      "verdict": {
+        "nakafa-summary": "Pilih Nakafa apabila kamu mahukan ruang belajar STEM kendiri yang tenang, pelajaran dan makmal 3D percuma, serta satu harga telus.",
+        "nakafa-1": "Kamu mahu membaca pelajaran penuh dan membuka makmal 3D secara percuma tanpa membandingkan pelbagai peringkat pakej tuisyen.",
+        "nakafa-2": "Kamu lebih fokus membaca dengan tenang bersama bantuan segera Nina ({freeCredits} kredit harian percuma, Pro {proPrice}/bln).",
+        "nakafa-3": "Kamu mahukan satu platform merentas {locales} bahasa yang memadukan kedalaman konsep dan simulasi bermasa realistik.",
+        "competitor-summary": "Pilih Ruangguru apabila keluarga kamu menginginkan kelas tuisyen langsung bersama mentor manusia, video animasi, atau pusat belajar fizikal.",
+        "competitor-1": "Kamu secara khusus mahukan kelas berkumpulan langsung mingguan (Brain Academy Online) atau pusat tuisyen fizikal.",
+        "competitor-2": "Pelajar lebih muda kekal teruja melalui video cerita animasi berbahasa Indonesia dan misi mata permainan.",
+        "competitor-3": "Kamu mahukan jenama tuisyen tempatan dengan rundingan bersemuka dan pemantauan jadual mentor mingguan."
+      },
+      "faq": {
+        "1": {
+          "question": "Perlukah pakej berbayar untuk membaca semua pelajaran di Nakafa?",
+          "answer": "Tidak, setiap pelajaran dan makmal 3D STEM yang diterbitkan di Nakafa percuma dibaca. Pro ({proPrice}/bln) ialah pilihan untuk belajar tanpa iklan dan {proCredits} kredit bulanan Nina AI."
+        },
+        "2": {
+          "question": "Adakah Nakafa menawarkan kelas tuisyen langsung atau cawangan fizikal?",
+          "answer": "Tidak, Nakafa memberi tumpuan kepada pembelajaran kendiri interaktif berkualiti tinggi, makmal 3D, simulasi bermasa, tutor AI Nina, dan perisian sekolah (Nakafa School)."
+        },
+        "3": {
+          "question": "Jika kamu berhenti melanggan Pro, adakah akses pelajaran akan hilang?",
+          "answer": "Tidak, semua pelajaran kekal percuma dibaca dan setiap akaun percuma mengekalkan {freeCredits} kredit harian bagi Nina AI."
+        }
+      }
+    }
+  },
   "Connectors": {
     "classroom-line": "Kelas, pelajar dan tugasan.",
     "forms": "Google Forms",

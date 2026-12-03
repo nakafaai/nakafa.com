@@ -7,6 +7,7 @@ import {
   readPublishedTryoutSitemap,
   readPublishedTryoutSitemapCount,
 } from "@/lib/content/tryout/sitemap";
+import { COMPARE_ROUTES } from "@/lib/marketing/compare";
 import {
   CONSUMER_FEATURE_ROUTES,
   SCHOOL_CAPABILITY_ROUTES,
@@ -34,6 +35,7 @@ const tryoutRoute = "/try-out";
 export const baseRoutes: readonly string[] = [
   "/",
   "/articles",
+  ...COMPARE_ROUTES,
   "/contributor",
   curriculaRoute,
   ...CONSUMER_FEATURE_ROUTES,

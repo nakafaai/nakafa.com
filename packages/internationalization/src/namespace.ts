@@ -13,6 +13,7 @@ const messageNamespaceFlags = {
   Auth: true,
   Classroom: true,
   Common: true,
+  Compare: true,
   ComingSoon: true,
   Comments: true,
   Connectors: true,

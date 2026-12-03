@@ -11,6 +11,7 @@ export const APPLICATION_ROUTE_ROOTS = HashSet.make(
   "auth",
   "chat",
   "comment",
+  "compare",
   "contributor",
   "features",
   "home",

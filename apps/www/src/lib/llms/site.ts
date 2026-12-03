@@ -5,6 +5,7 @@ import { Array as Arr, Effect } from "effect";
 import type { Locale } from "use-intl";
 import { readPublishedPageCatalog } from "@/lib/content/page/catalog";
 import { buildSiteLlmsEntries } from "@/lib/llms/entries";
+import { COMPARE_SLUGS } from "@/lib/marketing/compare";
 import {
   CONSUMER_FEATURE_SLUGS,
   SCHOOL_CAPABILITY_SLUGS,
@@ -42,6 +43,11 @@ export const readSiteLlmsEntries = Effect.fn("www.llms.site.entries")(
         description: messages.SchoolPages[slug]["metadata-description"],
         route: `/school/${slug}`,
         title: messages.SchoolPages[slug]["metadata-title"],
+      })),
+      ...Arr.map(COMPARE_SLUGS, (slug) => ({
+        description: messages.Compare[slug]["metadata-description"],
+        route: `/compare/${slug}`,
+        title: messages.Compare[slug]["metadata-title"],
       })),
     ]);
   }
