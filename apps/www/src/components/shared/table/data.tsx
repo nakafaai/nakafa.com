@@ -254,6 +254,8 @@ function DataTableCell<TData extends RowData>({
   index: number;
 }) {
   const { meta } = cell.column.columnDef;
+  const isBadgeFit =
+    meta?.filter?.kind === "choice" && meta.filter.badge === true;
 
   return (
     <TableCell className={columnAlign({ align: placeOf(index, meta?.align) })}>
@@ -263,7 +265,7 @@ function DataTableCell<TData extends RowData>({
         <DataTableValue
           filter={meta?.filter}
           first={index === 0}
-          fit={meta?.width === "fit"}
+          fit={meta?.width === "fit" || isBadgeFit}
         >
           {children}
         </DataTableValue>
@@ -309,9 +311,10 @@ function DataTableRow({
 }
 
 /**
- * What a cell holds, inside the width its column keeps, so no row can move a head: known values wrap in their column,
+ * What a cell holds, inside the width its column keeps, so no row can move a head: known values clamp to their column,
  * a later column of text holds the longest value it reads, and the first column of text adds no width at all, unless
- * it is a column of short names (`fit`), whose cells give it the width of its longest name, so no name is cut.
+ * the column is sized by what it draws (`fit`, including a column of status badges whose head already holds every
+ * badge via `StatusRoom`), so no name or status badge is cut or collapsed.
  */
 function DataTableValue({
   children,

@@ -44,7 +44,7 @@ export function TableStatus({
   return (
     <Badge variant={band ? BAND_STATUS_BADGES[tone] : STATUS_BADGES[tone]}>
       <HugeIcons data-icon="inline-start" icon={icon} />
-      <span className="truncate">{label}</span>
+      <span className="min-w-0 truncate">{label}</span>
     </Badge>
   );
 }

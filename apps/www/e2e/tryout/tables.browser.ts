@@ -202,7 +202,30 @@ for (const href of NAMED_SET_TABLES) {
             "tbody td:first-child a[href] .truncate, tbody [data-slot=badge] .truncate"
           )
         );
+        // A fitted status badge never wraps inside display:contents or a max-width clamp, which WebKit can resolve
+        // against width:0 on initial paint and collapse down to its icon alone.
+        const brokenBadges = Array.from(
+          element.querySelectorAll<HTMLElement>(
+            "tbody [data-progress] [data-slot=badge]"
+          )
+        ).filter((badge) => {
+          const label = badge.querySelector<HTMLElement>(".truncate");
+          const cell = badge.closest("td");
+          let ancestor = badge.parentElement;
+          while (ancestor !== null && ancestor !== cell) {
+            if (getComputedStyle(ancestor).display === "contents") {
+              return true;
+            }
+            ancestor = ancestor.parentElement;
+          }
+          return (
+            label === null ||
+            label.getBoundingClientRect().width <= 0 ||
+            getComputedStyle(badge).maxWidth !== "none"
+          );
+        }).length;
         return {
+          brokenBadges,
           cut: words
             .filter((word) => word.scrollWidth > word.clientWidth)
             .map((word) => word.textContent),
@@ -229,6 +252,7 @@ for (const href of NAMED_SET_TABLES) {
         };
       });
       expect(table.names).toBeGreaterThan(0);
+      expect(table.brokenBadges).toBe(0);
       expect(table.cut).toEqual([]);
       expect(table.nameSpare).toBeGreaterThanOrEqual(-1);
       expect(table.statusSpare).toBeGreaterThanOrEqual(-1);
