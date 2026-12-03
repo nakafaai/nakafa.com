@@ -12,7 +12,6 @@ const articleMocks = vi.hoisted(() => ({
 const materialMocks = vi.hoisted(() => ({
   readPublishedMaterialBuckets: vi.fn(),
   readPublishedMaterialSitemap: vi.fn(),
-  readPublishedMaterialTopics: vi.fn(),
 }));
 const pageMocks = vi.hoisted(() => ({
   readPublishedPageCatalog: vi.fn(),
@@ -67,16 +66,6 @@ function serveFoundPage(pageId: string) {
       })
     );
   }
-  if (pageId === "topic_en") {
-    materialMocks.readPublishedMaterialTopics.mockReturnValue(
-      Effect.succeed([
-        {
-          lastModified: "2026-08-22",
-          path: "/subjects/mathematics/circle",
-        },
-      ])
-    );
-  }
 }
 
 /** The failure of a page read whose publication changed between its two pins. */
@@ -125,7 +114,6 @@ beforeEach(() => {
   materialMocks.readPublishedMaterialSitemap.mockReturnValue(
     Effect.succeed(null)
   );
-  materialMocks.readPublishedMaterialTopics.mockReturnValue(Effect.succeed([]));
   pageMocks.readPublishedPageCatalog.mockReturnValue(
     Effect.succeed({ activeReleaseId: "release-pages", projections: [] })
   );
@@ -231,7 +219,7 @@ describe("sitemap route pages", () => {
     })
   );
 
-  it.effect.each(["tryout_en_0", "page_en", "topic_en"])(
+  it.effect.each(["tryout_en_0", "page_en"])(
     "rejects a missing %s read across publication releases",
     (pageId) =>
       Effect.gen(function* () {
@@ -241,7 +229,7 @@ describe("sitemap route pages", () => {
       })
   );
 
-  it.effect.each(["tryout_en_0", "page_en", "topic_en", "quran_en"])(
+  it.effect.each(["tryout_en_0", "page_en", "quran_en"])(
     "rejects a found %s sitemap rendered across publication releases, so a stale pointer never reaches the long origin cache",
     (pageId) =>
       Effect.gen(function* () {
@@ -403,34 +391,6 @@ describe("sitemap route pages", () => {
     })
   );
 
-  it.effect("serves signed material topic hub routes with lesson dates", () =>
-    Effect.gen(function* () {
-      materialMocks.readPublishedMaterialTopics.mockReturnValue(
-        Effect.succeed([
-          {
-            lastModified: "2026-08-22",
-            path: "/subjects/mathematics/circle",
-          },
-          {
-            lastModified: "2026-07-10",
-            path: "/subjects/mathematics/vectors",
-          },
-        ])
-      );
-
-      expect((yield* readSitemapRoutePage("topic_en")).routes).toEqual([
-        {
-          lastModified: "2026-08-22",
-          path: "/subjects/mathematics/circle",
-        },
-        {
-          lastModified: "2026-07-10",
-          path: "/subjects/mathematics/vectors",
-        },
-      ]);
-    })
-  );
-
   it.effect("rejects obsolete source-owned sitemap identities", () =>
     Effect.gen(function* () {
       for (const pageId of [
@@ -457,7 +417,6 @@ describe("sitemap route pages", () => {
         "program_en_abc",
         "tryout_en_0",
         "page_en",
-        "topic_en",
       ]) {
         expect(yield* readFailure(pageId)).toMatchObject({
           _tag: "SitemapPageNotFoundError",

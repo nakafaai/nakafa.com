@@ -13,7 +13,6 @@ import {
 const catalog = vi.hoisted(() => ({
   getAppSocialArtwork: vi.fn(),
   getOgUrl: vi.fn(),
-  readRuntimeCurriculumCatalog: vi.fn(),
   readServerTranslator: vi.fn(),
   readTryoutCountryPage: vi.fn(),
   readTryoutGroupPage: vi.fn(),
@@ -34,10 +33,6 @@ vi.mock("@/components/tryout/catalog/source.server", () => ({
   readTryoutMetadata: catalog.readTryoutMetadata,
   readTryoutSetList: catalog.readTryoutSetList,
   readTryoutTrackPage: catalog.readTryoutTrackPage,
-}));
-vi.mock("@/lib/curriculum/model", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/curriculum/model")>()),
-  readRuntimeCurriculumCatalog: catalog.readRuntimeCurriculumCatalog,
 }));
 vi.mock("@/lib/og/app", () => ({
   getAppSocialArtwork: catalog.getAppSocialArtwork,
@@ -130,9 +125,6 @@ beforeEach(() => {
   );
   catalog.readTryoutSetList.mockReturnValue(
     Effect.succeed({ isDone: true, page: [] })
-  );
-  catalog.readRuntimeCurriculumCatalog.mockReturnValue(
-    Effect.succeed({ entries: [], sourceRevision: null })
   );
   catalog.getOgUrl.mockReturnValue("og-url");
   catalog.getAppSocialArtwork.mockReturnValue("og-app");
@@ -418,51 +410,6 @@ describe("readTryoutTrackRoute", () => {
             trackKey: "2027",
           })
         );
-      })
-  );
-
-  it.effect(
-    "reads the unfiltered default window for the track guide when a filter is active",
-    () =>
-      Effect.gen(function* () {
-        const setRow = {
-          durationSeconds: 3600,
-          entrySection: {
-            questionCount: 30,
-            sectionKey: "math",
-            timeLimitSeconds: 3600,
-            title: "Mathematics",
-            visibility: "internal-entry",
-          },
-          questionCount: 30,
-          sections: [],
-        };
-        catalog.readTryoutSetList
-          .mockReturnValueOnce(Effect.succeed({ isDone: true, page: [] }))
-          .mockReturnValueOnce(
-            Effect.succeed({ isDone: true, page: [setRow] })
-          );
-
-        const route = yield* readTryoutTrackRoute({
-          country: "id",
-          exam: "snbt",
-          group: "2027",
-          locale: "en",
-          search: { ...TRACK_SEARCH, level: "hard" },
-          track: "utbk",
-        });
-
-        expect(catalog.readTryoutSetList).toHaveBeenCalledTimes(2);
-        expect(route).toMatchObject({
-          guide: {
-            examName: "SNBT 2027 UTBK",
-            setCount: 1,
-            subtests: [
-              { minutes: 60, questionCount: 30, title: "Mathematics" },
-            ],
-          },
-          kind: "found",
-        });
       })
   );
 });

@@ -35,6 +35,8 @@ const ONE_WORD_PATTERN = /^\S+$/u;
  * key of this family never holds a second sentence after the first one ends.
  */
 const EMPTY_KEY_PATTERN = /(?:^|-)empty$/u;
+/** A key that names an eyebrow, which Nakafa's brand book forbids above headings. */
+const EYEBROW_KEY_PATTERN = /eyebrow(?!n)/iu;
 /** The language of a dictionary, the name of its file, such as `de` in `standalone/de.json`. */
 const LANGUAGE_PATTERN = /(?<language>[^/]+)\.json$/u;
 
@@ -145,6 +147,12 @@ const MENU_RULE: ValueRule = {
 const EMPTY_RULE: ValueRule = {
   covers: (key) => EMPTY_KEY_PATTERN.test(key),
   strays: holdsSecondSentence,
+};
+
+/** Dictionary keys must not name eyebrows, which Nakafa forbids above headings. */
+const EYEBROW_RULE: ValueRule = {
+  covers: (key) => EYEBROW_KEY_PATTERN.test(key),
+  strays: () => true,
 };
 
 /** A listed message (see `SENTENCE_KEYS`) is one sentence that ends with a period, a question mark or an exclamation mark. */
@@ -283,6 +291,11 @@ export const dictionaryFindings = Effect.fn(
         strayValues(sourceFile, sourceFile, [], EMPTY_RULE),
         ({ keyPath, line }) =>
           `${file}:${line}: ${keyPath} says what an empty list holds, which takes one sentence: join or cut it to one sentence.`
+      ),
+      Arr.map(
+        strayValues(sourceFile, sourceFile, [], EYEBROW_RULE),
+        ({ keyPath, line }) =>
+          `${file}:${line}: ${keyPath} names an eyebrow, which Nakafa forbids (brand.md): drop the eyebrow and let the heading lead.`
       ),
       Arr.map(
         strayValues(sourceFile, sourceFile, [], sentenceRule(listed)),

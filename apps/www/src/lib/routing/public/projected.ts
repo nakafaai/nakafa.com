@@ -19,34 +19,19 @@ type ProjectedHtmlRouteInput = typeof ProjectedHtmlRouteInputSchema.Type;
 /** A try-out set's path below its namespace: its country, exam, group, track and set. Its sections add one. */
 const TRYOUT_SET_SEGMENTS = 5;
 
-/** A material topic hub's path below its namespace: its subject and topic. */
-const MATERIAL_TOPIC_SEGMENTS = 2;
-
-/** Resolves one material HTML route (lesson or topic pillar hub) against a single active release snapshot. */
+/** Resolves one material HTML route against a single active release snapshot. */
 const readProjectedMaterialRouteRejection = Effect.fn(
   "www.routing.publicHtml.materialRejection"
-)(function* (
-  locale: Locale,
-  appLocale: AppLocale,
-  publicPath: string,
-  segmentCount: number
-) {
-  if (segmentCount === MATERIAL_TOPIC_SEGMENTS) {
-    const reference = yield* queryContentStore(contentRelease.reference.read, {
-      input: {
-        appLocale,
-        kind: "route",
-        publicPath,
-      },
-    });
-    return reference ? null : locale;
-  }
+)(function* (locale: Locale, appLocale: AppLocale, publicPath: string) {
   const ownership = yield* readActiveContentRoute({
     appLocale,
     family: "material",
     publicPath,
   });
-  return ownership.kind === "found" ? null : locale;
+  if (ownership.kind === "found") {
+    return null;
+  }
+  return locale;
 });
 
 /**
@@ -97,8 +82,7 @@ export const readProjectedHtmlRouteRejection = Effect.fn(
     return yield* readProjectedMaterialRouteRejection(
       locale,
       appLocale,
-      publicPath,
-      pathSegments.length
+      publicPath
     );
   }
   if (surface.value.key === "curriculum") {

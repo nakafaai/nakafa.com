@@ -6,7 +6,6 @@ import { AiMenuItem } from "@/components/ai/sheet/menu";
 import { DeferredComments } from "@/components/comments/deferred";
 import { ContentByline } from "@/components/content/byline";
 import { ContentHeader } from "@/components/content/header";
-import { ContentReferences } from "@/components/content/references";
 import { ContentTitle } from "@/components/content/title";
 import { BreadcrumbHeaderPath } from "@/components/shared/breadcrumb/header";
 import { OpenContent } from "@/components/shared/content/actions";
@@ -167,9 +166,6 @@ function ArticlePage() {
           <PageBody>
             {headings.length === 0 ? <ComingSoon /> : article.body}
           </PageBody>
-          {headings.length === 0 ? null : (
-            <ContentReferences references={article.references} />
-          )}
           <PageFooter>
             <DeferredComments key={`comments:${filePath}`} slug={filePath} />
           </PageFooter>

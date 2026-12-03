@@ -19,7 +19,6 @@ import { PageField } from "@/components/marketing/shared/field";
 import {
   HeroActions,
   HeroCopy,
-  HeroEyebrow,
   HeroLead,
   HeroTitle,
   MarketingHero,
@@ -137,13 +136,7 @@ export const Route = createFileRoute("/$locale/_marketing/compare/$slug")({
         closingPricingCta,
         competitorLabel: profile.competitor,
         dimensionLabel: t("shared.dimension"),
-        eyebrow: t(
-          profile.category === "school"
-            ? "shared.eyebrow-school"
-            : "shared.eyebrow-consumer"
-        ),
         faqTitle: t("shared.faq-title", values),
-        fitEyebrow: t("shared.fit-eyebrow"),
         fitTitle: t("shared.fit-title"),
         heroLead: t(`${slug}.hero-lead`, values),
         heroTitle: t(`${slug}.hero-title`, values),
@@ -319,7 +312,6 @@ function ComparePage() {
       <div className="relative grid grid-cols-1">
         <MarketingHero layout="center">
           <HeroCopy align="center">
-            <HeroEyebrow>{copy.eyebrow}</HeroEyebrow>
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <HeroActions>
@@ -350,7 +342,6 @@ function ComparePage() {
           competitorPoints={verdict.competitorPoints}
           competitorSummary={verdict.competitorSummary}
           competitorTitle={copy.whenCompetitor}
-          eyebrow={copy.fitEyebrow}
           nakafaPoints={verdict.nakafaPoints}
           nakafaSummary={verdict.nakafaSummary}
           nakafaTitle={copy.whenNakafa}

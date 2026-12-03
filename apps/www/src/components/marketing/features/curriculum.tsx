@@ -11,7 +11,6 @@ import { PageField } from "@/components/marketing/shared/field";
 import {
   HeroActions,
   HeroCopy,
-  HeroEyebrow,
   HeroLead,
   HeroTitle,
   MarketingHero,
@@ -57,7 +56,6 @@ export function CurriculumFeaturePage() {
       <div className="relative grid grid-cols-1">
         <MarketingHero layout="center">
           <HeroCopy align="center">
-            <HeroEyebrow>{copy.eyebrow}</HeroEyebrow>
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <HeroActions>

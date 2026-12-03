@@ -1,6 +1,5 @@
 import { compareSitemapPaths } from "@repo/backend/confect/contentRelease/sitemap";
 import { Array as Arr, Effect } from "effect";
-import { readPublishedMaterialTopics } from "@/lib/content/material/sitemap";
 import { readPublishedPageCatalog } from "@/lib/content/page/catalog";
 import { readPublishedQuranCatalog } from "@/lib/content/quran/publication";
 import {
@@ -22,7 +21,6 @@ import {
   isPageSitemapPage,
   isProgramSitemapPage,
   isQuranSitemapPage,
-  isTopicSitemapPage,
   isTryoutSitemapPage,
   SitemapPageNotFoundError,
 } from "@/lib/sitemap/identity";
@@ -153,16 +151,6 @@ export const readSitemapRoutePage = Effect.fn("www.sitemap.routePage")(
       return {
         routes,
       };
-    }
-
-    if (isTopicSitemapPage(page)) {
-      const { missing, verify } = yield* pinSitemapRelease(pageId, page.locale);
-      const routes = yield* readPublishedMaterialTopics(page.locale);
-      if (routes.length === 0) {
-        return yield* missing;
-      }
-      yield* verify;
-      return { routes };
     }
 
     if (isQuranSitemapPage(page)) {

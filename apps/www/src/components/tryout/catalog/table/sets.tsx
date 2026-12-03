@@ -38,10 +38,8 @@ import {
 import { readTryoutTrackListFn } from "@/components/tryout/route/catalog.functions";
 import { getTryoutPublicPath } from "@/components/tryout/route/path";
 
-/** Props of the discovery table: the build's payload, optional guide content below the list, and the open set's pane. */
+/** Props of the discovery table: the build's payload, and the open set's pane. */
 export interface TryoutSetTableProps {
-  /** Structured landing guide rendered below the full-height table card inside the scrollable pane. */
-  after?: ReactNode;
   /** The list request that the loader's answer holds and the result it resolved to. */
   bootstrap: {
     readonly args: TryoutSetListArgs;
@@ -63,11 +61,7 @@ const catalogRoute = getRouteApi(
  * each further window through the server function, so no visitor opens a socket. A change of filter, sort or direction is a navigation
  * that adds a history entry and keeps the scroll position.
  */
-export function TryoutSetTable({
-  after,
-  bootstrap,
-  children,
-}: TryoutSetTableProps) {
+export function TryoutSetTable({ bootstrap, children }: TryoutSetTableProps) {
   const t = useTranslations("Tryouts");
   /**
    * The selection reads the address, which a navigation updates at once. The route
@@ -128,25 +122,22 @@ export function TryoutSetTable({
         <PanesProvider wideFrom="lg">
           <Panes fill="parent" id="tryout-sets">
             <PanesList>
-              <div className="flex h-full min-h-0 shrink-0 flex-col">
-                <PageList>
-                  <ConvexIsland
-                    fallback={
-                      <TryoutSetVisitorCatalog
-                        bootstrap={bootstrap}
-                        request={request}
-                      />
-                    }
-                    keepsPress
-                  >
-                    <TryoutSetSignedCatalog
+              <PageList>
+                <ConvexIsland
+                  fallback={
+                    <TryoutSetVisitorCatalog
                       bootstrap={bootstrap}
                       request={request}
                     />
-                  </ConvexIsland>
-                </PageList>
-              </div>
-              {after}
+                  }
+                  keepsPress
+                >
+                  <TryoutSetSignedCatalog
+                    bootstrap={bootstrap}
+                    request={request}
+                  />
+                </ConvexIsland>
+              </PageList>
             </PanesList>
             {/* The open set stands outside the table, so it outlives the visitor's table turning into the learner's. */}
             <PagePane

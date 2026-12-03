@@ -39,6 +39,7 @@ import {
   inspectExports,
   publishedDirectories,
 } from "#scripts/check/exports";
+import { inspectEyebrowSource } from "#scripts/check/eyebrows";
 import {
   authoredJavaScript,
   readAuthoredSources,
@@ -152,6 +153,7 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
         inspectDialogSource(file, sourceFile),
         inspectPickerSource(file, sourceFile),
         inspectEmptySource(file, sourceFile),
+        inspectEyebrowSource(file, sourceFile),
         inspectNativeControls(file, sourceFile),
         inspectScrollSource(file, sourceFile),
         inspectStateSource(file, sourceFile),

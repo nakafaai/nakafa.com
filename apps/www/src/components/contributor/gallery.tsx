@@ -17,6 +17,7 @@ import {
 import { buttonVariants } from "@repo/design-system/lib/button";
 import { cast, forSeed } from "@repo/mascot/seed";
 import { toPersonAnchorId } from "@repo/seo/jsonld/person";
+import { useLocation } from "@tanstack/react-router";
 import type { VariantProps } from "class-variance-authority";
 import { cva } from "class-variance-authority";
 import { Array as Arr, Option } from "effect";
@@ -77,17 +78,36 @@ export function ContributorGallery({
   variant,
 }: ContributorGalleryProps) {
   const t = useTranslations("Common");
+  const isMounted = useMounted();
+  const hash = useLocation({ select: (location) => location.hash });
+  const hashAnchor = hash.startsWith("#") ? hash.slice(1) : hash;
+  const entries = galleryEntries(contributors);
+  const hashEntry =
+    isMounted && hashAnchor !== ""
+      ? Arr.findFirst(entries, (entry) =>
+          Option.exists(
+            toPersonAnchorId(entry.contributor.name),
+            (id) => id === hashAnchor
+          )
+        )
+      : Option.none<Entry>();
   // The contributor the one dialog shows, kept while it closes so its card animates out whole.
   const [card, setCard] = useState({
     entry: Option.none<Entry>(),
     open: false,
   });
-  const isMounted = useMounted();
+  // Tracks which URL `#person-<slug>` anchor the reader already closed or superseded by clicking another avatar.
+  const [dismissedHash, setDismissedHash] = useState<string | null>(null);
+  const openFromHash = Option.isSome(hashEntry) && dismissedHash !== hashAnchor;
+  const activeEntry = openFromHash
+    ? hashEntry
+    : Option.orElse(card.entry, () => hashEntry);
+  const isOpen = openFromHash || card.open;
 
   return (
     <>
       <div className={galleryVariants({ variant })} data-contributor-gallery="">
-        {Arr.map(galleryEntries(contributors), (entry) => (
+        {Arr.map(entries, (entry) => (
           <Tooltip key={entry.contributor.username}>
             <TooltipTrigger
               render={
@@ -99,9 +119,12 @@ export function ContributorGallery({
                   id={Option.getOrUndefined(
                     toPersonAnchorId(entry.contributor.name)
                   )}
-                  onClick={() =>
-                    setCard({ entry: Option.some(entry), open: true })
-                  }
+                  onClick={() => {
+                    if (hashAnchor !== "") {
+                      setDismissedHash(hashAnchor);
+                    }
+                    setCard({ entry: Option.some(entry), open: true });
+                  }}
                   title={entry.contributor.name}
                   type="button"
                 >
@@ -120,7 +143,7 @@ export function ContributorGallery({
       </div>
 
       <ResponsiveDialog
-        action={Option.match(card.entry, {
+        action={Option.match(activeEntry, {
           onNone: () => null,
           onSome: ({ contributor }) =>
             contributor.social ? (
@@ -128,14 +151,22 @@ export function ContributorGallery({
             ) : null,
         })}
         description={t("contributor-description")}
-        open={card.open}
-        setOpen={(open) => setCard((current) => ({ ...current, open }))}
-        title={Option.match(card.entry, {
+        open={isOpen}
+        setOpen={(open) => {
+          if (!open && hashAnchor !== "") {
+            setDismissedHash(hashAnchor);
+          }
+          setCard((current) => ({
+            entry: Option.orElse(current.entry, () => activeEntry),
+            open,
+          }));
+        }}
+        title={Option.match(activeEntry, {
           onNone: () => "",
           onSome: ({ contributor }) => contributor.name,
         })}
       >
-        {Option.match(card.entry, {
+        {Option.match(activeEntry, {
           onNone: () => null,
           onSome: (entry) => <ContributorCard {...entry} />,
         })}
@@ -163,7 +194,7 @@ function ContributorLinks({
   social: NonNullable<Contributor["social"]>;
 }) {
   return (
-    <div className="flex flex-wrap items-center justify-center gap-2">
+    <div className="flex w-full flex-wrap items-center justify-center gap-2">
       {social.twitter && (
         <Tooltip>
           <TooltipTrigger

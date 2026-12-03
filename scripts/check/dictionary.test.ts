@@ -213,6 +213,24 @@ describe("dictionary key policy", () => {
       })
   );
 
+  it.effect("rejects dictionary keys that name eyebrows", () =>
+    Effect.gen(function* () {
+      const findings = yield* dictionaryFindings(
+        [
+          source(
+            EN,
+            '{\n  "Features": {\n    "eyebrow": "Interactive Labs",\n    "showcase-eyebrow": "Live preview",\n    "title": "Understand the concept"\n  }\n}\n'
+          ),
+        ],
+        HashSet.empty()
+      );
+      assert.deepStrictEqual(findings, [
+        `${EN}:3: Features.eyebrow names an eyebrow, which Nakafa forbids (brand.md): drop the eyebrow and let the heading lead.`,
+        `${EN}:4: Features.showcase-eyebrow names an eyebrow, which Nakafa forbids (brand.md): drop the eyebrow and let the heading lead.`,
+      ]);
+    })
+  );
+
   it.effect(
     "the real repository's dictionaries pass every rule",
     () =>

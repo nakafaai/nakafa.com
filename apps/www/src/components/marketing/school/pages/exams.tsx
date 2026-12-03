@@ -9,7 +9,6 @@ import { MarketingFaq } from "@/components/marketing/shared/faq";
 import { PageField } from "@/components/marketing/shared/field";
 import {
   HeroCopy,
-  HeroEyebrow,
   HeroLead,
   HeroMedia,
   HeroTitle,
@@ -56,7 +55,6 @@ export function SchoolExamsPage() {
       <div className="relative grid grid-cols-1">
         <MarketingHero layout="split">
           <HeroCopy align="start">
-            <HeroEyebrow>{copy.eyebrow}</HeroEyebrow>
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <SchoolTrialActions page="exams" />
@@ -74,9 +72,6 @@ export function SchoolExamsPage() {
               title={copy.showcaseTitle}
               titleId="school-exams-showcase"
             >
-              <p className="text-muted-foreground font-mono text-xs tracking-wider uppercase">
-                {copy.showcaseEyebrow}
-              </p>
               <p className="text-muted-foreground text-lg text-pretty">
                 {copy.showcaseLead}
               </p>

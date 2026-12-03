@@ -20,7 +20,7 @@ export function StepItem({ children }: { children: ReactNode }) {
 /** Monospace step index rendered at the top of a `StepItem`. */
 export function StepNumber({ value }: { value: string }) {
   return (
-    <span className="text-muted-foreground font-mono text-xs font-medium tracking-wider uppercase tabular-nums">
+    <span className="text-muted-foreground font-mono text-xs font-medium tabular-nums">
       {value}
     </span>
   );

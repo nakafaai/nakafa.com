@@ -4,7 +4,6 @@ import {
   formatArticlePartition,
   formatMaterialPartition,
   formatProgramPartition,
-  formatTopicPage,
   getSitemapPageDescriptor,
 } from "@/lib/sitemap/identity";
 
@@ -35,14 +34,6 @@ describe("sitemap page identity", () => {
         locale: "de",
       })
     );
-    expect(getSitemapPageDescriptor("topic_ms")).toEqual(
-      Option.some({
-        id: "topic_ms",
-        kind: "topic",
-        locale: "ms",
-      })
-    );
-    expect(formatTopicPage("ms")).toBe("topic_ms");
     expect(getSitemapPageDescriptor("tryout_id_0")).toEqual(
       Option.some({
         id: "tryout_id_0",
@@ -87,7 +78,6 @@ describe("sitemap page identity", () => {
     "public_en_invalid",
     "public_en_",
     "page_en_extra",
-    "topic_en_extra",
     "tryout_en",
     "tryout_en_",
     "tryout_en_01",

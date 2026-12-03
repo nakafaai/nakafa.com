@@ -4,13 +4,13 @@ import {
   makeContributorsNode,
 } from "@repo/seo/jsonld/node";
 import { createFileRoute } from "@tanstack/react-router";
+import { cn } from "cn";
 import { Array as Arr, Predicate } from "effect";
 import { useTranslations } from "use-intl";
 import { createTranslator } from "use-intl/core";
-import { ContentTitle } from "@/components/content/title";
 import { ContributorGallery } from "@/components/contributor/gallery";
-import { PageStack } from "@/components/shared/page/body";
 import { Page } from "@/components/shared/page/frame";
+import { pageBodyVariants } from "@/components/shared/page/width";
 import { contributors } from "@/lib/data/contributor";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
 import { getAppSocialArtwork } from "@/lib/og/app";
@@ -87,17 +87,22 @@ export const Route = createFileRoute("/$locale/_marketing/contributor")({
   component: ContributorPage,
 });
 
-/** The contributors page: its header and the gallery of contributors. */
+/** The contributors page: its header and the gallery of contributors with symmetric vertical rhythm. */
 function ContributorPage() {
   const t = useTranslations("Contributor");
   return (
     <Page width="column">
-      <ContentTitle title={t("title")}>
-        <p className="text-muted-foreground">{t("description")}</p>
-      </ContentTitle>
-      <PageStack>
+      <section className={cn(pageBodyVariants(), "space-y-8 py-16")}>
+        <header className="space-y-3">
+          <h1 className="text-4xl leading-tight font-normal tracking-tight text-balance">
+            {t("title")}
+          </h1>
+          <p className="text-muted-foreground text-pretty">
+            {t("description")}
+          </p>
+        </header>
         <ContributorGallery contributors={contributors} />
-      </PageStack>
+      </section>
     </Page>
   );
 }

@@ -17,7 +17,6 @@ export const PRERENDERED_ROUTE_TEMPLATES = [
   "/$locale/curricula",
   "/$locale/curricula/$curriculum/$",
   "/$locale/features/$slug",
-  "/$locale/materials/$subject/$topic",
   "/$locale/materials/$subject/$topic/$",
   "/$locale/pricing",
   "/$locale/quran",
