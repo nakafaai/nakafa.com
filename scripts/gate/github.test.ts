@@ -103,12 +103,14 @@ const failureOf = <A, E extends { readonly message: string }>(
   exit: import("effect").Exit.Exit<A, E>
 ) =>
   exit._tag === "Failure"
-    ? Option.getOrElse(
-        Option.map(
-          Arr.findFirst(exit.cause.reasons, (reason) => reason._tag === "Fail"),
-          (reason) => (reason._tag === "Fail" ? reason.error.message : "")
+    ? Arr.findFirst(
+        exit.cause.reasons,
+        (reason) => reason._tag === "Fail"
+      ).pipe(
+        Option.map((reason) =>
+          reason._tag === "Fail" ? reason.error.message : ""
         ),
-        () => "defect"
+        Option.getOrElse(() => "defect")
       )
     : "success";
 

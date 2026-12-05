@@ -223,9 +223,9 @@ function RemoteEnd({
   list: RemoteList | undefined;
   root: HTMLDivElement | null;
 }) {
-  return Option.match(
-    Option.flatMap(Option.fromNullishOr(list), (remote) => remote.more),
-    {
+  return Option.fromNullishOr(list).pipe(
+    Option.flatMap((remote) => remote.more),
+    Option.match({
       onNone: () => null,
       onSome: (more) => (
         <TableRow aria-hidden="true" className="h-px">
@@ -239,7 +239,7 @@ function RemoteEnd({
           </TableCell>
         </TableRow>
       ),
-    }
+    })
   );
 }
 

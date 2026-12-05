@@ -181,9 +181,9 @@ export function facingAt(
   }
   const before = Arr.findLast(Arr.take(stages, index), moving);
   const after = Arr.findFirst(Arr.drop(stages, index + 1), moving);
-  const first = Option.getOrElse(
-    Option.orElse(before, () => after),
-    () => stage
+  const first = before.pipe(
+    Option.orElse(() => after),
+    Option.getOrElse(() => stage)
   );
   const next = Option.getOrElse(after, () => first);
   const share = (minute - stage.start) / (stage.end - stage.start);

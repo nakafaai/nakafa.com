@@ -12,12 +12,13 @@ const KIT = "the kit it belongs to in components/three, drawn procedurally";
 
 /** Inspects one module with the lab rule alone. */
 function inspect(sourceText: string, file = LAB) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectLabSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

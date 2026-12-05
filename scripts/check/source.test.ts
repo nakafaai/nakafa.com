@@ -56,18 +56,17 @@ describe("repository source batch", () => {
   it.effect("parses every module in one batch and closes the compiler", () =>
     Effect.gen(function* () {
       const close = vi.spyOn(apiMethods(API.prototype), "close", "get");
-      const modules = yield* Effect.scoped(
-        Effect.map(
-          parseSources([
-            { file: FILE, sourceText: "export {};" },
-            { file: VIEW, sourceText: "export const View = () => <div />;" },
-          ]),
-          (parsed) =>
-            Arr.map(parsed.modules, ({ file, sourceFile }) => [
-              file,
-              sourceFile.text,
-            ])
-        )
+      const modules = yield* parseSources([
+        { file: FILE, sourceText: "export {};" },
+        { file: VIEW, sourceText: "export const View = () => <div />;" },
+      ]).pipe(
+        Effect.map((parsed) =>
+          Arr.map(parsed.modules, ({ file, sourceFile }) => [
+            file,
+            sourceFile.text,
+          ])
+        ),
+        Effect.scoped
       );
       assert.deepStrictEqual(modules, [
         [FILE, "export {};"],
@@ -158,25 +157,24 @@ describe("repository source batch", () => {
 
   it.effect("walks type positions only when asked", () =>
     Effect.gen(function* () {
-      const counts = yield* Effect.scoped(
-        Effect.map(
-          parseSources([
-            {
-              file: FILE,
-              sourceText: "export const cache: Map<string, number> = make();\n",
-            },
-          ]),
-          ({ modules }) =>
-            Arr.map(modules, ({ sourceFile }) => [
-              Arr.length(
-                Arr.filter(
-                  descendants(sourceFile),
-                  (node) => isIdentifier(node) && node.text === "Map"
-                )
-              ),
-              Arr.length(named(sourceFile, "Map")),
-            ])
-        )
+      const counts = yield* parseSources([
+        {
+          file: FILE,
+          sourceText: "export const cache: Map<string, number> = make();\n",
+        },
+      ]).pipe(
+        Effect.map(({ modules }) =>
+          Arr.map(modules, ({ sourceFile }) => [
+            Arr.length(
+              Arr.filter(
+                descendants(sourceFile),
+                (node) => isIdentifier(node) && node.text === "Map"
+              )
+            ),
+            Arr.length(named(sourceFile, "Map")),
+          ])
+        ),
+        Effect.scoped
       );
       assert.deepStrictEqual(counts, [[0, 1]]);
     })

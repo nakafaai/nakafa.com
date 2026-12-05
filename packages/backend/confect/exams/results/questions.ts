@@ -62,12 +62,9 @@ const personAnswer = Effect.fn("exams.results.questions.person")(function* (
   person: TenantPeopleDoc,
   verdict: Verdict | undefined
 ) {
-  return Option.map(
-    Option.filter(
-      yield* personResult(sittingId, person._id, questionId),
-      (row) => verdict === undefined || row.verdict === verdict
-    ),
-    (row) => answerRow(row, person)
+  return (yield* personResult(sittingId, person._id, questionId)).pipe(
+    Option.filter((row) => verdict === undefined || row.verdict === verdict),
+    Option.map((row) => answerRow(row, person))
   );
 });
 

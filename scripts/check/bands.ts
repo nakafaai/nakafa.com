@@ -123,14 +123,17 @@ function itemIssue(item: Node): Option.Option<string> {
 /** The text blocks inside an item, such as a legend list grouped with a set of toggles. */
 function nestedIssues(item: Node) {
   return Arr.filterMap(nodesBelow(item), (node) =>
-    Option.match(Option.filter(tagOf(node), isTextBlock), {
-      onNone: () => Result.failVoid,
-      onSome: (tag) =>
-        Result.succeed({
-          issue: `holds <${tag}>, which shows text and no control`,
-          node,
-        }),
-    })
+    tagOf(node).pipe(
+      Option.filter(isTextBlock),
+      Option.match({
+        onNone: () => Result.failVoid,
+        onSome: (tag) =>
+          Result.succeed({
+            issue: `holds <${tag}>, which shows text and no control`,
+            node,
+          }),
+      })
+    )
   );
 }
 
@@ -154,9 +157,9 @@ export function inspectBandSource(file: string, sourceFile: SourceFile) {
     return [];
   }
   return Arr.flatMap(nodesBelow(sourceFile), (band) =>
-    Option.match(
-      Option.filter(tagOf(band), (tag) => HashSet.has(CONTROL_BANDS, tag)),
-      {
+    tagOf(band).pipe(
+      Option.filter((tag) => HashSet.has(CONTROL_BANDS, tag)),
+      Option.match({
         onNone: () => [],
         onSome: (name) =>
           Arr.map(
@@ -164,7 +167,7 @@ export function inspectBandSource(file: string, sourceFile: SourceFile) {
             ({ issue, node }) =>
               `${place(file, sourceFile, node)}: a ${name} ${issue}. ${BAND_RULE}`
           ),
-      }
+      })
     )
   );
 }

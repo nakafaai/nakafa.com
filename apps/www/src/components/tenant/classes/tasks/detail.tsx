@@ -296,8 +296,8 @@ function HandIn() {
     if (!ready) {
       return;
     }
-    runSchoolWrite(
-      Effect.flatMap(Clock.currentTimeMillis, (at) =>
+    Clock.currentTimeMillis.pipe(
+      Effect.flatMap((at) =>
         schoolCall(() =>
           submit.withOptimisticUpdate(submitUpdate(at))({
             classId,
@@ -306,7 +306,8 @@ function HandIn() {
             text: body,
           })
         )
-      )
+      ),
+      runSchoolWrite
     );
   };
 

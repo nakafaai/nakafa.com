@@ -84,15 +84,14 @@ const nextLanes = (
     if (lanes.open) {
       return { ...lanes, [back]: Option.none(), open: false };
     }
-    return Option.match(
+    return warm.pipe(
       Option.filter(
-        warm,
         (reached) => !(holds(front, reached) || holds(lanes[back], reached))
       ),
-      {
+      Option.match({
         onNone: () => lanes,
         onSome: (reached) => ({ ...lanes, [back]: Option.some(reached) }),
-      }
+      })
     );
   }
   if (holds(front, asked.value)) {
@@ -246,9 +245,9 @@ export function ThreadPane({
   }
   // The thread on screen, as the address asks it now while it still asks the same one.
   const front = Option.map(lanes[lanes.front], (kept) =>
-    Option.getOrElse(
-      Option.filter(thread, (asked) => holds(Option.some(kept), asked)),
-      () => kept
+    thread.pipe(
+      Option.filter((asked) => holds(Option.some(kept), asked)),
+      Option.getOrElse(() => kept)
     )
   );
   const feed = feeds[lanes.front];

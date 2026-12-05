@@ -33,10 +33,9 @@ export function PlayerSheet({ footer }: { footer?: unknown }) {
 `;
 
 const run = (files: Parameters<typeof parseSources>[0]) =>
-  Effect.scoped(
-    Effect.map(parseSources(files), ({ modules }) =>
-      inspectPaneFooters(modules)
-    )
+  parseSources(files).pipe(
+    Effect.map(({ modules }) => inspectPaneFooters(modules)),
+    Effect.scoped
   );
 
 describe("the pane footer policy", () => {

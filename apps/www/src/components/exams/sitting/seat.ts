@@ -70,14 +70,17 @@ export function seenOffline(
   if (attempt.state !== "inProgress" || attempt.away) {
     return attempt;
   }
-  return Option.match(HashMap.get(offline, attempt.id), {
-    onNone: () => attempt,
-    onSome: (since) => ({
-      ...attempt,
-      away: true,
-      latestSignal: { at: since, kind: "disconnect" },
-    }),
-  });
+  return offline.pipe(
+    HashMap.get(attempt.id),
+    Option.match({
+      onNone: () => attempt,
+      onSome: (since) => ({
+        ...attempt,
+        away: true,
+        latestSignal: { at: since, kind: "disconnect" },
+      }),
+    })
+  );
 }
 
 /** The seconds of one minute, which a long time away is told in. */

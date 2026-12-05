@@ -350,15 +350,16 @@ function errorClassReference(expression: Node): Option.Option<Identifier> {
 function globalUses(name: string, reference: Node, envSeam: boolean) {
   const outer = wrapped(reference);
   return [
-    ...Option.toArray(
-      Option.map(directRule(name, outer), (rule) => ({
+    ...directRule(name, outer).pipe(
+      Option.map((rule) => ({
         at: reference,
         rule,
         seam:
           envSeam && rule === "env"
             ? seamCallee(outer.parent)
             : Option.none<Identifier>(),
-      }))
+      })),
+      Option.toArray
     ),
     ...Arr.filterMap(destructured(outer), ({ at, member }) =>
       Option.match(memberRule(name, member), {
@@ -425,9 +426,11 @@ function referenceCandidates(
   }
   if (isExpressionWithTypeArguments(node)) {
     return extendsClass(node)
-      ? Arr.map(
-          Option.toArray(errorClassReference(node.expression)),
-          (reference) => candidate("error-class", sourceFile, node, reference)
+      ? errorClassReference(node.expression).pipe(
+          Option.toArray,
+          Arr.map((reference) =>
+            candidate("error-class", sourceFile, node, reference)
+          )
         )
       : [];
   }

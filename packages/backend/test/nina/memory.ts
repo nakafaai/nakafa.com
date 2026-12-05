@@ -274,10 +274,9 @@ export function memoryTools(f: NinaTest) {
 
   /** The key a learner's index holds for one word, as the product makes it. */
   const wordKeyOf = (word: string, userId: UserId = f.identity.userId) =>
-    execute(
-      Effect.flatMap(readLearnerKeys(userId), (learner) =>
-        wordKey(learner, word)
-      )
+    readLearnerKeys(userId).pipe(
+      Effect.flatMap((learner) => wordKey(learner, word)),
+      execute
     );
 
   return {

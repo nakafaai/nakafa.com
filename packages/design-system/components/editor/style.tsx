@@ -76,12 +76,9 @@ export function RichEditorStyle({
       ),
   });
   const used = level ? `heading-${level}` : TEXT;
-  const icon = Option.getOrElse(
-    Option.map(
-      Arr.findFirst(styles, ({ name }) => name === used),
-      (style) => style.icon
-    ),
-    () => TextIcon
+  const icon = Arr.findFirst(styles, ({ name }) => name === used).pipe(
+    Option.map((style) => style.icon),
+    Option.getOrElse(() => TextIcon)
   );
 
   /** Gives the paragraph the style the writer picked. */

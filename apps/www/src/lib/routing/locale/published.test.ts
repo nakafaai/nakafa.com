@@ -88,8 +88,9 @@ beforeEach(() => {
         (article) =>
           article.appLocale === locale && article.categoryRouteSlug === route
       );
-      return Effect.succeed(
-        Option.map(projection, (found) => ({ category: found.category }))
+      return projection.pipe(
+        Option.map((found) => ({ category: found.category })),
+        Effect.succeed
       );
     });
   publishedMocks.articleRoute
@@ -163,7 +164,6 @@ describe("published localized route ownership", () => {
           publicPath: current.parentPath,
           search: "?cursor=source&manifest=source&release=source&source=locale",
         });
-
         expect(href).toBe(`/${target.parentPath}?source=locale#latest`);
       })
   );

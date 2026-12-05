@@ -53,9 +53,9 @@ function iconOf(attempt: Attempt): IconSvgElement {
   const part = Option.flatMap(Option.fromNullishOr(attempt.part), (running) =>
     Rec.get(TRYOUT_SUBJECT_ICONS, running.key)
   );
-  return Option.getOrElse(
-    Option.orElse(part, () => Rec.get(TRYOUT_EXAM_ICONS, attempt.examKey)),
-    () => TRYOUT_EXAM_ICONS.snbt
+  return part.pipe(
+    Option.orElse(() => Rec.get(TRYOUT_EXAM_ICONS, attempt.examKey)),
+    Option.getOrElse(() => TRYOUT_EXAM_ICONS.snbt)
   );
 }
 

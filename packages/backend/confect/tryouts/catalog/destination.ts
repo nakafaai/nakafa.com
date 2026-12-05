@@ -47,11 +47,13 @@ export const readTryoutDestinationPaths = Effect.fn(
     }),
   ]);
   return {
-    activeSectionPublicPath: Option.getOrNull(
-      Option.flatMap(section, (row) => Option.fromUndefinedOr(row.publicPath))
+    activeSectionPublicPath: section.pipe(
+      Option.flatMap((row) => Option.fromUndefinedOr(row.publicPath)),
+      Option.getOrNull
     ),
-    activeSetPublicPath: Option.getOrNull(
-      Option.map(set, (row) => row.publicPath)
+    activeSetPublicPath: set.pipe(
+      Option.map((row) => row.publicPath),
+      Option.getOrNull
     ),
   };
 });
@@ -74,12 +76,9 @@ export const readActiveTryoutRestartTarget = Effect.fn(
   }
   const { sections, set } = found.value;
   const entry = yield* readPublishedEntrySection(set, sections);
-  const facts = yield* Effect.fromOption(
-    HashMap.get(
-      yield* readSetFacts(snapshotId, [set]),
-      tryoutSetIdentityOf(set)
-    )
-  ).pipe(
+  const facts = yield* (yield* readSetFacts(snapshotId, [set])).pipe(
+    HashMap.get(tryoutSetIdentityOf(set)),
+    Effect.fromOption,
     // The facts were read for this one set.
     Effect.orDie
   );

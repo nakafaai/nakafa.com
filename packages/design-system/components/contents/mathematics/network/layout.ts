@@ -25,7 +25,10 @@ export function placeOf(towns: readonly Town[], spots: readonly Spot[]) {
     ])
   );
   return (id: string) =>
-    Option.getOrElse(HashMap.get(places, id), () => ORIGIN);
+    places.pipe(
+      HashMap.get(id),
+      Option.getOrElse(() => ORIGIN)
+    );
 }
 
 /** How many rounds the layout moves every town toward its ideal distances. */

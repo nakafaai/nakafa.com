@@ -62,11 +62,12 @@ export function LibraryEditDialog({
   const folders = useFolderList();
   const [chosen, setChosen] = useState<string | null>(null);
   const folder = chosen ?? item.folderId ?? NO_FOLDER;
-  const nextFolder = Option.getOrNull(
-    Option.map(
-      Arr.findFirst(folders, (found) => found.id === folder),
-      (found) => found.id
-    )
+  const nextFolder = Arr.findFirst(
+    folders,
+    (found) => found.id === folder
+  ).pipe(
+    Option.map((found) => found.id),
+    Option.getOrNull
   );
   const folderItems = [
     { label: t("library-no-folder"), value: NO_FOLDER },

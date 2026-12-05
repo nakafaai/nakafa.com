@@ -361,10 +361,11 @@ describe("prepared runtime snapshots", () => {
 const patchedFileSystem = (
   patch: (fs: FileSystem.FileSystem) => Partial<FileSystem.FileSystem>
 ) =>
-  Layer.effect(
-    FileSystem.FileSystem,
-    Effect.map(FileSystem.FileSystem, (fs) => ({ ...fs, ...patch(fs) }))
-  ).pipe(Layer.provide(nodePlatform));
+  FileSystem.FileSystem.pipe(
+    Effect.map((fs) => ({ ...fs, ...patch(fs) })),
+    Layer.effect(FileSystem.FileSystem),
+    Layer.provide(nodePlatform)
+  );
 
 describe("prepared runtime snapshot edges", () => {
   it.effect("keeps the copy of a proof that saved the same key first", () =>

@@ -142,11 +142,12 @@ describe("the calendar capability in a turn", () => {
     const { found, logged, result } = await read(f);
     expect(result[0]).not.toHaveProperty("outcome");
     expect(encodeJsonText(result)).not.toContain("Ujian");
-    const words = Option.getOrThrow(
-      MutableHashMap.get(found, {
+    const words = found.pipe(
+      MutableHashMap.get({
         toolCallId: "capability",
         toolName: "calendar",
-      })
+      }),
+      Option.getOrThrow
     );
     expect(words).toContain(
       "- 2026-10-28T08:00:00.000Z to 2026-10-28T09:00:00.000Z: Ujian Fisika"

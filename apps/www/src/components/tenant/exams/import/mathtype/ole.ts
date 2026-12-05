@@ -160,9 +160,11 @@ export const oleStream = Effect.fn("exams.import.mathtype.ole")(function* (
     ),
     (offset) => entryAt(bytes, offset)
   );
-  const root = yield* Effect.fromOption(
-    Option.filter(Arr.head(entries), (entry) => entry.type === ROOT)
-  ).pipe(Effect.mapError(refused));
+  const root = yield* Arr.head(entries).pipe(
+    Option.filter((entry) => entry.type === ROOT),
+    Effect.fromOption,
+    Effect.mapError(refused)
+  );
   const entry = yield* Effect.fromOption(
     Arr.findFirst(
       entries,

@@ -43,13 +43,13 @@ function clipAxis(
       : Option.some([minimum, maximum]);
   }
 
-  const first = BigDecimal.divideUnsafe(
-    BigDecimal.subtract(BigDecimal.fromNumberUnsafe(range.min), coordinate),
-    delta
+  const first = BigDecimal.fromNumberUnsafe(range.min).pipe(
+    BigDecimal.subtract(coordinate),
+    BigDecimal.divideUnsafe(delta)
   );
-  const second = BigDecimal.divideUnsafe(
-    BigDecimal.subtract(BigDecimal.fromNumberUnsafe(range.max), coordinate),
-    delta
+  const second = BigDecimal.fromNumberUnsafe(range.max).pipe(
+    BigDecimal.subtract(coordinate),
+    BigDecimal.divideUnsafe(delta)
   );
   const lower = BigDecimal.min(first, second);
   const upper = BigDecimal.max(first, second);
@@ -89,8 +89,9 @@ function clipParameters(
         clipAxis(current, range, origin[index], direction[index])
       )
   );
-  return Option.getOrUndefined(
-    Option.flatMap(clipped, (bounds) => Option.all(bounds))
+  return clipped.pipe(
+    Option.flatMap((bounds) => Option.all(bounds)),
+    Option.getOrUndefined
   );
 }
 
@@ -100,11 +101,9 @@ function endpoint(
   parameter: Decimal
 ) {
   return Arr.map(origin, (coordinate, index) =>
-    BigDecimal.toNumberUnsafe(
-      BigDecimal.sum(
-        coordinate,
-        BigDecimal.multiply(direction[index], parameter)
-      )
+    coordinate.pipe(
+      BigDecimal.sum(BigDecimal.multiply(direction[index], parameter)),
+      BigDecimal.toNumberUnsafe
     )
   );
 }

@@ -95,8 +95,9 @@ beforeEach(() => {
         (article) =>
           article.appLocale === locale && article.categoryRouteSlug === route
       );
-      return Effect.succeed(
-        Option.map(projection, (found) => ({ category: found.category }))
+      return projection.pipe(
+        Option.map((found) => ({ category: found.category })),
+        Effect.succeed
       );
     });
   publishedMocks.articleRoute

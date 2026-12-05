@@ -232,10 +232,11 @@ export function ArgumentChainLab({
                 })}
               />
               <VisualFactIndicator
-                indicatorColor={Option.getOrUndefined(
-                  Option.map(reading.valid, (yes) =>
+                indicatorColor={reading.valid.pipe(
+                  Option.map((yes) =>
                     yes ? ARGUMENT_COLORS.locked : ARGUMENT_COLORS.broken
-                  )
+                  ),
+                  Option.getOrUndefined
                 )}
                 label={labels.valid}
                 value={
@@ -247,10 +248,9 @@ export function ArgumentChainLab({
                 }
               />
               <VisualFactIndicator
-                indicatorColor={Option.getOrUndefined(
-                  Option.map(reading.premisesTrue, (yes) =>
-                    yes ? undefined : ARGUMENT_COLORS.seal
-                  )
+                indicatorColor={reading.premisesTrue.pipe(
+                  Option.map((yes) => (yes ? undefined : ARGUMENT_COLORS.seal)),
+                  Option.getOrUndefined
                 )}
                 label={labels.truth}
                 value={

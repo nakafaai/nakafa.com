@@ -29,12 +29,13 @@ const MAP_MEMBER = "map";
 
 /** The icon expression of an option element, or none for any other node. */
 function optionIcon(node: Node) {
-  return Option.flatMap(
+  return opening(node).pipe(
     Option.filter(
-      opening(node),
       ({ tag }) => tag !== undefined && HashSet.has(OPTION_TAGS, tag)
     ),
-    ({ attributes }) => attributeValue(attributes, ICON_ATTRIBUTE)
+    Option.flatMap(({ attributes }) =>
+      attributeValue(attributes, ICON_ATTRIBUTE)
+    )
   );
 }
 

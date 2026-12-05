@@ -48,7 +48,7 @@ const momentsOf = (stamps: readonly (string | null)[]) =>
 
 /** Whole seconds from one moment to another. */
 const secondsOf = (from: DateTime.DateTime, to: DateTime.DateTime) =>
-  Math.round(Duration.toSeconds(DateTime.distance(from, to)));
+  Math.round(from.pipe(DateTime.distance(to), Duration.toSeconds));
 
 /** The steps of the gate, which pass only when every one of them does. */
 const GATE_STEPS = ["Gate static", "Gate www", "Gate backend"];

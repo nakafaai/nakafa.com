@@ -60,18 +60,18 @@ export function createWeatherReader({
 
   return () => {
     const at = now();
-    const fresh = Option.filter(
-      MutableRef.get(shared),
-      ({ startedAt }) => at - startedAt < WEATHER_REUSE_MS
+    const fresh = shared.pipe(
+      MutableRef.get,
+      Option.filter(({ startedAt }) => at - startedAt < WEATHER_REUSE_MS)
     );
     if (Option.isSome(fresh)) {
       return fresh.value.promise;
     }
 
     const promise = load().then((read) => {
-      const isShared = Option.exists(
-        MutableRef.get(shared),
-        (entry) => entry.promise === promise
+      const isShared = shared.pipe(
+        MutableRef.get,
+        Option.exists((entry) => entry.promise === promise)
       );
       if (Option.isNone(read) && isShared) {
         MutableRef.set(shared, Option.none());

@@ -140,9 +140,9 @@ export const readServerRun = Effect.fn("load.logs.read")(function* (
           name: call,
           value: completion.executionTime * 1000,
         });
-        const used = Option.getOrElse(
-          MutableHashMap.get(usage, call),
-          () => NO_USAGE
+        const used = usage.pipe(
+          MutableHashMap.get(call),
+          Option.getOrElse(() => NO_USAGE)
         );
         const stats = completion.usageStats;
         MutableHashMap.set(usage, call, {

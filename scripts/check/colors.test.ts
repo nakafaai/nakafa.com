@@ -15,12 +15,13 @@ const COLOR_RULE =
 
 /** Inspects one module with the color policy alone. */
 function inspect(sourceText: string, file = VISUAL) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectColorSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 
@@ -111,12 +112,13 @@ const CHART =
 
 /** Inspects one module with the chrome color policy alone. */
 function inspectChrome(sourceText: string, file = PAGE) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectChromeColorSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

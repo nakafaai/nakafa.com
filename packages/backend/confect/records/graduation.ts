@@ -147,7 +147,7 @@ export const suggestedDate = (
     year,
   });
   const monday = DateTime.add(first, {
-    days: daysToMonday(DateTime.getPartUtc(first, "weekDay")),
+    days: first.pipe(DateTime.getPartUtc("weekDay"), daysToMonday),
   });
   return DateTime.formatIsoDateUtc(monday);
 };

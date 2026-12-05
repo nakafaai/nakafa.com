@@ -9,12 +9,13 @@ const RULE =
 
 /** Inspects one module with the eyebrow source policy alone. */
 function inspect(sourceText: string, file = COMPONENT) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectEyebrowSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

@@ -150,8 +150,9 @@ test("a session read the server refuses once is read again", async ({
         const run = Effect.runPromiseWith(yield* Effect.context<never>());
         yield* Effect.promise(() =>
           page.route(SESSION_ANSWER, async (route) => {
-            const read = await run(
-              Ref.updateAndGet(reads, (count) => count + 1)
+            const read = await reads.pipe(
+              Ref.updateAndGet((count) => count + 1),
+              run
             );
             if (read > 1) {
               await route.continue();

@@ -10,10 +10,11 @@ vi.mock("@confect/js", async (importOriginal) => {
     HttpClient: {
       ...HttpClient,
       layer: (...args: Parameters<typeof HttpClient.layer>) =>
-        Layer.effect(
-          HttpClient.HttpClient,
-          Effect.map(HttpClient.HttpClient, (client) => ({ ...client, query }))
-        ).pipe(Layer.provide(HttpClient.layer(...args))),
+        HttpClient.HttpClient.pipe(
+          Effect.map((client) => ({ ...client, query })),
+          Layer.effect(HttpClient.HttpClient),
+          Layer.provide(HttpClient.layer(...args))
+        ),
     },
   };
 });

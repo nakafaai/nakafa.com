@@ -62,10 +62,11 @@ const placedOf = (
   });
   const key = Arr.head(question.grading?.correctAnswers?.answers ?? []);
   return {
-    answer: Option.getOrNull(
-      Option.flatMap(key, ({ value }) =>
+    answer: key.pipe(
+      Option.flatMap(({ value }) =>
         Arr.findFirstIndex(options, (option) => option === value)
-      )
+      ),
+      Option.getOrNull
     ),
     explanation: "",
     figures: [],

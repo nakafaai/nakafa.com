@@ -10,12 +10,13 @@ const FIX =
 
 /** Inspects one module with the overlay scroll policy alone. */
 function inspect(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectScrollSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

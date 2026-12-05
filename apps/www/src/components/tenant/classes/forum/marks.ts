@@ -96,9 +96,9 @@ export const headToKeep = (
   kept: readonly string[]
 ) =>
   older
-    ? Option.filter(
-        Option.map(Arr.head(messages), (message) => message.clientKey),
-        (key) => !Arr.contains(kept, key)
+    ? Arr.head(messages).pipe(
+        Option.map((message) => message.clientKey),
+        Option.filter((key) => !Arr.contains(kept, key))
       )
     : Option.none();
 

@@ -55,13 +55,15 @@ export function readAnalyticsClient() {
  */
 export function publishAnalyticsClient(client: BrowserAnalyticsClient) {
   MutableRef.set(analyticsClient, client);
-  Arr.forEach(MutableRef.get(pendingExceptionCaptures), (capture) =>
-    capture(client)
-  );
+  const pendingExceptions = MutableRef.get(pendingExceptionCaptures);
+  Arr.forEach(pendingExceptions, (capture) => {
+    capture(client);
+  });
   MutableRef.set(pendingExceptionCaptures, []);
-  Arr.forEach(MutableRef.get(pendingEventCaptures), (capture) =>
-    capture(client)
-  );
+  const pendingEvents = MutableRef.get(pendingEventCaptures);
+  Arr.forEach(pendingEvents, (capture) => {
+    capture(client);
+  });
   MutableRef.set(pendingEventCaptures, []);
 }
 

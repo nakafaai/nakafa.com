@@ -134,18 +134,13 @@ export function ConvexSessionCredentials({
       return;
     }
     const scope = Scope.makeUnsafe();
-    Effect.runSync(
-      Scope.provide(
-        authenticateConvex({
-          client,
-          readToken: readConvexToken(client),
-          returns: pageReturns,
-          sessionId,
-          store,
-        }),
-        scope
-      )
-    );
+    authenticateConvex({
+      client,
+      readToken: readConvexToken(client),
+      returns: pageReturns,
+      sessionId,
+      store,
+    }).pipe(Scope.provide(scope), Effect.runSync);
     return () => {
       Effect.runSync(Scope.close(scope, Exit.void));
     };

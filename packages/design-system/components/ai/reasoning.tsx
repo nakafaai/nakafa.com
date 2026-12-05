@@ -114,15 +114,10 @@ export const Reasoning = memo(
     useEffect(() => {
       if (defaultOpen && !isStreaming && isOpen && !hasAutoClosedRef.current) {
         // Add a small delay before closing to allow user to see the content
-        const timer = Effect.runFork(
-          Effect.delay(
-            Effect.sync(() => {
-              setIsOpen(false);
-              hasAutoClosedRef.current = true;
-            }),
-            AUTO_CLOSE_DELAY
-          )
-        );
+        const timer = Effect.sync(() => {
+          setIsOpen(false);
+          hasAutoClosedRef.current = true;
+        }).pipe(Effect.delay(AUTO_CLOSE_DELAY), Effect.runFork);
 
         return () => {
           timer.pipe(Fiber.interrupt, Effect.runFork);

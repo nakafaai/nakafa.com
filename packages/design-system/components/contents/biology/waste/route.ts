@@ -264,11 +264,8 @@ export function shareOf(route: Route, kind: Leg["kind"], seconds: number) {
 
 /** The item after `current` on the tray, back to the first after the last, for a card that plays through the tray. */
 export function nextOf(items: readonly [Waste, ...Waste[]], current: Waste) {
-  return Option.getOrElse(
-    Option.flatMap(
-      Arr.findFirstIndex(items, (item) => item === current),
-      (index) => Arr.get(items, (index + 1) % items.length)
-    ),
-    () => items[0]
+  return Arr.findFirstIndex(items, (item) => item === current).pipe(
+    Option.flatMap((index) => Arr.get(items, (index + 1) % items.length)),
+    Option.getOrElse(() => items[0])
   );
 }

@@ -37,10 +37,11 @@ export const readCommentPlace = Effect.fn("comments.place.read")(function* (
     Arr.dedupe([appLocale, ...active.signed.manifest.activeAppLocales]),
     (locale) => source.material(slot, comment.slug, locale)
   );
-  return Option.getOrNull(
-    Option.map(Arr.head(Arr.getSomes(rows)), (row) => ({
+  return Arr.head(Arr.getSomes(rows)).pipe(
+    Option.map((row) => ({
       appLocale: row.appLocale,
       publicPath: row.publicPath,
-    }))
+    })),
+    Option.getOrNull
   );
 });

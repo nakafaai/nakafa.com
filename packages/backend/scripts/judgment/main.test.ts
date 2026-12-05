@@ -177,13 +177,16 @@ describe("the judgment measuring command", () => {
         const fiber = yield* Effect.forkChild(execute(prepared, DEV));
         // The first call is the one that hangs. Real time passes until its
         // command has started, because the test clock stands still.
-        yield* Effect.repeat(TestClock.withLive(Effect.sleep("20 millis")), {
-          until: () =>
-            Effect.map(
-              loggedCalls(prepared.log),
-              (calls) => Arr.length(calls) === 1
-            ),
-        });
+        yield* Effect.sleep("20 millis").pipe(
+          TestClock.withLive,
+          Effect.repeat({
+            until: () =>
+              Effect.map(
+                loggedCalls(prepared.log),
+                (calls) => Arr.length(calls) === 1
+              ),
+          })
+        );
 
         yield* TestClock.adjust("4 minutes");
         expect(fiber.pollUnsafe()).toBeUndefined();

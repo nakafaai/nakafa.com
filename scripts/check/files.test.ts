@@ -122,11 +122,9 @@ describe("repository files", () => {
 
 /** Runs one Git command in a fixture folder and answers its exit code. */
 function git(cwd: string, args: readonly string[]) {
-  return Effect.scoped(
-    Effect.flatMap(
-      ChildProcess.make("git", args, { cwd }),
-      (command) => command.exitCode
-    )
+  return ChildProcess.make("git", args, { cwd }).pipe(
+    Effect.flatMap((command) => command.exitCode),
+    Effect.scoped
   );
 }
 

@@ -149,14 +149,10 @@ function RootDocument({ children }: { children: ReactNode }) {
   const root = useMatch({ from: "__root__", shouldThrow: false });
   const preview = root?.loaderData;
   const schoolMatch = useMatch({ from: "/school", shouldThrow: false });
-  const locale = Option.getOrElse(
-    Option.orElse(
-      Option.orElse(readNotFoundPageLocale(root?.error), () =>
-        decodeLocale(params.locale)
-      ),
-      () => Option.fromNullishOr(schoolMatch?.loaderData?.locale)
-    ),
-    () => DEFAULT_LOCALE
+  const locale = readNotFoundPageLocale(root?.error).pipe(
+    Option.orElse(() => decodeLocale(params.locale)),
+    Option.orElse(() => Option.fromNullishOr(schoolMatch?.loaderData?.locale)),
+    Option.getOrElse(() => DEFAULT_LOCALE)
   );
 
   return (

@@ -159,7 +159,12 @@ const expectBandsInOrder = Effect.fn("NakafaE2E.expectVisualBandsInOrder")(
       expect(bands.noteBands).toBe(0);
       expect(bands.footerBands).toBe(1);
       expect(bands.footerFacts).toBeGreaterThan(0);
-      expect(Option.getOrElse(Arr.last(known), () => "")).toMatch(FOOTER_SLOT);
+      Arr.last(known)
+        .pipe(
+          Option.getOrElse(() => ""),
+          expect
+        )
+        .toMatch(FOOTER_SLOT);
       expect(bands.plainFooterParagraphs).toBe(0);
       expect(bands.wrappedFactKeys).toBe(0);
     });

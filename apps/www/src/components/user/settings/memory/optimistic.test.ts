@@ -88,28 +88,26 @@ function fakeStore(initial: readonly Cached[]) {
   const writes = MutableRef.make(0);
   const store: OptimisticLocalStore.OptimisticLocalStore = {
     getAllQueries: (ref) =>
-      Arr.map(
-        Arr.filter(
-          MutableRef.get(cache),
-          ([name]) => name === Ref.getConvexFunctionName(ref)
-        ),
-        ([, args, value]) => ({
+      cache.pipe(
+        MutableRef.get,
+        Arr.filter(([name]) => name === Ref.getConvexFunctionName(ref)),
+        Arr.map(([, args, value]) => ({
           args: Ref.decodeArgsSync(ref, args),
           value:
             value === undefined
               ? Option.none()
               : Option.some(Ref.decodeReturnsSync(ref, value)),
-        })
+        }))
       ),
     // The page reads the state of the learner only, which has no arguments.
     getQuery: (ref, ..._arguments) =>
-      Option.map(
+      cache.pipe(
+        MutableRef.get,
         Arr.findFirst(
-          MutableRef.get(cache),
           ([name, , value]) =>
             name === Ref.getConvexFunctionName(ref) && value !== undefined
         ),
-        ([, , value]) => Ref.decodeReturnsSync(ref, value)
+        Option.map(([, , value]) => Ref.decodeReturnsSync(ref, value))
       ),
     setQuery: (ref, args, value) => {
       const name = Ref.getConvexFunctionName(ref);

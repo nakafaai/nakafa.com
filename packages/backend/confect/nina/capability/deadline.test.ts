@@ -92,8 +92,9 @@ describe("a capability run's deadline", () => {
       Effect.gen(function* () {
         const step = yield* makeChatStep();
         // Earlier steps used the turn up to half a minute before its budget.
-        yield* TestClock.adjust(
-          Duration.subtract(TURN_BUDGET, Duration.seconds(30))
+        yield* TURN_BUDGET.pipe(
+          Duration.subtract(Duration.seconds(30)),
+          TestClock.adjust
         );
         yield* step.begin;
         const fiber = yield* startNeverEnding(step);
@@ -144,9 +145,9 @@ describe("a capability run's deadline", () => {
         const started = yield* Ref.make(0);
         expect(
           yield* boundCapability(
-            Effect.as(
-              Ref.update(started, (count) => count + 1),
-              "started"
+            started.pipe(
+              Ref.update((count) => count + 1),
+              Effect.as("started")
             ),
             Effect.succeed("timed out")
           ).pipe(Effect.provideService(ChatStep, step))
@@ -202,7 +203,7 @@ describe("a capability run's deadline", () => {
         const fiber = yield* Effect.forkChild(
           boundCapability(
             Effect.flatMap(timeLeft, (left) =>
-              Effect.as(Effect.sleep(left), "reported")
+              left.pipe(Effect.sleep, Effect.as("reported"))
             ),
             cutIsAFailure
           ).pipe(inNewChatStep)
@@ -220,7 +221,10 @@ describe("a capability run's deadline", () => {
       Effect.gen(function* () {
         const fiber = yield* Effect.forkChild(
           boundCapability(
-            Effect.andThen(Effect.sleep(budgetLess("1 seconds")), timeLeft),
+            budgetLess("1 seconds").pipe(
+              Effect.sleep,
+              Effect.andThen(timeLeft)
+            ),
             cutIsAFailure
           ).pipe(inNewChatStep)
         );

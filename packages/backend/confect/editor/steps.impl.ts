@@ -65,8 +65,9 @@ const since = FunctionImpl.make(
     const document = yield* Document;
     const { appUser } = yield* requireAuth().pipe(Effect.orDie);
     const record = yield* clientRecordOf(document._id, clientId);
-    const client = clientView(
-      Option.filter(record, (own) => own.author === appUser._id)
+    const client = record.pipe(
+      Option.filter((own) => own.author === appUser._id),
+      clientView
     );
     if (version >= document.head) {
       return stepsReply(client, []);

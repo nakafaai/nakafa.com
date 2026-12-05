@@ -39,12 +39,10 @@ const readPreference = Effect.fn("tryouts.language.readPreference")(function* (
 export const readWorkingLanguage = Effect.fn("tryouts.language.readWorking")(
   function* (userId: Id<"users">, exam: Exam) {
     const preference = yield* readPreference(userId);
-    return Option.map(
-      Option.flatMap(preference, ({ questionLanguages }) =>
-        Arr.findFirst(questionLanguages ?? [], isExam(exam))
-      ),
-      ({ language }) => language
+    const preferred = Option.flatMap(preference, ({ questionLanguages }) =>
+      Arr.findFirst(questionLanguages ?? [], isExam(exam))
     );
+    return Option.map(preferred, ({ language }) => language);
   }
 );
 
@@ -136,9 +134,9 @@ export const chooseStartLanguage = Effect.fn("tryouts.language.chooseStart")(
       return chosen;
     }
     const working = yield* readWorkingLanguage(attempt.userId, attempt);
-    return Option.getOrElse(
-      Option.filter(working, (language) => Arr.contains(languages, language)),
-      () => Arr.headNonEmpty(languages)
+    return working.pipe(
+      Option.filter((language) => Arr.contains(languages, language)),
+      Option.getOrElse(() => Arr.headNonEmpty(languages))
     );
   }
 );

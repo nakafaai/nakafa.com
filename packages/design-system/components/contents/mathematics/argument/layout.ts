@@ -199,8 +199,9 @@ export function slotsOf(
 ) {
   const fill = (index: 0 | 1 | 2) =>
     Option.orElse(fixed[index], () =>
-      Option.flatMap(Option.flatMap(Arr.get(seats, index), cardOf), (card) =>
-        Arr.get(hand, card)
+      Arr.get(seats, index).pipe(
+        Option.flatMap(cardOf),
+        Option.flatMap((card) => Arr.get(hand, card))
       )
     );
   return [fill(0), fill(1), fill(2)] as const;

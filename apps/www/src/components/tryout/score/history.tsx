@@ -165,15 +165,12 @@ function TryoutAttemptHistory({ value }: TryoutAttemptHistoryProps) {
   const labelOf = (attempt: ScoredHistoryRow) =>
     tTryouts("attempt-select-label", { number: attempt.attemptNumber });
   const latest = Option.map(Arr.head(value.attempts), labelOf);
-  const label = Option.orElse(
-    Option.map(
-      Arr.findFirst(
-        value.attempts,
-        (attempt) => attempt.attemptId === value.selectedAttemptId
-      ),
-      labelOf
-    ),
-    () => latest
+  const label = Arr.findFirst(
+    value.attempts,
+    (attempt) => attempt.attemptId === value.selectedAttemptId
+  ).pipe(
+    Option.map(labelOf),
+    Option.orElse(() => latest)
   );
   // The set's own address opens the latest attempt, whichever attempt this page shows.
   useKeepAttemptLabel(value.pathname, Option.getOrUndefined(latest));

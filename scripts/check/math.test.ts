@@ -13,12 +13,13 @@ const PLAIN_READOUT_RULE =
 
 /** Inspects one module with the math-expression source policy alone. */
 function inspect(sourceText: string, file = LAB) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectMathSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

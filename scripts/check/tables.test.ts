@@ -33,11 +33,9 @@ const LOOSE =
 
 /** Inspects a route module with the table and the settings page beside it. */
 function inspect(sourceText: string) {
-  return Effect.scoped(
-    Effect.map(
-      parseSources([TABLE, SECTION, { file: ROUTE, sourceText }]),
-      ({ modules }) => inspectTables(modules)
-    )
+  return parseSources([TABLE, SECTION, { file: ROUTE, sourceText }]).pipe(
+    Effect.map(({ modules }) => inspectTables(modules)),
+    Effect.scoped
   );
 }
 

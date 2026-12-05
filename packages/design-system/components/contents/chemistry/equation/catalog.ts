@@ -226,12 +226,9 @@ export function sideAtoms(terms: readonly Term[]) {
 
 /** How many atoms of `element` a side holds, none when it holds none. */
 function countOf(atoms: ReturnType<typeof sideAtoms>, element: ElementSymbol) {
-  return Option.getOrElse(
-    Option.map(
-      Arr.findFirst(atoms, ([each]) => each === element),
-      ([, count]) => count
-    ),
-    constant(0)
+  return Arr.findFirst(atoms, ([each]) => each === element).pipe(
+    Option.map(([, count]) => count),
+    Option.getOrElse(constant(0))
   );
 }
 

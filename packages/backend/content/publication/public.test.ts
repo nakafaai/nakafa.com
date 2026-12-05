@@ -24,11 +24,10 @@ describe("active public body selection", () => {
       Effect.gen(function* () {
         const fixture = yield* makePageRuntimeSource();
         const { appLocale, publicPath } = fixture.projection;
-        const published = HashMap.set(
-          HashMap.fromIterable(fixture.source),
-          "contentReleases",
-          [{ ...fixture.release, resultFamilies: ["page"] }]
-        );
+        const source = HashMap.fromIterable(fixture.source);
+        const published = HashMap.set(source, "contentReleases", [
+          { ...fixture.release, resultFamilies: ["page"] },
+        ]);
         const runtime = yield* createTestPublication(published);
         yield* runtime.run(
           Effect.gen(function* () {
@@ -89,16 +88,14 @@ describe("active public body selection", () => {
       Effect.gen(function* () {
         const fixture = yield* makePageRuntimeSource();
         const { appLocale, publicPath } = fixture.projection;
-        const published = HashMap.set(
-          HashMap.fromIterable(fixture.source),
-          "contentReleases",
-          [{ ...fixture.release, resultFamilies: ["page"] }]
-        );
-        const hashless = yield* createTestPublication(
-          HashMap.set(published, "contentHeads", [
-            Struct.omit(fixture.head, ["artifactHash"]),
-          ])
-        );
+        const source = HashMap.fromIterable(fixture.source);
+        const published = HashMap.set(source, "contentReleases", [
+          { ...fixture.release, resultFamilies: ["page"] },
+        ]);
+        const hashlessSource = HashMap.set(published, "contentHeads", [
+          Struct.omit(fixture.head, ["artifactHash"]),
+        ]);
+        const hashless = yield* createTestPublication(hashlessSource);
         yield* hashless.run(
           Effect.gen(function* () {
             const route = yield* resolveActiveRoute(
@@ -114,14 +111,13 @@ describe("active public body selection", () => {
             ).toMatchObject({ code: "CONTENT_RELEASE_INTEGRITY" });
           }).pipe(Effect.provide(publicationLayer))
         );
-        const foreign = yield* createTestPublication(
-          HashMap.set(published, "contentHeads", [
-            {
-              ...fixture.head,
-              compilerConfigHash: `sha256:${"f".repeat(64)}`,
-            },
-          ])
-        );
+        const foreignSource = HashMap.set(published, "contentHeads", [
+          {
+            ...fixture.head,
+            compilerConfigHash: `sha256:${"f".repeat(64)}`,
+          },
+        ]);
+        const foreign = yield* createTestPublication(foreignSource);
         yield* foreign.run(
           readRoutedPublicArtifact(
             "page",

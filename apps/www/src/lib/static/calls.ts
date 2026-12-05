@@ -65,12 +65,10 @@ export function readStaticCalls(html: string) {
     start + COMMENT_START.length,
     html.length - COMMENT_END.length
   );
-  return Option.map(
-    Option.flatMap(
-      Result.getSuccess(Base64Url.decodeString(encoded)),
-      Schema.decodeOption(StaticCallsJson)
-    ),
-    (calls) => ({ calls, html: html.slice(0, start) })
+  return Base64Url.decodeString(encoded).pipe(
+    Result.getSuccess,
+    Option.flatMap(Schema.decodeOption(StaticCallsJson)),
+    Option.map((calls) => ({ calls, html: html.slice(0, start) }))
   );
 }
 

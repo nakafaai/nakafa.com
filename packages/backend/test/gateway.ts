@@ -97,14 +97,9 @@ export const GatewayIsolated = GatewayTest.pipe(
  * must reach no model. convex-test hands every action a service token for a
  * reserved test URL, so the live adapter would build and try that URL instead.
  */
-export const GatewayUnconfigured = Layer.effect(
-  Gateway,
-  Effect.fail(
-    new GatewayConfigurationError({
-      message: "The AI gateway is not available in this suite.",
-    })
-  )
-);
+export const GatewayUnconfigured = new GatewayConfigurationError({
+  message: "The AI gateway is not available in this suite.",
+}).pipe(Effect.fail, Layer.effect(Gateway));
 
 /** What a decision model receives for one request. */
 type DecisionRequest = Parameters<DecisionMockModel["doDecide"]>[0];

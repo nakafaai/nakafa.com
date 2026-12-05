@@ -45,7 +45,7 @@
       "react-email": "6.11.18",
       "remark-mdx": "3.1.1",
       "remark-parse": "11.0.0",
-      "tsrs": "7.1.0-beta.tsrs5",
+      "tsrs": "7.1.0-beta.tsrs9",
       "unified": "11.0.5",
       "use-intl": "4.15.1",
       "virtua": "^0.56.0",
@@ -111,11 +111,11 @@
     "ws": "8.23.1"
   },
   "devDependencies": {
-    "@biomejs/biome": "2.6.9",
+    "@biomejs/biome": "2.6.10",
     "@changesets/changelog-github": "2.0.0",
     "@changesets/cli": "3.1.0",
     "@effect/platform-node": "catalog:",
-    "@effect/tsgo": "0.74.1",
+    "@effect/tsgo": "0.76.0",
     "@effect/vitest": "catalog:",
     "@repo/testing": "workspace:*",
     "@repo/utilities": "workspace:*",

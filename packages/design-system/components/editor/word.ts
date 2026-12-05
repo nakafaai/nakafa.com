@@ -70,17 +70,14 @@ const takeMarker = (paragraph: HTMLElement): string => {
 
 /** The item a paragraph stands for, without its marker, or none for a paragraph of no list. */
 const itemOf = (paragraph: HTMLElement): Option.Option<WordItem> =>
-  Option.map(
-    Option.flatMap(
-      Option.fromNullishOr(paragraph.getAttribute("style")),
-      Str.match(WORD_ITEM)
-    ),
-    ([, level, list]) => ({
+  Option.fromNullishOr(paragraph.getAttribute("style")).pipe(
+    Option.flatMap(Str.match(WORD_ITEM)),
+    Option.map(([, level, list]) => ({
       counted: COUNTED_MARKER.test(takeMarker(paragraph)),
       element: paragraph,
       level: Number(level),
       list: String(list),
-    })
+    }))
   );
 
 /** Splits the items into runs: paragraphs that follow each other and belong to one list of Word's. */

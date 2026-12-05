@@ -112,8 +112,11 @@ export const decide = Effect.fn("access.decide")(function* (
     return "allow";
   }
   const related = yield* Effect.findFirst(rule.relations, (relation) =>
-    Option.getOrElse(HashMap.get(relations, relation), () =>
-      Effect.die(`Access rules name an undeclared relation ${relation}.`)
+    relations.pipe(
+      HashMap.get(relation),
+      Option.getOrElse(() =>
+        Effect.die(`Access rules name an undeclared relation ${relation}.`)
+      )
     )
   );
   return Option.isSome(related) ? "allow" : "role";

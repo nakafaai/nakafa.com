@@ -42,9 +42,9 @@ export const recordStaticCall = Effect.fn("www.static.recordCall")(function* (
 function readRecordedCalls(header: string | null): readonly StaticCall[] {
   return Arr.getSomes(
     Arr.map(header === null ? [] : header.split(", "), (value) =>
-      Option.flatMap(
-        Result.getSuccess(Base64Url.decodeString(value)),
-        Schema.decodeOption(StaticCallJson)
+      Base64Url.decodeString(value).pipe(
+        Result.getSuccess,
+        Option.flatMap(Schema.decodeOption(StaticCallJson))
       )
     )
   );

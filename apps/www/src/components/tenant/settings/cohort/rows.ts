@@ -23,9 +23,9 @@ export function cohortRows(
         onNone: () => null,
         onSome: (row) => row.classes,
       }),
-      homeroom: Option.getOrElse(
-        Option.flatMapNullishOr(found, (row) => row.homeroom),
-        () => ""
+      homeroom: found.pipe(
+        Option.flatMapNullishOr((row) => row.homeroom),
+        Option.getOrElse(() => "")
       ),
       students: Option.match(found, {
         onNone: () => null,

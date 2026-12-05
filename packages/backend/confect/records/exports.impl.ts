@@ -50,15 +50,17 @@ const ledger = FunctionImpl.make(
           const nisn = Option.isSome(entry)
             ? yield* openNisn(keys, entry.value)
             : Option.none();
+          const locked = Option.filter(
+            report,
+            (found) => found.state === "locked"
+          );
+          const lockedSubjects = Option.flatMap(locked, (found) =>
+            Option.fromUndefinedOr(found.subjects)
+          );
           const ledgerRow: typeof LedgerRow.Type = {
             name: person.name,
             nisn: Option.getOrNull(nisn),
-            subjects: Option.getOrNull(
-              Option.flatMap(
-                Option.filter(report, (found) => found.state === "locked"),
-                (found) => Option.fromUndefinedOr(found.subjects)
-              )
-            ),
+            subjects: Option.getOrNull(lockedSubjects),
           };
           return ledgerRow;
         }),

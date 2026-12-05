@@ -210,9 +210,8 @@ export const inequalitiesOf = (text: string) =>
 
 /** The value of a formula of x at one x, with the sliders at their values, or none where it has none. */
 export const valueAt = (formula: string, scope: FormulaScope, x: number) =>
-  Option.filter(
-    Option.map(Result.getSuccess(compileText(formula)), (evaluate) =>
-      evaluate({ ...scope, x })
-    ),
-    Number.isFinite
+  compileText(formula).pipe(
+    Result.getSuccess,
+    Option.map((evaluate) => evaluate({ ...scope, x })),
+    Option.filter(Number.isFinite)
   );

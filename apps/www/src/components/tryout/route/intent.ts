@@ -22,10 +22,8 @@ export function readAddressIntent(search: TryoutRouteSearchParams) {
 
 /** The attempt a URL names, if it names one. */
 export function attemptOf(search: TryoutAttemptSearch) {
-  return Option.getOrUndefined(
-    Option.flatMapNullishOr(
-      readAddressIntent(Struct.pick(search, ["attemptId", "view"])),
-      (value) => value.attemptId
-    )
+  return readAddressIntent(Struct.pick(search, ["attemptId", "view"])).pipe(
+    Option.flatMapNullishOr((value) => value.attemptId),
+    Option.getOrUndefined
   );
 }

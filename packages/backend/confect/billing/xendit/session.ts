@@ -130,8 +130,9 @@ const applyPassPaid = Effect.fn("billing.xendit.session.passPaid")(function* (
     yield* latestPersonalGrant(account.owner.userId, now),
     { onNone: () => now, onSome: (grant) => Math.max(now, grant.validTo) }
   );
-  const end = DateTime.toEpochMillis(
-    DateTime.add(DateTime.makeUnsafe(start), { months: offer.months })
+  const end = DateTime.makeUnsafe(start).pipe(
+    DateTime.add({ months: offer.months }),
+    DateTime.toEpochMillis
   );
   const grantId = yield* (yield* DatabaseWriter)
     .table("billingGrants")

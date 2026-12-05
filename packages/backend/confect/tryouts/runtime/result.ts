@@ -68,20 +68,23 @@ export const readScoredAnswers = Effect.fn("tryouts.runtime.readScoredAnswers")(
       )
     );
     return yield* Effect.forEach(placements, (placement) =>
-      Option.match(HashMap.get(responsesByPlacement, placement._id), {
-        onNone: () =>
-          Effect.map(readPlacedQuestion(placement), (question) => ({
-            answered: false,
-            grade: gradeQuestion(question, NO_RESPONSE),
-            placementId: placement._id,
-          })),
-        onSome: (response) =>
-          Effect.succeed({
-            answered: answersQuestion(response.response),
-            grade: response.grade,
-            placementId: placement._id,
-          }),
-      })
+      responsesByPlacement.pipe(
+        HashMap.get(placement._id),
+        Option.match({
+          onNone: () =>
+            Effect.map(readPlacedQuestion(placement), (question) => ({
+              answered: false,
+              grade: gradeQuestion(question, NO_RESPONSE),
+              placementId: placement._id,
+            })),
+          onSome: (response) =>
+            Effect.succeed({
+              answered: answersQuestion(response.response),
+              grade: response.grade,
+              placementId: placement._id,
+            }),
+        })
+      )
     );
   }
 );

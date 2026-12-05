@@ -261,13 +261,13 @@ export function LineDot({
       tooltip={
         side === "targets"
           ? t("line-answer", { name })
-          : Option.match(
-              Option.flatMap(pair, (item) => nameOf(board.names, item.target)),
-              {
+          : pair.pipe(
+              Option.flatMap((item) => nameOf(board.names, item.target)),
+              Option.match({
                 onNone: () => t("line-statement", { name }),
                 onSome: (answerName) =>
                   t("line-statement-joined", { answer: answerName, name }),
-              }
+              })
             )
       }
       type="button"

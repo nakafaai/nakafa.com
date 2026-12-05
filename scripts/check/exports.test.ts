@@ -35,10 +35,9 @@ function inspect(
     file,
     sourceText,
   }));
-  return Effect.scoped(
-    Effect.map(parseSources(sources), ({ modules }) =>
-      inspectExports(modules, others, unjudged)
-    )
+  return parseSources(sources).pipe(
+    Effect.map(({ modules }) => inspectExports(modules, others, unjudged)),
+    Effect.scoped
   );
 }
 
@@ -54,15 +53,16 @@ const repository = Effect.fn("ExportTest.repository")(function* (
   const files = yield* Effect.forEach(
     Rec.toEntries(manifests),
     ([file, content]) =>
-      Effect.as(
-        Effect.andThen(
-          fileSystem.makeDirectory(path.dirname(path.join(root, file)), {
-            recursive: true,
-          }),
-          fileSystem.writeFileString(path.join(root, file), content)
-        ),
-        path.join(root, file)
-      )
+      fileSystem
+        .makeDirectory(path.dirname(path.join(root, file)), {
+          recursive: true,
+        })
+        .pipe(
+          Effect.andThen(
+            fileSystem.writeFileString(path.join(root, file), content)
+          ),
+          Effect.as(path.join(root, file))
+        )
   );
   return { files, root };
 });

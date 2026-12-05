@@ -17,12 +17,13 @@ function template(head: string, span: string, tail: string) {
 
 /** Returns the names that one module reads in its class positions, in the order it reads them. */
 function names(sourceText: string) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file: VIEW, sourceText }]), ({ modules }) =>
+  return parseSources([{ file: VIEW, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, ({ sourceFile }) =>
         Arr.map(classReferences(sourceFile), ({ text }) => text)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

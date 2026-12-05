@@ -99,7 +99,9 @@ export const readSetFacts = Effect.fn("tryout.facts.readSetFacts")(function* (
   );
   return HashMap.fromIterable(
     yield* Effect.forEach(papers, ({ paper, set }) =>
-      Effect.fromOption(HashMap.get(profiles, paper.profile.id)).pipe(
+      profiles.pipe(
+        HashMap.get(paper.profile.id),
+        Effect.fromOption,
         // Every profile id above was read into the map.
         Effect.orDie,
         Effect.flatMap((profile) => factsOf(paper, profile)),

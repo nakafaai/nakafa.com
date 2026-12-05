@@ -8,7 +8,9 @@ import { DateTime, Option, Schema } from "effect";
 export function endOfDay(day: string) {
   return DateTime.make(day).pipe(
     Option.filter((date) => DateTime.formatIsoDateUtc(date) === day),
-    Option.map((date) => DateTime.toEpochMillis(DateTime.endOf(date, "day")))
+    Option.map((date) =>
+      date.pipe(DateTime.endOf("day"), DateTime.toEpochMillis)
+    )
   );
 }
 

@@ -235,9 +235,10 @@ const partPower = (part: Part, exponent: number): Option.Option<Polynomial> => {
   ) {
     return Option.some(opaque([part], `${exponent}`));
   }
-  return Option.map(Rational.pow(coefficient, exponent), (value) => [
-    [monomialText(raised), raised, value],
-  ]);
+  return coefficient.pipe(
+    Rational.pow(exponent),
+    Option.map((value) => [[monomialText(raised), raised, value]])
+  );
 };
 
 /**

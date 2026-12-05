@@ -44,5 +44,5 @@ export function turnOf(
 ) {
   return latest?.order === order
     ? latest
-    : Option.getOrUndefined(HashMap.get(ended, order));
+    : ended.pipe(HashMap.get(order), Option.getOrUndefined);
 }

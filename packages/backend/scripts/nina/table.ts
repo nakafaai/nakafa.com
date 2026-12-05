@@ -75,8 +75,9 @@ function totalOf(turn: GateTurn, lines: readonly Line[]): Line {
     input: sum(lines, (line) => line.input),
     output: sum(lines, (line) => line.output),
     reasoning: sum(lines, (line) => line.reasoning),
-    seconds: Option.getOrUndefined(
-      Option.map(elapsedMillis(turn), (elapsed) => elapsed / 1000)
+    seconds: elapsedMillis(turn).pipe(
+      Option.map((elapsed) => elapsed / 1000),
+      Option.getOrUndefined
     ),
     steps: sum(lines, (line) => line.steps),
   };

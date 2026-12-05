@@ -73,9 +73,9 @@ export function SchoolRoleChangeDialog({
           <SchoolRoleSelect
             id={`${id}-role`}
             onChoose={setRole}
-            roles={Arr.filter(
-              givenRoles(viewerRole),
-              (candidate) => candidate !== grant.role.key
+            roles={viewerRole.pipe(
+              givenRoles,
+              Arr.filter((candidate) => candidate !== grant.role.key)
             )}
             value={role}
           />

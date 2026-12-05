@@ -105,7 +105,10 @@ export function QuestionTags() {
               <Select
                 items={items}
                 onValueChange={(value) => setPicked(value)}
-                value={Option.getOrNull(Option.map(chosen, (exam) => exam.id))}
+                value={chosen.pipe(
+                  Option.map((exam) => exam.id),
+                  Option.getOrNull
+                )}
               >
                 <SelectTrigger className="w-full" id={`${id}-exam`}>
                   <SelectValue placeholder={t("exam-placeholder")} />

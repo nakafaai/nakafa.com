@@ -7,15 +7,19 @@ const PAGE = "apps/www/src/components/page/view.tsx";
 
 /** The graph of some modules, and the place of the component each tag of the page names, or none. */
 function graph(sources: Parameters<typeof parseSources>[0]) {
-  return Effect.scoped(
-    Effect.map(parseSources(sources), ({ modules }) => {
+  return parseSources(sources).pipe(
+    Effect.map(({ modules }) => {
       const { components, resolve } = componentGraph(modules);
       return {
         names: Arr.map(components, componentKey),
         resolved: (tag: string) =>
-          Option.getOrUndefined(Option.map(resolve(PAGE, tag), componentKey)),
+          resolve(PAGE, tag).pipe(
+            Option.map(componentKey),
+            Option.getOrUndefined
+          ),
       };
-    })
+    }),
+    Effect.scoped
   );
 }
 
@@ -135,21 +139,19 @@ export function View() { return null; }`,
   it.effect("reads an app alias only from an app's own module", () =>
     Effect.gen(function* () {
       const file = "packages/design-system/components/view.tsx";
-      const { components, resolve } = yield* Effect.scoped(
-        Effect.map(
-          parseSources([
-            {
-              file,
-              sourceText: `import { Card } from "@/components/card";
+      const { components, resolve } = yield* parseSources([
+        {
+          file,
+          sourceText: `import { Card } from "@/components/card";
 export function View() { return null; }`,
-            },
-            {
-              file: "packages/design-system/src/components/card.tsx",
-              sourceText: "export function Card() { return null; }",
-            },
-          ]),
-          ({ modules }) => componentGraph(modules)
-        )
+        },
+        {
+          file: "packages/design-system/src/components/card.tsx",
+          sourceText: "export function Card() { return null; }",
+        },
+      ]).pipe(
+        Effect.map(({ modules }) => componentGraph(modules)),
+        Effect.scoped
       );
       assert.strictEqual(components.length, 2);
       assert.isTrue(Option.isNone(resolve(file, "Card")));

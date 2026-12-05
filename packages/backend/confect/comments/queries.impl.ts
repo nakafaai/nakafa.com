@@ -66,10 +66,14 @@ const withAuthors = Effect.fn("comments.queries.withAuthors")(function* (
   );
   return yield* Effect.forEach(page, (comment) =>
     Effect.map(listedRow(comment, viewerId), (row) => {
-      const user = Option.getOrUndefined(HashMap.get(userMap, comment.userId));
+      const user = userMap.pipe(
+        HashMap.get(comment.userId),
+        Option.getOrUndefined
+      );
       const replyToUser = comment.replyToUserId
-        ? Option.getOrUndefined(
-            HashMap.get(replyToUserMap, comment.replyToUserId)
+        ? replyToUserMap.pipe(
+            HashMap.get(comment.replyToUserId),
+            Option.getOrUndefined
           )
         : undefined;
       return {

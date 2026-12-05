@@ -158,7 +158,13 @@ describe("a lipid as its atoms", () => {
     );
     expect(Option.isSome(oxygen)).toBe(true);
     const hand = dot(
-      cross(from(Option.getOrElse(oxygen, () => 0)), from(2)),
+      cross(
+        oxygen.pipe(
+          Option.getOrElse(() => 0),
+          from
+        ),
+        from(2)
+      ),
       from(0)
     );
     expect(hand).toBeLessThan(-1);

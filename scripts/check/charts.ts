@@ -82,17 +82,15 @@ export function inspectChartSource(file: string, sourceFile: SourceFile) {
       onNone: () => Result.failVoid,
       onSome: ({ attributes, tag }) =>
         tag !== undefined && CHART_TAG_PATTERN.test(tag)
-          ? Option.match(
-              Option.flatMap(classText(attributes), (classes) =>
-                Arr.head(liftedCaps(classes))
-              ),
-              {
+          ? classText(attributes).pipe(
+              Option.flatMap((classes) => Arr.head(liftedCaps(classes))),
+              Option.match({
                 onNone: () => Result.failVoid,
                 onSome: (cap) =>
                   Result.succeed(
                     `${place(file, sourceFile, node)}: ${tag} lifts the chart's maximum height with ${cap}. ChartContainer caps every chart at max-h-96: drop the class, or lower the cap with a smaller step, such as max-h-80.`
                   ),
-              }
+              })
             )
           : Result.failVoid,
     })

@@ -209,17 +209,14 @@ export const planeSpotsOf = (
   shape: ShapeDraft,
   scope: FormulaScope
 ): readonly PlanePoint[] =>
-  Option.getOrElse(
-    Option.map(objectOf(shape), (object) =>
+  objectOf(shape).pipe(
+    Option.map((object) =>
       Match.value(object).pipe(
         Match.when({ kind: "point" }, ({ at }) => [at]),
         Match.when({ kind: "marker" }, ({ x, y }) =>
-          Option.getOrElse(
-            Option.map(
-              Option.all({ x: valueAt(x, scope, 0), y: valueAt(y, scope, 0) }),
-              Arr.of
-            ),
-            Arr.empty
+          Option.all({ x: valueAt(x, scope, 0), y: valueAt(y, scope, 0) }).pipe(
+            Option.map(Arr.of),
+            Option.getOrElse(Arr.empty)
           )
         ),
         Match.when({ kind: "line" }, ({ through }) => through),
@@ -250,5 +247,5 @@ export const planeSpotsOf = (
         Match.orElse(() => [])
       )
     ),
-    Arr.empty
+    Option.getOrElse(Arr.empty)
   );

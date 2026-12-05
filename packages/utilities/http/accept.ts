@@ -181,7 +181,7 @@ function getSpecificity(
     return Option.none();
   }
   for (const [name, value] of range.parameters) {
-    if (!Option.contains(HashMap.get(offered.parameters, name), value)) {
+    if (!offered.parameters.pipe(HashMap.get(name), Option.contains(value))) {
       return Option.none();
     }
   }

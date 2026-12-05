@@ -268,12 +268,12 @@ function PersonSelect({
     useKeptPeople(people, waiting),
     (first, second) => first.id === second.id
   );
-  const named = Arr.findFirst(
-    Option.match(chosen, {
+  const named = chosen.pipe(
+    Option.match({
       onNone: () => items,
       onSome: (person) => Arr.prepend(items, person),
     }),
-    (person) => person.id === personId
+    Arr.findFirst((person) => person.id === personId)
   );
   const origin = source === undefined ? undefined : t(source);
 

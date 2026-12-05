@@ -69,14 +69,15 @@ export function joinTryoutBodies<
   );
   const joined = Arr.getSomes(
     Arr.map(questions, (question) =>
-      Option.map(
-        Option.flatMap(HashMap.get(byPlacement, question.placementId), (body) =>
+      byPlacement.pipe(
+        HashMap.get(question.placementId),
+        Option.flatMap((body) =>
           Arr.findFirst(
             body.versions,
             (version) => version.language === language
           )
         ),
-        (body) => ({ body, question })
+        Option.map((body) => ({ body, question }))
       )
     )
   );

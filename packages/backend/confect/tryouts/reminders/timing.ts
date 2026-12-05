@@ -86,17 +86,17 @@ export const reminderTime = (
   now: number,
   latest: number
 ): typeof ReminderTime.Type =>
-  Option.match(
-    Option.flatMap(namedTimeZone(ACCOUNT_TIME_ZONE), (zone) =>
+  namedTimeZone(ACCOUNT_TIME_ZONE).pipe(
+    Option.flatMap((zone) =>
       quietHoursEnd(DateTime.makeUnsafe(now), zone, REMINDER_QUIET_END)
     ),
-    {
+    Option.match({
       onNone: () => ({ _tag: "Now" }),
       onSome: (end) => {
         const at = DateTime.toEpochMillis(end);
         return at < latest ? { _tag: "At", at } : { _tag: "Never" };
       },
-    }
+    })
   );
 
 /** The wording a reminder is tried in: half the attempts read one, half the other, by the attempt's ID. */

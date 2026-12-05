@@ -119,7 +119,7 @@ const attempt = Effect.fn("nina.sealed.drain.attempt")(function* (
   if (Exit.isSuccess(exit)) {
     return { bytes: exit.value.bytes, stop: false };
   }
-  if (Option.exists(Exit.findErrorOption(exit), isUnavailable)) {
+  if (exit.pipe(Exit.findErrorOption, Option.exists(isUnavailable))) {
     yield* Effect.logError(
       "Nina stopped sealing settled turns: the key ring cannot be read",
       { cause: causeName(exit.cause) }

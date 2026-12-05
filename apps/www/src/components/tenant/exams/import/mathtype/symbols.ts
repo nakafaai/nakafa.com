@@ -384,8 +384,9 @@ export const textSymbol = (code: number): Option.Option<string> => {
     return Option.some(" ");
   }
   const character = String.fromCharCode(code);
-  return Option.some(
-    Option.getOrElse(Rec.get(TEXT, character), () => character)
+  return Rec.get(TEXT, character).pipe(
+    Option.getOrElse(() => character),
+    Option.some
   );
 };
 

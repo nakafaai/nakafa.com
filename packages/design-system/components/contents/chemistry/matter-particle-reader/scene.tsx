@@ -154,8 +154,11 @@ function MoleculeStage({ molecule }: { molecule: MatterParticleMolecule }) {
       </ThreeLabel>
 
       {Arr.map(molecule.bonds, ([startId, endId]) => {
-        const start = Option.getOrUndefined(HashMap.get(atomsById, startId));
-        const end = Option.getOrUndefined(HashMap.get(atomsById, endId));
+        const start = atomsById.pipe(
+          HashMap.get(startId),
+          Option.getOrUndefined
+        );
+        const end = atomsById.pipe(HashMap.get(endId), Option.getOrUndefined);
 
         if (!(start && end)) {
           return null;

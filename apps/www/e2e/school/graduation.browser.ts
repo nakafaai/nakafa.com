@@ -108,11 +108,9 @@ test("the Owner records the graduation decision, issues the SKL, opens its check
   const check = await detail
     .getByRole("link", { name: "Open check page" })
     .getAttribute("href");
-  const code = Option.getOrElse(
-    Option.flatMap(Str.match(CHECK_HASH)(check ?? ""), (found) =>
-      Option.fromNullishOr(found.groups?.hash)
-    ),
-    () => ""
+  const code = Str.match(CHECK_HASH)(check ?? "").pipe(
+    Option.flatMap((found) => Option.fromNullishOr(found.groups?.hash)),
+    Option.getOrElse(() => "")
   );
   expect(code).toHaveLength(64);
 
@@ -192,12 +190,11 @@ test("a class group outside the last grade answers that it does not graduate, in
   await page.goto(address("/settings/cohorts"));
   const cohort = page.getByRole("link", { exact: true, name: "X-1" });
   await expect(cohort).toBeVisible({ timeout: readinessTimeoutMilliseconds });
-  const id = Option.getOrElse(
-    Option.flatMap(
-      Str.match(COHORT_PAGE)((await cohort.getAttribute("href")) ?? ""),
-      (found) => Option.fromNullishOr(found.groups?.id)
-    ),
-    () => ""
+  const id = Str.match(COHORT_PAGE)(
+    (await cohort.getAttribute("href")) ?? ""
+  ).pipe(
+    Option.flatMap((found) => Option.fromNullishOr(found.groups?.id)),
+    Option.getOrElse(() => "")
   );
   expect(id).not.toBe("");
 

@@ -209,9 +209,8 @@ const validateIrtScaleItems = Effect.fn(
         "IRT scale contains a duplicate item family."
       );
     }
-    const placement = Option.getOrUndefined(
-      MutableHashMap.get(placementsByFamily, item.family)
-    );
+    const placementOf = MutableHashMap.get(placementsByFamily, item.family);
+    const placement = Option.getOrUndefined(placementOf);
     if (!placement || item.scaleVersionId !== args.scale._id) {
       return yield* tryoutRuntimeError(
         "TRYOUT_IRT_ITEM_STALE",

@@ -68,10 +68,8 @@ const sleepUntil = Effect.fn("load.student.sleep")(function* (at: number) {
 /** Keeps the newest version of each question that the server says the student saved. */
 const keepSaved = (versions: Versions) => (saved: typeof SavedView.Type) => {
   for (const answer of saved.answers) {
-    const seen = Option.getOrElse(
-      MutableHashMap.get(versions, answer.question),
-      () => 0
-    );
+    const savedVersion = MutableHashMap.get(versions, answer.question);
+    const seen = Option.getOrElse(savedVersion, () => 0);
     MutableHashMap.set(
       versions,
       answer.question,
@@ -187,10 +185,8 @@ const choose = Effect.fn("load.student.choose")(function* (
 ) {
   const option = yield* Random.nextIntBetween(1, OPTIONS);
   // A question with nothing saved yet takes the first version.
-  const seen = Option.getOrElse(
-    MutableHashMap.get(versions, question),
-    () => 0
-  );
+  const savedVersion = MutableHashMap.get(versions, question);
+  const seen = Option.getOrElse(savedVersion, () => 0);
   const version = seen + 1;
   MutableHashMap.set(versions, question, version);
   return { question, response: [`option-${option}`], version };
@@ -212,17 +208,16 @@ const takeStep = Effect.fn("load.student.step")(function* (
     Arr.get(tab.questions, step.question)
   ).pipe(Effect.orDie);
   const { sittingId, slug } = input.seating;
-  yield* Effect.scoped(
-    Effect.flatMap(
-      watch(
-        tab.wire,
-        sittings.prompt,
-        { deviceId: tab.deviceId, questionId: question, sittingId, slug },
-        () => undefined
-      ),
-      (shown) => timed("query:prompt", Deferred.await(shown))
-    )
-  ).pipe(Effect.result);
+  yield* watch(
+    tab.wire,
+    sittings.prompt,
+    { deviceId: tab.deviceId, questionId: question, sittingId, slug },
+    () => undefined
+  ).pipe(
+    Effect.flatMap((shown) => timed("query:prompt", Deferred.await(shown))),
+    Effect.scoped,
+    Effect.result
+  );
   yield* timed(
     "mutation:look",
     send(tab.wire, look, {

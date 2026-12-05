@@ -47,7 +47,12 @@ function SchoolChoices() {
     >
       <PreferenceTable
         off={isRead ? off.value : []}
-        relations={[relationOfRole(Option.getOrElse(role, () => "teacher"))]}
+        relations={[
+          role.pipe(
+            Option.getOrElse(() => "teacher"),
+            relationOfRole
+          ),
+        ]}
       />
     </ChoiceContext>
   );

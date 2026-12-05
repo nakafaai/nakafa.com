@@ -263,9 +263,9 @@ describe("classroom/passages", () => {
                     clientKey: `salinan-${index}`,
                   }),
                   writer.table("classroomPassages").insert({
-                    ...Struct.omit(
-                      Option.getOrThrow(Option.fromNullishOr(row)),
-                      ["_creationTime", "_id"]
+                    ...Option.fromNullishOr(row).pipe(
+                      Option.getOrThrow,
+                      Struct.omit(["_creationTime", "_id"])
                     ),
                     ordinal: index,
                   }),

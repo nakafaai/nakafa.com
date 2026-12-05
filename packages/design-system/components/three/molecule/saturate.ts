@@ -39,12 +39,15 @@ export function saturate(molecule: Molecule): Molecule {
     atoms: [
       ...molecule.atoms,
       ...Arr.flatMap(added, ({ at, index }) =>
-        Arr.map(Option.toArray(Arr.get(molecule.atoms, index)), (parent) => ({
-          at,
-          element: "H" as const,
-          part: parent.part,
-          spine: parent.spine,
-        }))
+        Arr.get(molecule.atoms, index).pipe(
+          Option.toArray,
+          Arr.map((parent) => ({
+            at,
+            element: "H" as const,
+            part: parent.part,
+            spine: parent.spine,
+          }))
+        )
       ),
     ],
     bonds: [
@@ -67,11 +70,14 @@ function linksOf(molecule: Molecule, index: number) {
       return [];
     }
     const far = bond.from === index ? bond.to : bond.from;
-    return Arr.map(Option.toArray(Arr.get(molecule.atoms, far)), (atom) => ({
-      atom,
-      far,
-      order: bond.order,
-    }));
+    return Arr.get(molecule.atoms, far).pipe(
+      Option.toArray,
+      Arr.map((atom) => ({
+        atom,
+        far,
+        order: bond.order,
+      }))
+    );
   });
 }
 

@@ -115,12 +115,12 @@ export const loadAttemptResponses = Effect.fn(
   );
   const links = Arr.getSomes(
     Arr.map(validatedPlacements, (placement) =>
-      Option.map(
-        MutableHashMap.get(sectionsByKey, placement.sectionKey),
-        (section) => ({
+      sectionsByKey.pipe(
+        MutableHashMap.get(placement.sectionKey),
+        Option.map((section) => ({
           placement,
           sectionAttemptId: section._id,
-        })
+        }))
       )
     )
   );

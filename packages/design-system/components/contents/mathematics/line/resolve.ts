@@ -43,15 +43,15 @@ const placeLabel = Effect.fn("line.placeCurveLabel")(function* (
     ];
   }
   const holders = Arr.flatMap(branches, (branch, branchIndex) =>
-    Option.toArray(
+    Arr.findFirstIndex(branch.indices, (index) => index === anchor).pipe(
       Option.map(
-        Arr.findFirstIndex(branch.indices, (index) => index === anchor),
         (local) =>
           [branchIndex, { ...label, at: local }] satisfies [
             number,
             ResolvedLineLabel,
           ]
-      )
+      ),
+      Option.toArray
     )
   );
   const holder = Arr.head(holders);

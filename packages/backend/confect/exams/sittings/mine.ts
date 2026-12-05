@@ -211,7 +211,7 @@ export const mine = Effect.fn("exams.sittings.mine")(function* () {
     { concurrency: "unbounded" }
   );
   return Arr.zipWith(rows, Arr.zip(views, scores), (row, [view, score]) => {
-    const attempt = Option.getOrNull(HashMap.get(held, row._id));
+    const attempt = held.pipe(HashMap.get(row._id), Option.getOrNull);
     return {
       ...view,
       attempt: attempt?.state ?? null,

@@ -153,7 +153,10 @@ function projectRuntimeQuestions(
   return Arr.map(placements, (placement) =>
     projectRuntimeQuestion(
       placement,
-      Option.getOrNull(MutableHashMap.get(responsesByPlacement, placement._id)),
+      responsesByPlacement.pipe(
+        MutableHashMap.get(placement._id),
+        Option.getOrNull
+      ),
       HashSet.has(flagged, placement._id),
       access
     )

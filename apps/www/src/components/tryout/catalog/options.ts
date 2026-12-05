@@ -134,10 +134,11 @@ const LOCALE_COUNTRY_CODES = HashMap.make(
 export function readLocaleCountry<
   Country extends { readonly countryCode: string },
 >(locale: string, countries: readonly Country[]) {
-  return Option.orElse(
-    Option.flatMap(HashMap.get(LOCALE_COUNTRY_CODES, locale), (code) =>
+  return LOCALE_COUNTRY_CODES.pipe(
+    HashMap.get(locale),
+    Option.flatMap((code) =>
       Arr.findFirst(countries, (country) => country.countryCode === code)
     ),
-    () => Arr.head(countries)
+    Option.orElse(() => Arr.head(countries))
   );
 }

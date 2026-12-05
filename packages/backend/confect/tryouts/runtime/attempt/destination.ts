@@ -43,11 +43,12 @@ function publicPathOf(
   sections: readonly Pick<TryoutSection, "publicPath" | "sectionKey">[],
   sectionKey: string
 ) {
-  return Option.getOrNull(
-    Option.flatMap(
-      Arr.findFirst(sections, (section) => section.sectionKey === sectionKey),
-      (section) => Option.fromUndefinedOr(section.publicPath)
-    )
+  return Arr.findFirst(
+    sections,
+    (section) => section.sectionKey === sectionKey
+  ).pipe(
+    Option.flatMap((section) => Option.fromUndefinedOr(section.publicPath)),
+    Option.getOrNull
   );
 }
 

@@ -34,8 +34,9 @@ export function matchesContentSearchQuery(text: string, queryText: string) {
     if (index < queryTokens.length - 1) {
       return HashSet.has(textTokens, token);
     }
-    return Arr.some(Arr.fromIterable(textTokens), (candidate) =>
-      candidate.startsWith(token)
+    return textTokens.pipe(
+      Arr.fromIterable,
+      Arr.some((candidate) => candidate.startsWith(token))
     );
   });
 }

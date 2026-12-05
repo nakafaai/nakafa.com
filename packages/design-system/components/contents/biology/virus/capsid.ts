@@ -125,13 +125,16 @@ export function capsomeres(frequency: number, extra = 0) {
       return HashMap.set(
         found,
         key,
-        Option.match(HashMap.get(found, key), {
-          onNone: () => spot,
-          onSome: (seen) => ({
-            ...seen,
-            normal: plus(seen.normal, spot.normal),
-          }),
-        })
+        found.pipe(
+          HashMap.get(key),
+          Option.match({
+            onNone: () => spot,
+            onSome: (seen) => ({
+              ...seen,
+              normal: plus(seen.normal, spot.normal),
+            }),
+          })
+        )
       );
     }
   );

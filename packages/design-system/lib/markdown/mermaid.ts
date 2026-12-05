@@ -42,9 +42,10 @@ export function readMermaidMetadata(meta?: string | null) {
     );
   }
 
-  const title = Option.getOrUndefined(MutableHashMap.get(values, "title"));
-  const description = Option.getOrUndefined(
-    MutableHashMap.get(values, "description")
+  const title = values.pipe(MutableHashMap.get("title"), Option.getOrUndefined);
+  const description = values.pipe(
+    MutableHashMap.get("description"),
+    Option.getOrUndefined
   );
 
   return {

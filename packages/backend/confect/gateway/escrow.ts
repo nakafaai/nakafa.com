@@ -102,12 +102,12 @@ function settling(
           )
         ),
       cancel: (reason) =>
-        Effect.runPromise(
-          Effect.andThen(
-            meter.settle(escrow, ceiling),
-            Effect.promise(() => reader.cancel(reason))
-          )
-        ),
+        meter
+          .settle(escrow, ceiling)
+          .pipe(
+            Effect.andThen(Effect.promise(() => reader.cancel(reason))),
+            Effect.runPromise
+          ),
     },
     { highWaterMark: 0 }
   );

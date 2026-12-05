@@ -191,8 +191,9 @@ export function ExamGrid() {
       },
     ],
   ]);
-  const currentId = Option.getOrNull(
-    Option.map(active, (page) => page.question.id)
+  const currentId = active.pipe(
+    Option.map((page) => page.question.id),
+    Option.getOrNull
   );
   // Only the questions the exam still holds stay selected, so a question removed elsewhere leaves the selection.
   const chosen = Arr.filter(exam.questions, (question) =>
@@ -333,8 +334,9 @@ export function ExamGrid() {
               })}
               onClick={() =>
                 actions.addQuestion(
-                  Option.getOrNull(
-                    Option.map(Arr.last(exam.questions), (last) => last.id)
+                  Arr.last(exam.questions).pipe(
+                    Option.map((last) => last.id),
+                    Option.getOrNull
                   )
                 )
               }

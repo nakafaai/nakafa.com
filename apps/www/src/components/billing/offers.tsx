@@ -39,11 +39,9 @@ export function ProOfferDialog({
     setListed(offers);
   }
   const sellsPlan = Arr.some(listed, ({ interval }) => interval !== "pass");
-  const chosen = Option.getOrNull(
-    Option.orElse(
-      Arr.findFirst(listed, ({ offer }) => offer === picked),
-      () => Arr.head(listed)
-    )
+  const chosen = Arr.findFirst(listed, ({ offer }) => offer === picked).pipe(
+    Option.orElse(() => Arr.head(listed)),
+    Option.getOrNull
   );
 
   return (
@@ -80,7 +78,12 @@ export function ProOfferDialog({
             listed,
             (candidate) => candidate.offer === value
           );
-          setPicked(Option.getOrNull(Option.map(offer, ({ offer }) => offer)));
+          setPicked(
+            offer.pipe(
+              Option.map(({ offer }) => offer),
+              Option.getOrNull
+            )
+          );
         }}
         value={chosen?.offer ?? ""}
       >

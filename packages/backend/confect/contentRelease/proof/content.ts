@@ -26,10 +26,11 @@ export const verifyContentStreams = Effect.fn(
       Effect.gen(function* () {
         const item = yield* parseStoredJson(row.itemJson);
         const rollback = yield* decodeRollbackJson(row.rollbackJson);
-        const projection = yield* Effect.transposeOption(
-          Option.map(Option.fromUndefinedOr(row.projectionJson), (json) =>
-            parseStoredJson(json)
-          )
+        const projection = yield* Option.fromUndefinedOr(
+          row.projectionJson
+        ).pipe(
+          Option.map((json) => parseStoredJson(json)),
+          Effect.transposeOption
         );
         return {
           item,

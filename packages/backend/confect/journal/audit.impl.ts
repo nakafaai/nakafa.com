@@ -83,7 +83,9 @@ const list = FunctionImpl.make(
       )
     );
     const nameOf = Effect.fnUntraced(function* (id: (typeof people)[number]) {
-      return yield* Effect.fromOption(HashMap.get(names, id)).pipe(
+      return yield* names.pipe(
+        HashMap.get(id),
+        Effect.fromOption,
         Effect.orDie
       );
     });

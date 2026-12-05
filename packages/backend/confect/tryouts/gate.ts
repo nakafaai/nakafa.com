@@ -305,12 +305,13 @@ export const tryoutGate = {
         owner,
         placement: args.placementId,
         value: (live) =>
-          Effect.transposeOption(
-            Option.map(Option.fromNullOr(args.response), (response) =>
+          Option.fromNullOr(args.response).pipe(
+            Option.map((response) =>
               Effect.flatMap(readPlacedQuestion(live.placement), (question) =>
                 Effect.fromResult(gradeAnswer(question, response))
               )
-            )
+            ),
+            Effect.transposeOption
           ),
         version: args.version,
       });

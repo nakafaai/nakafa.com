@@ -45,14 +45,12 @@ export function HomeroomDialog({
   const [teacherId, setTeacherId] = useState<PersonId | undefined>(undefined);
   const isArchived = cohort.status === "archived";
   // The cohorts table that opens this dialog holds every cohort's overview, its homeroom teacher among them.
-  const homeroom = Option.getOrNull(
-    Option.flatMapNullishOr(
-      Arr.findFirst(
-        use(CohortOverviewContext) ?? [],
-        (row) => row.id === cohort.id
-      ),
-      (row) => row.homeroom
-    )
+  const homeroom = Arr.findFirst(
+    use(CohortOverviewContext) ?? [],
+    (row) => row.id === cohort.id
+  ).pipe(
+    Option.flatMapNullishOr((row) => row.homeroom),
+    Option.getOrNull
   );
 
   const save = () => {

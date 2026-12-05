@@ -95,10 +95,13 @@ export function createDemoBackend(seed: {
   const made = MutableRef.make(0);
 
   const stepsOf = (documentId: string) =>
-    Option.getOrElse(MutableHashMap.get(logs, documentId), Arr.empty);
+    logs.pipe(MutableHashMap.get(documentId), Option.getOrElse(Arr.empty));
   const headOf = (documentId: string) => stepsOf(documentId).length;
   const sessionOf = (documentId: string, clientId: string) =>
-    Option.getOrNull(MutableHashMap.get(sessions, `${documentId}/${clientId}`));
+    sessions.pipe(
+      MutableHashMap.get(`${documentId}/${clientId}`),
+      Option.getOrNull
+    );
 
   /** A new id of a table, as the server makes one: unlike any id of the seed, and never a placeholder's UUID. */
   const nextId = <T extends "editorDocuments" | "examQuestions">(table: T) => {
@@ -145,7 +148,10 @@ export function createDemoBackend(seed: {
       ),
       (draft) => {
         const copied = (key: "explanation" | "prompt" | "rubric") =>
-          newDocument(Option.map(source, (question) => question[key]));
+          source.pipe(
+            Option.map((question) => question[key]),
+            newDocument
+          );
         const saved: Question = {
           ...draft,
           explanation: copied("explanation"),
@@ -175,9 +181,9 @@ export function createDemoBackend(seed: {
       Option.map(Schema.decodeOption(BatchText)(sent.batch), (batch) => {
         const key = `${sent.documentId}/${batch.clientId}`;
         const head = headOf(sent.documentId);
-        const repeated = Option.exists(
-          MutableHashMap.get(sessions, key),
-          (record) => record.batch === batch.batch
+        const repeated = sessions.pipe(
+          MutableHashMap.get(key),
+          Option.exists((record) => record.batch === batch.batch)
         );
         if (repeated) {
           return { _tag: "Accepted" };
@@ -212,13 +218,13 @@ export function createDemoBackend(seed: {
     [nameOf(exams.assets.media)]: () => Option.some([]),
     [nameOf(editors.documents.open)]: (args) =>
       Option.flatMap(Schema.decodeUnknownOption(DocumentArgs)(args), (read) =>
-        Option.map(
-          MutableHashMap.get(snapshots, read.documentId),
-          (content) => ({
+        snapshots.pipe(
+          MutableHashMap.get(read.documentId),
+          Option.map((content) => ({
             client: sessionOf(read.documentId, read.clientId),
             snapshot: { content, version: 0 },
             steps: stepsOf(read.documentId),
-          })
+          }))
         )
       ),
     [nameOf(editors.steps.since)]: (args) =>

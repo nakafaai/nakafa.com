@@ -80,11 +80,10 @@ const callbacks = (node: Node) =>
 
 /** Returns the native symbol recorded for a node, or undefined when none is. */
 export function symbolAt(symbols: Symbols, node: Node) {
-  return Option.getOrUndefined(
-    Option.flatMap(
-      MutableHashMap.get(symbols, Equal.byReferenceUnsafe(node)),
-      Option.fromNullishOr
-    )
+  return symbols.pipe(
+    MutableHashMap.get(Equal.byReferenceUnsafe(node)),
+    Option.flatMap(Option.fromNullishOr),
+    Option.getOrUndefined
   );
 }
 
@@ -93,11 +92,9 @@ function declarationOf(
   declarations: readonly (readonly [NativeSymbol, Node])[],
   symbol: NativeSymbol
 ) {
-  return Option.getOrUndefined(
-    Option.map(
-      Arr.findLast(declarations, ([key]) => key.id === symbol.id),
-      ([, node]) => node
-    )
+  return Arr.findLast(declarations, ([key]) => key.id === symbol.id).pipe(
+    Option.map(([, node]) => node),
+    Option.getOrUndefined
   );
 }
 
@@ -155,7 +152,7 @@ function importedName(node: Node) {
 
 function property(origin: Origin | undefined, key: string) {
   return origin && origin !== "client"
-    ? Option.getOrUndefined(HashMap.get(origin, key))
+    ? origin.pipe(HashMap.get(key), Option.getOrUndefined)
     : undefined;
 }
 
@@ -237,8 +234,9 @@ function resolver(nodes: readonly Node[], symbols: Symbols) {
         : undefined;
     }
     if (isImportSpecifier(node)) {
-      return Option.getOrUndefined(
-        HashMap.get(factories, importedName(node) ?? "")
+      return factories.pipe(
+        HashMap.get(importedName(node) ?? ""),
+        Option.getOrUndefined
       );
     }
     if (isVariableDeclaration(node)) {

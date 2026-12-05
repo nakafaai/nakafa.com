@@ -125,13 +125,15 @@ export const holdChunks = Effect.fn("NakafaE2E.holdChunks")(function* (
   const gate = yield* Deferred.make<void>();
   const services = yield* Effect.context<never>();
   yield* routeChunkHolding(page, options.containing ?? "", (route, response) =>
-    Effect.andThen(
-      Deferred.await(gate),
-      Effect.promise(() => route.fulfill({ response }))
+    gate.pipe(
+      Deferred.await,
+      Effect.andThen(Effect.promise(() => route.fulfill({ response })))
     )
   );
-  return () =>
-    Effect.runPromiseWith(services)(Deferred.succeed(gate, undefined));
+  return () => {
+    const succeed = Deferred.succeed(gate, undefined);
+    return Effect.runPromiseWith(services)(succeed);
+  };
 });
 
 /** Opens `href` and expects the server to answer it with a page. */

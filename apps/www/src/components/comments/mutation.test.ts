@@ -187,7 +187,10 @@ describe("the optimistic changes of the comment lists", () => {
       Arr.map(
         fake.store.getAllQueries(comments.queries.getCommentsByUserId),
         ({ value }) =>
-          Option.getOrUndefined(Option.map(value, ({ page }) => page[0]?.liked))
+          value.pipe(
+            Option.map(({ page }) => page[0]?.liked),
+            Option.getOrUndefined
+          )
       )
     ).toEqual([true]);
   });
@@ -263,8 +266,9 @@ describe("the optimistic changes of the comment lists", () => {
       Arr.map(
         fake.store.getAllQueries(comments.queries.getCommentsBySlug),
         ({ value }) =>
-          Option.getOrUndefined(
-            Option.map(value, ({ page }) => page[0]?.replyCount)
+          value.pipe(
+            Option.map(({ page }) => page[0]?.replyCount),
+            Option.getOrUndefined
           )
       )
     ).toEqual([2]);
@@ -304,8 +308,9 @@ describe("the optimistic changes of the comment lists", () => {
       Arr.map(
         fake.store.getAllQueries(comments.queries.getCommentsByUserId),
         ({ value }) =>
-          Option.getOrUndefined(
-            Option.map(value, ({ page }) => Arr.map(page, (row) => row._id))
+          value.pipe(
+            Option.map(({ page }) => Arr.map(page, (row) => row._id)),
+            Option.getOrUndefined
           )
       )
     ).toEqual([[commentId("own")]]);
@@ -330,8 +335,9 @@ describe("the optimistic changes of the comment lists", () => {
       Arr.map(
         fake.store.getAllQueries(comments.queries.getCommentsBySlug),
         ({ value }) =>
-          Option.getOrUndefined(
-            Option.map(value, ({ page }) => page[0]?.replyCount)
+          value.pipe(
+            Option.map(({ page }) => page[0]?.replyCount),
+            Option.getOrUndefined
           )
       )
     ).toEqual([1]);
@@ -366,8 +372,9 @@ describe("the optimistic changes of the comment lists", () => {
       Arr.map(
         fake.store.getAllQueries(comments.queries.getCommentsBySlug),
         ({ value }) =>
-          Option.getOrUndefined(
-            Option.map(value, ({ page }) => page[0]?.replyCount)
+          value.pipe(
+            Option.map(({ page }) => page[0]?.replyCount),
+            Option.getOrUndefined
           )
       )
     ).toEqual([1, undefined]);

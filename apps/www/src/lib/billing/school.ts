@@ -148,7 +148,10 @@ export const schoolPayChange: OptimisticUpdate<typeof billing.school.pay> = (
         total: draft.value.quote.total,
         periodStart: draft.value.period.start,
         periodEnd: draft.value.period.end,
-        dueAt: DateTime.toEpochMillis(DateTime.addDuration(now, INVOICE_DUE)),
+        dueAt: now.pipe(
+          DateTime.addDuration(INVOICE_DUE),
+          DateTime.toEpochMillis
+        ),
         paymentLink: null,
         accounts: Arr.reduce(
           draft.value.quote.lines,

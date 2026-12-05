@@ -22,7 +22,9 @@ const memoryFiles = () => {
       }),
     makeDirectory: () => Effect.void,
     readFileString: (path) =>
-      Effect.fromOption(MutableHashMap.get(files, path)).pipe(
+      files.pipe(
+        MutableHashMap.get(path),
+        Effect.fromOption,
         Effect.mapError(() =>
           PlatformError.systemError({
             _tag: "NotFound",

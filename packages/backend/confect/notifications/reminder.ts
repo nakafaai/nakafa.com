@@ -47,11 +47,12 @@ export const reminderNotice = Effect.fn("notifications.reminder.view")(
       .pipe(Effect.option);
     return reminderView(
       row,
-      Option.getOrNull(
-        Option.map(attempt, (found) => ({
+      attempt.pipe(
+        Option.map((found) => ({
           locale: found.appLocale,
           publicPath: found.setPublicPath,
-        }))
+        })),
+        Option.getOrNull
       )
     );
   }

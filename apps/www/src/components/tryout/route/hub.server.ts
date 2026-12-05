@@ -21,11 +21,9 @@ import { serverHandler } from "@/lib/server/fn";
 export const readTryoutEntryPath = Effect.fn("www.tryout.route.readEntryPath")(
   function* (locale: Locale) {
     const page = yield* readTryoutHubPage(locale);
-    return Option.getOrNull(
-      Option.map(
-        readLocaleCountry(locale, page.countries),
-        (country) => country.publicPath
-      )
+    return readLocaleCountry(locale, page.countries).pipe(
+      Option.map((country) => country.publicPath),
+      Option.getOrNull
     );
   }
 );

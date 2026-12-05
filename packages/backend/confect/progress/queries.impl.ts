@@ -88,8 +88,9 @@ const leaders = FunctionImpl.make(
   "leaders",
   Effect.fn("progress.queries.leaders")(function* () {
     const user = yield* getOptionalAppUserForRead();
-    return yield* leadersOf(
-      Option.map(Option.fromNullishOr(user), (found) => found.appUser._id)
+    return yield* Option.fromNullishOr(user).pipe(
+      Option.map((found) => found.appUser._id),
+      leadersOf
     );
   })
 );

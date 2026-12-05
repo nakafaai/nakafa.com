@@ -230,8 +230,9 @@ export const awaitVerdict = Effect.fn("gate.awaitVerdict")(function* (
 ) {
   while (true) {
     const look = yield* lookAt(sha);
-    const verdict = Option.flatMap(Option.flatten(look.commit), (contexts) =>
-      verdictOf(contexts, since)
+    const verdict = look.commit.pipe(
+      Option.flatten,
+      Option.flatMap((contexts) => verdictOf(contexts, since))
     );
     if (Option.isSome(verdict)) {
       return verdict.value;

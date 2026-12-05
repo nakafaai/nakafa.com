@@ -88,15 +88,12 @@ export function TableKey({
                 }
               }}
               type="single"
-              value={Option.getOrElse(
-                Option.map(
-                  Arr.findFirst(
-                    cells,
-                    (cell) => cell.statement === statement.id
-                  ),
-                  (cell) => cell.column
-                ),
-                () => ""
+              value={Arr.findFirst(
+                cells,
+                (cell) => cell.statement === statement.id
+              ).pipe(
+                Option.map((cell) => cell.column),
+                Option.getOrElse(() => "")
               )}
             >
               {Arr.map(table.columns, (column) => (

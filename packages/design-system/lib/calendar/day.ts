@@ -22,23 +22,21 @@ export function getCalendarDayKey(date: Date) {
  * of February: such a day rolls over into the next month, so it no longer writes its key.
  */
 export const parseCalendarDayKey = (key: string) =>
-  Option.filter(
-    Option.map(
-      Option.fromNullishOr(DAY_KEY.exec(key)),
-      ([, year, month, day]) =>
-        DateTime.toDateUtc(
-          DateTime.makeZonedUnsafe(
-            {
-              day: Number(day),
-              hour: 0,
-              minute: 0,
-              month: Number(month),
-              second: 0,
-              year: Number(year),
-            },
-            { adjustForTimeZone: true, timeZone: DateTime.zoneMakeLocal() }
-          )
+  Option.fromNullishOr(DAY_KEY.exec(key)).pipe(
+    Option.map(([, year, month, day]) =>
+      DateTime.toDateUtc(
+        DateTime.makeZonedUnsafe(
+          {
+            day: Number(day),
+            hour: 0,
+            minute: 0,
+            month: Number(month),
+            second: 0,
+            year: Number(year),
+          },
+          { adjustForTimeZone: true, timeZone: DateTime.zoneMakeLocal() }
         )
+      )
     ),
-    (date) => getCalendarDayKey(date) === key
+    Option.filter((date) => getCalendarDayKey(date) === key)
   );

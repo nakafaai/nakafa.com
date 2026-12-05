@@ -8,7 +8,8 @@ function memoryStorage() {
   const values = MutableHashMap.empty<string, string>();
   return {
     clear: () => MutableHashMap.clear(values),
-    getItem: (key: string) => Option.getOrNull(MutableHashMap.get(values, key)),
+    getItem: (key: string) =>
+      values.pipe(MutableHashMap.get(key), Option.getOrNull),
     key: (index: number) =>
       values.pipe(
         MutableHashMap.keys,
@@ -75,10 +76,9 @@ describe("keptStorage", () => {
           throw new Error("quota");
         },
       });
-      const error = yield* failureOf(
-        Effect.flatMap(KeyValueStore.KeyValueStore, (store) =>
-          store.get("kept")
-        )
+      const error = yield* KeyValueStore.KeyValueStore.pipe(
+        Effect.flatMap((store) => store.get("kept")),
+        failureOf
       );
       expect(error).toMatchObject({
         _tag: "KeyValueStoreError",
@@ -98,8 +98,9 @@ describe("keptStorage", () => {
             throw new Error("denied");
           },
         });
-        const error = yield* failureOf(
-          Effect.flatMap(KeyValueStore.KeyValueStore, (store) => store.clear)
+        const error = yield* KeyValueStore.KeyValueStore.pipe(
+          Effect.flatMap((store) => store.clear),
+          failureOf
         );
         expect(error).toMatchObject({
           _tag: "KeyValueStoreError",
@@ -118,8 +119,9 @@ describe("keptStorage", () => {
           throw new Error("blocked");
         },
       });
-      const error = yield* failureOf(
-        Effect.flatMap(KeyValueStore.KeyValueStore, (store) => store.keys)
+      const error = yield* KeyValueStore.KeyValueStore.pipe(
+        Effect.flatMap((store) => store.keys),
+        failureOf
       );
       expect(error).toMatchObject({
         _tag: "KeyValueStoreError",
@@ -138,8 +140,9 @@ describe("keptStorage", () => {
             throw new Error("blocked");
           },
         });
-        const error = yield* failureOf(
-          Effect.flatMap(KeyValueStore.KeyValueStore, (store) => store.size)
+        const error = yield* KeyValueStore.KeyValueStore.pipe(
+          Effect.flatMap((store) => store.size),
+          failureOf
         );
         expect(error).toMatchObject({
           _tag: "KeyValueStoreError",

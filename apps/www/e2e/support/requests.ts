@@ -117,7 +117,10 @@ const openRequestTracker = Effect.fn("NakafaE2E.openRequestTracker")(
       let revision = 0;
 
       const countSuccessful = (kind: TrackedRequestKind) =>
-        Option.getOrElse(MutableHashMap.get(successfulCounts, kind), () => 0);
+        successfulCounts.pipe(
+          MutableHashMap.get(kind),
+          Option.getOrElse(() => 0)
+        );
       const handleRequest = (request: Request) => {
         const requestKind = classifyRequest(request);
         if (!requestKind) {
@@ -132,8 +135,9 @@ const openRequestTracker = Effect.fn("NakafaE2E.openRequestTracker")(
       };
       const settleRequest = (request: Request) => {
         Equal.byReferenceUnsafe(request);
-        const pendingRequest = Option.getOrUndefined(
-          MutableHashMap.get(pendingRequests, request)
+        const pendingRequest = pendingRequests.pipe(
+          MutableHashMap.get(request),
+          Option.getOrUndefined
         );
         if (!pendingRequest) {
           return;
@@ -215,15 +219,19 @@ const openRequestTracker = Effect.fn("NakafaE2E.openRequestTracker")(
         handleRequestFinished,
         tracker: {
           getFailure(kind: TrackedRequestKind) {
-            return Option.getOrUndefined(MutableHashMap.get(failures, kind));
+            return failures.pipe(
+              MutableHashMap.get(kind),
+              Option.getOrUndefined
+            );
           },
           pendingRequests(kind: TrackedRequestKind) {
-            return Arr.filterMap(
-              MutableHashMap.values(pendingRequests),
-              (request) =>
+            return pendingRequests.pipe(
+              MutableHashMap.values,
+              Arr.filterMap((request) =>
                 request.kind === kind
                   ? Result.succeed(request.details)
                   : Result.failVoid
+              )
             );
           },
           get pendingCount() {

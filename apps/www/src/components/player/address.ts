@@ -15,14 +15,11 @@ const decodeQuestionNumber = Schema.decodeUnknownOption(QuestionNumber);
  * their order. A number past them, or anything that is no number, names none.
  */
 export function readAddressedKey(search: string, keys: readonly string[]) {
-  return Option.flatMap(
-    Option.flatMap(
-      Option.fromNullishOr(
-        new URLSearchParams(search).get(PLAYER_QUESTION_PARAM)
-      ),
-      decodeQuestionNumber
-    ),
-    (number) => Arr.get(keys, number - 1)
+  return Option.fromNullishOr(
+    new URLSearchParams(search).get(PLAYER_QUESTION_PARAM)
+  ).pipe(
+    Option.flatMap(decodeQuestionNumber),
+    Option.flatMap((number) => Arr.get(keys, number - 1))
   );
 }
 

@@ -128,16 +128,16 @@ export function JourneyReadings({
           <>
             <VisualFactTabular
               label={labels.meeting}
-              value={Option.match(
-                Option.filter(meeting, () => showMeeting),
-                {
+              value={meeting.pipe(
+                Option.filter(() => showMeeting),
+                Option.match({
                   onNone: () => <Hidden />,
                   onSome: (met) => (
                     <InlineMath
                       math={meetingTex(met, labels.units, quantity)}
                     />
                   ),
-                }
+                })
               )}
             />
             <VisualFactIndicator

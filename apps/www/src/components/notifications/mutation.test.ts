@@ -87,18 +87,16 @@ function fakeStore(initial: readonly Cached[]) {
   const writes = MutableRef.make(0);
   const store: OptimisticLocalStore.OptimisticLocalStore = {
     getAllQueries: (ref) =>
-      Arr.map(
-        Arr.filter(
-          MutableRef.get(cache),
-          ([name]) => name === Ref.getConvexFunctionName(ref)
-        ),
-        ([, args, value]) => ({
+      cache.pipe(
+        MutableRef.get,
+        Arr.filter(([name]) => name === Ref.getConvexFunctionName(ref)),
+        Arr.map(([, args, value]) => ({
           args: Ref.decodeArgsSync(ref, args),
           value:
             value === undefined
               ? Option.none()
               : Option.some(Ref.decodeReturnsSync(ref, value)),
-        })
+        }))
       ),
     // The changes read the lists through `getAllQueries`, never one query.
     getQuery: () => Option.none(),

@@ -136,14 +136,17 @@ export const makeServer = Effect.fn("test.sync.server")(function* (
 
   const transport: SyncTransport = {
     open: (clientId) =>
-      Effect.map(Ref.get(log), (current) => ({
-        client: clientOf(current, clientId),
-        snapshot: current.snapshot,
-        steps: Arr.filter(
-          current.steps,
-          (step) => step.version > current.snapshot.version
-        ),
-      })),
+      log.pipe(
+        Ref.get,
+        Effect.map((current) => ({
+          client: clientOf(current, clientId),
+          snapshot: current.snapshot,
+          steps: Arr.filter(
+            current.steps,
+            (step) => step.version > current.snapshot.version
+          ),
+        }))
+      ),
     since: (clientId, version) =>
       Effect.gen(function* () {
         const current = yield* Ref.get(log);
@@ -213,12 +216,15 @@ export const makeServer = Effect.fn("test.sync.server")(function* (
   };
 
   return {
-    counts: Effect.map(Ref.get(log), (current) => ({
-      head: current.head,
-      snapshotVersion: current.snapshot.version,
-      submitAttempts: current.submitAttempts,
-      submits: current.submits,
-    })),
+    counts: log.pipe(
+      Ref.get,
+      Effect.map((current) => ({
+        head: current.head,
+        snapshotVersion: current.snapshot.version,
+        submitAttempts: current.submitAttempts,
+        submits: current.submits,
+      }))
+    ),
     /**
      * Folds the steps after the snapshot into it, as the server folds its log. The fold
      * is the one of `confect/editor/fold`, so the server's snapshot is the document the
@@ -253,7 +259,10 @@ export const makeServer = Effect.fn("test.sync.server")(function* (
         },
       }));
     }),
-    snapshot: Effect.map(Ref.get(log), (current) => current.snapshot),
+    snapshot: log.pipe(
+      Ref.get,
+      Effect.map((current) => current.snapshot)
+    ),
     /** Drops the steps that a snapshot at `through` covers, as the server's sweep does once they are old. */
     prune: (through: number) =>
       Ref.update(log, (state) => ({

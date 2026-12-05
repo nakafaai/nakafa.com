@@ -278,9 +278,13 @@ export function bondsOf(
   offset: number
 ): readonly Bond[] {
   return Arr.flatMap(links, ([from, to, order]) =>
-    Arr.map(
-      Option.toArray(Option.all([indexOf(atoms, from), indexOf(atoms, to)])),
-      ([start, end]) => ({ from: offset + start, order, to: offset + end })
+    Option.all([indexOf(atoms, from), indexOf(atoms, to)]).pipe(
+      Option.toArray,
+      Arr.map(([start, end]) => ({
+        from: offset + start,
+        order,
+        to: offset + end,
+      }))
     )
   );
 }
@@ -395,18 +399,16 @@ export function helixOf(steps: readonly Step[]): Molecule {
             other.step === residue.step + (residue.strand === 0 ? 1 : -1)
         ),
         (next: Residue) =>
-          Arr.map(
-            Option.toArray(
-              Option.all([
-                indexOf(residue.atoms, "O3'"),
-                indexOf(next.atoms, "P"),
-              ])
-            ),
-            ([from, to]) => ({
+          Option.all([
+            indexOf(residue.atoms, "O3'"),
+            indexOf(next.atoms, "P"),
+          ]).pipe(
+            Option.toArray,
+            Arr.map(([from, to]) => ({
               from: residue.offset + from,
               order: 1 as const,
               to: next.offset + to,
-            })
+            }))
           )
       ),
     ]),

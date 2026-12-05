@@ -260,8 +260,8 @@ function PostEditor({ onDone, post }: { onDone: () => void; post: ClassPost }) {
     if (!Schema.is(PostText)(text) || text === post.text) {
       return;
     }
-    runSchoolWrite(
-      Effect.flatMap(Clock.currentTimeMillis, (at) =>
+    Clock.currentTimeMillis.pipe(
+      Effect.flatMap((at) =>
         schoolCall(() =>
           edit.withOptimisticUpdate(editPostUpdate(at))({
             classId,
@@ -270,7 +270,8 @@ function PostEditor({ onDone, post }: { onDone: () => void; post: ClassPost }) {
             text,
           })
         )
-      )
+      ),
+      runSchoolWrite
     );
   };
 

@@ -17,15 +17,11 @@ function evaluateQuadratic(
   input: BigDecimal.BigDecimal
 ) {
   const { a, b, c } = object.coefficients;
-  return BigDecimal.sum(
-    BigDecimal.multiply(
-      BigDecimal.sum(
-        BigDecimal.multiply(BigDecimal.fromNumberUnsafe(a), input),
-        BigDecimal.fromNumberUnsafe(b)
-      ),
-      input
-    ),
-    BigDecimal.fromNumberUnsafe(c)
+  return BigDecimal.fromNumberUnsafe(a).pipe(
+    BigDecimal.multiply(input),
+    BigDecimal.sum(BigDecimal.fromNumberUnsafe(b)),
+    BigDecimal.multiply(input),
+    BigDecimal.sum(BigDecimal.fromNumberUnsafe(c))
   );
 }
 
@@ -35,9 +31,9 @@ export function resolvePlaneQuadratic(
 ) {
   const startInput = BigDecimal.fromNumberUnsafe(object.domain.min);
   const endInput = BigDecimal.fromNumberUnsafe(object.domain.max);
-  const halfSpan = BigDecimal.divideUnsafe(
-    BigDecimal.subtract(endInput, startInput),
-    TWO
+  const halfSpan = endInput.pipe(
+    BigDecimal.subtract(startInput),
+    BigDecimal.divideUnsafe(TWO)
   );
   const controlInput = BigDecimal.sum(startInput, halfSpan);
   const startOutput = evaluateQuadratic(object, startInput);

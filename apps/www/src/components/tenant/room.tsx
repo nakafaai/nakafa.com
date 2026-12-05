@@ -112,8 +112,9 @@ function RoomJoinForm() {
   // `/join` names no room, so its code is looked up among the school's open rooms.
   const sittingId = useParams({
     select: (params) =>
-      Option.getOrUndefined(
-        Option.flatMap(Option.fromNullishOr(params.sitting), readSittingId)
+      Option.fromNullishOr(params.sitting).pipe(
+        Option.flatMap(readSittingId),
+        Option.getOrUndefined
       ),
     strict: false,
   });

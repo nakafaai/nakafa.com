@@ -75,7 +75,10 @@ const stubBackend = (held: {
     table === "tenantPeople"
       ? held[table]
       : []),
-    ...Option.getOrElse(MutableHashMap.get(written, table), () => []),
+    ...written.pipe(
+      MutableHashMap.get(table),
+      Option.getOrElse(() => [])
+    ),
   ];
   const convex = LocalConvex.of({
     importRows: (table, rows) =>
@@ -110,7 +113,10 @@ const stubBackend = (held: {
   return {
     layer: Layer.succeed(LocalConvex, convex),
     written: (table: string) =>
-      Option.getOrElse(MutableHashMap.get(written, table), () => []),
+      written.pipe(
+        MutableHashMap.get(table),
+        Option.getOrElse(() => [])
+      ),
   };
 };
 

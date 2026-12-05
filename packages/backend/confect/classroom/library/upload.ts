@@ -109,9 +109,9 @@ export const upload = FunctionImpl.make(
       .table("classroomLibraryUploads")
       .get(uploadId)
       .pipe(Effect.option);
-    return Option.match(
-      Option.filter(found, (reservation) => reservation.classId === classId),
-      {
+    return found.pipe(
+      Option.filter((reservation) => reservation.classId === classId),
+      Option.match({
         onNone: () => null,
         onSome: (reservation) => ({
           byteSize: reservation.byteSize,
@@ -119,7 +119,7 @@ export const upload = FunctionImpl.make(
           contentType: reservation.contentType,
           objectKey: reservation.objectKey,
         }),
-      }
+      })
     );
   })
 );

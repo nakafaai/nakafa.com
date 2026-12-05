@@ -10,12 +10,13 @@ const lifted = (line: number, tag: string, cap: string) =>
 
 /** Inspects one module with the chart policy alone. */
 function inspect(sourceText: string, file = VISUAL) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectChartSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

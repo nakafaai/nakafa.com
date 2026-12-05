@@ -7,12 +7,13 @@ const VIEW = "apps/www/src/components/example.tsx";
 
 /** Inspects one module with the empty state policy alone. */
 function inspect(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectEmptySource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

@@ -102,8 +102,9 @@ export const storeDocument = Effect.fn("contents.sections.store")(function* (
         // row of the document that has it, which is a section that moved. The
         // rows are read before any is written, so a row that this loop
         // replaces still gives its vector.
-        const holder = Option.orElse(Option.filter(current, hasText), () =>
-          Arr.findFirst(stored, hasText)
+        const holder = current.pipe(
+          Option.filter(hasText),
+          Option.orElse(() => Arr.findFirst(stored, hasText))
         );
         const vector = Option.match(holder, {
           onNone: () => embedding,

@@ -24,9 +24,9 @@ const factsFor = Effect.fn("tryouts.catalog.factsFor")(function* (
   facts: FactsBySet,
   set: CatalogSet
 ) {
-  return yield* Effect.fromOption(
-    HashMap.get(facts, tryoutSetIdentityOf(set))
-  ).pipe(
+  return yield* facts.pipe(
+    HashMap.get(tryoutSetIdentityOf(set)),
+    Effect.fromOption,
     // The page read the facts of every set it projects.
     Effect.orDie
   );

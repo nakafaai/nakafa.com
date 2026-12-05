@@ -50,9 +50,9 @@ export function createLocalStore() {
       ),
     getQuery: (ref, ...rest) =>
       Option.flatMap(Option.fromUndefinedOr(rest[0]), (args) =>
-        Option.flatMap(
-          MutableHashMap.get(rows, keyOf(ref, Ref.encodeArgsSync(ref, args))),
-          ([, , value]) => readValue(ref, value)
+        rows.pipe(
+          MutableHashMap.get(keyOf(ref, Ref.encodeArgsSync(ref, args))),
+          Option.flatMap(([, , value]) => readValue(ref, value))
         )
       ),
     setQuery: (ref, args, value) => {

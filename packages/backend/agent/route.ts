@@ -49,12 +49,12 @@ export function agentEdgeOriginPath(
   const match = Arr.findFirst(paths, ({ source }) =>
     new RegExp(source, "u").test(pathname)
   );
-  return Option.getOrUndefined(
+  return match.pipe(
     Option.map(
-      match,
       ({ source, suffix }) =>
         `${contract.originPath}${pathname.replace(new RegExp(source, "u"), suffix)}`
-    )
+    ),
+    Option.getOrUndefined
   );
 }
 

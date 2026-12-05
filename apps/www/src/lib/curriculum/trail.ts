@@ -55,14 +55,14 @@ export const readCurriculumTrail = Effect.fn("www.curriculum.readTrail")(
     );
     const roots = Arr.map(catalog.entries, (entry) => entry.route);
     const countryOf = (route: CurriculumViewRoute) =>
-      Option.getOrUndefined(
-        Option.flatMap(
-          Arr.findFirst(
-            catalog.entries,
-            (entry) => entry.route.publicPath === route.publicPath
-          ),
-          (entry) => Option.fromNullishOr(entry.program.provider.homeCountry)
-        )
+      Arr.findFirst(
+        catalog.entries,
+        (entry) => entry.route.publicPath === route.publicPath
+      ).pipe(
+        Option.flatMap((entry) =>
+          Option.fromNullishOr(entry.program.provider.homeCountry)
+        ),
+        Option.getOrUndefined
       );
 
     // Every page of the path is a renderable view, whose level names the menu of its crumb.

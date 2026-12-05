@@ -95,14 +95,14 @@ export function isToastRequested() {
 export function subscribeToastRequests(listener: () => void) {
   MutableRef.set(
     toastListeners,
-    Arr.append(MutableRef.get(toastListeners), listener)
+    toastListeners.pipe(MutableRef.get, Arr.append(listener))
   );
   return () => {
     MutableRef.set(
       toastListeners,
-      Arr.filter(
-        MutableRef.get(toastListeners),
-        (current) => current !== listener
+      toastListeners.pipe(
+        MutableRef.get,
+        Arr.filter((current) => current !== listener)
       )
     );
   };
@@ -128,7 +128,10 @@ function requestToast(send: ToastSend) {
   }
   if (!MutableRef.get(toastRequested)) {
     MutableRef.set(toastRequested, true);
-    Arr.forEach(MutableRef.get(toastListeners), (listener) => listener());
+    const listeners = MutableRef.get(toastListeners);
+    Arr.forEach(listeners, (listener) => {
+      listener();
+    });
   }
   if (!MutableRef.get(toasterLoading)) {
     MutableRef.set(toasterLoading, true);
@@ -139,7 +142,10 @@ function requestToast(send: ToastSend) {
 /** Hands the loaded queues to every held call, then empties the wait. */
 function publishToasters(toasters: Toasters) {
   MutableRef.set(loadedToasters, toasters);
-  Arr.forEach(MutableRef.get(pendingSends), (send) => send(toasters));
+  const sends = MutableRef.get(pendingSends);
+  Arr.forEach(sends, (send) => {
+    send(toasters);
+  });
   MutableRef.set(pendingSends, []);
 }
 

@@ -74,7 +74,7 @@ export const chosenOne = <A extends string>(
   chosen: Readonly<Record<string, readonly string[]>>,
   column: string,
   is: (value: unknown) => value is A
-) => Option.filter(Option.flatMap(Rec.get(chosen, column), Arr.head), is);
+) => Rec.get(chosen, column).pipe(Option.flatMap(Arr.head), Option.filter(is));
 
 /**
  * Keeps the rows whose value is one of the values a facet chose. A faceted cell holds one
@@ -118,9 +118,9 @@ export function columnFiltersOf(
       : Rec.set(
           chosen,
           searched,
-          Arr.append(
-            Option.getOrElse(Rec.get(chosen, searched), () => []),
-            search
+          Rec.get(chosen, searched).pipe(
+            Option.getOrElse(() => []),
+            Arr.append(search)
           )
         );
   return Arr.map(

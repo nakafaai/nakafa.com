@@ -107,12 +107,13 @@ export function MathScene({ labels = EMPTY_LABELS, scene }: MathSceneProps) {
   const anchors = Arr.flatMap(objects, (object) =>
     Arr.flatMap(sceneLabels, (label) =>
       label.objectId === object.id
-        ? Option.toArray(
-            Option.map(labelPoint(label.at, scope), (at) => ({
+        ? labelPoint(label.at, scope).pipe(
+            Option.map((at) => ({
               ...label,
               appearance: object.appearance,
               position: projectVisualPoint(at, projection),
-            }))
+            })),
+            Option.toArray
           )
         : []
     )

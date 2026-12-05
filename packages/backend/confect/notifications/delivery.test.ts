@@ -27,7 +27,7 @@ const anchorAt = (text: string, zone: DateTime.TimeZone.Named) =>
 
 /** A delivery instant written on the clock of its zone, with its offset and zone name. */
 const show = (instant: DateTime.Utc, zone: DateTime.TimeZone.Named) =>
-  DateTime.formatIsoZoned(DateTime.setZone(instant, zone));
+  instant.pipe(DateTime.setZone(zone), DateTime.formatIsoZoned);
 
 /**
  * The sends of one notice to one relation, each written as its channel and the

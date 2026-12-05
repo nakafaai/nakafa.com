@@ -112,8 +112,9 @@ export const readSignedQuranSearchDocuments = Effect.fn(
   const rankedGroups = Arr.map(groups, ({ query, rows: queryRows }) =>
     rankContentSearchDocuments(
       Arr.flatMap(queryRows, (row) => {
-        const document = Option.getOrUndefined(
-          HashMap.get(documentsByIdentity, row.identity)
+        const document = documentsByIdentity.pipe(
+          HashMap.get(row.identity),
+          Option.getOrUndefined
         );
         return document ? [document] : [];
       }),

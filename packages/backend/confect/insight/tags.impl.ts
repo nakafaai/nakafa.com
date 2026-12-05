@@ -33,8 +33,9 @@ const list = FunctionImpl.make(
       Arr.map(exam.questions, (id, index) => ({ id, number: index + 1 })),
       ({ id, number }) =>
         Effect.map(tagOf(id), (tag) => ({
-          competency: Option.getOrNull(
-            Option.map(tag, (found) => found.competency)
+          competency: tag.pipe(
+            Option.map((found) => found.competency),
+            Option.getOrNull
           ),
           id,
           number,

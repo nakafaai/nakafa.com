@@ -20,7 +20,10 @@ function template(head: string, span: string, tail: string) {
 
 /** Inspects modules with the class policy alone. */
 function inspectAll(modules: readonly (typeof RepositorySource.Type)[]) {
-  return Effect.scoped(Effect.flatMap(parseSources(modules), classFindings));
+  return parseSources(modules).pipe(
+    Effect.flatMap(classFindings),
+    Effect.scoped
+  );
 }
 
 /** Inspects one module with the class policy alone. */

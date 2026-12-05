@@ -284,14 +284,12 @@ export async function seedKnowledge(ctx: MutationCtx) {
     articles.length,
     (index) => Option.getOrThrow(Arr.get(articles, index)).projection,
     (projection) =>
-      Option.getOrUndefined(
-        Option.map(
-          Arr.findFirst(
-            articles,
-            (article) => article.projection === projection
-          ),
-          ({ rawMdx }) => rawMdx
-        )
+      Arr.findFirst(
+        articles,
+        (article) => article.projection === projection
+      ).pipe(
+        Option.map(({ rawMdx }) => rawMdx),
+        Option.getOrUndefined
       )
   );
   const lessons = Arr.flatMap(LESSON_ORDERS, (order) =>

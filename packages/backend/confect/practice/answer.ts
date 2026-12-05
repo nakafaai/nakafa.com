@@ -133,11 +133,14 @@ export const readPracticeState = Effect.fn("practice.answer.state")(function* (
   );
   return {
     questions: Arr.map(questions, (question) => ({
-      answer: Option.getOrNull(
-        Option.map(
-          HashMap.get(byQuestion, question._id),
-          ({ checkedAt, grade, response }) => ({ checkedAt, grade, response })
-        )
+      answer: byQuestion.pipe(
+        HashMap.get(question._id),
+        Option.map(({ checkedAt, grade, response }) => ({
+          checkedAt,
+          grade,
+          response,
+        })),
+        Option.getOrNull
       ),
       questionId: question._id,
       questionOrder: question.questionOrder,

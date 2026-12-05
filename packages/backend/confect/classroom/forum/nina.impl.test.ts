@@ -82,9 +82,9 @@ const poolUsed = (fixture: Fixture) =>
         .first()
         .pipe(
           Effect.map((row) =>
-            Option.getOrElse(
-              Option.map(row, (found) => found.used),
-              () => 0
+            row.pipe(
+              Option.map((found) => found.used),
+              Option.getOrElse(() => 0)
             )
           ),
           Effect.orDie

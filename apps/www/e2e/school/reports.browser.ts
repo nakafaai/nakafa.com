@@ -145,11 +145,9 @@ test("a homeroom teacher writes and hands in a report card, the Owner approves i
   const check = await detail
     .getByRole("link", { name: "Open check page" })
     .getAttribute("href");
-  const code = Option.getOrElse(
-    Option.flatMap(Str.match(CHECK_HASH)(check ?? ""), (found) =>
-      Option.fromNullishOr(found[1])
-    ),
-    () => ""
+  const code = Str.match(CHECK_HASH)(check ?? "").pipe(
+    Option.flatMap((found) => Option.fromNullishOr(found[1])),
+    Option.getOrElse(() => "")
   );
   expect(code).toHaveLength(64);
 

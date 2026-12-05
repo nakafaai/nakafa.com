@@ -112,11 +112,12 @@ export function JourneyGraphLab({
       })),
     [second]
   );
-  const last = lastMinute(
-    Option.match(other, {
+  const last = other.pipe(
+    Option.match({
       onNone: () => Arr.of(stages),
       onSome: (trip) => Arr.make(stages, trip.stages),
-    })
+    }),
+    lastMinute
   );
   const meeting = Option.flatMap(other, (trip) =>
     meetingOf(stages, trip.stages)

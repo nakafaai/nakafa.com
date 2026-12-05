@@ -45,13 +45,14 @@ function standsAt(
   width: number
 ) {
   const spot = Arr.findFirst(spots, (candidate) => candidate.key === key);
-  return Option.getOrNull(
-    Option.flatMap(spot, (found) => {
+  return spot.pipe(
+    Option.flatMap((found) => {
       const placement = within(id, found.anchor)(width, box);
       return placement._tag === "Placed"
         ? Option.some(placement.spot)
         : Option.none();
-    })
+    }),
+    Option.getOrNull
   );
 }
 

@@ -27,7 +27,10 @@ type PageInput = typeof tryoutPageArgsValidator.Type;
  * one revision, and a catalog without countries has none.
  */
 const revisionOf = (rows: readonly Pick<CatalogRow, "sourceRevision">[]) =>
-  Option.getOrNull(Option.map(Arr.head(rows), (row) => row.sourceRevision));
+  Arr.head(rows).pipe(
+    Option.map((row) => row.sourceRevision),
+    Option.getOrNull
+  );
 
 /** Reads the localized country-first hub of the active release. */
 export const readTryoutHubPage = Effect.fn("tryouts.readHubPage")(function* (

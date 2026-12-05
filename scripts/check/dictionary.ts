@@ -265,14 +265,16 @@ export const dictionaryFindings = Effect.fn(
   // A dictionary that holds a namespace judges the listed keys of it, so a
   // repository without that namespace has nothing to report.
   const namespaces = HashSet.map(held, (keyPath) => namespaceOf(keyPath));
-  const unheld = Arr.map(
+  const unheld = listed.pipe(
+    Arr.fromIterable,
     Arr.filter(
-      Arr.fromIterable(listed),
       (key) =>
         HashSet.has(namespaces, namespaceOf(key)) && !HashSet.has(held, key)
     ),
-    (key) =>
-      `scripts/check/sentences.ts: ${key} names no message in any dictionary: drop it from SENTENCE_KEYS, or add the message.`
+    Arr.map(
+      (key) =>
+        `scripts/check/sentences.ts: ${key} names no message in any dictionary: drop it from SENTENCE_KEYS, or add the message.`
+    )
   );
   const perFile = Arr.flatMap(parsed.modules, ({ file, sourceFile }) =>
     Arr.flatten([

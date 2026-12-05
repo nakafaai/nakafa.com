@@ -135,14 +135,14 @@ describe("connectors/revoke", () => {
         yield* fixture.run(createTenantKey(fixture.tenants.nf));
         const connectionId = yield* schoolDrive(fixture, "sub-4", "token-4");
         yield* fixture.run(
-          Effect.flatMap(
-            Effect.flatMap(DatabaseReader, (reader) =>
+          DatabaseReader.pipe(
+            Effect.flatMap((reader) =>
               reader
                 .table("connectorConnections")
                 .get(connectionId)
                 .pipe(Effect.orDie)
             ),
-            markReconnect
+            Effect.flatMap(markReconnect)
           )
         );
         fetcher.mockImplementation(() =>

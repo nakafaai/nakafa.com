@@ -97,10 +97,9 @@ const confirm = FunctionImpl.make(
     const blind = yield* Option.match(typed, {
       onNone: () => Effect.succeedNone,
       onSome: (value) =>
-        Effect.asSome(
-          Effect.flatMap(schoolKeys(link.tenantId), (keys) =>
-            blindNisn(keys, value)
-          )
+        schoolKeys(link.tenantId).pipe(
+          Effect.flatMap((keys) => blindNisn(keys, value)),
+          Effect.asSome
         ),
     });
     if (!Option.contains(blind, entry.value.blind)) {

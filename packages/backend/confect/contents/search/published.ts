@@ -114,8 +114,9 @@ export const readPublishedSearchDocuments = Effect.fn(
   const rankedGroups = Arr.map(groups, ({ queryText, rows: queryRows }) => {
     let documents: ContentSearchDocument[] = [];
     for (const row of queryRows) {
-      const document = Option.getOrUndefined(
-        HashMap.get(documentsByRow, row._id)
+      const document = documentsByRow.pipe(
+        HashMap.get(row._id),
+        Option.getOrUndefined
       );
       if (document) {
         documents = Arr.append(documents, document);

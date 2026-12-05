@@ -9,16 +9,14 @@ const FIX =
 
 /** Inspects modules with the act policy alone. */
 function inspect(files: Readonly<Record<string, string>>) {
-  return Effect.scoped(
-    Effect.map(
-      parseSources(
-        Arr.map(Rec.toEntries(files), ([file, sourceText]) => ({
-          file,
-          sourceText,
-        }))
-      ),
-      ({ modules }) => inspectPoses(modules)
-    )
+  return parseSources(
+    Arr.map(Rec.toEntries(files), ([file, sourceText]) => ({
+      file,
+      sourceText,
+    }))
+  ).pipe(
+    Effect.map(({ modules }) => inspectPoses(modules)),
+    Effect.scoped
   );
 }
 

@@ -114,7 +114,10 @@ const readNewestServingTrack = Effect.fn(
   if (newest.length !== 1) {
     return null;
   }
-  return Option.getOrNull(Option.map(Arr.head(newest), ({ track }) => track));
+  return Arr.head(newest).pipe(
+    Option.map(({ track }) => track),
+    Option.getOrNull
+  );
 });
 
 /**

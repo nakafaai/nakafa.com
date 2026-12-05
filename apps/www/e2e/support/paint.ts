@@ -113,9 +113,9 @@ export const readPaints = async (page: Page) =>
  * the recorder sampled. Zero when it sampled none.
  */
 export const recordedMilliseconds = async (page: Page) =>
-  Option.getOrElse(
-    Option.map(Arr.last(await readPaints(page)), (sample) => sample.at),
-    () => 0
+  Arr.last(await readPaints(page)).pipe(
+    Option.map((sample) => sample.at),
+    Option.getOrElse(() => 0)
   );
 
 /**

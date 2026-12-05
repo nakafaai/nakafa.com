@@ -28,9 +28,11 @@ const started = Effect.gen(function* () {
       yield* startInviteEmail(inviteId, "id", requestedAt);
       const ctx = yield* MutationCtx;
       const { page } = yield* Effect.promise(() => workflow.list(ctx));
-      return yield* Effect.fromOption(
-        Option.map(Arr.head(page), (found) => found.workflowId)
-      ).pipe(Effect.orDie);
+      return yield* Arr.head(page).pipe(
+        Option.map((found) => found.workflowId),
+        Effect.fromOption,
+        Effect.orDie
+      );
     })
   );
   return { fixture, workflowId };

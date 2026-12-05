@@ -99,17 +99,16 @@ function loadedModules(
   route: Route
 ) {
   return Arr.filterMap(loadedSpecifiers(route.sourceFile), (specifier) =>
-    Option.match(
-      Option.flatMap(loadedFile(route.file, specifier), (file) =>
-        Option.map(HashMap.get(modules, file), (sourceFile) => ({
-          file,
-          sourceFile,
-        }))
+    loadedFile(route.file, specifier).pipe(
+      Option.flatMap((file) =>
+        HashMap.get(modules, file).pipe(
+          Option.map((sourceFile) => ({ file, sourceFile }))
+        )
       ),
-      {
+      Option.match({
         onNone: () => Result.failVoid,
         onSome: (loaded) => Result.succeed(loaded),
-      }
+      })
     )
   );
 }

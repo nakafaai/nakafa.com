@@ -266,9 +266,9 @@ export function LensScene({
           </group>
         ),
       })}
-      {Option.match(
-        Option.filter(virtual, (found) => -found.distance * unit <= left),
-        {
+      {virtual.pipe(
+        Option.filter((found) => -found.distance * unit <= left),
+        Option.match({
           onNone: () => null,
           onSome: (found) => (
             <group position={[found.distance * unit, AXIS, 0]}>
@@ -280,7 +280,7 @@ export function LensScene({
               />
             </group>
           ),
-        }
+        })
       )}
       {Arr.map(MARKS, (mark) => (
         <Mark at={mark.at * focal * unit} key={mark.at} name={mark.name} />

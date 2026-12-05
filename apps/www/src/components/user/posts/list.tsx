@@ -77,7 +77,10 @@ export function UserPosts({
         <ErrorBoundary
           fallbackRender={() => (
             <PostsPanel
-              view={failedView(Option.map(first, (page) => page.page))}
+              view={first.pipe(
+                Option.map((page) => page.page),
+                failedView
+              )}
             />
           )}
           key={attempt}

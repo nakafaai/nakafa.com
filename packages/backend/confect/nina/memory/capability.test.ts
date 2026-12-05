@@ -97,11 +97,12 @@ describe("the memory capability in a turn", () => {
       text: expect.not.stringContaining("\n"),
     });
     expect(encodeJsonText(result)).not.toContain("SNBT");
-    const words = Option.getOrThrow(
-      MutableHashMap.get(found, {
+    const words = found.pipe(
+      MutableHashMap.get({
         toolCallId: "capability",
         toolName: "memory",
-      })
+      }),
+      Option.getOrThrow
     );
     expect(words).toContain("- Mau ikut SNBT 2027 (2026-09-01)");
     expect(words).not.toContain("Hobi main gitar");

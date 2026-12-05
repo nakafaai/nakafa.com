@@ -106,13 +106,12 @@ const executeCli = Effect.fn("NakafaCli.execute")(function* (
       },
     }
   );
-  const flushMessages = Effect.suspend(() =>
-    Effect.forEach(
-      MutableRef.get(messages),
-      (message) => Console.log(...message),
-      { discard: true }
-    )
-  );
+  const flushMessages = Effect.suspend(() => {
+    const queued = MutableRef.get(messages);
+    return Effect.forEach(queued, (message) => Console.log(...message), {
+      discard: true,
+    });
+  });
   yield* Command.runWith(command, {
     renderErrors: false,
     version: options.version,

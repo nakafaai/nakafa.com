@@ -55,8 +55,9 @@ export const TENANCY_NOW = DateTime.toEpochMillis(
  */
 export const actedAt = (seconds = 0, setUpAt = TENANCY_NOW) =>
   setUpAt +
-  Duration.toMillis(
-    Duration.sum(Duration.minutes(1), Duration.seconds(seconds))
+  Duration.minutes(1).pipe(
+    Duration.sum(Duration.seconds(seconds)),
+    Duration.toMillis
   );
 
 export const slugOf = Schema.decodeSync(TenantSlug);

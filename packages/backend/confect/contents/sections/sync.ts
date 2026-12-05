@@ -120,10 +120,13 @@ const syncDocument = Effect.fn("contents.sections.syncDocument")(function* (
     model: embeddingModelId,
     releaseId,
     sections: Arr.map(drafts, (draft) =>
-      Option.match(HashMap.get(embeddings, rowKeyOf(draft)), {
-        onNone: () => draft,
-        onSome: (embedding) => ({ ...draft, embedding }),
-      })
+      embeddings.pipe(
+        HashMap.get(rowKeyOf(draft)),
+        Option.match({
+          onNone: () => draft,
+          onSome: (embedding) => ({ ...draft, embedding }),
+        })
+      )
     ),
     source,
   }).pipe(Effect.catchTag("SchemaError", Effect.die));

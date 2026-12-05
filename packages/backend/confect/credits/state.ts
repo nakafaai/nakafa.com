@@ -15,21 +15,17 @@ type EffectiveCreditState = ReturnType<
 
 /** Returns the current UTC reset boundary for a plan. */
 export function getCurrentCreditResetTimestamp(plan: UserPlan, now: number) {
-  return DateTime.toEpochMillis(
-    DateTime.startOf(
-      DateTime.makeUnsafe(now),
-      plan === "free" ? "day" : "month"
-    )
+  return DateTime.makeUnsafe(now).pipe(
+    DateTime.startOf(plan === "free" ? "day" : "month"),
+    DateTime.toEpochMillis
   );
 }
 
 /** Returns the UTC reset boundary after the current one, when the balance refills next. */
 export function getNextCreditResetTimestamp(plan: UserPlan, now: number) {
-  return DateTime.toEpochMillis(
-    DateTime.add(
-      DateTime.makeUnsafe(getCurrentCreditResetTimestamp(plan, now)),
-      plan === "free" ? { days: 1 } : { months: 1 }
-    )
+  return DateTime.makeUnsafe(getCurrentCreditResetTimestamp(plan, now)).pipe(
+    DateTime.add(plan === "free" ? { days: 1 } : { months: 1 }),
+    DateTime.toEpochMillis
   );
 }
 

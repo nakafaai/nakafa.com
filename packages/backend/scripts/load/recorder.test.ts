@@ -23,7 +23,7 @@ describe("load recorder", () => {
       const call = yield* Effect.forkChild(
         timed(
           "mutation:answer",
-          Effect.as(Effect.sleep(Duration.millis(42)), "saved")
+          Duration.millis(42).pipe(Effect.sleep, Effect.as("saved"))
         )
       );
       yield* TestClock.adjust(Duration.millis(42));

@@ -229,14 +229,12 @@ function TryoutReviewedFields({
         }))}
         disabled
         statements={Arr.map(interaction.statements, (statement) => ({
-          correct: Option.getOrUndefined(
-            Option.map(
-              Arr.findFirst(
-                answer.answers,
-                (cell) => cell.statement === statement.id
-              ),
-              (cell) => cell.column
-            )
+          correct: Arr.findFirst(
+            answer.answers,
+            (cell) => cell.statement === statement.id
+          ).pipe(
+            Option.map((cell) => cell.column),
+            Option.getOrUndefined
           ),
           id: statement.id,
           label: (
@@ -244,11 +242,12 @@ function TryoutReviewedFields({
               <TryoutResponseLabel document={statement.label} />
             </LineWords>
           ),
-          marked: Option.getOrUndefined(
-            Option.map(
-              Arr.findFirst(cells, (cell) => cell.statement === statement.id),
-              (cell) => cell.column
-            )
+          marked: Arr.findFirst(
+            cells,
+            (cell) => cell.statement === statement.id
+          ).pipe(
+            Option.map((cell) => cell.column),
+            Option.getOrUndefined
           ),
         }))}
       />

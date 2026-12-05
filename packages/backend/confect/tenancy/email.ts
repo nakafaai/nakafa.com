@@ -19,8 +19,10 @@ export const emailOf = Effect.fn("tenancy.email.of")(function* (
         Effect.catchTag("GetByIdFailure", () => Effect.succeedNone),
         Effect.orDie
       );
-    return Option.getOrNull(Option.map(user, (found) => found.email));
+    const email = Option.map(user, (found) => found.email);
+    return Option.getOrNull(email);
   }
   const invite = yield* pendingInviteOf(person._id);
-  return Option.getOrNull(Option.map(invite, (found) => found.channel.email));
+  const invitedEmail = Option.map(invite, (found) => found.channel.email);
+  return Option.getOrNull(invitedEmail);
 });

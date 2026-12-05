@@ -92,17 +92,15 @@ export function formulaTokenizer(type: FormulaType): MarkdownTokenizer {
     name: type,
     start: (src) => src.indexOf(start),
     tokenize: (src) =>
-      Option.match(
-        Option.flatMap(Option.fromNullishOr(pattern.exec(src)), (match) =>
-          Option.map(
-            Option.filter(
-              Option.map(Option.fromNullishOr(match.groups?.latex), Str.trim),
-              Str.isNonEmpty
-            ),
-            (latex) => ({ latex, raw: match[0], type })
+      Option.fromNullishOr(pattern.exec(src)).pipe(
+        Option.flatMap((match) =>
+          Option.fromNullishOr(match.groups?.latex).pipe(
+            Option.map(Str.trim),
+            Option.filter(Str.isNonEmpty),
+            Option.map((latex) => ({ latex, raw: match[0], type }))
           )
         ),
-        { onNone: Fn.constUndefined, onSome: Fn.identity }
+        Option.match({ onNone: Fn.constUndefined, onSome: Fn.identity })
       ),
   };
 }

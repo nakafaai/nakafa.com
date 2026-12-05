@@ -107,10 +107,9 @@ export function resolveCardArtwork(
     return;
   }
 
-  return Option.getOrUndefined(
-    Option.map(Rec.get(artworkReaders[identity], locale), (file) =>
-      getStaticArtworkPath(identity, file)
-    )
+  return Rec.get(artworkReaders[identity], locale).pipe(
+    Option.map((file) => getStaticArtworkPath(identity, file)),
+    Option.getOrUndefined
   );
 }
 

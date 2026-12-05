@@ -29,11 +29,14 @@ function geometryOf(shape: Shape) {
  * @param build - Builds its surface, called only when no part has it yet
  */
 export function claim(key: string, build: () => Shape) {
-  return Option.getOrElse(MutableHashMap.get(SHARED, key), () => {
-    const entry = { geometry: geometryOf(build()), uses: 0 };
-    MutableHashMap.set(SHARED, key, entry);
-    return entry;
-  }).geometry;
+  return SHARED.pipe(
+    MutableHashMap.get(key),
+    Option.getOrElse(() => {
+      const entry = { geometry: geometryOf(build()), uses: 0 };
+      MutableHashMap.set(SHARED, key, entry);
+      return entry;
+    })
+  ).geometry;
 }
 
 /**
@@ -45,11 +48,14 @@ export function claim(key: string, build: () => Shape) {
  * @param geometry - The claimed geometry
  */
 export function hold(key: string, geometry: BufferGeometry) {
-  const entry = Option.getOrElse(MutableHashMap.get(SHARED, key), () => {
-    const kept = { geometry, uses: 0 };
-    MutableHashMap.set(SHARED, key, kept);
-    return kept;
-  });
+  const entry = SHARED.pipe(
+    MutableHashMap.get(key),
+    Option.getOrElse(() => {
+      const kept = { geometry, uses: 0 };
+      MutableHashMap.set(SHARED, key, kept);
+      return kept;
+    })
+  );
   entry.uses += 1;
   return () => {
     entry.uses -= 1;

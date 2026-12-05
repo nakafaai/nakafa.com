@@ -96,8 +96,9 @@ export const readBrowserVisit = Effect.fn("www.tenant.readBrowserVisit")(
     return {
       legal: null,
       school,
-      sessionId: Option.getOrNull(
-        Option.map(readTokenClaims(held), (claims) => claims.sub)
+      sessionId: readTokenClaims(held).pipe(
+        Option.map((claims) => claims.sub),
+        Option.getOrNull
       ),
     };
   }

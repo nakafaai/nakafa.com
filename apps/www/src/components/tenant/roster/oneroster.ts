@@ -74,14 +74,17 @@ const fieldOf = (line: Line, name: string) =>
 
 /** Whether a line is in force: OneRoster marks a line it withdrew as `tobedeleted`. */
 const isInForce = (line: Line) =>
-  !Option.contains(
-    Option.map(fieldOf(line, "status"), Str.toLowerCase),
-    "tobedeleted"
+  !fieldOf(line, "status").pipe(
+    Option.map(Str.toLowerCase),
+    Option.contains("tobedeleted")
   );
 
 /** Whether a line gives this role: an enrollment's role, or a user's in OneRoster 1.1. */
 const hasRole = (line: Line, role: string) =>
-  Option.contains(Option.map(fieldOf(line, "role"), Str.toLowerCase), role);
+  fieldOf(line, "role").pipe(
+    Option.map(Str.toLowerCase),
+    Option.contains(role)
+  );
 
 /** The student enrollments of a bundle, one user to each of their classes. */
 const studentEnrollments = (lines: readonly Line[]) =>
@@ -102,9 +105,9 @@ const homeroomsOf = (lines: readonly Line[]) =>
     Arr.getSomes(
       Arr.map(lines, (line) =>
         isInForce(line) &&
-        Option.contains(
-          Option.map(fieldOf(line, "classtype"), Str.toLowerCase),
-          "homeroom"
+        fieldOf(line, "classtype").pipe(
+          Option.map(Str.toLowerCase),
+          Option.contains("homeroom")
         )
           ? Option.all([fieldOf(line, "sourcedid"), fieldOf(line, "title")])
           : Option.none()
@@ -130,7 +133,10 @@ export function readOneRoster(
   bundle: Rec.ReadonlyRecord<string, string>
 ): typeof SheetRead.Type {
   const file = (name: string) =>
-    linesOf(Option.getOrElse(Rec.get(bundle, name), () => ""));
+    Rec.get(bundle, name).pipe(
+      Option.getOrElse(() => ""),
+      linesOf
+    );
   const users = file("users.csv");
   const header = Arr.flatMap(Arr.take(users, 1), Rec.keys);
   if (
@@ -150,8 +156,9 @@ export function readOneRoster(
   const cohorts = HashMap.fromIterable(
     Arr.getSomes(
       Arr.map(enrollments, ({ classId, userId }) =>
-        Option.map(HashMap.get(homerooms, classId), (title) =>
-          Tuple.make(userId, title)
+        homerooms.pipe(
+          HashMap.get(classId),
+          Option.map((title) => Tuple.make(userId, title))
         )
       )
     )

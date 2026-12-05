@@ -147,11 +147,9 @@ describe("uploadAttachment", () => {
       Promise.resolve(
         Result.succeed({
           address: `https://r2.test/${bytes.size}`,
-          fileId: bucketFile(
-            Option.getOrElse(
-              Arr.get(ids, MutableRef.getAndIncrement(next)),
-              () => "file-x"
-            )
+          fileId: Arr.get(ids, MutableRef.getAndIncrement(next)).pipe(
+            Option.getOrElse(() => "file-x"),
+            bucketFile
           ),
         })
       )

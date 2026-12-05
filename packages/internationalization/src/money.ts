@@ -23,16 +23,19 @@ const MONEY_FORMATS = MutableHashMap.empty<string, Intl.NumberFormat>();
 /** The platform formatter of one money format, built at its first use. */
 function moneyFormat(money: typeof Money.Type) {
   const key = `${money.locale} ${money.currency} ${money.digits}`;
-  return Option.getOrElse(MutableHashMap.get(MONEY_FORMATS, key), () => {
-    const format = new Intl.NumberFormat(money.locale, {
-      currency: money.currency,
-      maximumFractionDigits: money.digits,
-      minimumFractionDigits: money.digits,
-      style: "currency",
-    });
-    MutableHashMap.set(MONEY_FORMATS, key, format);
-    return format;
-  });
+  return MONEY_FORMATS.pipe(
+    MutableHashMap.get(key),
+    Option.getOrElse(() => {
+      const format = new Intl.NumberFormat(money.locale, {
+        currency: money.currency,
+        maximumFractionDigits: money.digits,
+        minimumFractionDigits: money.digits,
+        style: "currency",
+      });
+      MutableHashMap.set(MONEY_FORMATS, key, format);
+      return format;
+    })
+  );
 }
 
 /**

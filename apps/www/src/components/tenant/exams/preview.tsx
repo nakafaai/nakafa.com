@@ -66,7 +66,7 @@ export function usePageRead({
   // typing in one text redraws that text alone.
   const live = Option.fromNullishOr(
     useExamLive((state) =>
-      Option.getOrUndefined(HashMap.get(state.docs, documentId))
+      state.docs.pipe(HashMap.get(documentId), Option.getOrUndefined)
     )
   );
   // A gone exam reads its documents no more, so the deletion of a document fails no read.

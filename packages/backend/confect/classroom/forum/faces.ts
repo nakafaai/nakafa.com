@@ -42,10 +42,9 @@ export const readFaces = Effect.fn("classroom.forum.faces.read")(function* (
           }),
           name,
           nina: false,
-          photo: Option.getOrNull(
-            Option.flatMap(user, (found) =>
-              Option.fromUndefinedOr(photoOf(found))
-            )
+          photo: user.pipe(
+            Option.flatMap((found) => Option.fromUndefinedOr(photoOf(found))),
+            Option.getOrNull
           ),
         });
       }),

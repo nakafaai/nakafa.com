@@ -65,11 +65,10 @@ describe("contentRelease/runtime/active", () => {
     () =>
       Effect.gen(function* () {
         const fixture = yield* makePageRuntimeSource();
-        const published = HashMap.set(
-          HashMap.fromIterable(fixture.source),
-          "contentReleases",
-          [{ ...fixture.release, resultFamilies: ["page"] }]
-        );
+        const source = HashMap.fromIterable(fixture.source);
+        const published = HashMap.set(source, "contentReleases", [
+          { ...fixture.release, resultFamilies: ["page"] },
+        ]);
         const context = yield* createTestPublication(published);
         expect(
           yield* context.query(contentRelease.runtime.active.frame, {})
@@ -110,21 +109,17 @@ describe("contentRelease/runtime/active", () => {
           yield* empty.query(contentRelease.runtime.active.frame, {})
         ).toBeNull();
 
-        const renamed = yield* createTestPublication(
-          HashMap.set(
-            HashMap.set(published, "contentState", [
-              { ...fixture.state, activeReleaseId: "different-release" },
-            ]),
-            "contentReleases",
-            [
-              {
-                ...fixture.release,
-                releaseId: "different-release",
-                resultFamilies: ["page"],
-              },
-            ]
-          )
-        );
+        const withState = HashMap.set(published, "contentState", [
+          { ...fixture.state, activeReleaseId: "different-release" },
+        ]);
+        const renamedSource = HashMap.set(withState, "contentReleases", [
+          {
+            ...fixture.release,
+            releaseId: "different-release",
+            resultFamilies: ["page"],
+          },
+        ]);
+        const renamed = yield* createTestPublication(renamedSource);
         yield* renamed.run(
           readActiveFrame().pipe(
             Effect.flip,

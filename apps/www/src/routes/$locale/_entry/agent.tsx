@@ -51,12 +51,14 @@ export const Route = createFileRoute("/$locale/_entry/agent")({
       import("@confect/js"),
       import("@/lib/convex/http"),
     ]);
-    const agent = await Effect.runPromise(
-      Effect.flatMap(HttpClient.HttpClient, (client) =>
+    const agent = await HttpClient.HttpClient.pipe(
+      Effect.flatMap((client) =>
         client.query(auth.grant.describe, {
           clientId: request.value.client_id,
         })
-      ).pipe(Effect.provide(httpLayer()))
+      ),
+      Effect.provide(httpLayer()),
+      Effect.runPromise
     );
     if (agent === null) {
       return { _tag: "Refused" } as const;

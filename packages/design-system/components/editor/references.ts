@@ -59,7 +59,10 @@ function characterOf(value: number) {
   }
 
   return String.fromCodePoint(
-    Option.getOrElse(HashMap.get(WINDOWS, value), () => value)
+    WINDOWS.pipe(
+      HashMap.get(value),
+      Option.getOrElse(() => value)
+    )
   );
 }
 

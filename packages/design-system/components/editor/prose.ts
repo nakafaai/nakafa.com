@@ -113,15 +113,14 @@ const proseDecorations = (doc: Node, paragraphs: boolean) => {
       );
       return;
     }
-    Option.map(
-      Option.flatMap(Rec.get(BLOCK_CLASSES, node.type.name), (classes) =>
-        classes(node)
-      ),
-      (classes) =>
+    Rec.get(BLOCK_CLASSES, node.type.name).pipe(
+      Option.flatMap((classes) => classes(node)),
+      Option.map((classes) =>
         MutableList.append(
           decorations,
           Decoration.node(position, end, { class: classes })
         )
+      )
     );
   });
   return DecorationSet.create(doc, MutableList.toArray(decorations));

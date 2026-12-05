@@ -59,21 +59,25 @@ export const runProctor = Effect.fn("load.proctor")(function* (
   );
   yield* timed("query:offline", Deferred.await(silent)).pipe(Effect.result);
   // Each seat that a page shows is watched until the run is done.
-  yield* Effect.raceFirst(
-    Deferred.await(input.done),
-    Effect.forever(
-      Effect.flatMap(Queue.take(seats), (attemptId) =>
-        Effect.flatMap(
-          watch(
-            wire,
-            sittings.lastAnswer,
-            { attemptId, sittingId, slug },
-            () => undefined
-          ),
-          (answered) =>
-            timed("query:lastAnswer", Deferred.await(answered)).pipe(
-              Effect.result
+  yield* input.done.pipe(
+    Deferred.await,
+    Effect.raceFirst(
+      Effect.forever(
+        Queue.take(seats).pipe(
+          Effect.flatMap((attemptId) =>
+            watch(
+              wire,
+              sittings.lastAnswer,
+              { attemptId, sittingId, slug },
+              () => undefined
+            ).pipe(
+              Effect.flatMap((answered) =>
+                timed("query:lastAnswer", Deferred.await(answered)).pipe(
+                  Effect.result
+                )
+              )
             )
+          )
         )
       )
     )

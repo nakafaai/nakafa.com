@@ -44,8 +44,9 @@ export function useFocusAfterClose(
       return;
     }
     focusFirst([
-      Option.getOrNull(
-        Option.map(deleted, (id) => elementById(memoryRowId(id)))
+      deleted.pipe(
+        Option.map((id) => elementById(memoryRowId(id))),
+        Option.getOrNull
       ),
       opener ? elementById(memoryRowId(opener)) : null,
       elementById(MEMORY_ADD_ID),

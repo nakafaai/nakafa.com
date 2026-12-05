@@ -11,12 +11,13 @@ const RULE_COMPONENT =
 
 /** Inspects one module with the sealed message policy alone. */
 function inspect(sourceText: string, file = MODULE) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectSealedSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

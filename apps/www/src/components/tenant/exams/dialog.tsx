@@ -248,7 +248,7 @@ export function CreateExam({
             <Select
               items={unitItems}
               onValueChange={(key) => setPicked(key)}
-              value={Option.getOrNull(Option.map(choice, choiceKey))}
+              value={choice.pipe(Option.map(choiceKey), Option.getOrNull)}
             >
               <SelectTrigger className="w-full" id={`${id}-unit`}>
                 <SelectValue />

@@ -44,19 +44,16 @@ function useShownThread(
   if (view._tag !== "discussion") {
     return Option.none();
   }
-  return Option.orElse(
-    Option.map(
-      Option.filter(
-        found,
-        (thread) => thread.discussion.number === view.number
-      ),
-      (thread) => ({
-        channelId: thread.channelId,
-        number: thread.discussion.number,
-        opening: thread.opening,
-      })
-    ),
-    () => Option.filter(opened, (thread) => thread.number === view.number)
+  return found.pipe(
+    Option.filter((thread) => thread.discussion.number === view.number),
+    Option.map((thread) => ({
+      channelId: thread.channelId,
+      number: thread.discussion.number,
+      opening: thread.opening,
+    })),
+    Option.orElse(() =>
+      Option.filter(opened, (thread) => thread.number === view.number)
+    )
   );
 }
 

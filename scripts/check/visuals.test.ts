@@ -18,21 +18,21 @@ const FACTS = "packages/design-system/components/contents/facts.tsx";
 
 /** Inspects modules with the footer policy alone, which follows components across them. */
 function inspectFooters(sources: Parameters<typeof parseSources>[0]) {
-  return Effect.scoped(
-    Effect.map(parseSources(sources), ({ modules }) =>
-      inspectVisualFooters(modules)
-    )
+  return parseSources(sources).pipe(
+    Effect.map(({ modules }) => inspectVisualFooters(modules)),
+    Effect.scoped
   );
 }
 
 /** Inspects one module with the visual card policy alone. */
 function inspect(sourceText: string, file = VISUAL) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectVisualSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

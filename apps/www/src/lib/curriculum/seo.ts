@@ -11,11 +11,13 @@ export function readCurriculumSeoContext(
   ancestors: readonly CurriculumViewRoute[],
   topics: readonly string[]
 ): Extract<SEOContext, { type: "curriculum-context" }> {
-  const parentTitle = Option.getOrUndefined(
-    Option.map(Arr.last(ancestors), (parent) => parent.title)
+  const parentTitle = Arr.last(ancestors).pipe(
+    Option.map((parent) => parent.title),
+    Option.getOrUndefined
   );
-  const programTitle = Option.getOrUndefined(
-    Option.map(Arr.head(ancestors), (program) => program.title)
+  const programTitle = Arr.head(ancestors).pipe(
+    Option.map((program) => program.title),
+    Option.getOrUndefined
   );
   const programContext =
     programTitle && programTitle !== route.title && programTitle !== parentTitle

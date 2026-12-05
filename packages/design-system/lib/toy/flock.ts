@@ -22,9 +22,9 @@ export function createFlock() {
   let last = 0;
 
   function toyOf(el: HTMLElement) {
-    return Option.getOrElse(
-      MutableHashMap.get(states, Equal.byReferenceUnsafe(el)),
-      () => REST
+    return states.pipe(
+      MutableHashMap.get(Equal.byReferenceUnsafe(el)),
+      Option.getOrElse(() => REST)
     );
   }
 
@@ -57,16 +57,14 @@ export function createFlock() {
     const seconds = frameSeconds(now, last);
     last = now;
     // Every wall is read before any toy is moved, so the page lays out once.
-    const flying = Arr.map(
-      Arr.filter(
-        Arr.fromIterable(states),
-        ([, toy]) => toy.mode !== "held" && isMoving(toy)
-      ),
-      ([el, toy]) => ({
+    const flying = states.pipe(
+      Arr.fromIterable,
+      Arr.filter(([, toy]) => toy.mode !== "held" && isMoving(toy)),
+      Arr.map(([el, toy]) => ({
         bounds: boundsOf(el),
         el,
         toy,
-      })
+      }))
     );
     const stepped = Arr.map(flying, (flier) => {
       const next = step(flier.toy, seconds, flier.bounds);

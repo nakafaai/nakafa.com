@@ -39,8 +39,9 @@ const open = FunctionImpl.make(
     );
     const record = yield* clientRecordOf(document._id, clientId);
     return {
-      client: clientView(
-        Option.filter(record, (own) => own.author === appUser._id)
+      client: record.pipe(
+        Option.filter((own) => own.author === appUser._id),
+        clientView
       ),
       snapshot: { content: snapshot.content, version: snapshot.version },
       steps: Arr.map(steps, stepView),

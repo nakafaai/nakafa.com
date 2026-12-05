@@ -58,11 +58,9 @@ const apart = (line: number, icons: number, groups: number) =>
 
 /** Inspects a page module with the frame and the header components beside it. */
 function inspect(sourceText: string) {
-  return Effect.scoped(
-    Effect.map(
-      parseSources([FRAME, HEADERS, { file: PAGE, sourceText }]),
-      ({ modules }) => inspectHeaderActions(modules)
-    )
+  return parseSources([FRAME, HEADERS, { file: PAGE, sourceText }]).pipe(
+    Effect.map(({ modules }) => inspectHeaderActions(modules)),
+    Effect.scoped
   );
 }
 

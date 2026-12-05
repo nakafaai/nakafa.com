@@ -35,7 +35,11 @@ function sentRequest(index: number) {
 /** The error an effect failed with, so each test can assert its tag. */
 const failureOf = <A, E extends { readonly _tag: string }>(
   effect: Effect.Effect<A, E>
-) => Effect.map(Effect.flip(effect), (error) => error._tag);
+) =>
+  effect.pipe(
+    Effect.flip,
+    Effect.map((error) => error._tag)
+  );
 
 describe("billing/polar/live", () => {
   beforeEach(() => polarFetch.mockReset());

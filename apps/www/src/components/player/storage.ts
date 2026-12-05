@@ -20,45 +20,44 @@ const storageFailure = (method: string, key?: string) => (cause: unknown) =>
  * that refuses its storage fails the store's calls with a `KeyValueStoreError`, so the caller reports it
  * and the page still answers.
  */
-export const keptStorage = Layer.effect(KeyValueStore.KeyValueStore)(
-  Effect.map(
-    Effect.try({
-      catch: storageFailure("open"),
-      try: () => globalThis.localStorage,
-    }),
-    (storage) =>
-      KeyValueStore.makeStringOnly({
-        clear: Effect.try({
-          catch: storageFailure("clear"),
-          try: () => storage.clear(),
+export const keptStorage = Effect.try({
+  catch: storageFailure("open"),
+  try: () => globalThis.localStorage,
+}).pipe(
+  Effect.map((storage) =>
+    KeyValueStore.makeStringOnly({
+      clear: Effect.try({
+        catch: storageFailure("clear"),
+        try: () => storage.clear(),
+      }),
+      get: (key) =>
+        Effect.try({
+          catch: storageFailure("get", key),
+          try: () => storage.getItem(key) ?? undefined,
         }),
-        get: (key) =>
-          Effect.try({
-            catch: storageFailure("get", key),
-            try: () => storage.getItem(key) ?? undefined,
-          }),
-        keys: Effect.try({
-          catch: storageFailure("keys"),
-          try: () =>
-            Arr.filter(
-              Arr.makeBy(storage.length, (index) => storage.key(index)),
-              Predicate.isNotNull
-            ),
+      keys: Effect.try({
+        catch: storageFailure("keys"),
+        try: () =>
+          Arr.filter(
+            Arr.makeBy(storage.length, (index) => storage.key(index)),
+            Predicate.isNotNull
+          ),
+      }),
+      remove: (key) =>
+        Effect.try({
+          catch: storageFailure("remove", key),
+          try: () => storage.removeItem(key),
         }),
-        remove: (key) =>
-          Effect.try({
-            catch: storageFailure("remove", key),
-            try: () => storage.removeItem(key),
-          }),
-        set: (key, value) =>
-          Effect.try({
-            catch: storageFailure("set", key),
-            try: () => storage.setItem(key, value),
-          }),
-        size: Effect.try({
-          catch: storageFailure("size"),
-          try: () => storage.length,
+      set: (key, value) =>
+        Effect.try({
+          catch: storageFailure("set", key),
+          try: () => storage.setItem(key, value),
         }),
-      })
-  )
+      size: Effect.try({
+        catch: storageFailure("size"),
+        try: () => storage.length,
+      }),
+    })
+  ),
+  Layer.effect(KeyValueStore.KeyValueStore)
 );
