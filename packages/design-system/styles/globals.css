@@ -474,12 +474,12 @@
 @utility pressable {
   @media (prefers-reduced-motion: no-preference) {
     &:is(:active, [data-press][data-early-press]):not(
-        :disabled,
-        [aria-disabled="true"],
-        [data-disabled],
-        [aria-haspopup],
-        label
-      ) {
+      :disabled,
+      [aria-disabled="true"],
+      [data-disabled],
+      [aria-haspopup],
+      label
+    ) {
       scale: 0.96;
       transition-duration: var(--transition-duration-press);
     }
