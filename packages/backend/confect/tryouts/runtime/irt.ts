@@ -29,10 +29,13 @@ export const scoreIrt = Effect.fn("tryouts.runtime.scoreIrt")(function* (
   const estimate = yield* estimateIrtScore(
     Arr.getSomes(
       Arr.map(source.items, ({ item, placementId }) =>
-        Option.map(HashMap.get(byPlacement, placementId), ({ grade }) => ({
-          isCorrect: isCorrectGrade(grade),
-          item,
-        }))
+        byPlacement.pipe(
+          HashMap.get(placementId),
+          Option.map(({ grade }) => ({
+            isCorrect: isCorrectGrade(grade),
+            item,
+          }))
+        )
       )
     )
   );

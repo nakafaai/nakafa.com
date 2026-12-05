@@ -66,8 +66,8 @@ export const sittingViews = Effect.fn("exams.sittings.views")(function* (
   );
   return yield* Effect.forEach(rows, (row) =>
     Effect.all({
-      examTitle: Effect.fromOption(HashMap.get(titles, row.examId)),
-      timeZone: Effect.fromOption(HashMap.get(zones, row.unitId)),
+      examTitle: titles.pipe(HashMap.get(row.examId), Effect.fromOption),
+      timeZone: zones.pipe(HashMap.get(row.unitId), Effect.fromOption),
     }).pipe(
       Effect.orDie,
       Effect.map((context) => ({ ...ownFields(row), ...context }))

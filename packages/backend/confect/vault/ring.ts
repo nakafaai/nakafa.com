@@ -44,9 +44,10 @@ export const readRing = Effect.fn("vault.ring.read")(function* () {
   const value = yield* Config.Redacted("VAULT_ROOT_KEYS").pipe(
     Effect.mapError(() => malformed)
   );
-  const entries = yield* Effect.forEach(
-    Str.split(Redacted.value(value), ","),
-    readEntry
+  const entries = yield* value.pipe(
+    Redacted.value,
+    Str.split(","),
+    Effect.forEach(readEntry)
   );
   const keys = HashMap.fromIterable(
     Arr.map(entries, (entry) => [entry.id, entry.keys])

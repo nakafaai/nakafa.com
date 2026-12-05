@@ -73,9 +73,9 @@ export function keptAnswers<A, I>(response: Schema.Codec<A, I>) {
     const read = Effect.fn("player.keep.read")(function* () {
       const store = yield* KeyValueStore.KeyValueStore;
       const stored = yield* store.get(key);
-      return Option.getOrElse(
-        Option.flatMap(Option.fromNullishOr(stored), decode),
-        () => nothing
+      return Option.fromNullishOr(stored).pipe(
+        Option.flatMap(decode),
+        Option.getOrElse(() => nothing)
       );
     });
 

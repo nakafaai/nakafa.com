@@ -89,9 +89,9 @@ export const subscribeDevice = Effect.fn("notifications.device.subscribe")(
       catch: () => new DevicePushFailed({ step: "worker" }),
       try: () => navigator.serviceWorker.register(WORKER_PATH),
     });
-    const key = yield* Effect.mapError(
-      Effect.fromResult(Base64Url.decode(publicKey)),
-      () => new DevicePushFailed({ step: "subscribe" })
+    const key = yield* Base64Url.decode(publicKey).pipe(
+      Effect.fromResult,
+      Effect.mapError(() => new DevicePushFailed({ step: "subscribe" }))
     );
     const subscription = yield* Effect.tryPromise({
       catch: () => new DevicePushFailed({ step: "subscribe" }),

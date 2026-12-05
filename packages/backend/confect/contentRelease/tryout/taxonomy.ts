@@ -19,7 +19,10 @@ export const readTryoutTaxonomy = Effect.fn(
     countries: Arr.flatMap(rows, (row) =>
       row.kind === "country" ? [{ id: row.countryKey, label: row.title }] : []
     ),
-    exams: Arr.map(Arr.fromIterable(exams), ([id, label]) => ({ id, label })),
+    exams: exams.pipe(
+      Arr.fromIterable,
+      Arr.map(([id, label]) => ({ id, label }))
+    ),
     // The pages of the catalog, as its sitemap lists them.
     routeCount: (yield* listTryoutSitemapPaths(catalog)).length,
   };

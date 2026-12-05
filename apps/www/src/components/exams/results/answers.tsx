@@ -168,8 +168,11 @@ export function StudentAnswersPanel() {
 function OpenAttempt() {
   const open = usePanes((state) => state.open);
 
-  return Option.match(Option.flatMap(open, readAttemptId), {
-    onNone: () => null,
-    onSome: (attemptId) => <AttemptAnswers attemptId={attemptId} />,
-  });
+  return open.pipe(
+    Option.flatMap(readAttemptId),
+    Option.match({
+      onNone: () => null,
+      onSome: (attemptId) => <AttemptAnswers attemptId={attemptId} />,
+    })
+  );
 }

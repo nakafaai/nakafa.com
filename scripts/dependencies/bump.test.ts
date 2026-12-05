@@ -117,9 +117,9 @@ const runScenario = Effect.fn("DependencyBumpTest.runScenario")(function* (
         return inspectPolicy();
       }),
     (_root, args) =>
-      Effect.andThen(
-        Ref.update(commands, Arr.append([...args])),
-        Effect.sync(() => command(args))
+      commands.pipe(
+        Ref.update(Arr.append([...args])),
+        Effect.andThen(Effect.sync(() => command(args)))
       ),
     (message) => Ref.update(errors, Arr.append(message)),
     (message) => Ref.update(output, Arr.append(message))

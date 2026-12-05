@@ -204,12 +204,10 @@ function ChatSearch() {
 /** The filter the list holds now, every chat until the reader chooses. */
 function useChatFilter() {
   const chosen = useTableFilters((state) => state.chosen);
-  return Option.getOrElse(
-    Option.filter(
-      Option.flatMap(Rec.get(chosen, CHAT_FILTER), Arr.head),
-      Schema.is(ChatFilter)
-    ),
-    () => "all" as const
+  return Rec.get(chosen, CHAT_FILTER).pipe(
+    Option.flatMap(Arr.head),
+    Option.filter(Schema.is(ChatFilter)),
+    Option.getOrElse(() => "all" as const)
   );
 }
 

@@ -69,9 +69,9 @@ export const numberSettingOf = (
       onNone: (): ToleranceKind => "exact",
       onSome: (within) => within.kind,
     }),
-    unit: Option.getOrElse(
-      Option.flatMap(entry, (answer) => Option.fromNullishOr(answer.unit)),
-      () => ""
+    unit: entry.pipe(
+      Option.flatMap((answer) => Option.fromNullishOr(answer.unit)),
+      Option.getOrElse(() => "")
     ),
     value: Option.match(keyed, {
       onNone: () => "",

@@ -119,6 +119,7 @@
           "overriddenSchemaConstructor": "error",
           "preferBarrelImport": "off",
           "preferEffectArray": "off",
+          "preferEffectNumber": "off",
           "preferEffectRecord": "off",
           "preferEffectString": "off",
           "preferNamespaceImport": "off",

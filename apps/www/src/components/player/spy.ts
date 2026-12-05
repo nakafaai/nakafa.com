@@ -8,11 +8,9 @@ const READING_DEPTH = 8;
 
 /** The pixels of a computed CSS length such as `80px`, or none when it is not a finite length in pixels. */
 export function readPixels(length: string) {
-  return Option.filter(
-    Option.flatMap(Option.liftPredicate(length, Str.endsWith("px")), (pixels) =>
-      Num.parse(Str.slice(0, -2)(pixels))
-    ),
-    Number.isFinite
+  return Option.liftPredicate(length, Str.endsWith("px")).pipe(
+    Option.flatMap((pixels) => Num.parse(Str.slice(0, -2)(pixels))),
+    Option.filter(Number.isFinite)
   );
 }
 

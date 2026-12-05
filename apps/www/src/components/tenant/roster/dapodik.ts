@@ -100,16 +100,16 @@ const readRow = (
 ): typeof ReadRow.Type => {
   const at = (column: Option.Option<number>) =>
     Option.flatMap(column, (index) => textOf(row[index]));
-  const name = Option.flatMap(
-    at(columns.name),
-    Schema.decodeOption(PersonName)
+  const name = columns.name.pipe(
+    at,
+    Option.flatMap(Schema.decodeOption(PersonName))
   );
   if (Option.isNone(name)) {
     return { line, outcome: "problem", problem: "name" };
   }
-  const nisn = Option.flatMap(
-    Option.flatMap(columns.nisn, (index) => nisnTextOf(row[index])),
-    Schema.decodeOption(Nisn)
+  const nisn = columns.nisn.pipe(
+    Option.flatMap((index) => nisnTextOf(row[index])),
+    Option.flatMap(Schema.decodeOption(Nisn))
   );
   if (Option.isNone(nisn)) {
     return { line, outcome: "problem", problem: "nisn" };
@@ -164,12 +164,12 @@ export function readDapodikSheet(
   const header = Option.flatMap(
     Arr.findFirstIndex(rows, (row) => Option.isSome(columnsOf(row))),
     (index) =>
-      Option.map(
-        Option.flatMap(Arr.get(rows, index), columnsOf),
-        (columns) => ({
+      Arr.get(rows, index).pipe(
+        Option.flatMap(columnsOf),
+        Option.map((columns) => ({
           columns,
           index,
-        })
+        }))
       )
   );
   if (Option.isNone(header)) {

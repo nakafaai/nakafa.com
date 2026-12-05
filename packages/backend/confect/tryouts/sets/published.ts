@@ -109,14 +109,15 @@ const readJoinedSets = Effect.fn("tryouts.sets.readPublishedProgress")(
     return yield* Effect.forEach(
       found.sets,
       Effect.fn("tryouts.sets.projectPublished")(function* (set) {
-        const setFacts = yield* Effect.fromOption(
-          HashMap.get(facts, tryoutSetIdentityOf(set))
-        ).pipe(
+        const setFacts = yield* facts.pipe(
+          HashMap.get(tryoutSetIdentityOf(set)),
+          Effect.fromOption,
           // The facts were read for every set of the track.
           Effect.orDie
         );
-        const row = Option.getOrNull(
-          MutableHashMap.get(progress, tryoutSetIdentityOf(set))
+        const row = progress.pipe(
+          MutableHashMap.get(tryoutSetIdentityOf(set)),
+          Option.getOrNull
         );
         const sections = readPublishedSetSections(found.index, set);
         return {

@@ -61,7 +61,10 @@ export function splitSections(markdown: string) {
     }
     const base = toAnchorSlug(title);
     const seen =
-      Option.getOrElse(MutableHashMap.get(counts, base), () => 0) + 1;
+      counts.pipe(
+        MutableHashMap.get(base),
+        Option.getOrElse(() => 0)
+      ) + 1;
     MutableHashMap.set(counts, base, seen);
     slug = seen === 1 ? base : `${base}-${seen}`;
     MutableList.append(lines, line);

@@ -138,12 +138,9 @@ describe("editUpdate and hideUpdate", () => {
 const storeByRef = (queries: readonly (readonly [unknown, unknown[]])[]) => {
   const getAllQueries = vi.fn();
   getAllQueries.mockImplementation((ref: unknown) =>
-    Option.getOrElse(
-      Option.map(
-        Arr.findFirst(queries, ([key]) => key === ref),
-        ([, rows]) => rows
-      ),
-      () => []
+    Arr.findFirst(queries, ([key]) => key === ref).pipe(
+      Option.map(([, rows]) => rows),
+      Option.getOrElse(() => [])
     )
   );
   const setQuery = vi.fn();

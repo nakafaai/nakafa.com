@@ -163,9 +163,9 @@ function hasRerunnableArtifacts(build: WorkflowJob) {
 }
 
 function decodeWorkflow(source: string) {
-  return Option.flatMap(
-    Result.getSuccess(Yaml.parse(source)),
-    Schema.decodeUnknownOption(CliWorkflowSchema)
+  return Yaml.parse(source).pipe(
+    Result.getSuccess,
+    Option.flatMap(Schema.decodeUnknownOption(CliWorkflowSchema))
   );
 }
 

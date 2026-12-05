@@ -32,11 +32,11 @@ const BAR_TAG = "ScrollBar";
 
 /** Whether an attribute holds one quoted value, such as `axis="vertical"`. */
 function names(node: Node, name: string, value: string) {
-  return Option.exists(
-    Option.flatMap(opening(node), ({ attributes }) =>
-      attributeValue(attributes, name)
-    ),
-    (written) => isStringLiteralLikeNode(written) && written.text === value
+  return opening(node).pipe(
+    Option.flatMap(({ attributes }) => attributeValue(attributes, name)),
+    Option.exists(
+      (written) => isStringLiteralLikeNode(written) && written.text === value
+    )
   );
 }
 
@@ -50,11 +50,11 @@ function sideways(node: Node) {
     if (tag === BAR_TAG && names(node, "orientation", "horizontal")) {
       return Option.some("a horizontal ScrollBar");
     }
-    return Option.map(
-      Option.flatMap(classText(attributes), (classes) =>
+    return classText(attributes).pipe(
+      Option.flatMap((classes) =>
         Option.fromNullishOr(SIDEWAYS_PATTERN.exec(classes)?.groups)
       ),
-      ({ utility }) => utility
+      Option.map(({ utility }) => utility)
     );
   });
 }

@@ -132,9 +132,9 @@ const characterPiece = (
     if (face === FUNCTION_FACE && marks.length === 0 && LETTER.test(plain)) {
       return Option.some(namePiece(plain, opens));
     }
-    return Option.map(
-      Option.flatMap(mathSymbol(character), (latex) => embellish(latex, marks)),
-      mathPiece
+    return mathSymbol(character).pipe(
+      Option.flatMap((latex) => embellish(latex, marks)),
+      Option.map(mathPiece)
     );
   });
 
@@ -144,7 +144,9 @@ const linePieces = (entries: readonly Entry[]) =>
     Match.value(entry).pipe(
       Match.tag("Line", (line) => Effect.succeed(line.pieces)),
       Match.tag("Piece", ({ piece }) =>
-        Effect.fromOption(Option.map(piece, Arr.of)).pipe(
+        piece.pipe(
+          Option.map(Arr.of),
+          Effect.fromOption,
           Effect.mapError(() => new MathTypeUnread({ reason: "unsupported" }))
         )
       ),

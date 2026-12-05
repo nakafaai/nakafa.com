@@ -73,7 +73,8 @@ export function addressOf(notification: ListNotification, locale: string) {
       ? undefined
       : `/${set.locale}/${set.publicPath}?attemptId=${encodeURIComponent(notification.attemptId)}`;
   }
-  return Option.getOrUndefined(
-    Option.map(pageOf(notification), (url) => url.href)
+  return pageOf(notification).pipe(
+    Option.map((url) => url.href),
+    Option.getOrUndefined
   );
 }

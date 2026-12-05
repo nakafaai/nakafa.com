@@ -166,10 +166,11 @@ const applyCycleSucceeded = Effect.fn("billing.xendit.process.succeeded")(
       paidAt: DateTime.toEpochMillis(attempt.value.created),
     });
     const periodStart = DateTime.toEpochMillis(cycle.scheduled_timestamp);
-    const periodEnd = DateTime.toEpochMillis(
-      DateTime.add(DateTime.makeUnsafe(periodStart), {
+    const periodEnd = DateTime.makeUnsafe(periodStart).pipe(
+      DateTime.add({
         months: billingOffer(row.offer).months,
-      })
+      }),
+      DateTime.toEpochMillis
     );
     const outcome = yield* applyChange(row, {
       status: "active",

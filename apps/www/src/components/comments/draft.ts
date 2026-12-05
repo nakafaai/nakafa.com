@@ -114,7 +114,10 @@ export interface CommentDraft {
 
 /** The words of one composer, empty until the learner writes there. */
 export const textOf = (draft: CommentDraft, key: ComposerKey) =>
-  Option.getOrElse(HashMap.get(draft.texts, key), () => "");
+  draft.texts.pipe(
+    HashMap.get(key),
+    Option.getOrElse(() => "")
+  );
 
 /**
  * The tray of a composer without photos. It is one array for every read, because a store selector that answers a
@@ -124,7 +127,10 @@ const NO_PHOTOS: readonly Photo[] = [];
 
 /** The photos of one composer's tray, none until the learner adds one. */
 export const photosOf = (draft: CommentDraft, key: ComposerKey) =>
-  Option.getOrElse(HashMap.get(draft.photos, key), () => NO_PHOTOS);
+  draft.photos.pipe(
+    HashMap.get(key),
+    Option.getOrElse(() => NO_PHOTOS)
+  );
 
 /** Whether a photo of a tray can go out with its comment: the server holds it, as an upload or on the comment. */
 export const isPhotoReady = (photo: Photo) =>
@@ -201,7 +207,10 @@ export const isThreadShown = (
 
 /** The generation of one composer's words, which keys its editor. */
 export const generationOf = (draft: CommentDraft, key: ComposerKey) =>
-  Option.getOrElse(HashMap.get(draft.generations, key), () => 0);
+  draft.generations.pipe(
+    HashMap.get(key),
+    Option.getOrElse(() => 0)
+  );
 
 /** The draft's generations with one composer's moved on, so its next editor starts from the stored words. */
 const nextGeneration = (draft: CommentDraft, key: ComposerKey) =>

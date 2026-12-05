@@ -55,9 +55,9 @@ export const passes = (
     ([name, target]) =>
       Option.exists(p95Of(client, name), (p95) => p95 < target)
   ) &&
-  Option.getOrElse(
-    Option.map(p95Of(client, "sync:reconnect"), (p95) => p95 < TARGETS.sync),
-    () => true
+  p95Of(client, "sync:reconnect").pipe(
+    Option.map((p95) => p95 < TARGETS.sync),
+    Option.getOrElse(() => true)
   ) &&
   audit.lost === 0 &&
   audit.duplicated === 0 &&

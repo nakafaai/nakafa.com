@@ -195,19 +195,18 @@ export const readRecentAttempts = Effect.fn(
         examKey: attempt.examKey,
         expiresAt: attempt.expiresAt,
         locale: catalog.locale,
-        part: Option.getOrNull(
-          Option.map(part, (section) => ({
+        part: part.pipe(
+          Option.map((section) => ({
             key: section.sectionKey,
             title: section.title,
-          }))
+          })),
+          Option.getOrNull
         ),
         publicPath: catalog.set.publicPath,
         questions: attempt.totalQuestions,
-        score: Option.getOrNull(
-          Option.map(
-            Option.fromNullishOr(result),
-            (score) => score.publishedScore
-          )
+        score: Option.fromNullishOr(result).pipe(
+          Option.map((score) => score.publishedScore),
+          Option.getOrNull
         ),
         startedAt: attempt.startedAt,
         status: attempt.status,

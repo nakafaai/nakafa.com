@@ -138,10 +138,13 @@ const pictureRelationship = (picture: Element) =>
 
 /** The mark of a picture: `[image N]` for a picture the read carries, and `[image]` for any other. */
 const pictureMark = (picture: Element, numbers: PictureNumbers) =>
-  Option.match(Option.flatMap(pictureRelationship(picture), numbers), {
-    onNone: () => "[image]",
-    onSome: (number) => `[image ${number}]`,
-  });
+  pictureRelationship(picture).pipe(
+    Option.flatMap(numbers),
+    Option.match({
+      onNone: () => "[image]",
+      onSome: (number) => `[image ${number}]`,
+    })
+  );
 
 /** The text of the children of a node, in reading order. */
 const childrenText = (

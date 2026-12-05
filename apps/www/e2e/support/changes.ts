@@ -154,8 +154,11 @@ export const trackChanges = Effect.fn("NakafaE2E.trackChanges")(function* (
       const queries = MutableHashMap.empty<number, string>();
       /** The ids of the queries of this connection that run `udfPath`. */
       const queriesOf = (udfPath: string) =>
-        Arr.filterMap(Arr.fromIterable(queries), ([queryId, path]) =>
-          path === udfPath ? Result.succeed(queryId) : Result.failVoid
+        queries.pipe(
+          Arr.fromIterable,
+          Arr.filterMap(([queryId, path]) =>
+            path === udfPath ? Result.succeed(queryId) : Result.failVoid
+          )
         );
 
       /** A mutation and an action are both changes the page asks the server to make. */
@@ -196,9 +199,10 @@ export const trackChanges = Effect.fn("NakafaE2E.trackChanges")(function* (
             },
             MutationResponse: ({ requestId, result, success, ts }) => {
               const asked = MutableHashMap.get(waiting, requestId);
-              const udfPath = Option.map(
-                Option.filter(Option.flatMap(asked, decodeSent), isMutation),
-                (call) => call.udfPath
+              const udfPath = asked.pipe(
+                Option.flatMap(decodeSent),
+                Option.filter(isMutation),
+                Option.map((call) => call.udfPath)
               );
               const open = leavesOpen(udfPath, success, result);
               changes.answered += 1;
@@ -293,9 +297,9 @@ export const trackChanges = Effect.fn("NakafaE2E.trackChanges")(function* (
         const changed = Option.flatMap(changes.rewriting, ({ change, path }) =>
           changeAnswersIn(message.toString(), queriesOf(path), change)
         );
-        const given = Option.getOrElse(
-          Option.orElse(refused, () => changed),
-          () => message
+        const given = refused.pipe(
+          Option.orElse(() => changed),
+          Option.getOrElse(() => message)
         );
         const frame = decodeGiven(given.toString());
 
@@ -390,15 +394,18 @@ export const trackChanges = Effect.fn("NakafaE2E.trackChanges")(function* (
      * session loading until the reader comes back to the page.
      */
     expireSession() {
-      Option.map(MutableRef.get(opened), (socket) =>
-        socket.send(
-          encodeAuthError({
-            authUpdateAttempted: true,
-            // Any version from the current one on is the page's, and no page reaches this one.
-            baseVersion: Number.MAX_SAFE_INTEGER - 1,
-            error: "The session's token expired.",
-            type: "AuthError",
-          })
+      opened.pipe(
+        MutableRef.get,
+        Option.map((socket) =>
+          socket.send(
+            encodeAuthError({
+              authUpdateAttempted: true,
+              // Any version from the current one on is the page's, and no page reaches this one.
+              baseVersion: Number.MAX_SAFE_INTEGER - 1,
+              error: "The session's token expired.",
+              type: "AuthError",
+            })
+          )
         )
       );
     },

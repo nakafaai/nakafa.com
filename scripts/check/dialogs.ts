@@ -72,12 +72,13 @@ function leaves(node: Node, setOpen: Option.Option<string>) {
   if (isArrowFunction(node)) {
     const statements = isBlock(node.body) ? node.body.statements : [];
     const deed = isBlock(node.body)
-      ? Option.flatMap(
-          Option.filter(Arr.head(statements), () => statements.length === 1),
-          (statement) =>
+      ? Arr.head(statements).pipe(
+          Option.filter(() => statements.length === 1),
+          Option.flatMap((statement) =>
             isExpressionStatement(statement)
               ? Option.some<Node>(statement.expression)
               : Option.none()
+          )
         )
       : Option.some<Node>(node.body);
     return Option.exists(deed, (called) => closesOnly(called, setOpen));

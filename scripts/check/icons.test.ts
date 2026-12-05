@@ -14,12 +14,13 @@ const DESCENDANT =
 
 /** Inspects one module with the icon policy alone. */
 function inspect(sourceText: string, file = COMPONENT) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectIconSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

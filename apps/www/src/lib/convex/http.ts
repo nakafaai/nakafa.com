@@ -92,9 +92,8 @@ function isTransientQueryFailure(error: unknown) {
 export const withQueryRetry = <E, R>(
   base: Layer.Layer<HttpClient.HttpClient, E, R>
 ) =>
-  Layer.effect(
-    HttpClient.HttpClient,
-    Effect.map(HttpClient.HttpClient, (client) => ({
+  HttpClient.HttpClient.pipe(
+    Effect.map((client) => ({
       ...client,
       query: <Query extends AnyPublicQuery>(
         ref: Query,
@@ -117,8 +116,10 @@ export const withQueryRetry = <E, R>(
               : Effect.void
           )
         ),
-    }))
-  ).pipe(Layer.provide(base));
+    })),
+    Layer.effect(HttpClient.HttpClient),
+    Layer.provide(base)
+  );
 
 /**
  * Provides the Convex HTTP client for this deployment with one attempt per

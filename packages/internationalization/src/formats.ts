@@ -264,7 +264,10 @@ function relativeDay(
   request: SchoolTimeRequest,
   zone: DateTime.TimeZone.Named
 ) {
-  const day = DateTime.formatIsoDate(DateTime.setZone(request.instant, zone));
+  const day = request.instant.pipe(
+    DateTime.setZone(zone),
+    DateTime.formatIsoDate
+  );
   const today = DateTime.setZone(request.now, zone);
   const words = new Intl.RelativeTimeFormat(request.locale, {
     numeric: "auto",
@@ -273,7 +276,9 @@ function relativeDay(
   if (day === DateTime.formatIsoDate(today)) {
     return Option.some(words.format(0, "day"));
   }
-  if (day === DateTime.formatIsoDate(DateTime.subtract(today, { days: 1 }))) {
+  if (
+    day === today.pipe(DateTime.subtract({ days: 1 }), DateTime.formatIsoDate)
+  ) {
     return Option.some(words.format(-1, "day"));
   }
   return Option.none();

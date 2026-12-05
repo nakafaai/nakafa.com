@@ -141,7 +141,10 @@ export function useUploadTray() {
   /** Adds the chosen files, up to what one message carries. */
   const add = (chosen: readonly File[]) => {
     for (const file of Arr.take(chosen, ATTACHMENT_LIMIT - files.length)) {
-      runSchoolWrite(Effect.flatMap(randomUuid, (key) => start(file, key)));
+      randomUuid.pipe(
+        Effect.flatMap((key) => start(file, key)),
+        runSchoolWrite
+      );
     }
   };
 

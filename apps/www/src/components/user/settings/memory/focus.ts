@@ -66,11 +66,9 @@ function focusInEditor() {
  * of a memory the server has not stored yet is disabled, so it cannot.
  */
 function neighbourRow(neighbour: Option.Option<Memory["id"]>) {
-  return Option.filter(
-    Option.flatMap(neighbour, (id) =>
-      Option.fromNullishOr(elementById(memoryRowId(id)))
-    ),
-    (row) => !row.matches(":disabled")
+  return neighbour.pipe(
+    Option.flatMap((id) => Option.fromNullishOr(elementById(memoryRowId(id)))),
+    Option.filter((row) => !row.matches(":disabled"))
   );
 }
 
@@ -81,9 +79,9 @@ function neighbourRow(neighbour: Option.Option<Memory["id"]>) {
  * stays where it is.
  */
 export function focusAfterDelete(neighbour: Option.Option<Memory["id"]>) {
-  return Option.getOrElse(
-    Option.orElse(focusInEditor(), () => neighbourRow(neighbour)),
-    () => elementById(MEMORY_ADD_ID)
+  return focusInEditor().pipe(
+    Option.orElse(() => neighbourRow(neighbour)),
+    Option.getOrElse(() => elementById(MEMORY_ADD_ID))
   );
 }
 

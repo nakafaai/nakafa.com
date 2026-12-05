@@ -61,8 +61,8 @@ export function NewPostPoll() {
             return;
           }
           const { person } = viewer.value;
-          runSchoolWrite(
-            Effect.flatMap(randomUuid, (clientKey) =>
+          randomUuid.pipe(
+            Effect.flatMap((clientKey) =>
               publishPost(
                 (update, args) => publish.withOptimisticUpdate(update)(args),
                 { id: person.id, name: person.name },
@@ -75,7 +75,8 @@ export function NewPostPoll() {
                   text: poll.question,
                 }
               )
-            )
+            ),
+            runSchoolWrite
           );
         }}
         open={open}

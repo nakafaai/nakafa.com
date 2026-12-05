@@ -69,7 +69,7 @@ const learnerBar = cva("flex-wrap gap-x-2 gap-y-1 p-2");
  * same outside, so a ring never clips and the controls stand where they would.
  */
 const learnerFormats = cva(
-  "max-w-[calc(100%+--spacing(2))] -m-1 min-w-0 flex-nowrap overflow-x-auto overscroll-x-contain p-1"
+  "-m-1 max-w-[calc(100%+--spacing(2))] min-w-0 flex-nowrap overflow-x-auto overscroll-x-contain p-1"
 );
 
 /**

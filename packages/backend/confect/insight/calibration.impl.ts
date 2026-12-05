@@ -69,7 +69,7 @@ const run = FunctionImpl.make(
       .table("insightCalibrations")
       .insert({
         ...verdictOf(totals),
-        month: monthOf(DateTime.subtract(start, { days: 1 })),
+        month: start.pipe(DateTime.subtract({ days: 1 }), monthOf),
       })
       .pipe(Effect.orDie);
     return null;

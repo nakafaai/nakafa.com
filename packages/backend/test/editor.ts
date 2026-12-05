@@ -46,8 +46,9 @@ export const denied = (reason: AccessDenied["reason"]) => ({
 });
 
 /** Past the step keep delay by one minute, so every step a snapshot covers is old enough to prune. */
-export const LONG_AGO = Duration.toMillis(
-  Duration.sum(STEP_KEEP_DELAY, Duration.minutes(1))
+export const LONG_AGO = STEP_KEEP_DELAY.pipe(
+  Duration.sum(Duration.minutes(1)),
+  Duration.toMillis
 );
 
 /** Reads a JSON text back into its value, so a test compares documents as values. */

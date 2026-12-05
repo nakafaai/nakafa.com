@@ -30,7 +30,10 @@ function include(bounds: ExactRange, value: number): ExactRange {
   };
 }
 function midpoint(bounds: ExactRange) {
-  return BigDecimal.divideUnsafe(BigDecimal.sum(bounds.min, bounds.max), TWO);
+  return bounds.min.pipe(
+    BigDecimal.sum(bounds.max),
+    BigDecimal.divideUnsafe(TWO)
+  );
 }
 function span(bounds: ExactRange) {
   return BigDecimal.subtract(bounds.max, bounds.min);
@@ -62,7 +65,10 @@ function frameRanges(scene: PlaneVisual | SpaceVisual, padded: boolean) {
   const padAxis = (extent: BigDecimal.BigDecimal) =>
     BigDecimal.equals(extent, longest)
       ? amount
-      : BigDecimal.divideUnsafe(BigDecimal.multiply(amount, extent), longest);
+      : amount.pipe(
+          BigDecimal.multiply(extent),
+          BigDecimal.divideUnsafe(longest)
+        );
   return {
     x: range(scene.frame.x, padAxis(extents.x)),
     y: range(scene.frame.y, padAxis(extents.y)),
@@ -171,11 +177,11 @@ function coordinate(
   center: BigDecimal.BigDecimal,
   extent: BigDecimal.BigDecimal
 ) {
-  return BigDecimal.toNumberUnsafe(
-    BigDecimal.divideUnsafe(
-      BigDecimal.multiply(BigDecimal.subtract(value, center), WORLD_EXTENT),
-      extent
-    )
+  return value.pipe(
+    BigDecimal.subtract(center),
+    BigDecimal.multiply(WORLD_EXTENT),
+    BigDecimal.divideUnsafe(extent),
+    BigDecimal.toNumberUnsafe
   );
 }
 /** Projects plane points into z=0 and spatial points through the same map. */

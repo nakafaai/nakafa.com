@@ -176,14 +176,12 @@ const preview = FunctionImpl.make(
                   courseStudents(accessToken, course.courseId).pipe(
                     Effect.map((students) => ({
                       ...course,
-                      classId: Option.getOrNull(
-                        Option.map(
-                          Arr.findFirst(
-                            found.links,
-                            (link) => link.courseId === course.courseId
-                          ),
-                          (link) => link.classId
-                        )
+                      classId: Arr.findFirst(
+                        found.links,
+                        (link) => link.courseId === course.courseId
+                      ).pipe(
+                        Option.map((link) => link.classId),
+                        Option.getOrNull
                       ),
                       students,
                     }))

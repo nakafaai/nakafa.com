@@ -60,12 +60,15 @@ export function catalogueFindings(
           `${LAB_PAGE}: three/${folder} is not in the catalogue: name it with what it gives and when a lab uses it.`
         )
   );
-  const stale = Arr.filterMap(Arr.fromIterable(named), (module) =>
-    HashSet.has(known, module)
-      ? Result.failVoid
-      : Result.succeed(
-          `${LAB_PAGE}: three/${module} names no module of ${ENGINE_DIRECTORY}: remove it, or land the module first.`
-        )
+  const stale = named.pipe(
+    Arr.fromIterable,
+    Arr.filterMap((module) =>
+      HashSet.has(known, module)
+        ? Result.failVoid
+        : Result.succeed(
+            `${LAB_PAGE}: three/${module} names no module of ${ENGINE_DIRECTORY}: remove it, or land the module first.`
+          )
+    )
   );
   return Arr.appendAll(missing, Arr.sort(stale, Order.String));
 }

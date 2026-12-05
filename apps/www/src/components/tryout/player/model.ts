@@ -41,9 +41,9 @@ export function projectTryoutQuestions(input: {
     }),
     flag: (question) => input.flag(question, !question.flagged),
     interactions: (question) =>
-      Option.getOrElse(
-        HashMap.get(interactions, question.placementId),
-        () => []
+      interactions.pipe(
+        HashMap.get(question.placementId),
+        Option.getOrElse(() => [])
       ),
     questions: input.questions,
   });

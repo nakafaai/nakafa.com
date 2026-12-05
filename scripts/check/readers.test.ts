@@ -19,18 +19,17 @@ function reads(
   name = "total",
   namespaces = HashSet.empty<string>()
 ) {
-  return Effect.scoped(
-    Effect.map(
-      parseSources([{ file: "packages/shop/checkout.ts", sourceText }]),
-      ({ modules }) =>
-        Arr.some(modules, ({ sourceFile }) =>
-          exportReader(
-            sourceFile,
-            HashSet.make(name),
-            namespaces
-          )(fileStems(file), name)
-        )
-    )
+  return parseSources([{ file: "packages/shop/checkout.ts", sourceText }]).pipe(
+    Effect.map(({ modules }) =>
+      Arr.some(modules, ({ sourceFile }) =>
+        exportReader(
+          sourceFile,
+          HashSet.make(name),
+          namespaces
+        )(fileStems(file), name)
+      )
+    ),
+    Effect.scoped
   );
 }
 

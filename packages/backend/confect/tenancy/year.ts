@@ -21,12 +21,11 @@ export const schoolYear = (today: DateTime.Zoned, startMonth: number) => {
       start: civilDate(first, 1, 1),
     };
   }
-  const last = DateTime.toPartsUtc(
-    DateTime.subtract(
-      DateTime.makeUnsafe({ day: 1, month: startMonth, year: first + 1 }),
-      { days: 1 }
-    )
-  );
+  const last = DateTime.makeUnsafe({
+    day: 1,
+    month: startMonth,
+    year: first + 1,
+  }).pipe(DateTime.subtract({ days: 1 }), DateTime.toPartsUtc);
   return {
     end: civilDate(last.year, last.month, last.day),
     name: `${first}/${first + 1}`,

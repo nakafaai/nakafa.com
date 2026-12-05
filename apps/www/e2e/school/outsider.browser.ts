@@ -37,7 +37,8 @@ test("a signed-in learner who is not a member gets the card form at once, while 
 
   // The home reads signed out only once the sign-out has answered, so the reload waits for it.
   const signedOut = page.waitForResponse("**/api/auth/signout");
-  Effect.runSync(Deferred.succeed(released, undefined));
+  const succeed = Deferred.succeed(released, undefined);
+  Effect.runSync(succeed);
   await signedOut;
   await expect(page.getByLabel("School username")).toBeVisible();
   await page.goto(schoolHome);

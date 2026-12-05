@@ -97,15 +97,15 @@ export function RoomSeats({
 
   return (
     <span
-      {...Option.match(
-        Option.filter(seats, () => Arr.isReadonlyArrayNonEmpty(dots)),
-        {
+      {...seats.pipe(
+        Option.filter(() => Arr.isReadonlyArrayNonEmpty(dots)),
+        Option.match({
           onNone: () => ({}),
           onSome: (counts) => ({
             "aria-label": t("rooms-seats-summary", counts),
             role: "img",
           }),
-        }
+        })
       )}
       className="flex w-36 flex-wrap gap-0.5"
     >

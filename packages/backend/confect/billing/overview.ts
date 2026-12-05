@@ -96,10 +96,11 @@ const readPass = Effect.fn("billing.overview.readPass")(function* (
   if ((yield* proHoldingOf(userId, now)) !== "pass") {
     return null;
   }
-  return Option.getOrNull(
-    Option.map(yield* latestPersonalGrant(userId, now), (grant) => ({
+  return (yield* latestPersonalGrant(userId, now)).pipe(
+    Option.map((grant) => ({
       endsAt: grant.validTo,
-    }))
+    })),
+    Option.getOrNull
   );
 });
 
@@ -127,10 +128,12 @@ const readPoolDay = Effect.fn("billing.overview.readPoolDay")(function* (
         pool.value.capacity - usage.month
       )
     ),
-    resetAt: DateTime.toEpochMillis(
-      DateTime.add(DateTime.startOf(DateTime.makeUnsafe(now), "day"), {
+    resetAt: DateTime.makeUnsafe(now).pipe(
+      DateTime.startOf("day"),
+      DateTime.add({
         days: 1,
-      })
+      }),
+      DateTime.toEpochMillis
     ),
   };
 });
@@ -165,8 +168,9 @@ export const readBillingOverview = Effect.fn("billing.overview.read")(
         resetAt: getNextCreditResetTimestamp(user.plan, now),
         lots: {
           balance: Arr.reduce(lots, 0, (total, lot) => total + lot.remaining),
-          expiresAt: Option.getOrNull(
-            Option.map(Arr.head(lots), (lot) => lot.expiresAt)
+          expiresAt: Arr.head(lots).pipe(
+            Option.map((lot) => lot.expiresAt),
+            Option.getOrNull
           ),
         },
         pool,

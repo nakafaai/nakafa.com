@@ -83,7 +83,7 @@ describe("users/directory", () => {
               name: "first",
             });
             expect(
-              Option.getOrUndefined(HashMap.get(users, secondId))?.name
+              users.pipe(HashMap.get(secondId), Option.getOrUndefined)?.name
             ).toBe("second");
             expect(HashMap.has(users, missingId)).toBe(false);
           })

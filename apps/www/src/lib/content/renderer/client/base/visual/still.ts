@@ -382,13 +382,14 @@ export function drawStill(
   const labels = Arr.flatMap(objects, (object) =>
     Arr.flatMap(sceneLabels, (label) =>
       label.objectId === object.id
-        ? Option.toArray(
-            Option.map(labelPoint(label.at, scope), (point) => ({
+        ? labelPoint(label.at, scope).pipe(
+            Option.map((point) => ({
               appearance: object.appearance,
               at: flat(projectVisualPoint(point, projection)),
               key: label.key,
               placement: label.placement ?? "center",
-            }))
+            })),
+            Option.toArray
           )
         : []
     )
@@ -421,10 +422,9 @@ export function drawStill(
   const authoredPoints = Arr.flatMap(objects, (object) =>
     Arr.flatMap(sceneLabels, (label) =>
       label.objectId === object.id
-        ? Option.toArray(
-            Option.map(labelPoint(label.at, scope), (point) =>
-              projectVisualPoint(point, projection)
-            )
+        ? labelPoint(label.at, scope).pipe(
+            Option.map((point) => projectVisualPoint(point, projection)),
+            Option.toArray
           )
         : []
     )

@@ -145,8 +145,9 @@ export function StudentPlayer({
   }
 
   // Both reads pass the same gate, so either one's refusal is the attempt's.
-  const failure = Option.orElse(failureOf(paperResult), () =>
-    failureOf(savedResult)
+  const failure = paperResult.pipe(
+    failureOf,
+    Option.orElse(() => failureOf(savedResult))
   );
   // A retired device holds the attempt no more, so its bar keeps the time and offers no Finish.
   const retired = Option.exists(failure, isRetiredDevice);
@@ -175,10 +176,13 @@ export function StudentPlayer({
         {Option.match(failure, {
           onNone: () => null,
           onSome: (error) =>
-            Option.match(sittingFailureMessage(error), {
-              onNone: () => <SittingRetry error={error} />,
-              onSome: (message) => <p>{t(message)}</p>,
-            }),
+            error.pipe(
+              sittingFailureMessage,
+              Option.match({
+                onNone: () => <SittingRetry error={error} />,
+                onSome: (message) => <p>{t(message)}</p>,
+              })
+            ),
         })}
       </PlayerMain>
     </PlayerProvider>

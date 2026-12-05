@@ -36,5 +36,5 @@ export const popupMotion = cva(
  * same way (`DrawerContent`).
  */
 export const sheetSurface = cva(
-  "data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))] data-[presentation=sheet]:max-h-[calc(var(--visual-viewport-height,100dvh)-3rem)] data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-x-0 data-[presentation=sheet]:border-b-0 data-[presentation=sheet]:[&_[data-slot=scroll-area-viewport]]:overscroll-auto"
+  "data-[presentation=sheet]:max-h-[calc(var(--visual-viewport-height,100dvh)-3rem)] data-[presentation=sheet]:w-full data-[presentation=sheet]:max-w-none data-[presentation=sheet]:rounded-t-3xl data-[presentation=sheet]:rounded-b-none data-[presentation=sheet]:border-x-0 data-[presentation=sheet]:border-b-0 data-[presentation=sheet]:pb-[max(--spacing(2),env(safe-area-inset-bottom))] data-[presentation=sheet]:[&_[data-slot=scroll-area-viewport]]:overscroll-auto"
 );

@@ -84,14 +84,14 @@ describe("load run", () => {
                       continueCursor: "after-a1",
                       isDone: !first,
                       page: first
-                        ? Arr.map(
-                            Arr.fromIterable(fake.saved),
-                            ([question, saved]) => ({
+                        ? fake.saved.pipe(
+                            Arr.fromIterable,
+                            Arr.map(([question, saved]) => ({
                               attempt: "a1",
                               question,
                               response: saved.response,
                               version: saved.version,
-                            })
+                            }))
                           )
                         : [
                             {

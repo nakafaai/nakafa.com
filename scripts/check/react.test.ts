@@ -7,12 +7,13 @@ const VIEW = "apps/www/src/components/example.tsx";
 
 /** Inspects one TSX module with the React policy alone. */
 function inspect(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectReactSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 
@@ -174,12 +175,13 @@ declare function declared(): void;`);
 
 /** Inspects one module with the shared-state policy alone. */
 function inspectState(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectStateSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

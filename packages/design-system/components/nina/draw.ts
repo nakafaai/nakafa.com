@@ -129,23 +129,29 @@ export function applyTransform(ctx: Canvas2D, transform: string) {
 
 /** Looks up or builds a cached `Path2D` for a static SVG path string. */
 export function cachedPath(cache: CanvasCache, d: string) {
-  return Option.getOrElse(MutableHashMap.get(cache.paths, d), () => {
-    const built = new Path2D(d);
-    MutableHashMap.set(cache.paths, d, built);
-    return built;
-  });
+  return cache.paths.pipe(
+    MutableHashMap.get(d),
+    Option.getOrElse(() => {
+      const built = new Path2D(d);
+      MutableHashMap.set(cache.paths, d, built);
+      return built;
+    })
+  );
 }
 
 /** Measures and caches the geometric length of an SVG path for `pathLength` dash scaling. */
 function cachedLength(cache: CanvasCache, d: string) {
-  return Option.getOrElse(MutableHashMap.get(cache.lengths, d), () => {
-    const probe = document.createElementNS(SVG_NS, "path");
-    probe.setAttribute("d", d);
-    const length =
-      typeof probe.getTotalLength === "function" ? probe.getTotalLength() : 0;
-    MutableHashMap.set(cache.lengths, d, length);
-    return length;
-  });
+  return cache.lengths.pipe(
+    MutableHashMap.get(d),
+    Option.getOrElse(() => {
+      const probe = document.createElementNS(SVG_NS, "path");
+      probe.setAttribute("d", d);
+      const length =
+        typeof probe.getTotalLength === "function" ? probe.getTotalLength() : 0;
+      MutableHashMap.set(cache.lengths, d, length);
+      return length;
+    })
+  );
 }
 
 /** Traces one tentacle directly from its edge points onto the canvas without building an SVG string. */

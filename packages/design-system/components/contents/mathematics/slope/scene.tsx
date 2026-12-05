@@ -86,13 +86,13 @@ export function DerivativeSlopeFieldScene({
   const lastNeedle = evaluateSlopeField(curve, lastNeedleX);
   // The curve that ends higher takes the label above its end, the other the one below.
   const functionAbove =
-    Option.getOrElse(
-      Option.map(functionEnd, (point) => point.y),
-      () => 0
+    functionEnd.pipe(
+      Option.map((point) => point.y),
+      Option.getOrElse(() => 0)
     ) >=
-    Option.getOrElse(
-      Option.map(derivativeEnd, (point) => point.y),
-      () => 0
+    derivativeEnd.pipe(
+      Option.map((point) => point.y),
+      Option.getOrElse(() => 0)
     );
 
   return (

@@ -51,19 +51,17 @@ const responseLetters = (
  */
 const pairLabels = (question: QuestionParts, pairs: readonly ExamPair[]) =>
   Arr.filterMap(question.sourceIds, (sourceId, index) =>
-    Option.match(
-      Option.flatMap(
-        Arr.findFirst(pairs, (pair) => pair.source === sourceId),
-        (pair) =>
-          Arr.findFirstIndex(question.targetIds, (id) => id === pair.target)
+    Arr.findFirst(pairs, (pair) => pair.source === sourceId).pipe(
+      Option.flatMap((pair) =>
+        Arr.findFirstIndex(question.targetIds, (id) => id === pair.target)
       ),
-      {
+      Option.match({
         onNone: () => Result.failVoid,
         onSome: (target) =>
           Result.succeed(
             `${index + 1}-${optionLetter(target, question.targetScript)}`
           ),
-      }
+      })
     )
   );
 

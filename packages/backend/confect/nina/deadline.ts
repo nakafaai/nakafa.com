@@ -15,9 +15,9 @@ export const START_DEADLINE = Duration.seconds(30);
  * save and the settlement. A turn past it can no longer finish on its own. The
  * sweep, the open-turn limit and the release gate all measure a turn by it.
  */
-export const TURN_DEADLINE = Duration.sum(
-  Duration.sum(START_DEADLINE, Duration.millis(purposes.chat.timeout.totalMs)),
-  Duration.seconds(30)
+export const TURN_DEADLINE = START_DEADLINE.pipe(
+  Duration.sum(Duration.millis(purposes.chat.timeout.totalMs)),
+  Duration.sum(Duration.seconds(30))
 );
 
 /** How often the sweep looks for turns that stayed open past their deadline. */

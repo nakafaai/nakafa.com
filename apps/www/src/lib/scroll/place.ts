@@ -42,9 +42,9 @@ const decodePlaces = Schema.decodeOption(PlacesJson);
 const readPlaces = Effect.fn("scroll.place.places")(function* () {
   const store = yield* KeyValueStore.KeyValueStore;
   const stored = yield* store.get(PLACES_KEY);
-  return Option.getOrElse(
-    Option.flatMap(Option.fromNullishOr(stored), decodePlaces),
-    () => Rec.empty<string, typeof ChatPlace.Type>()
+  return Option.fromNullishOr(stored).pipe(
+    Option.flatMap(decodePlaces),
+    Option.getOrElse(() => Rec.empty<string, typeof ChatPlace.Type>())
   );
 });
 

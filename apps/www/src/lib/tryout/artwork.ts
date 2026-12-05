@@ -147,31 +147,31 @@ const PAGE_ARTWORK = identitiesOf("page");
 
 /** The card image of one entity, by its kind and keys, or none when no design of its own reads its label in the locale. */
 function cardArtworkOf(locale: Locale, key: string) {
-  return Option.getOrUndefined(
-    Option.map(
-      Option.flatMap(HashMap.get(ENTITY_ARTWORK, key), (identity) =>
-        Option.fromNullishOr(resolveCardArtwork(identity, locale))
-      ),
-      (src) => CardArtworkSchema.make(src)
-    )
+  return ENTITY_ARTWORK.pipe(
+    HashMap.get(key),
+    Option.flatMap((identity) =>
+      Option.fromNullishOr(resolveCardArtwork(identity, locale))
+    ),
+    Option.map((src) => CardArtworkSchema.make(src)),
+    Option.getOrUndefined
   );
 }
 
 /** The social image of one page, by its kind and keys, or none when the page has no design of its own. */
 function pageArtworkOf(locale: Locale, key: string) {
-  return Option.getOrUndefined(
-    Option.map(
-      Option.flatMap(HashMap.get(PAGE_ARTWORK, key), (identity) =>
-        Option.fromNullishOr(resolveStaticArtwork(identity, locale))
-      ),
-      (src) => PageArtworkSchema.make(src)
-    )
+  return PAGE_ARTWORK.pipe(
+    HashMap.get(key),
+    Option.flatMap((identity) =>
+      Option.fromNullishOr(resolveStaticArtwork(identity, locale))
+    ),
+    Option.map((src) => PageArtworkSchema.make(src)),
+    Option.getOrUndefined
   );
 }
 
 /** The identity of an entity's design, for the social image of that entity's own page. */
 function entityIdentityOf(key: string) {
-  return Option.getOrUndefined(HashMap.get(ENTITY_ARTWORK, key));
+  return ENTITY_ARTWORK.pipe(HashMap.get(key), Option.getOrUndefined);
 }
 
 const TryoutExamArtworkIdentitySchema = Schema.Struct({

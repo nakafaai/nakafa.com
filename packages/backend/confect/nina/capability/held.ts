@@ -33,18 +33,18 @@ export function restoreHeld(messages: readonly ModelMessage[], held: Held) {
         if (part.type !== "tool-result") {
           return part;
         }
-        return Option.match(
-          MutableHashMap.get(held, {
+        return held.pipe(
+          MutableHashMap.get({
             toolCallId: part.toolCallId,
             toolName: part.toolName,
           }),
-          {
+          Option.match({
             onNone: () => part,
             onSome: (words) => ({
               ...part,
               output: { type: "text" as const, value: words },
             }),
-          }
+          })
         );
       }),
     };

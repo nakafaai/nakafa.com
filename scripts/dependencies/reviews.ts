@@ -14,7 +14,7 @@ export const REGISTRY_REVIEWS = [
   [
     "effect@latest",
     "4.2.0",
-    "Effect 4.2.0 is the latest release and the adopted cohort (EFFECT_COHORT_VERSION). It is a minor release: Yaml.parse now returns a Result instead of throwing (adopted in scripts/github), ChildProcessHandle adds exitStatus (adopted in test spawner handles), String helpers add data-first forms, Cookies identifies cookies by name, domain and path, FileSystem.remove adds DirectoryNotEmpty, HttpRouter.toHttpEffect isolates sub-app routers, Context.isServiceNotFoundError, Match.whenFilter, Filter.map, String.hasNonWhitespace, and Effect.fn captureStackTrace: false. Confect 10.6.0 and @nakafa/aksara-contracts 9.0.0 typecheck and pass all tests on 4.2.0; Aksara follows with its own 4.2.0 cohort and contracts release. Checked 2 December 2026.",
+    "Effect 4.2.0 is the latest release and the adopted cohort (EFFECT_COHORT_VERSION). It is a minor release: Yaml.parse now returns a Result instead of throwing (adopted in scripts/github), ChildProcessHandle adds exitStatus (adopted in test spawner handles), String helpers add data-first forms, Cookies identifies cookies by name, domain and path, FileSystem.remove adds DirectoryNotEmpty, HttpRouter.toHttpEffect isolates sub-app routers, Context.isServiceNotFoundError, Match.whenFilter, Filter.map, String.hasNonWhitespace, and Effect.fn captureStackTrace: false. Confect 10.6.0 and @nakafa/aksara-contracts 9.0.0 typecheck and pass all tests on 4.2.0. The compiler cohort moved to @effect/tsgo 0.76.0 on tsrs 7.1.0-beta.tsrs9, and every workspace typechecks against this release with it. Checked 5 December 2026.",
   ],
   [
     "@effect/platform-node@latest",
@@ -53,8 +53,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@effect/tsgo@latest",
-    "0.74.1",
-    "Compiler patching moves with tsrs and Effect, and every rule is decided in packages/typescript-config/base.json, which Aksara's rule block matches (docs/adr/0021-rules.md). 0.74.1 is the latest release and the adopted one: it patches tsrs 7.1.0-beta.tsrs2, 7.1.0-beta.tsrs4, and 7.1.0-beta.tsrs5, adds sqlTaggedRowTypeToSqlSchema (set to error), stops missedPipeableOpportunity from pulling React hooks into pipes, and all widened missedPipeableOpportunity sites are swept to pipe style. Checked 2 December 2026.",
+    "0.76.0",
+    "Compiler patching moves with tsrs and Effect, and every rule is decided in packages/typescript-config/base.json, which Aksara's rule block matches (docs/adr/0021-rules.md). 0.76.0 is the latest release and the adopted one: it patches tsrs 7.1.0-beta.tsrs9, supports TypeScript 7.1.1-rc, and 0.75 adds preferEffectNumber (set to off) and widens missedPipeableOpportunity to treat data-first and data-last calls as steps of one chain, whose sites are swept to pipe style. 0.76 adds no rule. Checked 5 December 2026.",
   ],
   [
     "vitest@latest",
@@ -78,8 +78,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "tsrs@latest",
-    "7.1.0-beta.tsrs8",
-    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-beta.tsrs5, the newest release that @effect/tsgo 0.74.1 patches. 7.1.0-beta.tsrs8 is the latest release and waits for a newer @effect/tsgo release on npm, because every typecheck runs the patched compiler. Checked 2 December 2026.",
+    "7.1.0-beta.tsrs9",
+    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-beta.tsrs9, the newest release that @effect/tsgo 0.76.0 patches. 7.1.0-beta.tsrs9 is the latest release and the adopted one, because every typecheck runs the patched compiler. Checked 5 December 2026.",
   ],
   [
     "ai@latest",
@@ -125,6 +125,11 @@ export const REGISTRY_REVIEWS = [
     "node@26",
     "26.14.0",
     "Node 26 is the Active LTS line since 28 October 2026, and the tooling, CI and devEngines run it. 26.14.0 is the latest release of 30 November 2026 (adds subprocess.timedOut and fs.mkstemp). Convex Node actions stay on 24 until a dev deployment proves 26. Checked 2 December 2026.",
+  ],
+  [
+    "@biomejs/biome@latest",
+    "2.6.10",
+    "Biome formats and lints every authored module through Ultracite 8.3.2, which pins and configures it. 2.6.10 is the latest release and the adopted one, and the repository formats and lints clean on it. Checked 5 December 2026.",
   ],
   [
     "react-doctor@latest",

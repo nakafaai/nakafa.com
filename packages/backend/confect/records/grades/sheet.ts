@@ -48,13 +48,12 @@ export const sheet = FunctionImpl.make(
               Effect.catchTag("GetByIndexFailure", () => Effect.succeedNone),
               Effect.orDie
             );
-          const view = yield* Effect.transposeOption(
-            Option.map(grade, (found) =>
-              Effect.map(schemeOf(found.schemeId), (judging) =>
-                gradeView(found, judging)
-              )
+          const graded = Option.map(grade, (found) =>
+            Effect.map(schemeOf(found.schemeId), (judging) =>
+              gradeView(found, judging)
             )
           );
+          const view = yield* Effect.transposeOption(graded);
           const line: typeof GradeLine.Type = {
             grade: Option.getOrNull(view),
             student: yield* listedPersonOf(person),

@@ -141,11 +141,14 @@ export function createScatter(rest: (el: HTMLElement) => void) {
     };
     // Every place is read before any toy is moved: a write between two reads
     // would make the browser lay the page out again for each toy.
-    const spots = Arr.map(Arr.fromIterable(toys), ([el, place]) => ({
-      el,
-      drawn: el.offsetWidth,
-      placement: place(next, box),
-    }));
+    const spots = toys.pipe(
+      Arr.fromIterable,
+      Arr.map(([el, place]) => ({
+        el,
+        drawn: el.offsetWidth,
+        placement: place(next, box),
+      }))
+    );
     Arr.forEach(spots, ({ drawn, el, placement }) => {
       Match.value(placement).pipe(
         Match.tagsExhaustive({

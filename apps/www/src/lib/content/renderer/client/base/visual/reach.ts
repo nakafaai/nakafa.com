@@ -42,15 +42,18 @@ export function resolveVisualReach(
   const range = (axis: "x" | "y" | "z") => {
     const half = BigDecimal.multiply(projection.extent[axis], reach);
     return {
-      max: finite(BigDecimal.sum(projection.center[axis], half)),
-      min: finite(BigDecimal.subtract(projection.center[axis], half)),
+      max: projection.center[axis].pipe(BigDecimal.sum(half), finite),
+      min: projection.center[axis].pipe(BigDecimal.subtract(half), finite),
     };
   };
   return {
     box: { x: range("x"), y: range("y"), z: range("z") },
     focus: projectVisualFrame(scene, projection, true),
     origin: projectVisualPoint({ x: 0, y: 0, z: 0 }, projection),
-    radius: BigDecimal.toNumberUnsafe(BigDecimal.multiply(WORLD_EXTENT, reach)),
+    radius: WORLD_EXTENT.pipe(
+      BigDecimal.multiply(reach),
+      BigDecimal.toNumberUnsafe
+    ),
     scale: worldScale(projection),
   };
 }

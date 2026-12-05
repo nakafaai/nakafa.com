@@ -186,12 +186,12 @@ export const runResearchAgent = Effect.fn("research.runResearchAgent")(
     });
     const evidence = Arr.appendAll(
       readEvidence,
-      Option.match(
-        Option.filter(search, () => found.length > 0),
-        {
+      search.pipe(
+        Option.filter(() => found.length > 0),
+        Option.match({
           onNone: () => [],
           onSome: ({ text }) => [text],
-        }
+        })
       )
     );
     const eligibleCitationUrls = MutableHashSet.empty<string>();

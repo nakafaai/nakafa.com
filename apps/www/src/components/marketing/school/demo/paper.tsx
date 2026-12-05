@@ -194,12 +194,12 @@ function PaperTurn({ children }: { children: ReactNode }) {
 /** The type after `current` in the order of the editor's type menu, back to the first after the last. */
 function followingType(current: string | null) {
   const [first, ...rest] = QuestionTemplate.literals;
-  return Option.getOrElse(
-    Option.flatMap(
-      Arr.findFirstIndex(QuestionTemplate.literals, (type) => type === current),
-      (at) => Arr.get(rest, at)
-    ),
-    () => first
+  return Arr.findFirstIndex(
+    QuestionTemplate.literals,
+    (type) => type === current
+  ).pipe(
+    Option.flatMap((at) => Arr.get(rest, at)),
+    Option.getOrElse(() => first)
   );
 }
 

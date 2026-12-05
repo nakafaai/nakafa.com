@@ -102,11 +102,14 @@ export const fakeServer = (
     });
   const savedView = () =>
     Ref.encodeReturnsSync(sittings.saved, {
-      answers: Arr.map(Arr.fromIterable(saved), ([question, value]) => ({
-        question: idOf("examQuestions", question),
-        response: value.response,
-        version: value.version,
-      })),
+      answers: saved.pipe(
+        Arr.fromIterable,
+        Arr.map(([question, value]) => ({
+          question: idOf("examQuestions", question),
+          response: value.response,
+          version: value.version,
+        }))
+      ),
       flagged: [],
     });
   const values: Record<string, () => unknown> = {
@@ -159,9 +162,9 @@ export const fakeServer = (
     const version = Number(args.version);
     if (
       options.stale === true ||
-      Option.exists(
-        MutableHashMap.get(saved, question),
-        (value) => value.version >= version
+      saved.pipe(
+        MutableHashMap.get(question),
+        Option.exists((value) => value.version >= version)
       )
     ) {
       return Promise.reject(stale);

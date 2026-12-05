@@ -135,15 +135,12 @@ function CourseTable({ preview }: { preview: Preview }) {
   const classOf = (course: Course) =>
     course.classId === null
       ? t("course-unlinked")
-      : Option.getOrElse(
-          Option.map(
-            Arr.findFirst(
-              preview.classes,
-              (klass) => klass.id === course.classId
-            ),
-            (klass) => klass.name
-          ),
-          () => tCommon("archived")
+      : Arr.findFirst(
+          preview.classes,
+          (klass) => klass.id === course.classId
+        ).pipe(
+          Option.map((klass) => klass.name),
+          Option.getOrElse(() => tCommon("archived"))
         );
 
   if (Arr.isReadonlyArrayEmpty(preview.courses)) {

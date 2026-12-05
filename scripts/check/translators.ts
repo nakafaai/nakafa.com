@@ -152,15 +152,15 @@ export function moduleFacts(
       )
     ),
     keys: Arr.filterMap(nodes, (node) =>
-      Option.match(
+      keyText(node).pipe(
+        Option.map((text) => Str.split(text, ".")),
         Option.filter(
-          Option.map(keyText(node), (text) => Str.split(text, ".")),
           (parts) => parts.length > 1 && HashSet.has(namespaces, parts[0])
         ),
-        {
+        Option.match({
           onNone: () => Result.failVoid,
           onSome: (parts) => Result.succeed(parts[0]),
-        }
+        })
       )
     ),
     lists: Arr.flatMap(nodes, (node) => {
@@ -183,24 +183,25 @@ export function moduleFacts(
         isImportDeclaration(statement) &&
         isStringLiteral(statement.moduleSpecifier) &&
         statement.moduleSpecifier.text === "use-intl" &&
-        Option.exists(
-          Option.filter(
-            Option.fromNullishOr(statement.importClause?.namedBindings),
-            isNamedImports
-          ),
-          (named) =>
+        Option.fromNullishOr(statement.importClause?.namedBindings).pipe(
+          Option.filter(isNamedImports),
+          Option.exists((named) =>
             Arr.some(
               named.elements,
               (element) =>
                 (element.propertyName ?? element.name).text === "IntlProvider"
             )
+          )
         )
     ),
     reads: Arr.filterMap(translators, (node) =>
-      Option.match(Option.filter(firstArgument(node), isStringLiteral), {
-        onNone: () => Result.failVoid,
-        onSome: (literal) => Result.succeed(literal.text),
-      })
+      firstArgument(node).pipe(
+        Option.filter(isStringLiteral),
+        Option.match({
+          onNone: () => Result.failVoid,
+          onSome: (literal) => Result.succeed(literal.text),
+        })
+      )
     ),
     sourceFile,
     standalone: Arr.some(nodes, (node) =>
@@ -226,49 +227,52 @@ function boundValue(
   file: string,
   name: string
 ): Option.Option<readonly [string, Expression]> {
-  return Option.flatMap(HashMap.get(facts, file), ({ sourceFile }) => {
-    const declared = Arr.findFirst(
-      Arr.flatMap(sourceFile.statements, (statement) =>
-        isVariableStatement(statement)
-          ? statement.declarationList.declarations
-          : []
-      ),
-      (declaration) =>
-        isIdentifier(declaration.name) && declaration.name.text === name
-    );
-    if (Option.isSome(declared)) {
-      return Option.map(
-        Option.fromNullishOr(declared.value.initializer),
-        (initializer) => Tuple.make(file, initializer)
+  return facts.pipe(
+    HashMap.get(file),
+    Option.flatMap(({ sourceFile }) => {
+      const declared = Arr.findFirst(
+        Arr.flatMap(sourceFile.statements, (statement) =>
+          isVariableStatement(statement)
+            ? statement.declarationList.declarations
+            : []
+        ),
+        (declaration) =>
+          isIdentifier(declaration.name) && declaration.name.text === name
       );
-    }
-    return Arr.findFirst(sourceFile.statements, (statement) => {
-      if (
-        !(
-          isImportDeclaration(statement) &&
-          isStringLiteral(statement.moduleSpecifier)
-        )
-      ) {
-        return Option.none();
+      if (Option.isSome(declared)) {
+        return Option.map(
+          Option.fromNullishOr(declared.value.initializer),
+          (initializer) => Tuple.make(file, initializer)
+        );
       }
-      const element = Option.filter(
-        Option.fromNullishOr(statement.importClause?.namedBindings),
-        isNamedImports
-      ).pipe(
-        Option.flatMap((named) =>
-          Arr.findFirst(named.elements, (item) => item.name.text === name)
-        )
-      );
-      const target = resolveModule(
-        (path) => HashMap.has(facts, path),
-        file,
-        statement.moduleSpecifier.text
-      );
-      return Option.flatMap(Option.all([element, target]), ([item, module]) =>
-        boundValue(facts, module, (item.propertyName ?? item.name).text)
-      );
-    });
-  });
+      return Arr.findFirst(sourceFile.statements, (statement) => {
+        if (
+          !(
+            isImportDeclaration(statement) &&
+            isStringLiteral(statement.moduleSpecifier)
+          )
+        ) {
+          return Option.none();
+        }
+        const element = Option.filter(
+          Option.fromNullishOr(statement.importClause?.namedBindings),
+          isNamedImports
+        ).pipe(
+          Option.flatMap((named) =>
+            Arr.findFirst(named.elements, (item) => item.name.text === name)
+          )
+        );
+        const target = resolveModule(
+          (path) => HashMap.has(facts, path),
+          file,
+          statement.moduleSpecifier.text
+        );
+        return Option.flatMap(Option.all([element, target]), ([item, module]) =>
+          boundValue(facts, module, (item.propertyName ?? item.name).text)
+        );
+      });
+    })
+  );
 }
 
 /** The namespaces a list names: literals, spreads and the constants they name, through `as const` and `satisfies`. */

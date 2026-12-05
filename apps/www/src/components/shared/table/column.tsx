@@ -165,9 +165,9 @@ export function ColumnChoice({
       : Rec.get(server.chosen, column),
     (chosen) => !Option.contains(first, chosen)
   );
-  const value = Option.getOrElse(
-    Option.orElse(picked, () => first),
-    () => ""
+  const value = picked.pipe(
+    Option.orElse(() => first),
+    Option.getOrElse(() => "")
   );
   const sorts = sort !== undefined && sort.sorted !== "none";
 

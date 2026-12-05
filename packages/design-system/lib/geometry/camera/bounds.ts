@@ -98,7 +98,10 @@ export const measureCameraBounds = Effect.fn("camera.measureBounds")(
       object: Object3D,
       parent: Matrix4
     ): Effect.fn.Return<CameraMeasurement> {
-      const subject = Option.getOrUndefined(HashMap.get(subjects, object.id));
+      const subject = subjects.pipe(
+        HashMap.get(object.id),
+        Option.getOrUndefined
+      );
       if (!object.visible || subject === false) {
         return { bounds: new Box3(), corners: [], labels: [] };
       }
@@ -137,7 +140,7 @@ export const measureCameraBounds = Effect.fn("camera.measureBounds")(
       }
 
       const ownCorners = yield* measureGeometryCorners(object, matrix);
-      const label = Option.getOrUndefined(HashMap.get(labels, object.id));
+      const label = labels.pipe(HashMap.get(object.id), Option.getOrUndefined);
       const ownLabelCorners = label
         ? labelCorners(label, matrix, right, up)
         : [];

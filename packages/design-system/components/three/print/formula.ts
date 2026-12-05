@@ -67,16 +67,16 @@ export function formulaRuns(text: string): readonly Run[] {
     Arr.map(Arr.filter(Str.split(text, ""), Str.isNonEmpty), runOf),
     Arr.empty<Run>(),
     (runs, run) =>
-      Option.match(
-        Option.filter(Arr.last(runs), (last) => last.level === run.level),
-        {
+      Arr.last(runs).pipe(
+        Option.filter((last) => last.level === run.level),
+        Option.match({
           onNone: () => Arr.append(runs, run),
           onSome: (last) =>
             Arr.append(Arr.dropRight(runs, 1), {
               level: last.level,
               text: `${last.text}${run.text}`,
             }),
-        }
+        })
       )
   );
 }

@@ -220,12 +220,11 @@ export function runImport<
                   const read = readPictures(text, assets);
                   return Effect.succeed({
                     figure: (figure: ImportedQuestion["figures"][number]) =>
-                      Effect.succeed(
-                        Option.flatMap(
-                          Option.fromNullOr(figure.image),
-                          (number) =>
-                            Option.flatten(Arr.get(read.pictures, number - 1))
-                        )
+                      Option.fromNullOr(figure.image).pipe(
+                        Option.flatMap((number) =>
+                          Option.flatten(Arr.get(read.pictures, number - 1))
+                        ),
+                        Effect.succeed
                       ),
                     source: {
                       images: Arr.getSomes(read.pictures),

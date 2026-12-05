@@ -328,8 +328,8 @@ function rowsOf(
       ),
   };
   return Arr.flatMap(nodesBelow(component.body), (node) =>
-    Option.toArray(
-      Option.flatMap(opening(node), ({ attributes, tag }) => {
+    opening(node).pipe(
+      Option.flatMap(({ attributes, tag }) => {
         const slot =
           tag === ACTIONS_TAG &&
           (component.file === ACTIONS_MODULE ||
@@ -358,7 +358,8 @@ function rowsOf(
             },
           };
         });
-      })
+      }),
+      Option.toArray
     )
   );
 }

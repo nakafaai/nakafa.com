@@ -228,10 +228,11 @@ export const grantTopUpLot = Effect.fn("credits.lots.grant")(function* (input: {
   readonly paymentId: PaymentId;
   readonly paidAt: number;
 }) {
-  const expiresAt = DateTime.toEpochMillis(
-    DateTime.add(DateTime.makeUnsafe(input.paidAt), {
+  const expiresAt = DateTime.makeUnsafe(input.paidAt).pipe(
+    DateTime.add({
       months: TOP_UP_VALIDITY_MONTHS,
-    })
+    }),
+    DateTime.toEpochMillis
   );
   const writer = yield* DatabaseWriter;
   const lotId = yield* writer

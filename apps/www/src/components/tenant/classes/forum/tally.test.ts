@@ -44,13 +44,16 @@ function fakeStore(held: readonly ForumTally[]) {
   ]);
   const store: OptimisticLocalStore.OptimisticLocalStore = {
     getAllQueries: (ref) =>
-      Arr.map(MutableRef.get(cache), ([args, value]) => ({
-        args: Ref.decodeArgsSync(ref, args),
-        value:
-          value === undefined
-            ? Option.none()
-            : Option.some(Ref.decodeReturnsSync(ref, value)),
-      })),
+      cache.pipe(
+        MutableRef.get,
+        Arr.map(([args, value]) => ({
+          args: Ref.decodeArgsSync(ref, args),
+          value:
+            value === undefined
+              ? Option.none()
+              : Option.some(Ref.decodeReturnsSync(ref, value)),
+        }))
+      ),
     getQuery: () => Option.none(),
     setQuery: (ref, args, value) => {
       const encoded = Ref.encodeArgsSync(ref, args);
@@ -67,7 +70,10 @@ function fakeStore(held: readonly ForumTally[]) {
       );
     },
   };
-  return { answer: () => Arr.getUnsafe(MutableRef.get(cache), 0)[1], store };
+  return {
+    answer: () => cache.pipe(MutableRef.get, Arr.getUnsafe(0))[1],
+    store,
+  };
 }
 
 /** What this class's read holds after the viewer presses an emoji. */

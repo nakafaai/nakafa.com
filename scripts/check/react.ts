@@ -211,8 +211,9 @@ function inspectStateImport(
   if (statement.moduleSpecifier.text === REMOVED_STATE_MODULE) {
     return [`${file}: ${REMOVED_STATE_RULE}.`];
   }
-  const apis = Option.getOrUndefined(
-    HashMap.get(STATE_APIS, statement.moduleSpecifier.text)
+  const apis = STATE_APIS.pipe(
+    HashMap.get(statement.moduleSpecifier.text),
+    Option.getOrUndefined
   );
   const clause = statement.importClause;
   if (!(apis && clause)) {
@@ -229,8 +230,9 @@ function inspectStateImport(
     return [];
   }
   return Arr.flatMap(bindings.elements, (element) => {
-    const rule = Option.getOrUndefined(
-      HashMap.get(apis, (element.propertyName ?? element.name).text)
+    const rule = apis.pipe(
+      HashMap.get((element.propertyName ?? element.name).text),
+      Option.getOrUndefined
     );
     return rule === undefined ? [] : [`${file}: ${rule}.`];
   });
@@ -253,11 +255,10 @@ export function inspectStateSource(file: string, sourceFile: SourceFile) {
   const visit = (node: Node): string[] => {
     const rule =
       isPropertyAccessExpression(node) && isIdentifier(node.expression)
-        ? Option.getOrUndefined(
-            Option.flatMap(
-              MutableHashMap.get(namespaces, node.expression.text),
-              (apis) => HashMap.get(apis, node.name.text)
-            )
+        ? namespaces.pipe(
+            MutableHashMap.get(node.expression.text),
+            Option.flatMap((apis) => HashMap.get(apis, node.name.text)),
+            Option.getOrUndefined
           )
         : undefined;
     return Arr.appendAll(

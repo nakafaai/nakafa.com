@@ -49,10 +49,9 @@ export function checkCandidates(
 ) {
   const said = collapse(message);
   return Arr.flatMap(claims, (claim) =>
-    Arr.fromOption(
-      Option.filter(toCandidate(claim), (candidate) =>
-        isSupported(candidate, said, now)
-      )
+    toCandidate(claim).pipe(
+      Option.filter((candidate) => isSupported(candidate, said, now)),
+      Arr.fromOption
     )
   );
 }

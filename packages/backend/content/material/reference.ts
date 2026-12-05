@@ -99,11 +99,14 @@ const readMaterialRows = Effect.fn("contentRelease.readMaterialReferenceRows")(
         kind: "lesson" as const,
         row,
       })),
-      ...Arr.map(Option.toArray(rows.topic), (row) => ({
-        appLocale: input.appLocale,
-        kind: "topic" as const,
-        row,
-      })),
+      ...rows.topic.pipe(
+        Option.toArray,
+        Arr.map((row) => ({
+          appLocale: input.appLocale,
+          kind: "topic" as const,
+          row,
+        }))
+      ),
     ];
   }
 );

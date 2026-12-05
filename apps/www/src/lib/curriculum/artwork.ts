@@ -130,10 +130,11 @@ export function resolveCurriculumArtwork(
   locale: Locale,
   route: CurriculumArtworkRoute
 ) {
-  return Option.getOrUndefined(
-    Option.flatMapNullishOr(cardArtworkOf(locale, route), (artwork) =>
+  return cardArtworkOf(locale, route).pipe(
+    Option.flatMapNullishOr((artwork) =>
       resolveCardArtwork(artwork.identity, locale)
-    )
+    ),
+    Option.getOrUndefined
   );
 }
 
@@ -162,11 +163,9 @@ export function getCurriculumRouteSocialImage(
   }
 
   return resolveSocialArtwork({
-    identity: Option.getOrUndefined(
-      Option.map(
-        Rec.get(curriculumCards, route.nodeKey),
-        (artwork) => artwork.identity
-      )
+    identity: Rec.get(curriculumCards, route.nodeKey).pipe(
+      Option.map((artwork) => artwork.identity),
+      Option.getOrUndefined
     ),
     locale,
     publicPath: route.publicPath,

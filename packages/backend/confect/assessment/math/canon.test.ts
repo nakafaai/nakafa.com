@@ -10,7 +10,7 @@ import { Option } from "effect";
 
 /** The canonical text of an expression, or none when its form cannot be built. */
 const formOf = (latex: string) =>
-  Option.map(Option.flatMap(parseExpression(latex), canonicalOf), textOf);
+  parseExpression(latex).pipe(Option.flatMap(canonicalOf), Option.map(textOf));
 
 /** Expects two expressions to have one canonical form. */
 const expectSameForm = (left: string, right: string) => {
@@ -62,15 +62,14 @@ describe("assessment/math canonicalOf", () => {
 
   it("tells a difference in the variables alone from one that holds a constant or a function", () => {
     const differenceOf = (left: string, right: string) =>
-      Option.getOrThrow(
-        Option.flatMap(
-          Option.all([parseExpression(left), parseExpression(right)]),
-          ([one, other]) =>
-            Option.map(
-              Option.all([canonicalOf(one), canonicalOf(other)]),
-              ([first, second]) => subtract(first, second)
-            )
-        )
+      Option.all([parseExpression(left), parseExpression(right)]).pipe(
+        Option.flatMap(([one, other]) =>
+          Option.map(
+            Option.all([canonicalOf(one), canonicalOf(other)]),
+            ([first, second]) => subtract(first, second)
+          )
+        ),
+        Option.getOrThrow
       );
     expect(isVariablePolynomial(differenceOf("3x^2-4x", "3x^2+4x"))).toBe(true);
     expect(isVariablePolynomial(differenceOf("\\frac{8}{3}", "2.67"))).toBe(

@@ -270,7 +270,10 @@ describe("readEquation", () => {
             Uint8Array.from([5]),
           ],
           (bytes) =>
-            Effect.map(Effect.flip(readEquation(bytes)), ({ reason }) => reason)
+            readEquation(bytes).pipe(
+              Effect.flip,
+              Effect.map(({ reason }) => reason)
+            )
         );
         expect(reasons).toEqual([
           ...Arr.makeBy(8, () => "unsupported"),

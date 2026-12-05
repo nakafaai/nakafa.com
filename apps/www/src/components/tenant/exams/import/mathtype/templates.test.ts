@@ -8,11 +8,9 @@ type Case = readonly [number, number, ...string[]];
 /** The LaTeX of each template, or null for one the reader keeps as a picture. */
 const latexOfAll = (cases: readonly Case[]) =>
   Arr.map(cases, ([selector, variation, ...slots]) =>
-    Option.getOrNull(
-      Option.map(
-        templateLatex(selector, variation, slots),
-        ({ latex }) => latex
-      )
+    templateLatex(selector, variation, slots).pipe(
+      Option.map(({ latex }) => latex),
+      Option.getOrNull
     )
   );
 

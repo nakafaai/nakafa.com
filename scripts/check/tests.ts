@@ -121,14 +121,14 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
   isOwner: boolean
 ) {
   const parsed = yield* parseSources(sources);
-  const arrays = yield* Effect.scoped(
-    Effect.flatMap(
-      openRepositoryCompiler(
-        root,
-        "Unable to start the native project compiler."
-      ),
-      (base) => arrayFindings(base, root, projectConfigs, parsed.modules)
-    )
+  const arrays = yield* openRepositoryCompiler(
+    root,
+    "Unable to start the native project compiler."
+  ).pipe(
+    Effect.flatMap((base) =>
+      arrayFindings(base, root, projectConfigs, parsed.modules)
+    ),
+    Effect.scoped
   );
   return Arr.flatten([
     findingMessages(

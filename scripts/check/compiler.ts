@@ -200,11 +200,11 @@ export function inspectCompilerConfigs(
    * walk, so a cycle of configurations receives nothing.
    */
   const receives = (file: string, depth: number): boolean =>
-    Option.match(
-      Option.flatMap(Rec.get(byFile, file), (entry) =>
+    Rec.get(byFile, file).pipe(
+      Option.flatMap((entry) =>
         Option.map(entry.config, (config) => ({ config, entry }))
       ),
-      {
+      Option.match({
         onNone: () => false,
         onSome: ({ config, entry }) =>
           config.compilerOptions?.plugins === undefined
@@ -214,7 +214,7 @@ export function inspectCompilerConfigs(
                 onSome: (parent) => receives(parent, depth - 1),
               })
             : Option.isSome(entry.block),
-      }
+      })
     );
   const undecided = Option.match(reference, {
     onNone: () => [],

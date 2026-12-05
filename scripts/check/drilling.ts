@@ -133,11 +133,9 @@ function importSpecifiers(sourceFile: SourceFile) {
     topVariables(sourceFile),
     ({ initializer, name }) =>
       calleeName(initializer) === "lazy"
-        ? Arr.fromOption(
-            Option.map(
-              dynamicSpecifier(initializer),
-              (specifier) => [name, specifier] as const
-            )
+        ? dynamicSpecifier(initializer).pipe(
+            Option.map((specifier) => [name, specifier] as const),
+            Arr.fromOption
           )
         : []
   );
@@ -315,10 +313,13 @@ export function inspectDrillingSource(file: string, sourceFile: SourceFile) {
     ) {
       return false;
     }
-    return Option.match(HashMap.get(imports, owner), {
-      onNone: () => true,
-      onSome: (specifier) => specifier.startsWith(APP_SPECIFIER_PREFIX),
-    });
+    return imports.pipe(
+      HashMap.get(owner),
+      Option.match({
+        onNone: () => true,
+        onSome: (specifier) => specifier.startsWith(APP_SPECIFIER_PREFIX),
+      })
+    );
   };
   /** Returns the violations of one component: each prop it only drills. */
   const drilled = (node: Node) => {
@@ -336,11 +337,9 @@ export function inspectDrillingSource(file: string, sourceFile: SourceFile) {
     const values = attributeValues(nodes);
     return Arr.filterMap(propReads(parameter, nodes), ([prop, reads]) => {
       const targets = Arr.map(reads, (read) =>
-        Option.getOrUndefined(
-          Option.flatMapNullishOr(
-            Arr.findFirst(values, ({ value }) => value === read),
-            ({ tag }) => tag
-          )
+        Arr.findFirst(values, ({ value }) => value === read).pipe(
+          Option.flatMapNullishOr(({ tag }) => tag),
+          Option.getOrUndefined
         )
       );
       const tags = Arr.filter(

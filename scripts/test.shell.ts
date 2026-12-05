@@ -37,21 +37,19 @@ export function scriptedShell(
       const files = yield* FileSystem.FileSystem;
       // A piped command, or one the script leaves unanswered, runs for real.
       return ChildProcessSpawner.make((command) =>
-        Option.match(
-          Option.flatMap(
-            Option.liftPredicate(command, ChildProcess.isStandardCommand),
-            (standard) => {
-              const args = Arr.map(standard.args, String);
-              return Option.map(
-                Option.fromNullishOr(script(standard.command, args)),
-                (answer) => ({
-                  answer,
-                  line: Arr.join([standard.command, ...args], " "),
-                })
-              );
-            }
-          ),
-          {
+        command.pipe(
+          Option.liftPredicate(ChildProcess.isStandardCommand),
+          Option.flatMap((standard) => {
+            const args = Arr.map(standard.args, String);
+            return Option.map(
+              Option.fromNullishOr(script(standard.command, args)),
+              (answer) => ({
+                answer,
+                line: Arr.join([standard.command, ...args], " "),
+              })
+            );
+          }),
+          Option.match({
             onNone: () => spawner.spawn(command),
             onSome: ({ answer, line }) =>
               Effect.gen(function* () {
@@ -79,7 +77,7 @@ export function scriptedShell(
                   ])
                 );
               }),
-          }
+          })
         )
       );
     })

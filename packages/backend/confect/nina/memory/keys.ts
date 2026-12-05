@@ -166,9 +166,9 @@ export const syncKeys = Effect.fn("nina.memory.keys.sync")(function* (
   yield* dropKeys(gone);
   const moved = yield* moveKeys(current, content.confirmedAt);
   const kept = HashSet.fromIterable(Arr.map(current, (row) => row.key));
-  const missing = Arr.filter(
-    Arr.fromIterable(wanted),
-    (key) => !HashSet.has(kept, key)
+  const missing = wanted.pipe(
+    Arr.fromIterable,
+    Arr.filter((key) => !HashSet.has(kept, key))
   );
   yield* insertKeys(keys.userId, memoryId, content.confirmedAt, missing);
   return Arr.length(gone) + moved + Arr.length(missing);

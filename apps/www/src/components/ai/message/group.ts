@@ -74,10 +74,8 @@ export function groupMessageParts(parts: readonly MessagePart[]) {
     }
     const tool = isToolUIPart(part);
     const kind = part.type === "reasoning" || tool ? "activity" : "response";
-    const count = Option.getOrElse(
-      MutableHashMap.get(counts, part.type),
-      () => 0
-    );
+    const stored = MutableHashMap.get(counts, part.type);
+    const count = Option.getOrElse(stored, () => 0);
     MutableHashMap.set(counts, part.type, count + 1);
     const key = tool ? part.toolCallId : `${part.type}-${count}`;
     const entry: EntryBuilder =

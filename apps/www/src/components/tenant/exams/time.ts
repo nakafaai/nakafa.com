@@ -37,18 +37,15 @@ const isCalendarTime = (fields: Partial<DateTime.DateTime.Parts>) => {
  * time that the calendar does not have.
  */
 const localFields = (local: string) =>
-  Option.filter(
-    Option.map(
-      Option.fromNullishOr(LOCAL_TIME.exec(local)),
-      ([, year, month, day, hour, minute]) => ({
-        day: Number(day),
-        hour: Number(hour),
-        minute: Number(minute),
-        month: Number(month),
-        year: Number(year),
-      })
-    ),
-    isCalendarTime
+  Option.fromNullishOr(LOCAL_TIME.exec(local)).pipe(
+    Option.map(([, year, month, day, hour, minute]) => ({
+      day: Number(day),
+      hour: Number(hour),
+      minute: Number(minute),
+      month: Number(month),
+      year: Number(year),
+    })),
+    Option.filter(isCalendarTime)
   );
 
 /**
@@ -67,8 +64,9 @@ export const nextQuarter = (now: DateTime.Utc, zone: DateTime.TimeZone) =>
 
 /** An instant read on the wall clock of `zone` to the minute, as a `datetime-local` value. */
 export const wallClockOf = (at: number, zone: DateTime.TimeZone) => {
-  const wall = DateTime.toParts(
-    DateTime.setZone(DateTime.makeUnsafe(at), zone)
+  const wall = DateTime.makeUnsafe(at).pipe(
+    DateTime.setZone(zone),
+    DateTime.toParts
   );
   return `${pad(wall.year, 4)}-${pad(wall.month, 2)}-${pad(wall.day, 2)}T${pad(wall.hour, 2)}:${pad(wall.minute, 2)}`;
 };

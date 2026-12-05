@@ -38,16 +38,13 @@ export function wrapLines(
 ): readonly string[] {
   const words = Arr.filter(Str.split(Str.trim(text), SPACES), Str.isNonEmpty);
   return Arr.reduce(words, Arr.empty<string>(), (lines, word) =>
-    Option.match(
-      Option.filter(
-        Arr.last(lines),
-        (last) => measure(`${last} ${word}`) <= width
-      ),
-      {
+    Arr.last(lines).pipe(
+      Option.filter((last) => measure(`${last} ${word}`) <= width),
+      Option.match({
         onNone: () => Arr.append(lines, word),
         onSome: (last) =>
           Arr.append(Arr.dropRight(lines, 1), `${last} ${word}`),
-      }
+      })
     )
   );
 }

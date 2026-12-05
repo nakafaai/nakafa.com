@@ -38,9 +38,9 @@ function CrumbOptions({ siblings }: { siblings: CrumbSiblings }) {
           siblings.onChoose?.(chosen.value);
         }
       }}
-      value={Option.getOrElse(
-        Option.map(currentOf(siblings), (option) => option.label),
-        () => ""
+      value={currentOf(siblings).pipe(
+        Option.map((option) => option.label),
+        Option.getOrElse(() => "")
       )}
     >
       {Arr.map(siblings.options, (option) => (

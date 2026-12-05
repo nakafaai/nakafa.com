@@ -97,8 +97,9 @@ function conversationOf(
       userId: chat.userId,
       visibility: "private",
     },
-    turn: Option.getOrNull(
-      Option.flatMapNullishOr(last, (message) => message.metadata)
+    turn: last.pipe(
+      Option.flatMapNullishOr((message) => message.metadata),
+      Option.getOrNull
     ),
   };
 }
@@ -189,8 +190,9 @@ export const serveConversation = Effect.fn("NakafaE2E.serveConversation")(
             );
           }
           if (MutableHashSet.has(conversations, queryId)) {
-            return Option.map(MutableRef.get(chat), (served) =>
-              conversationOf(shown.current, served)
+            return chat.pipe(
+              MutableRef.get,
+              Option.map((served) => conversationOf(shown.current, served))
             );
           }
           return Option.none();
@@ -203,7 +205,10 @@ export const serveConversation = Effect.fn("NakafaE2E.serveConversation")(
             noticeConversations(
               conversations,
               sent.value,
-              Option.map(MutableRef.get(chat), (served) => served.chatId)
+              chat.pipe(
+                MutableRef.get,
+                Option.map((served) => served.chatId)
+              )
             );
           }
           server.send(message);
@@ -250,13 +255,16 @@ export const serveConversation = Effect.fn("NakafaE2E.serveConversation")(
           MutableHashMap.keys,
           Arr.fromIterable,
           Arr.map((queryId) =>
-            Option.map(MutableHashMap.get(queries, queryId), (query) => ({
-              journal: null,
-              logLines: [],
-              queryId,
-              type: "QueryUpdated",
-              value: answerTo(query, messages, NOTHING_WRITTEN),
-            }))
+            queries.pipe(
+              MutableHashMap.get(queryId),
+              Option.map((query) => ({
+                journal: null,
+                logLines: [],
+                queryId,
+                type: "QueryUpdated",
+                value: answerTo(query, messages, NOTHING_WRITTEN),
+              }))
+            )
           ),
           Arr.getSomes
         );

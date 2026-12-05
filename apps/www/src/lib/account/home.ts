@@ -191,8 +191,9 @@ export const readHomeScreen = Effect.fn("www.home.read")(function* (
       attempts: sat,
       growth: progressSummary(growth),
       leaders: leaders ?? [],
-      name: Option.getOrUndefined(
-        Option.map(Option.fromNullishOr(account), (user) => user.appUser.name)
+      name: Option.fromNullishOr(account).pipe(
+        Option.map((user) => user.appUser.name),
+        Option.getOrUndefined
       ),
       now,
       recent,

@@ -15,12 +15,13 @@ function moduleOf(count: number, header = "") {
 
 /** Inspects one module with the size policy alone. */
 function inspect(sourceText: string) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file: MODULE, sourceText }]), ({ modules }) =>
+  return parseSources([{ file: MODULE, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectModuleSize(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

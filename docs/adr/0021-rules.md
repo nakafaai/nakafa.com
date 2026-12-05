@@ -134,6 +134,23 @@ which fail the typecheck until decided, and three off.
 | ----------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------ |
 | `sqlTaggedRowTypeToSqlSchema` | error    | Enforced from the start: an Effect `sql` tagged template must decode rows through `SqlSchema` rather than an unchecked type argument |
 
+### Compiler rules that `@effect/tsgo` 0.75 and 0.76 add
+
+`@effect/tsgo` 0.76.0, the adopted release, patches tsrs 7.1.0-beta.tsrs9 and
+supports TypeScript 7.1.1-rc. 0.75 adds one rule and widens
+`missedPipeableOpportunity`, and 0.76 adds no rule. `packages/typescript-config/base.json`
+decides the rule in the same way in both repositories.
+
+| Rule                 | Decision | Owner, or the reason it stays off                                                                                                                                                                                                                                |
+| -------------------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preferEffectNumber` | off      | Stays off, as upstream ships it. It suggests Effect Number APIs for hand-written numeric code (clamp, round, sums and products, steps, comparators, range checks and safe division), where the arithmetic reads directly and no source rule asks for those calls |
+
+`missedPipeableOpportunity` now counts a data-first call and a data-last call as
+steps of one chain, so a nested call such as `Schema.optional(Schema.Array(X))`
+becomes `X.pipe(Schema.Array, Schema.optional)` and a call argument that already
+pipes loses its outer call. The sweep moved every reported site to pipe style
+without changing behavior, and the typecheck fails on any new site.
+
 ### Schema error brands
 
 A missing brand lets a structurally equal value pass for a Schema class instance,

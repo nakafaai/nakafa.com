@@ -331,13 +331,18 @@ function valueTests(sourceFile: SourceFile) {
       return false;
     }
     const following = Arr.append(seen, name);
-    return Option.match(HashMap.get(shapes, name), {
-      onNone: () => false,
-      onSome: (shape) =>
-        isInterfaceDeclaration(shape)
-          ? Arr.some(shape.members, (member) => memberHolds(member, following))
-          : typeHolds(shape.type, following),
-    });
+    return shapes.pipe(
+      HashMap.get(name),
+      Option.match({
+        onNone: () => false,
+        onSome: (shape) =>
+          isInterfaceDeclaration(shape)
+            ? Arr.some(shape.members, (member) =>
+                memberHolds(member, following)
+              )
+            : typeHolds(shape.type, following),
+      })
+    );
   }
 
   /** Whether a type holds a value, directly or through the forms the module doc lists. */

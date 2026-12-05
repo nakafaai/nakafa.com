@@ -26,7 +26,8 @@ export const personOf = (
           query.eq("tenantId", fixture.tenants.nf).eq("account.userId", userId)
         )
         .first();
-      const grants = yield* Effect.forEach(Arr.fromOption(person), (found) =>
+      const people = Arr.fromOption(person);
+      const grants = yield* Effect.forEach(people, (found) =>
         reader
           .table("tenantGrants")
           .index("by_personId_and_status", (query) =>

@@ -33,14 +33,12 @@ const labelOf = (part: Part) =>
 
 /** The label of the part with an id, or a note that the answer names none. */
 const labelFor = (parts: readonly Part[], id: Option.Option<string>) =>
-  Option.getOrElse(
-    Option.map(
-      Option.flatMap(id, (wanted) =>
-        Arr.findFirst(parts, (part) => part.id === wanted)
-      ),
-      labelOf
+  id.pipe(
+    Option.flatMap((wanted) =>
+      Arr.findFirst(parts, (part) => part.id === wanted)
     ),
-    () => "no answer"
+    Option.map(labelOf),
+    Option.getOrElse(() => "no answer")
   );
 
 /** Writes one part with the marks that apply to it, such as the correct answer and the learner's choice. */

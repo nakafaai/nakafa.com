@@ -99,9 +99,9 @@ const runVerifier = Effect.fn("ProvenanceMainTest.runVerifier")(function* (
       Layer.mergeAll(
         Layer.succeed(ProvenanceBundleVerifier, {
           verify: (bundle, identity) =>
-            Effect.as(
-              Ref.update(signed, Arr.append<unknown>([bundle, identity])),
-              STATEMENT
+            signed.pipe(
+              Ref.update(Arr.append<unknown>([bundle, identity])),
+              Effect.as(STATEMENT)
             ),
         }),
         Stdio.layerTest({

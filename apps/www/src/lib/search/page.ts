@@ -91,11 +91,9 @@ const FAMILY_KINDS: Readonly<Record<string, readonly SearchKind[]>> = {
 /** The kind of the page at a path: its family and how deep in it the page sits. */
 export function classifyPath(locale: Locale, path: string): SearchKind {
   const [, , family = "", ...rest] = path.split("/");
-  return Option.getOrElse(
-    Option.flatMap(Rec.get(FAMILY_KINDS, readFamily(locale, family)), (kinds) =>
-      Arr.get(kinds, rest.length)
-    ),
-    (): SearchKind => "page"
+  return Rec.get(FAMILY_KINDS, readFamily(locale, family)).pipe(
+    Option.flatMap((kinds) => Arr.get(kinds, rest.length)),
+    Option.getOrElse((): SearchKind => "page")
   );
 }
 

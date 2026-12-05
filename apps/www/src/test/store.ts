@@ -29,8 +29,9 @@ function makeTestStore() {
       }
     },
     get(key: string) {
-      return Option.flatMap(MutableHashMap.get(entries, key), (entry) =>
-        decodeJsonText(entry.text)
+      return entries.pipe(
+        MutableHashMap.get(key),
+        Option.flatMap((entry) => decodeJsonText(entry.text))
       );
     },
     set(

@@ -95,21 +95,25 @@ const surfaceSpots = (
   scope: FormulaScope,
   range: { readonly max: number; readonly min: number }
 ) =>
-  Option.match(Result.getSuccess(compileText(formula)), {
-    onNone: Arr.empty<SpacePoint>,
-    onSome: (evaluate) => {
-      const steps = Arr.map(
-        Arr.range(0, SURFACE_SAMPLES),
-        (step) => range.min + ((range.max - range.min) * step) / SURFACE_SAMPLES
-      );
-      return Arr.flatMap(steps, (x) =>
-        Arr.flatMap(steps, (y) => {
-          const z = evaluate({ ...scope, x, y });
-          return Number.isFinite(z) ? [{ x, y, z }] : [];
-        })
-      );
-    },
-  });
+  compileText(formula).pipe(
+    Result.getSuccess,
+    Option.match({
+      onNone: Arr.empty<SpacePoint>,
+      onSome: (evaluate) => {
+        const steps = Arr.map(
+          Arr.range(0, SURFACE_SAMPLES),
+          (step) =>
+            range.min + ((range.max - range.min) * step) / SURFACE_SAMPLES
+        );
+        return Arr.flatMap(steps, (x) =>
+          Arr.flatMap(steps, (y) => {
+            const z = evaluate({ ...scope, x, y });
+            return Number.isFinite(z) ? [{ x, y, z }] : [];
+          })
+        );
+      },
+    })
+  );
 
 /** The points of a shape in space that the frame must hold. */
 export const spaceSpotsOf = (

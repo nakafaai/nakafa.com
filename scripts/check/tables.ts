@@ -71,11 +71,11 @@ function parts(
   known: Reading
 ) {
   const named = (node: Node, set: HashSet.HashSet<string>) =>
-    Option.exists(
-      Option.flatMap(opening(node), ({ tag }) =>
+    opening(node).pipe(
+      Option.flatMap(({ tag }) =>
         tag === undefined ? Option.none() : resolve(component.file, tag)
       ),
-      (target) => HashSet.has(set, componentKey(target))
+      Option.exists((target) => HashSet.has(set, componentKey(target)))
     );
   const isCard = (node: Node) =>
     Option.exists(
@@ -152,13 +152,12 @@ export function inspectTables(modules: Parameters<typeof componentGraph>[0]) {
   const rendered = HashSet.fromIterable(
     Arr.flatMap(components, (component) =>
       Arr.flatMap(nodesBelow(component.body), (node) =>
-        Option.toArray(
-          Option.map(
-            Option.flatMap(opening(node), ({ tag }) =>
-              tag === undefined ? Option.none() : resolve(component.file, tag)
-            ),
-            componentKey
-          )
+        opening(node).pipe(
+          Option.flatMap(({ tag }) =>
+            tag === undefined ? Option.none() : resolve(component.file, tag)
+          ),
+          Option.map(componentKey),
+          Option.toArray
         )
       )
     )

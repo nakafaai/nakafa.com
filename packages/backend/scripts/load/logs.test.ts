@@ -153,12 +153,9 @@ describe("load logs", () => {
             });
           })
         );
-        yield* Effect.scoped(
-          Effect.andThen(
-            captureLogs({ backend: directory }, path),
-            Effect.sleep("50 millis")
-          )
-        ).pipe(
+        yield* captureLogs({ backend: directory }, path).pipe(
+          Effect.andThen(Effect.sleep("50 millis")),
+          Effect.scoped,
           Effect.provideService(
             ChildProcessSpawner.ChildProcessSpawner,
             spawner

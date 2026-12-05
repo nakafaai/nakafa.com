@@ -14,12 +14,13 @@ function link(variant: string) {
 
 /** Inspects one module with the button group policy alone. */
 function inspect(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectGroupSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

@@ -205,10 +205,13 @@ export const findContent = Effect.fn("nakafa.findContent")(function* (
       "The section search failed; using the word search."
     ).pipe(
       Effect.annotateLogs({
-        failure: Option.match(Cause.findErrorOption(found.cause), {
-          onNone: () => "defect",
-          onSome: ({ _tag }) => _tag,
-        }),
+        failure: found.cause.pipe(
+          Cause.findErrorOption,
+          Option.match({
+            onNone: () => "defect",
+            onSome: ({ _tag }) => _tag,
+          })
+        ),
       })
     );
     return yield* findByWords(input);

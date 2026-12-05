@@ -63,12 +63,11 @@ export function useKeptLearnerRead<Value>(read: LearnerRead<Value>) {
 
 /** The player view a URL names, if it names a valid one. */
 function viewOfAddress(search: TryoutAttemptSearch) {
-  return Option.getOrUndefined(
-    Option.flatMap(
-      readAddressIntent(Struct.pick(search, ["attemptId", "view"])),
-      ({ view }) =>
-        view.kind === "valid" ? Option.some(view.mode) : Option.none()
-    )
+  return readAddressIntent(Struct.pick(search, ["attemptId", "view"])).pipe(
+    Option.flatMap(({ view }) =>
+      view.kind === "valid" ? Option.some(view.mode) : Option.none()
+    ),
+    Option.getOrUndefined
   );
 }
 

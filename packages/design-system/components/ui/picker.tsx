@@ -217,8 +217,9 @@ function PickerItem({
   value: unknown;
 }) {
   const { setOpen } = usePicker();
-  const label = Option.getOrUndefined(
-    HashMap.get(use(PickerLabelsContext), value)
+  const label = use(PickerLabelsContext).pipe(
+    HashMap.get(value),
+    Option.getOrUndefined
   );
 
   return (

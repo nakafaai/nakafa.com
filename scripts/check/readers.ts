@@ -64,12 +64,12 @@ export function exportReader(
   );
   const loads = HashSet.fromIterable(
     Arr.flatMap(nodes, (node) =>
-      Arr.fromOption(Option.map(loadedSpecifier(node), stemOf))
+      loadedSpecifier(node).pipe(Option.map(stemOf), Arr.fromOption)
     )
   );
   const forwards = HashSet.fromIterable(
     Arr.flatMap(nodes, (node) =>
-      Arr.fromOption(Option.map(forwardedSpecifier(node), stemOf))
+      forwardedSpecifier(node).pipe(Option.map(stemOf), Arr.fromOption)
     )
   );
   return (stems: readonly string[], name: string): boolean => {
@@ -95,7 +95,7 @@ export function exportReader(
 export function namespaceStems(sourceFile: SourceFile): readonly string[] {
   return Arr.flatMap(nodesOf(sourceFile), (node) =>
     isCallExpression(node) && node.expression.kind === SyntaxKind.ImportKeyword
-      ? Arr.fromOption(Option.map(Arr.head(node.arguments), stemOf))
+      ? Arr.head(node.arguments).pipe(Option.map(stemOf), Arr.fromOption)
       : []
   );
 }

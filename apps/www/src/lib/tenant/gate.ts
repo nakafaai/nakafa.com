@@ -23,10 +23,9 @@ export function readSchoolTreeGate(request: Request): Option.Option<Locale> {
   if (!isSchoolTreePath(pathname)) {
     return Option.none();
   }
-  return Option.some(
-    Option.getOrElse(pathLocale(pathname), () =>
-      negotiateLocale(request.headers)
-    )
+  return pathLocale(pathname).pipe(
+    Option.getOrElse(() => negotiateLocale(request.headers)),
+    Option.some
   );
 }
 

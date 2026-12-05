@@ -89,11 +89,10 @@ export function SchemeVersionDialog({
   const [edited, setDraft] = useState<typeof SchemeDraft.Type | null>(null);
   const draft =
     edited ??
-    draftOfScheme(
-      Option.getOrElse(
-        Option.orElse(editing, () => newest),
-        () => DEFAULT_GRADING_SCHEME
-      )
+    editing.pipe(
+      Option.orElse(() => newest),
+      Option.getOrElse(() => DEFAULT_GRADING_SCHEME),
+      draftOfScheme
     );
   const checked = checkedScheme(draft);
 

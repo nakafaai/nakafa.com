@@ -60,10 +60,11 @@ describe("billing/xendit/session", () => {
       userId: result.userId,
     });
     expect(grant?.validTo).toBe(
-      DateTime.toEpochMillis(
-        DateTime.add(DateTime.makeUnsafe(grant?.validFrom ?? 0), {
+      DateTime.makeUnsafe(grant?.validFrom ?? 0).pipe(
+        DateTime.add({
           months: 3,
-        })
+        }),
+        DateTime.toEpochMillis
       )
     );
   });

@@ -7,12 +7,13 @@ const FILE = "apps/www/src/components/comments/provider.tsx";
 
 /** Inspects one module with the store selector policy alone. */
 function inspect(sourceText: string) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file: FILE, sourceText }]), ({ modules }) =>
+  return parseSources([{ file: FILE, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectSelectorSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

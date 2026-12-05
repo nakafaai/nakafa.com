@@ -63,17 +63,20 @@ const COMPARISONS = {
 
 /** Writes a formula the contract already checked as KaTeX TeX, or nothing when it does not parse. */
 function formulaTex(formula: string, write: WriteNumber) {
-  return Option.map(Result.getSuccess(readFormula(formula)), (node) =>
-    notateFormula(node, write)
+  return readFormula(formula).pipe(
+    Result.getSuccess,
+    Option.map((node) => notateFormula(node, write))
   );
 }
 
 /** Writes an equation or an inequality as KaTeX TeX: its two sides and the comparison between them. */
 function relationTex(relation: string, write: WriteNumber) {
-  return Option.map(
-    Result.getSuccess(readRelation(relation)),
-    ({ comparison, left, right }) =>
-      `${notateFormula(left, write)}${COMPARISONS[comparison]}${notateFormula(right, write)}`
+  return readRelation(relation).pipe(
+    Result.getSuccess,
+    Option.map(
+      ({ comparison, left, right }) =>
+        `${notateFormula(left, write)}${COMPARISONS[comparison]}${notateFormula(right, write)}`
+    )
   );
 }
 

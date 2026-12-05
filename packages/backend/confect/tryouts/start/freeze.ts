@@ -127,15 +127,12 @@ const freezeInteraction = Effect.fn("tryouts.start.freezeInteraction")(
         message: `The key of item version ${version.hash} has no answer for ${interaction.id}.`,
       });
     }
-    const rule = Option.orElse(
-      Option.map(
-        Arr.findFirst(
-          version.scoring,
-          (override) => override.interaction === interaction.id
-        ),
-        ({ rule }) => rule
-      ),
-      () =>
+    const rule = Arr.findFirst(
+      version.scoring,
+      (override) => override.interaction === interaction.id
+    ).pipe(
+      Option.map(({ rule }) => rule),
+      Option.orElse(() =>
         Option.map(
           Arr.findFirst(
             profile.defaults,
@@ -143,6 +140,7 @@ const freezeInteraction = Effect.fn("tryouts.start.freezeInteraction")(
           ),
           ({ rule }) => rule
         )
+      )
     );
     if (Option.isNone(rule)) {
       return yield* new TryoutFreezeError({

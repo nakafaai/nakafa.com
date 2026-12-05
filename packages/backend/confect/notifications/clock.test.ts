@@ -18,12 +18,13 @@ const local = (text: string, zone: DateTime.TimeZone.Named) =>
 
 /** An instant written on the clock of a zone, with its offset and zone name. */
 const show = (instant: DateTime.Utc, zone: DateTime.TimeZone.Named) =>
-  DateTime.formatIsoZoned(DateTime.setZone(instant, zone));
+  instant.pipe(DateTime.setZone(zone), DateTime.formatIsoZoned);
 
 /** When quiet hours end for a local time, on the clock of its zone, or null outside them. */
 const quietEndOn = (text: string, zone: DateTime.TimeZone.Named) =>
-  Option.getOrNull(
-    Option.map(quietHoursEnd(local(text, zone), zone), (end) => show(end, zone))
+  quietHoursEnd(local(text, zone), zone).pipe(
+    Option.map((end) => show(end, zone)),
+    Option.getOrNull
   );
 
 /** The 17:00 digest for a local time, written on the clock of its zone. */

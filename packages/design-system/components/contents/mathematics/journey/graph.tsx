@@ -197,9 +197,9 @@ export function JourneyGraph({
           }}
         />
       ))}
-      {Option.match(
-        Option.flatMap(focus, (part) => Arr.get(bus.stages, part)),
-        {
+      {focus.pipe(
+        Option.flatMap((part) => Arr.get(bus.stages, part)),
+        Option.match({
           onNone: () => null,
           onSome: (stage) => (
             <SlopeGuides
@@ -208,7 +208,7 @@ export function JourneyGraph({
               stage={stage}
             />
           ),
-        }
+        })
       )}
       {Arr.map(route, (mark, index) => (
         <ReferenceDot

@@ -55,8 +55,9 @@ export const githubActionReleaseReviews = Effect.fn(
 
   for (const actionReview of actionReviews) {
     const repository = actionRepository(actionReview.action);
-    const existing = Option.getOrUndefined(
-      MutableHashMap.get(reviews, repository)
+    const existing = reviews.pipe(
+      MutableHashMap.get(repository),
+      Option.getOrUndefined
     );
     const review = {
       expectedTag: actionReview.expectedTag,

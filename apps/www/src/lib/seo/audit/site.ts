@@ -69,8 +69,9 @@ function checkLinks(
         : [`${path}: the alternate ${href} does not name the page back`];
     }),
     ...Arr.flatMap(audit.crumbs, (href) =>
-      Option.isSome(
-        Option.flatMap(toSitePath(href), (other) => HashMap.get(byPath, other))
+      toSitePath(href).pipe(
+        Option.flatMap((other) => HashMap.get(byPath, other)),
+        Option.isSome
       )
         ? []
         : [`${path}: the crumb ${href} is no indexable page`]

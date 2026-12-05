@@ -8,12 +8,13 @@ const OWN_EMPTY = `${VIEW}: a PickerContent writes its own empty sentence. Read 
 
 /** Inspects one module with the picker policy alone. */
 function inspect(sourceText: string, file = VIEW) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectPickerSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

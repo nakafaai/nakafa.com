@@ -52,7 +52,10 @@ export function optimisticPrompt(
             parts: [
               { type: "text", text: input.prompt.text },
               ...Arr.flatMap(input.prompt.uploadIds ?? [], (id) => {
-                const file = Option.getOrUndefined(HashMap.get(previews, id));
+                const file = previews.pipe(
+                  HashMap.get(id),
+                  Option.getOrUndefined
+                );
                 return file ? [file] : [];
               }),
             ],

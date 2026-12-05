@@ -35,8 +35,8 @@ export function MessageEditor({
     if (!Schema.is(MessageText)(body) || body === text) {
       return;
     }
-    runSchoolWrite(
-      Effect.flatMap(Clock.currentTimeMillis, (at) =>
+    Clock.currentTimeMillis.pipe(
+      Effect.flatMap((at) =>
         schoolCall(() =>
           edit.withOptimisticUpdate(editUpdate(at))({
             classId: scope.classId,
@@ -45,7 +45,8 @@ export function MessageEditor({
             text: body,
           })
         )
-      )
+      ),
+      runSchoolWrite
     );
   };
 

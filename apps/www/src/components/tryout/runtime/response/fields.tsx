@@ -207,14 +207,12 @@ function MatrixFields({
       statements={Arr.map(table.statements, (statement) => ({
         correct:
           value.answer?.kind === "matrix"
-            ? Option.getOrUndefined(
-                Option.map(
-                  Arr.findFirst(
-                    value.answer.answers,
-                    (cell) => cell.statement === statement.id
-                  ),
-                  (cell) => cell.column
-                )
+            ? Arr.findFirst(
+                value.answer.answers,
+                (cell) => cell.statement === statement.id
+              ).pipe(
+                Option.map((cell) => cell.column),
+                Option.getOrUndefined
               )
             : undefined,
         id: statement.id,
@@ -223,11 +221,12 @@ function MatrixFields({
             <TryoutResponseLabel document={statement.label} />
           </LineWords>
         ),
-        marked: Option.getOrUndefined(
-          Option.map(
-            Arr.findFirst(cells, (cell) => cell.statement === statement.id),
-            (cell) => cell.column
-          )
+        marked: Arr.findFirst(
+          cells,
+          (cell) => cell.statement === statement.id
+        ).pipe(
+          Option.map((cell) => cell.column),
+          Option.getOrUndefined
         ),
       }))}
     />

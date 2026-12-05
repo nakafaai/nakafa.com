@@ -85,15 +85,12 @@ export function valveEvents(
     found: (moment: Moment) => boolean,
     otherwise: number
   ) =>
-    Option.getOrElse(
-      Option.map(
-        Arr.findFirst(
-          moments,
-          (moment) => moment.time >= after && found(moment)
-        ),
-        (moment) => moment.time
-      ),
-      () => otherwise
+    Arr.findFirst(
+      moments,
+      (moment) => moment.time >= after && found(moment)
+    ).pipe(
+      Option.map((moment) => moment.time),
+      Option.getOrElse(() => otherwise)
     );
   const close = first(0, (moment) => moment.mitral === 0, 0);
   const open = first(close, (moment) => moment.aortic > 0, close);

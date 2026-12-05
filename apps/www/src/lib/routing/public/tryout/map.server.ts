@@ -83,8 +83,9 @@ export const readMappedExamPage = Effect.fn("www.routing.tryoutMap.exam")(
     readonly publicPath: string;
   }) {
     const locale = yield* readLocale(args.appLocale);
-    return Option.getOrNull(
-      Option.flatMap(locale, (map) => Rec.get(map.exams, args.publicPath))
+    return locale.pipe(
+      Option.flatMap((map) => Rec.get(map.exams, args.publicPath)),
+      Option.getOrNull
     );
   }
 );
@@ -96,13 +97,12 @@ export const readMappedGroupPage = Effect.fn("www.routing.tryoutMap.group")(
     readonly publicPath: string;
   }) {
     const locale = yield* readLocale(args.appLocale);
-    return Option.getOrNull(
-      Option.map(
-        Option.flatMap(locale, (map) => Rec.get(map.groups, args.publicPath)),
-        (tracks) => ({
-          tracks: Arr.map(tracks, (publicPath) => ({ publicPath })),
-        })
-      )
+    return locale.pipe(
+      Option.flatMap((map) => Rec.get(map.groups, args.publicPath)),
+      Option.map((tracks) => ({
+        tracks: Arr.map(tracks, (publicPath) => ({ publicPath })),
+      })),
+      Option.getOrNull
     );
   }
 );

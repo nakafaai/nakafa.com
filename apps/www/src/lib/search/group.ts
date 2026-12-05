@@ -113,15 +113,15 @@ export function readNearEntries(
 ): readonly SearchEntry[] {
   const near = Arr.findFirst(places, (here) =>
     Option.flatMap(findPlace(entries, here), (place) =>
-      Option.orElse(
-        Option.map(findLevel(entries, place), (level) =>
-          listUnder(entries, level.path, "subject")
-        ),
-        () =>
+      findLevel(entries, place).pipe(
+        Option.map((level) => listUnder(entries, level.path, "subject")),
+        Option.orElse(() =>
           place.kind === "curriculum"
             ? Option.some(listUnder(entries, place.path, "level"))
             : Option.none()
-      ).pipe(Option.filter((near: readonly SearchEntry[]) => near.length > 0))
+        ),
+        Option.filter((near: readonly SearchEntry[]) => near.length > 0)
+      )
     )
   );
   return Option.getOrElse(near, () => []);

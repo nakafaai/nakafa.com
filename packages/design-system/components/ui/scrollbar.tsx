@@ -97,16 +97,19 @@ function wirePageScrollbar(track: HTMLDivElement) {
   };
 
   const onThumbMove = (event: PointerEvent) =>
-    Option.map(
-      Option.filter(drag, (held) => held.pointer === event.pointerId),
-      (held) => {
-        window.scrollTo({
-          behavior: "instant",
-          top:
-            held.scroll +
-            ((event.clientY - held.start) * size.travel) / size.room,
-        });
-      }
+    drag.pipe(
+      Option.filter((held) => held.pointer === event.pointerId),
+      Option.match({
+        onNone: () => undefined,
+        onSome: (held) => {
+          window.scrollTo({
+            behavior: "instant",
+            top:
+              held.scroll +
+              ((event.clientY - held.start) * size.travel) / size.room,
+          });
+        },
+      })
     );
 
   const onThumbUp = () => {

@@ -24,8 +24,9 @@ const mediaOf = (message: ClassroomMessagesDoc) => {
   if (message.poll !== undefined) {
     return "poll" as const;
   }
-  return Option.getOrNull(
-    Option.map(Arr.head(message.attachments ?? []), (file) => file.kind)
+  return Arr.head(message.attachments ?? []).pipe(
+    Option.map((file) => file.kind),
+    Option.getOrNull
   );
 };
 

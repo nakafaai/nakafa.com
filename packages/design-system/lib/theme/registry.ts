@@ -182,10 +182,8 @@ const decodeThemeChoice = Schema.decodeUnknownOption(ThemeChoiceSchema);
  * the system choice, so the pre-paint script and the theme store agree.
  */
 export function parseThemeChoice(stored: Option.Option<string>): ThemeChoice {
-  return Option.getOrElse(
-    Option.flatMap(stored, decodeThemeChoice),
-    () => DEFAULT_THEME
-  );
+  const decoded = Option.flatMap(stored, decodeThemeChoice);
+  return Option.getOrElse(decoded, () => DEFAULT_THEME);
 }
 
 /** Resolves a choice to the theme it shows: system shows the system appearance. */

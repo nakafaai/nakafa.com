@@ -7,7 +7,8 @@ export const QURAN_MARK = "nakafa:stale-chunk:/en/quran";
 export function tabStorage() {
   const values = MutableHashMap.empty<string, string>();
   const storage = {
-    getItem: (key: string) => Option.getOrNull(MutableHashMap.get(values, key)),
+    getItem: (key: string) =>
+      values.pipe(MutableHashMap.get(key), Option.getOrNull),
     removeItem: (key: string) => {
       MutableHashMap.remove(values, key);
     },

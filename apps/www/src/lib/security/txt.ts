@@ -18,7 +18,7 @@ export function renderSecurityTxt(now: DateTime.Utc) {
   return Arr.join(
     [
       `Contact: mailto:${COMPANY_IDENTITY.email}`,
-      `Expires: ${DateTime.formatIso(DateTime.add(now, { days: VALID_DAYS }))}`,
+      `Expires: ${now.pipe(DateTime.add({ days: VALID_DAYS }), DateTime.formatIso)}`,
       "Preferred-Languages: en, id",
       `Canonical: ${new URL(SECURITY_TXT_PATH, SITE_ORIGIN).href}`,
       "Policy: https://github.com/nakafaai/nakafa.com/security/policy",

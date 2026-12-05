@@ -107,9 +107,10 @@ describe("published Page catalog", () => {
           MutableHashMap.set(
             fixture.source,
             table,
-            Arr.flatMap(locales, ({ source }) =>
-              Option.getOrElse(MutableHashMap.get(source, table), () => [])
-            )
+            Arr.flatMap(locales, ({ source }) => {
+              const rows = MutableHashMap.get(source, table);
+              return Option.getOrElse(rows, () => []);
+            })
           );
         }
         const publication = yield* testPublicationRelease();

@@ -111,11 +111,13 @@ function neighbours(node: IfStatement) {
   const list = siblings(node);
   const at = Arr.findFirstIndex(list, (statement) => statement === node);
   return {
-    next: Option.getOrUndefined(
-      Option.flatMap(at, (index) => Arr.get(list, index + 1))
+    next: at.pipe(
+      Option.flatMap((index) => Arr.get(list, index + 1)),
+      Option.getOrUndefined
     ),
-    previous: Option.getOrUndefined(
-      Option.flatMap(at, (index) => Arr.get(list, index - 1))
+    previous: at.pipe(
+      Option.flatMap((index) => Arr.get(list, index - 1)),
+      Option.getOrUndefined
     ),
   };
 }

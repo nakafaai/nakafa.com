@@ -98,10 +98,17 @@ function SchoolUnitCreateForm({
     typeof ActiveAppLocaleCodeSchema.Type | null
   >(null);
   const timeZone =
-    zoneChoice ?? Option.getOrNull(Option.map(unit, (it) => it.timeZone));
+    zoneChoice ??
+    unit.pipe(
+      Option.map((it) => it.timeZone),
+      Option.getOrNull
+    );
   const contentLanguage =
     languageChoice ??
-    Option.getOrNull(Option.map(unit, (it) => it.contentLanguage));
+    unit.pipe(
+      Option.map((it) => it.contentLanguage),
+      Option.getOrNull
+    );
   const trimmed = name.trim();
   const ready =
     Schema.is(UnitName)(trimmed) &&

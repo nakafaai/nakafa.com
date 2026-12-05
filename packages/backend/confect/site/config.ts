@@ -52,5 +52,5 @@ export const readStagingSiteUrl = Effect.fn("site.readStagingUrl")(
 export const readSiteUrls = Effect.fn("site.readUrls")(function* () {
   const primary = yield* readSiteUrl();
   const staging = yield* readStagingSiteUrl();
-  return Arr.prepend(Option.toArray(staging), primary);
+  return staging.pipe(Option.toArray, Arr.prepend(primary));
 });

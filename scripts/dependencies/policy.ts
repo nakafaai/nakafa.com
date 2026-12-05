@@ -41,7 +41,7 @@ export const EFFECT_COHORT_OVERRIDES = [
   "@effect/platform-node-shared",
 ] as const;
 /** The tsrs release that the pinned @effect/tsgo patches, which every manifest takes from the catalog. */
-export const TSRS_VERSION = "7.1.0-beta.tsrs5";
+export const TSRS_VERSION = "7.1.0-beta.tsrs9";
 /** The Vitest runner, coverage, and UI packages move as one catalog cohort. */
 export const VITEST_COHORT_VERSION = "5.1.2";
 /**
@@ -253,7 +253,7 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
     minimumDeclarations: 1,
   },
   {
-    approved: "0.74.1",
+    approved: "0.76.0",
     dependency: "@effect/tsgo",
     minimumDeclarations: 1,
   },

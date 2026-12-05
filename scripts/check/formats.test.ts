@@ -11,15 +11,16 @@ const NAME_RULE =
 
 /** Inspects one module with the format policy alone, its findings in line order. */
 function inspect(sourceText: string, file = COMPONENT) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.sort(
         Arr.flatMap(modules, (parsed) =>
           inspectFormatSource(parsed.file, parsed.sourceFile)
         ),
         Order.String
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

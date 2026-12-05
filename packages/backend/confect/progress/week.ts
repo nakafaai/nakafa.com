@@ -8,7 +8,10 @@ function dateOf(day: string) {
 
 /** The ISO date one day before another. */
 export function dayBefore(day: string) {
-  return DateTime.formatIsoDateUtc(DateTime.subtract(dateOf(day), { days: 1 }));
+  return dateOf(day).pipe(
+    DateTime.subtract({ days: 1 }),
+    DateTime.formatIsoDateUtc
+  );
 }
 
 /** The seven ISO dates of the week a day falls in, Monday first. */
@@ -17,7 +20,7 @@ export function weekOf(day: string) {
   const fromMonday = (DateTime.getPartUtc(date, "weekDay") + 6) % 7;
   const monday = DateTime.subtract(date, { days: fromMonday });
   return Arr.makeBy(7, (index) =>
-    DateTime.formatIsoDateUtc(DateTime.add(monday, { days: index }))
+    monday.pipe(DateTime.add({ days: index }), DateTime.formatIsoDateUtc)
   );
 }
 

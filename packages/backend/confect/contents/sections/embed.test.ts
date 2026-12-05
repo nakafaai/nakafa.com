@@ -101,13 +101,10 @@ const embedLogged = (drafts: readonly SectionDraft[]) => {
  */
 const failedLogged = (drafts: readonly SectionDraft[]) => {
   const logged = MutableRef.make<readonly unknown[]>([]);
-  return Effect.map(
-    Effect.flip(
-      embedBatch(drafts).pipe(
-        Effect.provide(Layer.mergeAll(GatewayIsolated, keepingLogs(logged)))
-      )
-    ),
-    (failure) => ({ failure, logged: MutableRef.get(logged) })
+  return embedBatch(drafts).pipe(
+    Effect.provide(Layer.mergeAll(GatewayIsolated, keepingLogs(logged))),
+    Effect.flip,
+    Effect.map((failure) => ({ failure, logged: MutableRef.get(logged) }))
   );
 };
 

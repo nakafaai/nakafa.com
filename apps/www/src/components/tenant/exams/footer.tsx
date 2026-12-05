@@ -105,12 +105,13 @@ export function ExamFooter({ canvas, onZoom }: ExamFooterProps) {
     noFullscreen
   );
   const total = exam.questions.length;
-  const current = Option.getOrElse(
-    Option.map(active, (page) => page.index + 1),
-    () => 0
+  const current = active.pipe(
+    Option.map((page) => page.index + 1),
+    Option.getOrElse(() => 0)
   );
-  const selectedId = Option.getOrNull(
-    Option.map(active, (page) => page.question.id)
+  const selectedId = active.pipe(
+    Option.map((page) => page.question.id),
+    Option.getOrNull
   );
 
   /**

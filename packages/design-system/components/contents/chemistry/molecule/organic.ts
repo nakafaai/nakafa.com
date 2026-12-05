@@ -135,11 +135,14 @@ function place(
     to: atom.parent,
   };
   const placed = neighboursOf(state, atom.parent);
-  const linked = HashMap.set(
-    HashMap.set(state.neighbours, atom.parent, [...placed, index]),
+  const withParent = HashMap.set(state.neighbours, atom.parent, [
+    ...placed,
     index,
-    [...neighboursOf(state, index), atom.parent]
-  );
+  ]);
+  const linked = HashMap.set(withParent, index, [
+    ...neighboursOf(state, index),
+    atom.parent,
+  ]);
   return Arr.match(placed, {
     onEmpty: () => ({
       ...state,

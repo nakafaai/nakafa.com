@@ -101,8 +101,9 @@ type PricedItem = typeof PricedItem.Type;
 
 /** The period of `months` months that starts at `start`, by the calendar in UTC. */
 export function schoolPeriod(start: number, months: SchoolPeriod): PlanPeriod {
-  const end = DateTime.toEpochMillis(
-    DateTime.add(DateTime.makeUnsafe(start), { months })
+  const end = DateTime.makeUnsafe(start).pipe(
+    DateTime.add({ months }),
+    DateTime.toEpochMillis
   );
   return { end, months, start };
 }

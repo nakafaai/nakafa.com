@@ -144,7 +144,7 @@ export const get = FunctionImpl.make(
         period: period.name,
         periodId: period._id,
       },
-      decision: Option.getOrNull(Option.map(graduation, graduationView)),
+      decision: graduation.pipe(Option.map(graduationView), Option.getOrNull),
       suggested: suggestedDate(unit.level, period.end),
       unit: { name: unit.name, npsn: unit.npsn ?? null },
     };

@@ -9,12 +9,13 @@ const SECTION_RULE =
 
 /** Inspects one module with the settings card policy alone. */
 function inspect(sourceText: string, file = COMPONENT) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectSectionSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

@@ -28,10 +28,11 @@ export function readMaterialContextQuery(search: string) {
   const query = Schema.decodeOption(MaterialContextQuery)(
     new URLSearchParams(search)
   );
-  return Option.getOrUndefined(
-    Option.flatMapNullishOr(query, (params) =>
+  return query.pipe(
+    Option.flatMapNullishOr((params) =>
       readMaterialContextHint(params[MATERIAL_CONTEXT_QUERY_PARAM])
-    )
+    ),
+    Option.getOrUndefined
   );
 }
 

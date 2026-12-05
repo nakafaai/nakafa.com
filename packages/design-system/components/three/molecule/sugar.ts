@@ -394,8 +394,9 @@ export function glycanOf(
   );
   return {
     bridges: Arr.flatMap(joins, (join) =>
-      Arr.map(Option.toArray(Arr.get(whole, join.host)), (host) =>
-        place(host, join.oxygen)
+      Arr.get(whole, join.host).pipe(
+        Option.toArray,
+        Arr.map((host) => place(host, join.oxygen))
       )
     ),
     centers: Arr.map(whole, middleOf),

@@ -75,12 +75,13 @@ const serveMessages = Effect.fn("NakafaE2E.serveMessages")(function* (
       if (Option.isNone(connection.view)) {
         continue;
       }
-      const changes = Arr.filterMap(
-        Arr.fromIterable(connection.asked),
-        ([queryId, asked]) =>
+      const changes = connection.asked.pipe(
+        Arr.fromIterable,
+        Arr.filterMap(([queryId, asked]) =>
           reads(asked)
             ? Result.succeed(updateOf(queryId, asked))
             : Result.failVoid
+        )
       );
       if (Arr.isReadonlyArrayNonEmpty(changes)) {
         // The page already stands at this view, so the frame starts and ends there.

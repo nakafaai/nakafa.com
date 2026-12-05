@@ -125,7 +125,7 @@ export const sheet = FunctionImpl.make(
             can: Arr.filter(ReportAction.literals, (action) =>
               action === "report.write" ? writes : Arr.contains(allowed, action)
             ),
-            report: Option.getOrNull(Option.map(report, reportView)),
+            report: report.pipe(Option.map(reportView), Option.getOrNull),
             student: yield* listedPersonOf(person),
           };
           return line;

@@ -148,18 +148,16 @@ function TableChairsContent({
       return;
     }
 
-    const interval = Effect.runFork(
-      Effect.schedule(
-        Effect.sync(() => {
-          setTableCount((prev) => {
-            if (prev < maxTables) {
-              return prev + 1;
-            }
-            return prev;
-          });
-        }),
-        Schedule.spaced(ANIMATION_INTERVAL_MS / speed)
-      )
+    const interval = Effect.sync(() => {
+      setTableCount((prev) => {
+        if (prev < maxTables) {
+          return prev + 1;
+        }
+        return prev;
+      });
+    }).pipe(
+      Effect.schedule(Schedule.spaced(ANIMATION_INTERVAL_MS / speed)),
+      Effect.runFork
     );
 
     return () => {

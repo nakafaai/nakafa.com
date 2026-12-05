@@ -51,10 +51,11 @@ export type RegionCountryCode = keyof typeof flagSources;
 
 /** Selects one package-owned SVG without importing the all-country React barrel. */
 function getFlagSource(countryCode: string | undefined) {
-  return Option.getOrUndefined(
-    Option.flatMap(Option.fromNullishOr(countryCode), (code) =>
+  return Option.fromNullishOr(countryCode).pipe(
+    Option.flatMap((code) =>
       Rec.get<string, ReturnType<typeof parseFlagSource>>(flagSources, code)
-    )
+    ),
+    Option.getOrUndefined
   );
 }
 

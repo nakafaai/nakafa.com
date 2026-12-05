@@ -93,11 +93,9 @@ export const afterRemoval = (
 ): Option.Option<QuestionId> =>
   Option.flatMap(activeQuestion(questions, selected), ({ index, question }) =>
     question.id === removed
-      ? Option.map(
-          Option.orElse(Arr.get(questions, index + 1), () =>
-            Arr.get(questions, index - 1)
-          ),
-          (neighbour) => neighbour.id
+      ? Arr.get(questions, index + 1).pipe(
+          Option.orElse(() => Arr.get(questions, index - 1)),
+          Option.map((neighbour) => neighbour.id)
         )
       : Option.none()
   );

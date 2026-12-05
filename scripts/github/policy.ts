@@ -277,7 +277,10 @@ export function validateGithubActionPolicy(
       };
     }
 
-    const review = Option.getOrUndefined(HashMap.get(reviews, parsed.action));
+    const review = reviews.pipe(
+      HashMap.get(parsed.action),
+      Option.getOrUndefined
+    );
     if (!review) {
       return {
         problems: [

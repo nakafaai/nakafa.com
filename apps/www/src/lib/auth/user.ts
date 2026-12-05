@@ -9,11 +9,11 @@ const loadSessionUser = () =>
   Effect.runSync(
     Effect.try(() => window.localStorage.getItem(SESSION_USER_KEY)).pipe(
       Effect.map((text) =>
-        Option.getOrNull(
+        Option.fromNullOr(text).pipe(
           Option.flatMap(
-            Option.fromNullOr(text),
             Schema.decodeOption(Schema.fromJsonString(SessionUser))
-          )
+          ),
+          Option.getOrNull
         )
       ),
       Effect.orElseSucceed(() => null)
@@ -31,8 +31,9 @@ export const sessionUser = createStore<{
 
 /** Keeps the account an answer named, for this page and the next one. */
 export function rememberSessionUser(accessToken: string, userId: string) {
-  const sessionId = Option.getOrNull(
-    Option.map(readTokenClaims(accessToken), ({ sub }) => sub)
+  const sessionId = readTokenClaims(accessToken).pipe(
+    Option.map(({ sub }) => sub),
+    Option.getOrNull
   );
   if (sessionId === null) {
     return;

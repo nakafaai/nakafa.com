@@ -274,7 +274,10 @@ export function ScheduleSitting({
               setPicked(key);
               setAudience(UNIT_AUDIENCE);
             }}
-            value={Option.getOrNull(Option.map(choice, (unit) => unit.id))}
+            value={choice.pipe(
+              Option.map((unit) => unit.id),
+              Option.getOrNull
+            )}
           >
             <SelectTrigger className="w-full" id={`${id}-unit`}>
               <SelectValue />

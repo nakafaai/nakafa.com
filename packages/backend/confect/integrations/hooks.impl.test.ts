@@ -404,7 +404,10 @@ describe("integrations/hooks prune", () => {
       expect(yield* attempts(fixture, webhookId)).toHaveLength(1);
 
       vi.advanceTimersByTime(
-        Duration.toMillis(Duration.sum(DELIVERY_RETENTION, Duration.days(1)))
+        DELIVERY_RETENTION.pipe(
+          Duration.sum(Duration.days(1)),
+          Duration.toMillis
+        )
       );
       yield* fixture.internal.mutation(prune, {});
       expect(yield* attempts(fixture, webhookId)).toEqual([]);
@@ -438,7 +441,10 @@ describe("integrations/hooks prune", () => {
         )
       );
       vi.advanceTimersByTime(
-        Duration.toMillis(Duration.sum(DELIVERY_RETENTION, Duration.days(1)))
+        DELIVERY_RETENTION.pipe(
+          Duration.sum(Duration.days(1)),
+          Duration.toMillis
+        )
       );
 
       yield* fixture.internal.mutation(prune, {});

@@ -48,6 +48,6 @@ export const runAfdocs = Effect.fn("www.checks.runAfdocs")(function* () {
 
   return Arr.map(getChecksSorted(), (check) => ({
     check,
-    result: Option.getOrUndefined(HashMap.get(results, check.id)),
+    result: results.pipe(HashMap.get(check.id), Option.getOrUndefined),
   }));
 });

@@ -35,10 +35,11 @@ function readIngestBody(request: Request): CapturedIngest | null {
       catch: () => null,
     })
   );
-  return Option.getOrNull(
-    Option.flatMap(Schema.decodeUnknownOption(IngestBodySchema)(raw), (body) =>
+  return Schema.decodeUnknownOption(IngestBodySchema)(raw).pipe(
+    Option.flatMap((body) =>
       "batch" in body ? Option.fromNullishOr(body.batch[0]) : Option.some(body)
-    )
+    ),
+    Option.getOrNull
   );
 }
 

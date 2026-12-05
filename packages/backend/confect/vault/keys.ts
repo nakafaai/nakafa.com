@@ -45,7 +45,9 @@ export const unwrap = Effect.fn("vault.keys.unwrap")(function* (
   wrapped: ArrayBuffer,
   binding: string
 ) {
-  const rootKey = yield* Effect.fromOption(HashMap.get(ring.keys, root)).pipe(
+  const rootKey = yield* ring.keys.pipe(
+    HashMap.get(root),
+    Effect.fromOption,
     Effect.mapError(() => new VaultError({ reason: "configuration" }))
   );
   return yield* open(rootKey, binding, wrapped).pipe(

@@ -136,11 +136,9 @@ function SelectedPanel() {
     : [];
   const page = cursor === undefined ? value.attempts.page : laterPage;
   const offline = use(SittingOfflineContext);
-  const current = Option.getOrUndefined(
-    Option.map(
-      Arr.findFirst(page, (row) => row.id === seat),
-      (row) => seenOffline(row, offline)
-    )
+  const current = Arr.findFirst(page, (row) => row.id === seat).pipe(
+    Option.map((row) => seenOffline(row, offline)),
+    Option.getOrUndefined
   );
 
   return (

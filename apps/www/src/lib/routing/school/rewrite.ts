@@ -49,11 +49,9 @@ export const schoolRewrite = {
     }),
   output: ({ url }: { url: URL }) => {
     const parts = url.pathname.split("/");
-    return Option.match(
-      Option.flatMap(readSchoolTreeSlug(parts), (slug) =>
-        schoolHostBeside(url.hostname, slug)
-      ),
-      {
+    return readSchoolTreeSlug(parts).pipe(
+      Option.flatMap((slug) => schoolHostBeside(url.hostname, slug)),
+      Option.match({
         onNone: () => url,
         onSome: (host) => {
           const next = new URL(url);
@@ -61,7 +59,7 @@ export const schoolRewrite = {
           next.pathname = `/${Arr.join(Arr.drop(parts, 3), "/")}`;
           return next;
         },
-      }
+      })
     );
   },
 };

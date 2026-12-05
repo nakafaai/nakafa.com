@@ -53,11 +53,16 @@ export const atLocalClock = (
   zone: DateTime.TimeZone.Named,
   clock: typeof LocalClock.Type
 ): DateTime.Utc =>
-  DateTime.toUtc(
-    DateTime.setParts(
-      DateTime.add(DateTime.setZone(instant, zone), { days: clock.dayOffset }),
-      { hour: clock.hour, minute: clock.minute, second: 0, millisecond: 0 }
-    )
+  instant.pipe(
+    DateTime.setZone(zone),
+    DateTime.add({ days: clock.dayOffset }),
+    DateTime.setParts({
+      hour: clock.hour,
+      minute: clock.minute,
+      second: 0,
+      millisecond: 0,
+    }),
+    DateTime.toUtc
   );
 
 /**
@@ -72,7 +77,7 @@ export const quietHoursEnd = (
   zone: DateTime.TimeZone.Named,
   end: typeof ClockTime.Type = QUIET_END
 ): Option.Option<DateTime.Utc> => {
-  const minute = minuteOfDay(DateTime.setZone(instant, zone));
+  const minute = instant.pipe(DateTime.setZone(zone), minuteOfDay);
   if (minute >= QUIET_START_MINUTE) {
     return Option.some(atLocalClock(instant, zone, { dayOffset: 1, ...end }));
   }
@@ -92,6 +97,6 @@ export const digestInstant = (
   zone: DateTime.TimeZone.Named
 ): DateTime.Utc => {
   const dayOffset =
-    minuteOfDay(DateTime.setZone(instant, zone)) < DIGEST_MINUTE ? 0 : 1;
+    instant.pipe(DateTime.setZone(zone), minuteOfDay) < DIGEST_MINUTE ? 0 : 1;
   return atLocalClock(instant, zone, { dayOffset, ...DIGEST_AT });
 };

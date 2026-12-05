@@ -108,11 +108,12 @@ export function SettingsBack({
     ) {
       return;
     }
-    navigate(
-      Option.match(page, {
+    page.pipe(
+      Option.match({
         onNone: () => home,
         onSome: (href) => ({ href }),
-      })
+      }),
+      navigate
     );
   });
 

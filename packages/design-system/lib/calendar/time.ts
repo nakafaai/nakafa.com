@@ -49,13 +49,12 @@ export const timeSlots = (step: number, kept: string) => {
  * none when the text is not one or names a day or a time that the clock does not have.
  */
 export const splitLocalTime = (local: string) =>
-  Option.filter(
-    Option.map(
-      Option.fromNullishOr(LOCAL_TIME.exec(local)),
-      ([, day, time]): LocalTimeParts => ({ day, time })
-    ),
-    (parts) =>
-      Option.isSome(parseCalendarDayKey(parts.day)) && isTimeOfDay(parts.time)
+  Option.fromNullishOr(LOCAL_TIME.exec(local)).pipe(
+    Option.map(([, day, time]): LocalTimeParts => ({ day, time })),
+    Option.filter(
+      (parts) =>
+        Option.isSome(parseCalendarDayKey(parts.day)) && isTimeOfDay(parts.time)
+    )
   );
 
 /** The `datetime-local` value of a day and a time of day, or none while either half is missing. */

@@ -12,12 +12,13 @@ const MEDIA_RULE =
 
 /** Inspects one module with the 3D/p5 raw-media policy alone. */
 function inspect(sourceText: string, file = LAB) {
-  return Effect.scoped(
-    Effect.map(parseSources([{ file, sourceText }]), ({ modules }) =>
+  return parseSources([{ file, sourceText }]).pipe(
+    Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectMediaSource(parsed.file, parsed.sourceFile)
       )
-    )
+    ),
+    Effect.scoped
   );
 }
 

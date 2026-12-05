@@ -184,20 +184,21 @@ export const messageFindings = Effect.fn("RepositoryPolicy.messageFindings")(
           (have, layout) =>
             HashSet.union(have, HashMap.getUnsafe(walks, layout).loads)
         );
-        return Arr.filterMap(
+        return HashMap.getUnsafe(walks, route).readers.pipe(
+          Arr.fromIterable,
           Arr.sort(
-            Arr.fromIterable(HashMap.getUnsafe(walks, route).readers),
             Order.mapInput(
               Str.Order,
               ([name]: readonly [string, string]) => name
             )
           ),
-          ([name, reader]) =>
+          Arr.filterMap(([name, reader]) =>
             HashSet.has(loaded, name)
               ? Result.failVoid
               : Result.succeed(
                   `${route}: ${reader} reads the ${name} messages, which neither this route nor a layout above it loads: ${RULE}.`
                 )
+          )
         );
       }
     );
@@ -258,13 +259,12 @@ export const inspectMessageReach = Effect.fn(
   );
   const namespaces = (file: string) =>
     Arr.contains(relative, file)
-      ? Effect.map(
-          Effect.flatMap(
-            fileSystem.readFileString(path.join(root, file)),
-            Schema.decodeUnknownEffect(Dictionary)
-          ),
-          Rec.keys
-        )
+      ? fileSystem
+          .readFileString(path.join(root, file))
+          .pipe(
+            Effect.flatMap(Schema.decodeUnknownEffect(Dictionary)),
+            Effect.map(Rec.keys)
+          )
       : Effect.succeed(Arr.empty<string>());
   return yield* messageFindings(
     sources,

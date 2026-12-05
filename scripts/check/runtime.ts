@@ -147,7 +147,10 @@ function runtimeKind(
     const symbol = symbolAt(imports.symbols, node);
     return symbol === undefined
       ? undefined
-      : Option.getOrUndefined(MutableHashMap.get(imports.bindings, symbol.id));
+      : imports.bindings.pipe(
+          MutableHashMap.get(symbol.id),
+          Option.getOrUndefined
+        );
   }
   if (isPropertyAccessExpression(node) || isElementAccessExpression(node)) {
     const member = isPropertyAccessExpression(node)

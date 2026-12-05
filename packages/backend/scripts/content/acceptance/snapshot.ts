@@ -101,10 +101,13 @@ const reach = (
   if (HashSet.has(seen, next)) {
     return reach(manifests, rest, seen);
   }
-  const children = Option.match(HashMap.get(manifests, next), {
-    onNone: () => [],
-    onSome: workspaceDependencies,
-  });
+  const children = manifests.pipe(
+    HashMap.get(next),
+    Option.match({
+      onNone: () => [],
+      onSome: workspaceDependencies,
+    })
+  );
   return reach(manifests, [...rest, ...children], HashSet.add(seen, next));
 };
 
@@ -313,9 +316,9 @@ const evictSnapshots = Effect.fn("contentAcceptance.evictSnapshots")(function* (
     Arr.filter(names, (name) => SNAPSHOT_NAME.test(name)),
     Effect.fn(function* (name) {
       const info = yield* fs.stat(`${store}/${name}`);
-      const time = Option.getOrElse(
-        Option.map(info.mtime, (date) => date.getTime()),
-        () => 0
+      const time = info.mtime.pipe(
+        Option.map((date) => date.getTime()),
+        Option.getOrElse(() => 0)
       );
       return { name, time };
     })

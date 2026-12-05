@@ -64,8 +64,9 @@ export const requireTryoutResponseSection = Effect.fn(
   "tryouts.response.requireSection"
 )(function* (attempt: TryoutAttempt, sectionAttempt: TryoutSectionAttempt) {
   const sectionsByKey = yield* validateTryoutSections(attempt.sections);
-  const section = Option.getOrUndefined(
-    MutableHashMap.get(sectionsByKey, sectionAttempt.sectionKey)
+  const section = sectionsByKey.pipe(
+    MutableHashMap.get(sectionAttempt.sectionKey),
+    Option.getOrUndefined
   );
   if (
     !section ||
@@ -121,8 +122,9 @@ export const validateTryoutResponsePlacementInventory = Effect.fn(
   const slots = MutableHashSet.empty<string>();
   const families = MutableHashSet.empty<string>();
   for (const placement of input.placements) {
-    const section = Option.getOrUndefined(
-      MutableHashMap.get(sectionsByKey, placement.sectionKey)
+    const section = sectionsByKey.pipe(
+      MutableHashMap.get(placement.sectionKey),
+      Option.getOrUndefined
     );
     if (!section || placement.tryoutAttemptId !== input.attemptId) {
       return yield* responseIntegrity(
@@ -176,8 +178,9 @@ export const indexTryoutResponses = Effect.fn(
   );
   const placementIds = MutableHashSet.empty<Id<"tryoutAttemptPlacements">>();
   for (const response of input.responses) {
-    const link = Option.getOrUndefined(
-      HashMap.get(linksByPlacement, response.placementId)
+    const link = linksByPlacement.pipe(
+      HashMap.get(response.placementId),
+      Option.getOrUndefined
     );
     if (
       !link ||

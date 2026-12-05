@@ -80,8 +80,9 @@ const prepare = FunctionImpl.make(
       email: user.email,
       name: user.name,
       providerCustomerId: account.providerCustomerId,
-      openUrl: Option.getOrNull(
-        Option.map(reopened, (checkout) => checkout.url)
+      openUrl: reopened.pipe(
+        Option.map((checkout) => checkout.url),
+        Option.getOrNull
       ),
     };
   })

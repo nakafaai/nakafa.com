@@ -93,8 +93,9 @@ const POSTING = Math.PI / 2;
 export function poseAt(route: Route, seconds: number): Pose {
   const share = (kind: Leg["kind"]) => shareOf(route, kind, seconds);
   const container = loadPoint(share("load"));
-  const poured = Option.getOrUndefined(
-    Option.map(pourOf(route.place), (pour) => pour.vessel)
+  const poured = pourOf(route.place).pipe(
+    Option.map((pour) => pour.vessel),
+    Option.getOrUndefined
   );
   const rotation = rotationAt(route, share);
   return {

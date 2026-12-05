@@ -282,16 +282,14 @@ export const keyOf = (
   choice: Extract<ReturnType<typeof choiceAnswers>[0], { kind: "choice" }>,
   answer: number | null
 ): Arr.NonEmptyReadonlyArray<InteractionKey> | null =>
-  Option.match(
-    Option.flatMap(Option.fromNullOr(answer), (index) =>
-      Arr.get(choice.options, index)
-    ),
-    {
+  Option.fromNullOr(answer).pipe(
+    Option.flatMap((index) => Arr.get(choice.options, index)),
+    Option.match({
       onNone: () => null,
       onSome: (option) => [
         { correct: [option.id], interaction: choice.id, kind: "choice" },
       ],
-    }
+    })
   );
 
 /** The most pages one read sends to Nina, as the blueprint sets: five pages a call. */

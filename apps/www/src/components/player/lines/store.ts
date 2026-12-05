@@ -99,13 +99,19 @@ export const createLines = () =>
     tip: Option.none(),
     unanchor: (part, dot) =>
       set((state) =>
-        Option.exists(HashMap.get(state.anchors, part), (held) => held === dot)
+        state.anchors.pipe(
+          HashMap.get(part),
+          Option.exists((held) => held === dot)
+        )
           ? { anchors: HashMap.remove(state.anchors, part) }
           : state
       ),
     unframe: (side, list) =>
       set((state) =>
-        Option.exists(HashMap.get(state.columns, side), (held) => held === list)
+        state.columns.pipe(
+          HashMap.get(side),
+          Option.exists((held) => held === list)
+        )
           ? { columns: HashMap.remove(state.columns, side) }
           : state
       ),

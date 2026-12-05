@@ -40,9 +40,9 @@ function selectEvictionVictims(
   excludeId: string,
   count: number
 ): readonly PoolEntry[] {
-  const candidates = Arr.filter(
-    HashMap.values(entries),
-    (entry) => entry.active && entry.id !== excludeId
+  const candidates = entries.pipe(
+    HashMap.values,
+    Arr.filter((entry) => entry.active && entry.id !== excludeId)
   );
   const offscreen = Arr.sort(
     Arr.filter(candidates, (entry) => !entry.nearViewport),
@@ -59,9 +59,9 @@ function selectEvictionVictims(
 function selectWaitingNearEntry(
   entries: HashMap.HashMap<string, PoolEntry>
 ): Option.Option<PoolEntry> {
-  const waiting = Arr.filter(
-    HashMap.values(entries),
-    (entry) => entry.nearViewport && !entry.active
+  const waiting = entries.pipe(
+    HashMap.values,
+    Arr.filter((entry) => entry.nearViewport && !entry.active)
   );
   return Arr.head(Arr.sort(waiting, byNewest));
 }
@@ -126,8 +126,9 @@ export function createContextPool(options: {
 
   const evictActiveEntry = (entry: PoolEntry) => {
     entries = HashMap.set(entries, entry.id, { ...entry, active: false });
-    Option.map(MutableHashMap.get(evictors, entry.id), (callback) =>
-      callback()
+    evictors.pipe(
+      MutableHashMap.get(entry.id),
+      Option.map((callback) => callback())
     );
   };
 
@@ -213,9 +214,11 @@ export function createContextPool(options: {
    * reclaim browser WebGL contexts before retrying a failed context start.
    */
   const releaseOffscreen = (exceptId?: string): number => {
-    const victims = Arr.filter(
-      HashMap.values(entries),
-      (entry) => entry.active && !entry.nearViewport && entry.id !== exceptId
+    const victims = entries.pipe(
+      HashMap.values,
+      Arr.filter(
+        (entry) => entry.active && !entry.nearViewport && entry.id !== exceptId
+      )
     );
     for (const victim of victims) {
       evictActiveEntry(victim);
@@ -240,7 +243,10 @@ export function createContextPool(options: {
 
   /** Whether `id` currently owns an active WebGL context lease. */
   const hasSlot = (id: string): boolean =>
-    Option.exists(HashMap.get(entries, id), (entry) => entry.active);
+    entries.pipe(
+      HashMap.get(id),
+      Option.exists((entry) => entry.active)
+    );
 
   /** Current number of active WebGL context leases in this pool. */
   const activeCount = (): number => countActive(entries);

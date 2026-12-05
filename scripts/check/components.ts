@@ -250,18 +250,22 @@ export function componentGraph(modules: readonly Module[]) {
     )
   );
   const resolve = (file: string, tag: string) =>
-    Option.orElse(HashMap.get(byPlace, componentKey({ file, name: tag })), () =>
-      Option.flatMap(
-        Option.flatMap(HashMap.get(imports, file), (names) =>
-          Arr.findFirst(names, ({ local }) => local === tag)
-        ),
-        ({ exported, path }) =>
-          Arr.findFirst(MODULE_EXTENSIONS, (extension) =>
-            HashMap.get(
-              byPlace,
-              componentKey({ file: `${path}${extension}`, name: exported })
+    byPlace.pipe(
+      HashMap.get(componentKey({ file, name: tag })),
+      Option.orElse(() =>
+        HashMap.get(imports, file).pipe(
+          Option.flatMap((names) =>
+            Arr.findFirst(names, ({ local }) => local === tag)
+          ),
+          Option.flatMap(({ exported, path }) =>
+            Arr.findFirst(MODULE_EXTENSIONS, (extension) =>
+              HashMap.get(
+                byPlace,
+                componentKey({ file: `${path}${extension}`, name: exported })
+              )
             )
           )
+        )
       )
     );
   return { components, resolve };

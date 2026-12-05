@@ -62,7 +62,10 @@ const TILES = Arr.map(SEEDS, (seed) => readTile(seed));
 
 /** Lists each number once, from the smallest. */
 function distinct(values: readonly number[]) {
-  return Arr.sort(Arr.fromIterable(HashSet.fromIterable(values)), Order.Number);
+  return HashSet.fromIterable(values).pipe(
+    Arr.fromIterable,
+    Arr.sort(Order.Number)
+  );
 }
 
 /** Measures white against the painted blend of two tones at each position. */

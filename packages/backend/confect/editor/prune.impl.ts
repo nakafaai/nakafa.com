@@ -46,13 +46,16 @@ const sweep = FunctionImpl.make(
       Arr.dedupe(Arr.map(page.page, (step) => step.documentId))
     );
     const prunable = Arr.filter(page.page, (step) =>
-      Option.exists(HashMap.get(versions, step.documentId), (snapshotVersion) =>
-        isPrunable({
-          at: step._creationTime,
-          now,
-          snapshotVersion,
-          version: step.version,
-        })
+      versions.pipe(
+        HashMap.get(step.documentId),
+        Option.exists((snapshotVersion) =>
+          isPrunable({
+            at: step._creationTime,
+            now,
+            snapshotVersion,
+            version: step.version,
+          })
+        )
       )
     );
     yield* Effect.forEach(
@@ -64,9 +67,9 @@ const sweep = FunctionImpl.make(
     // A step that no snapshot covers yet stays in the log. Its document is folded now, so
     // a later sweep can prune the step once a snapshot holds it (ADR 0028).
     const unfolded = Arr.filter(page.page, (step) =>
-      Option.exists(
-        HashMap.get(versions, step.documentId),
-        (snapshotVersion) => step.version > snapshotVersion
+      versions.pipe(
+        HashMap.get(step.documentId),
+        Option.exists((snapshotVersion) => step.version > snapshotVersion)
       )
     );
     yield* Effect.forEach(

@@ -107,9 +107,9 @@ export const searchWeb = Effect.fn("research.searchWeb")(function* ({
       }
       const sources = Arr.map(found.sources, (source) => ({
         ...source,
-        content: Option.getOrElse(
-          HashMap.get(pages, source.url),
-          () => source.content
+        content: pages.pipe(
+          HashMap.get(source.url),
+          Option.getOrElse(() => source.content)
         ),
       }));
       yield* publish({

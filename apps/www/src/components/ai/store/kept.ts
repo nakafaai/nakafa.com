@@ -19,11 +19,9 @@ type Kept = (typeof KeptChat.Type)["state"];
 export const readKeptChat = Effect.fn("ai.kept.read")(function* (name: string) {
   const store = yield* KeyValueStore.KeyValueStore;
   const stored = yield* store.get(name);
-  return Option.getOrNull(
-    Option.flatMap(
-      Option.fromNullishOr(stored),
-      Schema.decodeOption(KeptChatJson)
-    )
+  return Option.fromNullishOr(stored).pipe(
+    Option.flatMap(Schema.decodeOption(KeptChatJson)),
+    Option.getOrNull
   );
 });
 

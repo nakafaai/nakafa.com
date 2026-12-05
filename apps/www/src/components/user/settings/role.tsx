@@ -44,11 +44,12 @@ export function UserSettingsRole({ user }: { user: CurrentUser }) {
   }));
   const updateUserRole = useUpdateUserRoleMutation();
   const latestSave = useRef(0);
-  const initialRole = Option.getOrUndefined(
-    Option.map(
-      Arr.findFirst(roles, (role) => role.value === user.appUser.role),
-      (role) => role.value
-    )
+  const initialRole = Arr.findFirst(
+    roles,
+    (role) => role.value === user.appUser.role
+  ).pipe(
+    Option.map((role) => role.value),
+    Option.getOrUndefined
   );
   const form = useForm({
     defaultValues: {

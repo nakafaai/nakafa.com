@@ -101,10 +101,12 @@ const make = <
       yield* Effect.forEach(
         Record.toEntries(implementation.relations),
         ([relation, holds]) =>
-          Effect.map(Effect.cached(holds(row, member)), (cached) =>
-            Tuple.make<[string, Effect.Effect<boolean, never, DatabaseReader>]>(
-              relation,
-              cached
+          holds(row, member).pipe(
+            Effect.cached,
+            Effect.map((cached) =>
+              Tuple.make<
+                [string, Effect.Effect<boolean, never, DatabaseReader>]
+              >(relation, cached)
             )
           )
       )
@@ -138,11 +140,14 @@ const make = <
 
   /** The rule of one action of the kind; an action the kind does not rule is a defect. */
   const ruleOf = (action: typeof Action.Type) =>
-    Option.match(HashMap.get(rules, action), {
-      onNone: () =>
-        Effect.die(`Access action ${action} has no rule on kind ${name}.`),
-      onSome: Effect.succeed,
-    });
+    rules.pipe(
+      HashMap.get(action),
+      Option.match({
+        onNone: () =>
+          Effect.die(`Access action ${action} has no rule on kind ${name}.`),
+        onSome: Effect.succeed,
+      })
+    );
 
   /**
    * Decides one action on a loaded subject. A row of another tenant is
@@ -260,12 +265,13 @@ const make = <
     const member = yield* Member;
     const subject = yield* subjectOf(row);
     const relations = yield* relationsOf(row, member);
-    const granted = yield* Effect.filter(
-      HashMap.toEntries(rules),
-      ([action, rule]) =>
+    const granted = yield* rules.pipe(
+      HashMap.toEntries,
+      Effect.filter(([action, rule]) =>
         decide(action, rule, subject, member, relations).pipe(
           Effect.map((decision) => decision === "allow")
         )
+      )
     );
     return Arr.filter(
       Arr.map(granted, ([action]) => action),

@@ -380,8 +380,9 @@ function SchoolStudentDialog({
             <Select
               items={unitItems}
               onValueChange={setPickedUnit}
-              value={Option.getOrNull(
-                Option.map(unit, (current) => current.id)
+              value={unit.pipe(
+                Option.map((current) => current.id),
+                Option.getOrNull
               )}
             >
               <SelectTrigger className="w-full" id={`${id}-unit`}>

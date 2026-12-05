@@ -99,8 +99,9 @@ const readFaces = Effect.fn("pdf.fonts")(function* () {
   const fs = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
   const allo = yield* Effect.forEach(ALLO_FACES, (subset) =>
-    Effect.map(Effect.fromResult(Base64.decode(subset.data)), (data) =>
-      face(data, subset.ranges)
+    Base64.decode(subset.data).pipe(
+      Effect.fromResult,
+      Effect.map((data) => face(data, subset.ranges))
     )
   );
   const file = yield* path.fromFileUrl(

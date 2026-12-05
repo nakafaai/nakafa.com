@@ -122,10 +122,12 @@ export function streamCapability<E, R>(
             text: "",
           });
         });
-        const end = (ending: typeof ABANDONED | typeof BROKEN) =>
-          Arr.forEach(Arr.fromIterable(artifacts), ([key, artifact]) =>
-            MutableHashMap.set(artifacts, key, abandon(artifact, ending))
-          );
+        const end = (ending: typeof ABANDONED | typeof BROKEN) => {
+          const endingArtifacts = Arr.fromIterable(artifacts);
+          Arr.forEach(endingArtifacts, ([key, artifact]) => {
+            MutableHashMap.set(artifacts, key, abandon(artifact, ending));
+          });
+        };
         const timedOut = Effect.gen(function* () {
           yield* Effect.logWarning("Nina capability ran out of time", {
             capability,

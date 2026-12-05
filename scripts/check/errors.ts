@@ -49,8 +49,9 @@ export function errorCandidates(
 ) {
   const throws = Arr.filter(runtime, isThrowStatement);
   return Arr.flatMap(throws, (node) =>
-    Arr.map(Option.toArray(platformError(node)), (callee) =>
-      candidate("raw-error", sourceFile, node, callee)
+    platformError(node).pipe(
+      Option.toArray,
+      Arr.map((callee) => candidate("raw-error", sourceFile, node, callee))
     )
   );
 }

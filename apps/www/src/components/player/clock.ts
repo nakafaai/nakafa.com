@@ -64,7 +64,10 @@ export const makeClock = Effect.fn("player.clock.make")(function* ({
   const run = Effect.runSyncWith(services);
   const fork = Effect.runForkWith(services);
   const read = (correction: number) =>
-    run(Effect.map(Clock.currentTimeMillis, (millis) => millis + correction));
+    Clock.currentTimeMillis.pipe(
+      Effect.map((millis) => millis + correction),
+      run
+    );
   let watchers = 0;
   let ticker: Fiber.Fiber<never> | null = null;
 

@@ -17,9 +17,9 @@ export function awayFor(
     Arr.reduce(signals, Option.none<number>(), (first, signal) =>
       signal.kind === "return" &&
       signal.at >= exit.at &&
-      Option.getOrElse(
-        Option.map(first, (at) => signal.at < at),
-        () => true
+      first.pipe(
+        Option.map((at) => signal.at < at),
+        Option.getOrElse(() => true)
       )
         ? Option.some(signal.at)
         : first

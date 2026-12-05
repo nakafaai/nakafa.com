@@ -131,14 +131,12 @@ export const readinessWorkbook = (
       overview.decision?.date ?? null,
       row.letter?.number ?? null,
       ...Arr.map(subjects, (subject) =>
-        Option.getOrNull(
-          Option.map(
-            Arr.findFirst(
-              row.transcript?.subjects ?? [],
-              (line) => line.subject.toLowerCase() === subject.toLowerCase()
-            ),
-            (line) => twoDecimals(line.value)
-          )
+        Arr.findFirst(
+          row.transcript?.subjects ?? [],
+          (line) => line.subject.toLowerCase() === subject.toLowerCase()
+        ).pipe(
+          Option.map((line) => twoDecimals(line.value)),
+          Option.getOrNull
         )
       ),
       row.transcript === null ? null : twoDecimals(row.transcript.average),
@@ -160,14 +158,12 @@ const subjectOf = (line: NonNullable<LedgerRow["subjects"]>[number]) =>
 
 /** The value a student's locked report card gives a subject, or none. */
 const gradeOf = (row: LedgerRow, subject: string) =>
-  Option.getOrNull(
-    Option.map(
-      Arr.findFirst(
-        row.subjects ?? [],
-        (line) => subjectOf(line).toLowerCase() === subject.toLowerCase()
-      ),
-      (line) => line.value
-    )
+  Arr.findFirst(
+    row.subjects ?? [],
+    (line) => subjectOf(line).toLowerCase() === subject.toLowerCase()
+  ).pipe(
+    Option.map((line) => line.value),
+    Option.getOrNull
   );
 
 /**

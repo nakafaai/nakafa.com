@@ -59,11 +59,12 @@ export const optionEditOf = (change: {
   if (!change.docChanged) {
     return Option.none();
   }
-  return Option.some(
-    Option.match(optionLabelOf(change.json), {
+  return optionLabelOf(change.json).pipe(
+    Option.match({
       onNone: (): OptionEdit => ({ kind: "refused" }),
       onSome: (label): OptionEdit => ({ kind: "typed", label }),
-    })
+    }),
+    Option.some
   );
 };
 

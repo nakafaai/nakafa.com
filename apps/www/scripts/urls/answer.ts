@@ -115,9 +115,9 @@ export const readAnswer = Effect.fn("scripts.urls.readAnswer")(function* (
     if (status === 410) {
       return settle(path, hops, "gone");
     }
-    const next = Option.flatMap(
-      Option.filter(location, () => HashSet.has(REDIRECT_STATUSES, status)),
-      (target) => toLedgerPath(target, url.href)
+    const next = location.pipe(
+      Option.filter(() => HashSet.has(REDIRECT_STATUSES, status)),
+      Option.flatMap((target) => toLedgerPath(target, url.href))
     );
     if (Option.isNone(next)) {
       return settle(path, hops, "broken");

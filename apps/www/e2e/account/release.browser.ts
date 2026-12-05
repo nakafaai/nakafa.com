@@ -79,7 +79,7 @@ test("a learner changes route groups without a refused query", async ({
               yield* Effect.promise(() => page.goto(PRICING_PATH));
               yield* Effect.promise(() =>
                 expect
-                  .poll(() => run(Effect.map(frames, hasPlan)), {
+                  .poll(() => frames.pipe(Effect.map(hasPlan), run), {
                     timeout: revealTimeoutMilliseconds,
                   })
                   .toBe(true)
@@ -93,7 +93,7 @@ test("a learner changes route groups without a refused query", async ({
               );
               yield* Effect.promise(() =>
                 expect
-                  .poll(() => run(Effect.map(frames, hasSecondToken)), {
+                  .poll(() => frames.pipe(Effect.map(hasSecondToken), run), {
                     timeout: revealTimeoutMilliseconds,
                   })
                   .toBe(true)

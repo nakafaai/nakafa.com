@@ -128,9 +128,8 @@ describe("immutable publication projections", () => {
         ];
         const source = HashMap.fromIterable(fixture.source);
         for (const head of heads) {
-          const runtime = yield* createTestPublication(
-            HashMap.set(source, "contentHeads", [head])
-          );
+          const withHead = HashMap.set(source, "contentHeads", [head]);
+          const runtime = yield* createTestPublication(withHead);
           yield* runtime.run(
             Effect.gen(function* () {
               expect(
@@ -145,11 +144,10 @@ describe("immutable publication projections", () => {
             }).pipe(Effect.provide(publicationLayer))
           );
         }
-        const runtime = yield* createTestPublication(
-          HashMap.set(source, "contentHeads", [
-            Struct.omit(fixture.head, ["projectionJson"]),
-          ])
-        );
+        const stripped = HashMap.set(source, "contentHeads", [
+          Struct.omit(fixture.head, ["projectionJson"]),
+        ]);
+        const runtime = yield* createTestPublication(stripped);
         yield* runtime.run(
           Effect.gen(function* () {
             expect(

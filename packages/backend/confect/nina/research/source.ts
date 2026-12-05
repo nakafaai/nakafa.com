@@ -220,8 +220,9 @@ function shouldTrimTrailingBoundary(token: string, start: number, end: number) {
   if (!HashSet.has(boundaryPunctuation, character)) {
     return false;
   }
-  const opener = Option.getOrUndefined(
-    HashMap.get(pairedBoundaryPunctuation, character)
+  const opener = pairedBoundaryPunctuation.pipe(
+    HashMap.get(character),
+    Option.getOrUndefined
   );
   if (!opener) {
     return true;

@@ -68,11 +68,10 @@ export function SittingDashboard({
   );
   const offline = useMemo(
     () =>
-      HashMap.fromIterable(
-        Arr.map(
-          Option.getOrElse(silent, () => []),
-          (seat) => [seat.attemptId, seat.since] as const
-        )
+      silent.pipe(
+        Option.getOrElse(() => []),
+        Arr.map((seat) => [seat.attemptId, seat.since] as const),
+        HashMap.fromIterable
       ),
     [silent]
   );

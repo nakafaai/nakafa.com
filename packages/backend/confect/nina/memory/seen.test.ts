@@ -91,7 +91,11 @@ describe("memory a capture call had read", () => {
       f.execute(
         Effect.map(
           readNamed(f.identity.userId, seen, place, clearedAt),
-          (found) => Option.getOrNull(Option.map(found, (row) => row._id))
+          (found) =>
+            found.pipe(
+              Option.map((row) => row._id),
+              Option.getOrNull
+            )
         )
       );
     expect(await named(1)).toBe(read);

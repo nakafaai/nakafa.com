@@ -107,10 +107,13 @@ export function shortestRoute(
     const open = Arr.flatMap(towns, (town): readonly Reached[] =>
       MutableHashSet.has(settled, town.id)
         ? []
-        : Option.match(MutableHashMap.get(distance, town.id), {
-            onNone: () => [],
-            onSome: (here) => [{ at: town.id, here }],
-          })
+        : distance.pipe(
+            MutableHashMap.get(town.id),
+            Option.match({
+              onNone: () => [],
+              onSome: (here) => [{ at: town.id, here }],
+            })
+          )
     );
     const next = Arr.head(
       Arr.sort(
@@ -128,9 +131,9 @@ export function shortestRoute(
     MutableHashSet.add(settled, at);
     for (const link of linksOf(towns, roads, at)) {
       const through = here + link.length;
-      const known = Option.getOrElse(
-        MutableHashMap.get(distance, link.town),
-        () => Number.POSITIVE_INFINITY
+      const known = distance.pipe(
+        MutableHashMap.get(link.town),
+        Option.getOrElse(() => Number.POSITIVE_INFINITY)
       );
       if (through < known) {
         MutableHashMap.set(distance, link.town, through);
@@ -145,10 +148,13 @@ function walkBack(
   previous: MutableHashMap.MutableHashMap<string, string>,
   at: string
 ): Route {
-  return Option.match(MutableHashMap.get(previous, at), {
-    onNone: () => [at],
-    onSome: (before) => [...walkBack(previous, before), at],
-  });
+  return previous.pipe(
+    MutableHashMap.get(at),
+    Option.match({
+      onNone: () => [at],
+      onSome: (before) => [...walkBack(previous, before), at],
+    })
+  );
 }
 
 /** Whether two routes pass the same towns in the same order. */

@@ -33,14 +33,15 @@ const queryMock = vi.hoisted(() => vi.fn());
 const mutationMock = vi.hoisted(() => vi.fn());
 
 /** A real client whose query and mutation answers come from the test. */
-const scripted = Layer.effect(
-  HttpClient.HttpClient,
-  Effect.map(HttpClient.HttpClient, (client) => ({
+const scripted = HttpClient.HttpClient.pipe(
+  Effect.map((client) => ({
     ...client,
     mutation: mutationMock,
     query: queryMock,
-  }))
-).pipe(Layer.provide(HttpClient.layer(DEPLOYMENT_URL)));
+  })),
+  Layer.effect(HttpClient.HttpClient),
+  Layer.provide(HttpClient.layer(DEPLOYMENT_URL))
+);
 
 /** A request Convex refused with one HTTP API error code. */
 function refused(code: string) {
@@ -91,22 +92,20 @@ function runQuery(
   elapsed = Duration.seconds(2)
 ) {
   return Effect.gen(function* () {
-    const fiber = yield* Effect.forkChild(
-      Effect.flatMap(HttpClient.HttpClient, (client) =>
-        client.query(contentRelease.quran.surahs, {})
-      ).pipe(
-        Effect.provide(
-          Layer.mergeAll(
-            withQueryRetry(scripted),
-            Logger.layer([
-              Logger.make(({ message }) => {
-                MutableList.append(messages, message);
-              }),
-            ])
-          )
-        ),
-        Effect.exit
-      )
+    const fiber = yield* HttpClient.HttpClient.pipe(
+      Effect.flatMap((client) => client.query(contentRelease.quran.surahs, {})),
+      Effect.provide(
+        Layer.mergeAll(
+          withQueryRetry(scripted),
+          Logger.layer([
+            Logger.make(({ message }) => {
+              MutableList.append(messages, message);
+            }),
+          ])
+        )
+      ),
+      Effect.exit,
+      Effect.forkChild
     );
     yield* TestClock.adjust(elapsed);
     return yield* Fiber.join(fiber);

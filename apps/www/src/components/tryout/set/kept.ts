@@ -66,9 +66,9 @@ export function tryoutActionNameOf(
 const readKeptPages = Effect.fn("tryout.kept.pages")(function* (key: string) {
   const store = yield* KeyValueStore.KeyValueStore;
   const stored = yield* store.get(key);
-  return Option.getOrElse(
-    Option.flatMap(Option.fromNullishOr(stored), decodeKeptPages),
-    () => Rec.empty<string, string>()
+  return Option.fromNullishOr(stored).pipe(
+    Option.flatMap(decodeKeptPages),
+    Option.getOrElse(() => Rec.empty<string, string>())
   );
 });
 

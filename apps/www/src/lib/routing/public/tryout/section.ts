@@ -82,9 +82,9 @@ export function readSectionSuccessor(
   if (!isRetiredSectionLocale(appLocale)) {
     return section;
   }
-  return Option.getOrElse(
-    HashMap.get(RETIRED_SNBT_SECTIONS[appLocale], section),
-    () => section
+  return RETIRED_SNBT_SECTIONS[appLocale].pipe(
+    HashMap.get(section),
+    Option.getOrElse(() => section)
   );
 }
 

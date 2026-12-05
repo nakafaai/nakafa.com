@@ -330,11 +330,11 @@ export function inspectVisualFooters(
   const { components, resolve } = componentGraph(modules);
   const elements = Arr.flatMap(components, (component) =>
     Arr.filterMap(nodesBelow(component.body), (node) =>
-      Option.match(
-        Option.flatMap(opening(node), ({ tag }) =>
+      opening(node).pipe(
+        Option.flatMap(({ tag }) =>
           tag === undefined ? Option.none() : resolve(component.file, tag)
         ),
-        {
+        Option.match({
           onNone: () => Result.failVoid,
           onSome: (target) =>
             Result.succeed({
@@ -342,7 +342,7 @@ export function inspectVisualFooters(
               owner: component,
               target: componentKey(target),
             }),
-        }
+        })
       )
     )
   );

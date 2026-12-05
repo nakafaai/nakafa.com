@@ -74,15 +74,14 @@ export const AttachmentKind = Schema.Literals(["document", "image"]);
  */
 export const attachmentTypeOf = (head: Uint8Array, name: string) =>
   Option.orElse(fileTypeOf(head), () =>
-    Option.map(
-      Option.filter(
-        Option.flatMap(Arr.last(Str.split(name, ".")), (extension) =>
-          Rec.get(OFFICE_TYPES, Str.toLowerCase(extension))
-        ),
-        (office) =>
-          Arr.every(office.signature, (value, index) => head[index] === value)
+    Arr.last(Str.split(name, ".")).pipe(
+      Option.flatMap((extension) =>
+        Rec.get(OFFICE_TYPES, Str.toLowerCase(extension))
       ),
-      (office) => office.type
+      Option.filter((office) =>
+        Arr.every(office.signature, (value, index) => head[index] === value)
+      ),
+      Option.map((office) => office.type)
     )
   );
 

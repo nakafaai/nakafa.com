@@ -209,7 +209,10 @@ function isUnobstructed(
   const nearest = Arr.head(raycaster.intersectObjects([scene], true));
   return isNearerThanHit(
     point.distanceTo(raycaster.ray.origin),
-    Option.getOrUndefined(Option.map(nearest, (hit) => hit.distance))
+    nearest.pipe(
+      Option.map((hit) => hit.distance),
+      Option.getOrUndefined
+    )
   );
 }
 
@@ -326,9 +329,9 @@ export function SceneHtml({
     if (!(group && hasRenderableOverlaySize(size))) {
       return;
     }
-    const element = Option.getOrUndefined(
-      MutableHashMap.get(store.getState().frames, group.id)
-    );
+    const element = store
+      .getState()
+      .frames.pipe(MutableHashMap.get(group.id), Option.getOrUndefined);
     if (!element) {
       return;
     }

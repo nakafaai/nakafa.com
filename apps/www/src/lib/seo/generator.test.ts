@@ -144,13 +144,13 @@ const translations: TranslationNamespaces = HashMap.fromIterable([
 
 /** Returns the mocked translator for the requested namespace. */
 function getTranslator(namespace: string) {
-  const dictionary = Option.getOrElse(
-    HashMap.get(translations, namespace),
-    () => HashMap.empty<string, TranslationEntry>()
+  const dictionary = translations.pipe(
+    HashMap.get(namespace),
+    Option.getOrElse(() => HashMap.empty<string, TranslationEntry>())
   );
 
   return (key: string, values: TranslationValues = {}) => {
-    const entry = Option.getOrUndefined(HashMap.get(dictionary, key));
+    const entry = dictionary.pipe(HashMap.get(key), Option.getOrUndefined);
 
     if (typeof entry === "function") {
       return entry(values);

@@ -16,10 +16,12 @@ const observe = refs.internal.insight.observe.run;
 const START = { count: 0, cursor: null, errors: 0, reached: 0 };
 
 /** The first day of a month after the seeded sitting's. */
-const NEXT_MONTH = DateTime.toEpochMillis(
-  DateTime.add(DateTime.startOf(DateTime.makeUnsafe(TENANCY_NOW), "month"), {
+const NEXT_MONTH = DateTime.makeUnsafe(TENANCY_NOW).pipe(
+  DateTime.startOf("month"),
+  DateTime.add({
     months: 1,
-  })
+  }),
+  DateTime.toEpochMillis
 );
 
 const calibrations = Effect.flatMap(DatabaseReader, (reader) =>

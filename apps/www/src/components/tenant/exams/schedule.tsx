@@ -48,9 +48,9 @@ export function ScheduleExam() {
   const open = () => {
     const now = Effect.runSync(DateTime.now);
     setStarts(
-      Option.getOrElse(
-        Option.flatMap(Arr.head(units), (unit) => quarterOf(unit, now)),
-        () => ""
+      Arr.head(units).pipe(
+        Option.flatMap((unit) => quarterOf(unit, now)),
+        Option.getOrElse(() => "")
       )
     );
     setOpenings((count) => count + 1);

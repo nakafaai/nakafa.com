@@ -293,7 +293,7 @@ const cutAtDeadline = (
       CAPABILITY_BUDGET,
       Duration.fromInputUnsafe(used)
     );
-    yield* TestClock.adjust(Duration.subtract(left, Duration.millis(1)));
+    yield* left.pipe(Duration.subtract(Duration.millis(1)), TestClock.adjust);
     expect(fiber.pollUnsafe()).toBeUndefined();
     yield* TestClock.adjust("1 millis");
     const snapshots = yield* Fiber.join(fiber);

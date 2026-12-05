@@ -109,10 +109,12 @@ function elementViolation(file: string, node: Node) {
           return Option.none();
         }
         return Option.flatMap(literalType(attributes), (type) =>
-          Option.map(
-            HashMap.get(NATIVE_INPUTS, type),
-            (field) =>
-              `${file}: use ${field} instead of <input type="${type}">, whose control the browser draws itself.`
+          NATIVE_INPUTS.pipe(
+            HashMap.get(type),
+            Option.map(
+              (field) =>
+                `${file}: use ${field} instead of <input type="${type}">, whose control the browser draws itself.`
+            )
           )
         );
       })

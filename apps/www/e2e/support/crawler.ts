@@ -91,9 +91,7 @@ const ROBOTS =
  * without running a script, or an empty string when the head names none.
  */
 export const readRobots = (html: string) =>
-  Option.getOrElse(
-    Option.flatMap(Str.match(ROBOTS)(html), (found) =>
-      Option.fromNullishOr(found.groups?.directive)
-    ),
-    () => ""
+  Str.match(ROBOTS)(html).pipe(
+    Option.flatMap((found) => Option.fromNullishOr(found.groups?.directive)),
+    Option.getOrElse(() => "")
   );

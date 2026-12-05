@@ -121,9 +121,8 @@ const publishScale = Effect.fn("tryouts.start.publishScale")(function* (args: {
       })
       .pipe(Effect.orDie);
     for (const { family } of placements) {
-      const reusable = Option.getOrUndefined(
-        MutableHashMap.get(previousItems, family)
-      );
+      const reusableOf = MutableHashMap.get(previousItems, family);
+      const reusable = Option.getOrUndefined(reusableOf);
       yield* writer
         .table("irtScaleItems")
         .insert({

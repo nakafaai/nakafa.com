@@ -248,7 +248,10 @@ export function SchoolWebhookCreateDialog({
                 setChosen(undefined);
               }
             }}
-            value={Option.getOrNull(Option.map(client, (each) => each.id))}
+            value={client.pipe(
+              Option.map((each) => each.id),
+              Option.getOrNull
+            )}
           >
             <SelectTrigger className="w-full" id={`${id}-client`}>
               <SelectValue placeholder={t("webhook-client-placeholder")} />

@@ -125,17 +125,20 @@ export const resolveHits = Effect.fn("contents.sections.resolveHits")(
     );
     const byMeaning = Arr.getSomes(
       yield* Effect.forEach(input.ids, (id) =>
-        Option.match(HashMap.get(read, id), {
-          onNone: () =>
-            table.get(id).pipe(
-              Effect.asSome,
-              Effect.catchTag("GetByIdFailure", () =>
-                Effect.succeed(Option.none<Section>())
+        read.pipe(
+          HashMap.get(id),
+          Option.match({
+            onNone: () =>
+              table.get(id).pipe(
+                Effect.asSome,
+                Effect.catchTag("GetByIdFailure", () =>
+                  Effect.succeed(Option.none<Section>())
+                ),
+                Effect.orDie
               ),
-              Effect.orDie
-            ),
-          onSome: (row) => Effect.succeedSome(row),
-        })
+            onSome: (row) => Effect.succeedSome(row),
+          })
+        )
       )
     );
     if (Arr.isReadonlyArrayEmpty(byMeaning)) {

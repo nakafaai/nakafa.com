@@ -69,9 +69,9 @@ export function nextPartsWrite(
     response: question.response?.response ?? null,
     version: question.version ?? 0,
   };
-  const base = Option.getOrElse(
-    Option.filter(last, (write) => write.version > shown.version),
-    () => shown
+  const base = last.pipe(
+    Option.filter((write) => write.version > shown.version),
+    Option.getOrElse(() => shown)
   );
   return {
     response: withPart(base.response, interaction, next),

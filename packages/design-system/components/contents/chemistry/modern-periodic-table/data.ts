@@ -174,18 +174,17 @@ class PeriodicTableSourceError extends Schema.TaggedError<
  * Finds the learning category used for one element tile.
  */
 function getElementCategory(symbol: string) {
-  return Result.map(
+  return Arr.findFirst(ELEMENT_CATEGORY_GROUPS, ({ symbols }) =>
+    Arr.contains(symbols.split(" "), symbol)
+  ).pipe(
     Result.fromOption(
-      Arr.findFirst(ELEMENT_CATEGORY_GROUPS, ({ symbols }) =>
-        Arr.contains(symbols.split(" "), symbol)
-      ),
       () =>
         new PeriodicTableSourceError({
           message: `Missing periodic-table category for ${symbol}.`,
           source: symbol,
         })
     ),
-    (category) => category.id
+    Result.map((category) => category.id)
   );
 }
 

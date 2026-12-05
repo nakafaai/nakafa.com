@@ -249,8 +249,9 @@ export function useKeptText({
             }).pipe(Effect.as(Option.none<ExamResponse>()))
           ),
           Effect.map((kept) =>
-            typedText(
-              Option.getOrElse(kept, () => question.response ?? NO_RESPONSE)
+            kept.pipe(
+              Option.getOrElse(() => question.response ?? NO_RESPONSE),
+              typedText
             )
           )
         )

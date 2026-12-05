@@ -426,7 +426,7 @@ function GradeCorrectButton({
           description={t("correct-description")}
           initial={String(value)}
           isValid={(typed) =>
-            Option.isSome(Option.flatMap(Num.parse(typed), decodeValue))
+            Num.parse(typed).pipe(Option.flatMap(decodeValue), Option.isSome)
           }
           key={opening}
           label={t("value-label", { name: line.student.name })}

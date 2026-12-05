@@ -46,13 +46,13 @@ function against(t: ReturnType<typeof createConvexTestWithAuth>) {
   const ready = async (model = MODEL) => (await readyMeasured(model)).value;
   const sequence = (releaseId: string) =>
     t.mutation((ctx) =>
-      Effect.runPromise(
+      activeSequence(releaseId).pipe(
         // A mutation returns Convex values, which an Option is not.
-        Effect.map(activeSequence(releaseId), Option.getOrNull).pipe(
-          Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
-          )
-        )
+        Effect.map(Option.getOrNull),
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+        ),
+        Effect.runPromise
       )
     );
   const records = () =>

@@ -127,8 +127,9 @@ export function getAverageVelocitySpeedState(
   const segments = createRouteSegments(config);
   const distance = getRouteLength(segments);
   const start = getSegmentStart(segments[0]);
-  const end = getSegmentEnd(
-    Option.getOrElse(Arr.last(segments), () => segments[0])
+  const end = Arr.last(segments).pipe(
+    Option.getOrElse(() => segments[0]),
+    getSegmentEnd
   );
   const displacement = getDistance(start, end);
 

@@ -80,8 +80,9 @@ export const changeDiscussion = (
       (message) => message.discussion?.number === number,
       (message) => ({
         ...message,
-        discussion: Option.getOrNull(
-          Option.map(Option.fromNullOr(message.discussion), change)
+        discussion: Option.fromNullOr(message.discussion).pipe(
+          Option.map(change),
+          Option.getOrNull
         ),
       })
     )

@@ -46,11 +46,10 @@ export function readClientSession(
   state: typeof ClientState.Type,
   user: typeof SessionUser.Type | null
 ) {
-  const sessionId = Option.getOrNull(
-    Option.map(
-      Option.flatMap(Option.fromNullOr(state.token), readTokenClaims),
-      ({ sub }) => sub
-    )
+  const sessionId = Option.fromNullOr(state.token).pipe(
+    Option.flatMap(readTokenClaims),
+    Option.map(({ sub }) => sub),
+    Option.getOrNull
   );
   return AuthSession.make({
     hasError: state.hasError,
