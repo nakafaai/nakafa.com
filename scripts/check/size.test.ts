@@ -4,6 +4,10 @@ import { inspectModuleSize } from "#scripts/check/size";
 import { parseSources } from "#scripts/check/source";
 
 const MODULE = "apps/www/src/lib/example.ts";
+const CALIBRATION_MODULE =
+  "packages/corpus/question-bank/tryout/germany/feststellungspruefung/mathematics/set-1/question-1/calibration.ts";
+const ITEM_MODULE =
+  "packages/corpus/question-bank/tryout/germany/feststellungspruefung/mathematics/set-1/question-1/item.ts";
 
 /** Builds a module of `count` lines, each one a statement. */
 function moduleOf(count: number, header = "") {
@@ -14,8 +18,8 @@ function moduleOf(count: number, header = "") {
 }
 
 /** Inspects one module with the size policy alone. */
-function inspect(sourceText: string) {
-  return parseSources([{ file: MODULE, sourceText }]).pipe(
+function inspect(sourceText: string, file = MODULE) {
+  return parseSources([{ file, sourceText }]).pipe(
     Effect.map(({ modules }) =>
       Arr.flatMap(modules, (parsed) =>
         inspectModuleSize(parsed.file, parsed.sourceFile)
@@ -35,9 +39,34 @@ describe("Module size policy", () => {
   it.effect("reports a module that is one line longer, with its count", () =>
     Effect.gen(function* () {
       assert.deepStrictEqual(yield* inspect(moduleOf(501)), [
-        `${MODULE}: split this module by capability: it has 501 lines, and a hand-written module has at most 500.`,
+        `${MODULE}: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.`,
       ]);
     })
+  );
+
+  it.effect(
+    "excludes JSDoc-only lines while keeping inline JSDoc, regular comments, and blank lines",
+    () =>
+      Effect.gen(function* () {
+        const jsDocBlock = Arr.join(
+          [
+            "/**",
+            ...Arr.makeBy(30, (index) => ` * Explains line ${index}.`),
+            " */",
+            "",
+          ],
+          "\n"
+        );
+        const typeWithMemberDoc =
+          "export type Sample = {\n  /** Member note. */\n  readonly value: number;\n};\n";
+        const withinLimit = `${typeWithMemberDoc}${jsDocBlock}/** Inline note. */ export const documented = 1;\n${moduleOf(496)}`;
+        assert.deepStrictEqual(yield* inspect(withinLimit), []);
+
+        const overLimit = `${typeWithMemberDoc}${jsDocBlock}// Regular comment counts.\n/** Inline note. */ export const documented = 1;\n${moduleOf(496)}`;
+        assert.deepStrictEqual(yield* inspect(overLimit), [
+          `${MODULE}: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.`,
+        ]);
+      })
   );
 
   it.effect("leaves a module that a tool generated alone", () =>
@@ -47,5 +76,41 @@ describe("Module size policy", () => {
         []
       );
     })
+  );
+
+  it.effect(
+    "exempts constant-only try-out data modules without runtime imports while keeping code modules capped",
+    () =>
+      Effect.gen(function* () {
+        assert.deepStrictEqual(
+          yield* inspect(
+            moduleOf(
+              600,
+              'import type { Calibration } from "#corpus/question-bank/calibration";\n'
+            ),
+            CALIBRATION_MODULE
+          ),
+          []
+        );
+        assert.deepStrictEqual(yield* inspect(moduleOf(600), ITEM_MODULE), []);
+        assert.deepStrictEqual(
+          yield* inspect(
+            moduleOf(501, 'import { helper } from "./helper";\n'),
+            ITEM_MODULE
+          ),
+          [
+            `${ITEM_MODULE}: split this module by capability: it has 502 non-JSDoc lines, and a hand-written module has at most 500.`,
+          ]
+        );
+        assert.deepStrictEqual(
+          yield* inspect(
+            moduleOf(501),
+            "packages/corpus/question-bank/calibration.ts"
+          ),
+          [
+            "packages/corpus/question-bank/calibration.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.",
+          ]
+        );
+      })
   );
 });

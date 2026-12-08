@@ -117,8 +117,7 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
   sources: Parameters<typeof parseSources>[0],
   projectConfigs: readonly string[],
   otherModules: readonly string[],
-  unjudged: readonly string[],
-  isOwner: boolean
+  unjudged: readonly string[]
 ) {
   const parsed = yield* parseSources(sources);
   const arrays = yield* openRepositoryCompiler(
@@ -165,7 +164,7 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
         inspectMathSource(file, sourceFile),
         inspectMediaSource(file, sourceFile),
         inspectBandSource(file, sourceFile),
-        isOwner ? inspectModuleSize(file, sourceFile) : [],
+        inspectModuleSize(file, sourceFile),
       ])
     ),
     inspectExports(parsed.modules, otherModules, unjudged),
@@ -250,12 +249,6 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       Arr.filter(configs, ({ file }) => isProjectConfig(file)),
       ({ file }) => file
     );
-    // Every hand-written path is named and sized by repository policy. A
-    // repository that runs this check from another one applies its own path
-    // names and module-length limits, so only the owner is judged on those.
-    const isOwner =
-      (yield* fileSystem.realPath(root)) ===
-      (yield* fileSystem.realPath(owner));
     const sourceViolations = yield* inspectSources(
       root,
       sources,
@@ -264,8 +257,7 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       Arr.appendAll(
         yield* publishedDirectories(root, workspaces),
         declarationDirectories(configs)
-      ),
-      isOwner
+      )
     );
     const sheetViolations = yield* Effect.forEach(
       Arr.filter(workspaces, (file) => STYLESHEET_PATTERN.test(file)),
@@ -295,6 +287,11 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
           )
         )
     );
+    // Every hand-written path is named, the documents and the agent skills' tooling included, by repository path. A
+    // repository that runs this check from another one names its paths by its own rules, so only the owner is judged.
+    const isOwner =
+      (yield* fileSystem.realPath(root)) ===
+      (yield* fileSystem.realPath(owner));
     const repositoryPaths = Arr.map(
       relative(Arr.flatten([workspaces, scripts, agents, docs])),
       (file) => Arr.join(Str.split(file, path.sep), "/")

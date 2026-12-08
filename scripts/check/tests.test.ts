@@ -390,13 +390,14 @@ describe("test ownership policy", () => {
         assert.deepStrictEqual(yield* checkFixture(root, owner), {
           status: 1,
           stderr: [
+            "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
             'packages/typescript-config/base.json: set globalDate to "error" in diagnosticSeverity, as the repository that owns this check decides it, so both repositories enforce the same rules.\n',
           ],
           stdout: [],
         });
-        // The repository that owns the check has no other owner to compare with, and judges its own path names and module lengths.
+        // The repository that owns the check has no other owner to compare with, and also judges its own path names.
         assert.deepStrictEqual((yield* checkFixture(root, root)).stderr, [
-          "apps/web/long.ts: split this module by capability: it has 501 lines, and a hand-written module has at most 500.\n",
+          "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
           "docs/two-words.md: two-words.md names more than one word. Name every file and folder with one domain word, and group a longer capability under its own folder.\n",
         ]);
         // An owner whose configuration declares no plugins has no decisions to compare.
@@ -404,7 +405,9 @@ describe("test ownership policy", () => {
         yield* writeFixtures(plain, {
           "packages/typescript-config/base.json": "{}\n",
         });
-        assert.strictEqual((yield* checkFixture(root, plain)).status, 0);
+        assert.deepStrictEqual((yield* checkFixture(root, plain)).stderr, [
+          "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
+        ]);
         const missing = yield* checkFixture(
           root,
           path.join(owner, "absent")
