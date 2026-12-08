@@ -533,10 +533,19 @@ stands in, is not judged here.
 
 ### Module size
 
-A hand-written module has at most 500 lines. The check reports a longer one
-with its count, tests included, and a module that a tool generated is not
-judged. The limit is on physical lines, so a long comment counts: a module
-that needs that much explanation holds more than one capability.
+One organization-wide rule governs every repository that runs this source check
+(`nakafa.com`, `aksara`, `studio`, and any other consumer): a hand-written
+module has at most 500 non-JSDoc lines, tests included. The check masks parsed
+`JSDoc` AST ranges (`tsrs/ast` `isJSDoc`) while preserving line breaks, so lines
+occupied only by JSDoc do not count toward the limit and documentation is never
+penalized; lines with code beside inline JSDoc, regular comments, and blank
+lines outside JSDoc still count. Two constructions are exempt: a module that a
+tool generated (`isGenerated`), and an authored try-out question data module
+(`item.ts` or `calibration.ts` under `packages/corpus/question-bank/tryout/`)
+with no runtime imports, whose parser forbids splitting across files. Because
+`scripts/check/tests.ts` runs `inspectModuleSize` unconditionally for both the
+owner and every consumer repository, the limit stays active wherever
+`bun run native` runs.
 
 ### Empty states show Nina
 
