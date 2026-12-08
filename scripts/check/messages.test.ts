@@ -1,8 +1,10 @@
 import { NodeServices } from "@effect/platform-node";
-import { assert, describe, it } from "@effect/vitest";
-import { Effect, FileSystem, Path } from "effect";
+import { afterEach, assert, describe, it } from "@effect/vitest";
+import { Effect, FileSystem, Layer, Path } from "effect";
+import { API } from "tsrs/sync";
 import { readAuthoredTree } from "#scripts/check/files";
 import { inspectMessageReach, messageFindings } from "#scripts/check/messages";
+import { apiMethods } from "#scripts/check/test.fixture";
 
 /** The repository root, two folders above this test. */
 const REPOSITORY = `${import.meta.dirname}/../..`;
@@ -99,6 +101,8 @@ export function Chooser() {
   reader(TYPED, "Hidden"),
   reader(CANVAS, "Error"),
 ];
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("route message reach", () => {
   it.effect(
@@ -313,6 +317,25 @@ export const readSchoolRoot = () => [getRouteMessages(locale, SCHOOL), getRouteM
           `apps/www/src/routes/page.tsx: apps/www/src/routes/page.tsx reads the Common messages, which neither this route nor a layout above it loads: ${RULE}.`,
         ]);
       }).pipe(Effect.scoped, Effect.provide(NodeServices.layer))
+  );
+
+  it.effect(
+    "returns immediately without reading package sources or opening the compiler when no route file exists",
+    () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const close = vi.spyOn(apiMethods(API.prototype), "close", "get");
+        const root = path.join("repo");
+        const findings = yield* inspectMessageReach(root, [
+          path.join(root, "packages/core/model.ts"),
+          path.join(root, "apps/www/src/routes/page.test.tsx"),
+          path.join(root, "packages/internationalization/dictionaries/en.json"),
+        ]);
+        assert.deepStrictEqual(findings, []);
+        assert.strictEqual(close.mock.calls.length, 0);
+      }).pipe(
+        Effect.provide(Layer.mergeAll(FileSystem.layerNoop({}), Path.layer))
+      )
   );
 
   it.effect(

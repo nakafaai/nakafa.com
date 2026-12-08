@@ -241,13 +241,16 @@ export const inspectMessageReach = Effect.fn(
   const path = yield* Path.Path;
   const relativePath = (file: string) =>
     Arr.join(Str.split(path.relative(root, file), path.sep), "/");
-  const relative = Arr.map(files, relativePath);
   const modules = Arr.filter(
     files,
     (file) =>
       MODULE_PATTERN.test(relativePath(file)) &&
       !NON_RUNTIME_PATTERN.test(relativePath(file))
   );
+  if (!Arr.some(modules, (file) => ROUTE_PATTERN.test(relativePath(file)))) {
+    return [];
+  }
+  const relative = Arr.map(files, relativePath);
   const sources = yield* Effect.forEach(modules, (file) =>
     Effect.map(
       fileSystem.readFileString(file),

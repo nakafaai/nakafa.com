@@ -874,6 +874,30 @@ exceptions in `osv.toml`, its entry points, its tests, and the service class in
 `scripts/provenance/service.ts`. The Effect deterministic-key rule puts the
 package name in that class's key, so no two repositories can share its text.
 
+### Shared versus owner policy seam
+
+`scripts/check/tests.ts` splits its checks at `isOwner` (whether `root`
+resolves to `owner`), so consumer repositories run the organization-wide rules
+without paying for or coupling to `nakafa.com` web checks.
+
+- **Shared across every repository (`isOwner` true or false):** test ownership
+  and layout (colocated `.ts` module, no `.test.tsx`, no `__test__` or
+  `__tests__`, TypeScript-only authored modules, and `@effect/vitest` runners),
+  Effect-native source rules (`effectFindings`), typed array rules
+  (`arrayFindings`), module size (`inspectModuleSize`, 500 non-JSDoc lines),
+  export reachability (`inspectExports`), class constants (`classFindings`),
+  merge conflict markers (`inspectMarkers`), public raster media files
+  (`inspectMediaFiles`), compiler configuration parity
+  (`inspectCompilerConfigs`), shared file parity (`inspectSharedFiles`), and
+  Effect cohort pins (`inspectCohortPins`).
+- **Owner only (`isOwner` true, `nakafa.com` itself):** the per-module and
+  cross-module React, UI, design-system, lab, and catalogue AST passes, root
+  `:has()` stylesheet checks (`inspectStylesheet`), backend AI SDK reach
+  (`inspectSdkReach`), i18n dictionary checks (`inspectDictionaries`), route
+  message reach (`inspectMessageReach`), single-word repository path naming
+  (`nameViolations`), Tailwind arbitrary and parent-state rules
+  (`inspectTailwindSource`), and page frame width rules (`inspectFrameSource`).
+
 ## Rejected Alternatives
 
 - Per-file overrides for the compiler plugin: they are a second, hidden list of

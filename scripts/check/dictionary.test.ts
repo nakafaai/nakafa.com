@@ -1,11 +1,13 @@
 import { NodeServices } from "@effect/platform-node";
-import { assert, describe, it } from "@effect/vitest";
-import { Effect, HashSet } from "effect";
+import { afterEach, assert, describe, it } from "@effect/vitest";
+import { Effect, FileSystem, HashSet, Layer, Path } from "effect";
+import { API } from "tsrs/sync";
 import {
   dictionaryFindings,
   inspectDictionaries,
 } from "#scripts/check/dictionary";
 import { readAuthoredTree } from "#scripts/check/files";
+import { apiMethods } from "#scripts/check/test.fixture";
 
 /** The repository root, two folders above this test. */
 const REPOSITORY = `${import.meta.dirname}/../..`;
@@ -22,6 +24,8 @@ function source(file: string, sourceText: string) {
 function repeatMessage(file: string, line: number, keyPath: string) {
   return `${file}:${line}: ${keyPath} is named more than once in one object, and a JSON reader keeps only the last copy: merge the copies into one.`;
 }
+
+afterEach(() => vi.restoreAllMocks());
 
 describe("dictionary key policy", () => {
   it.effect(
@@ -229,6 +233,24 @@ describe("dictionary key policy", () => {
         `${EN}:4: Features.showcase-eyebrow names an eyebrow, which Nakafa forbids (brand.md): drop the eyebrow and let the heading lead.`,
       ]);
     })
+  );
+
+  it.effect(
+    "returns immediately without opening the compiler when no dictionary file exists",
+    () =>
+      Effect.gen(function* () {
+        const path = yield* Path.Path;
+        const close = vi.spyOn(apiMethods(API.prototype), "close", "get");
+        const root = path.join("repo");
+        const findings = yield* inspectDictionaries(root, [
+          path.join(root, "packages/core/model.ts"),
+          path.join(root, "apps/www/src/page.tsx"),
+        ]);
+        assert.deepStrictEqual(findings, []);
+        assert.strictEqual(close.mock.calls.length, 0);
+      }).pipe(
+        Effect.provide(Layer.mergeAll(FileSystem.layerNoop({}), Path.layer))
+      )
   );
 
   it.effect(
