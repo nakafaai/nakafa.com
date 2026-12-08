@@ -149,9 +149,15 @@ export const manifestEntries = Effect.fn("RepositoryPolicy.manifestEntries")(
                 exports === undefined ? [] : targetsOf(exports)
               ),
               (target) =>
-                path.join(
-                  Str.slice(0, file.length - MANIFEST_FILE.length)(file),
-                  target
+                Arr.join(
+                  Str.split(
+                    path.join(
+                      Str.slice(0, file.length - MANIFEST_FILE.length)(file),
+                      target
+                    ),
+                    path.sep
+                  ),
+                  "/"
                 )
             )
           ),

@@ -6,6 +6,7 @@ import {
   Path,
   String as Str,
 } from "effect";
+import type { SourceFile } from "tsrs/ast";
 import { inspectHeaderActions } from "#scripts/check/actions";
 import { arrayFindings, isProjectConfig } from "#scripts/check/arrays";
 import { inspectBandSource } from "#scripts/check/bands";
@@ -106,18 +107,59 @@ function lineReport(lines: readonly string[]) {
 }
 
 /**
- * Applies the Effect-native, array, gateway, React, props drilling, menu, button group, state, refs,
- * sealed message, settings card, and class source policies to authored modules. The array rules read each module's types
- * from its project on disk, and their findings join the Effect-native findings
- * before the list is sorted. Every finding is a violation: no baseline or
- * allowlist holds one back.
+ * Applies the owner repository's per-module UI, React, design-system, and web
+ * AST policies to one authored module.
+ */
+function inspectOwnerModule(file: string, sourceFile: SourceFile) {
+  return Arr.flatten([
+    inspectColorSource(file, sourceFile),
+    inspectChromeColorSource(file, sourceFile),
+    inspectChartSource(file, sourceFile),
+    inspectGatewaySource(file, sourceFile),
+    inspectToastSource(file, sourceFile),
+    inspectFormatSource(file, sourceFile),
+    inspectReactSource(file, sourceFile),
+    inspectDrillingSource(file, sourceFile),
+    inspectMenuSource(file, sourceFile),
+    inspectMenuOrder(file, sourceFile),
+    inspectOptionSource(file, sourceFile),
+    inspectGroupSource(file, sourceFile),
+    inspectButtonSource(file, sourceFile),
+    inspectIconSource(file, sourceFile),
+    inspectDialogSource(file, sourceFile),
+    inspectPickerSource(file, sourceFile),
+    inspectEmptySource(file, sourceFile),
+    inspectEyebrowSource(file, sourceFile),
+    inspectNativeControls(file, sourceFile),
+    inspectScrollSource(file, sourceFile),
+    inspectStateSource(file, sourceFile),
+    inspectSelectorSource(file, sourceFile),
+    inspectRefsSource(file, sourceFile),
+    inspectSealedSource(file, sourceFile),
+    inspectSectionSource(file, sourceFile),
+    inspectVisualSource(file, sourceFile),
+    inspectMathSource(file, sourceFile),
+    inspectMediaSource(file, sourceFile),
+    inspectBandSource(file, sourceFile),
+  ]);
+}
+
+/**
+ * Applies the shared source policies (Effect-native, typed array, module size,
+ * export reachability, and class constants) to authored modules. When
+ * `isOwner` is true, also applies the owner repository's React, UI,
+ * design-system, lab, and catalogue policies. The array rules read each
+ * module's types from its project on disk, and their findings join the
+ * Effect-native findings before the list is sorted. Every finding is a
+ * violation: no baseline or allowlist holds one back.
  */
 const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
   root: string,
   sources: Parameters<typeof parseSources>[0],
   projectConfigs: readonly string[],
   otherModules: readonly string[],
-  unjudged: readonly string[]
+  unjudged: readonly string[],
+  isOwner: boolean
 ) {
   const parsed = yield* parseSources(sources);
   const arrays = yield* openRepositoryCompiler(
@@ -129,50 +171,42 @@ const inspectSources = Effect.fn("RepositoryPolicy.inspectSources")(function* (
     ),
     Effect.scoped
   );
+  const effectMessages = findingMessages(
+    sortFindings(Arr.appendAll(yield* effectFindings(parsed), arrays))
+  );
+  const moduleViolations = Arr.flatMap(
+    parsed.modules,
+    ({ file, sourceFile }) =>
+      isOwner
+        ? Arr.appendAll(
+            inspectOwnerModule(file, sourceFile),
+            inspectModuleSize(file, sourceFile)
+          )
+        : inspectModuleSize(file, sourceFile)
+  );
+  const exportViolations = inspectExports(
+    parsed.modules,
+    otherModules,
+    unjudged
+  );
+  const classViolations = yield* classFindings(parsed);
+  if (!isOwner) {
+    return Arr.flatten([
+      effectMessages,
+      moduleViolations,
+      exportViolations,
+      classViolations,
+    ]);
+  }
   return Arr.flatten([
-    findingMessages(
-      sortFindings(Arr.appendAll(yield* effectFindings(parsed), arrays))
-    ),
-    Arr.flatMap(parsed.modules, ({ file, sourceFile }) =>
-      Arr.flatten([
-        inspectColorSource(file, sourceFile),
-        inspectChromeColorSource(file, sourceFile),
-        inspectChartSource(file, sourceFile),
-        inspectGatewaySource(file, sourceFile),
-        inspectToastSource(file, sourceFile),
-        inspectFormatSource(file, sourceFile),
-        inspectReactSource(file, sourceFile),
-        inspectDrillingSource(file, sourceFile),
-        inspectMenuSource(file, sourceFile),
-        inspectMenuOrder(file, sourceFile),
-        inspectOptionSource(file, sourceFile),
-        inspectGroupSource(file, sourceFile),
-        inspectButtonSource(file, sourceFile),
-        inspectIconSource(file, sourceFile),
-        inspectDialogSource(file, sourceFile),
-        inspectPickerSource(file, sourceFile),
-        inspectEmptySource(file, sourceFile),
-        inspectEyebrowSource(file, sourceFile),
-        inspectNativeControls(file, sourceFile),
-        inspectScrollSource(file, sourceFile),
-        inspectStateSource(file, sourceFile),
-        inspectSelectorSource(file, sourceFile),
-        inspectRefsSource(file, sourceFile),
-        inspectSealedSource(file, sourceFile),
-        inspectSectionSource(file, sourceFile),
-        inspectVisualSource(file, sourceFile),
-        inspectMathSource(file, sourceFile),
-        inspectMediaSource(file, sourceFile),
-        inspectBandSource(file, sourceFile),
-        inspectModuleSize(file, sourceFile),
-      ])
-    ),
-    inspectExports(parsed.modules, otherModules, unjudged),
+    effectMessages,
+    moduleViolations,
+    exportViolations,
     inspectHeaderActions(parsed.modules),
     inspectPaneFooters(parsed.modules),
     inspectVisualFooters(parsed.modules),
     inspectTables(parsed.modules),
-    yield* classFindings(parsed),
+    classViolations,
     inspectPoses(parsed.modules),
     yield* inspectLabs(root, parsed.modules),
     yield* inspectCatalogue(root),
@@ -212,8 +246,9 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       Arr.appendAll(workspaces, scripts)
     );
     const runnerViolations = yield* effectTestViolations(sources);
-    const relative = (files: readonly string[]) =>
-      Arr.map(files, (file) => path.relative(root, file));
+    const relativePath = (file: string) =>
+      Arr.join(Str.split(path.relative(root, file), path.sep), "/");
+    const relative = (files: readonly string[]) => Arr.map(files, relativePath);
     // The policy reads repository paths, which use "/" on every platform. A
     // configuration at the repository root counts like any workspace's own.
     const rootEntries = yield* fileSystem.readDirectory(root);
@@ -227,9 +262,7 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
     const configs = yield* Effect.forEach(
       Arr.filter(
         Arr.appendAll(
-          Arr.map(relative(Arr.appendAll(workspaces, scripts)), (file) =>
-            Arr.join(Str.split(file, path.sep), "/")
-          ),
+          relative(Arr.appendAll(workspaces, scripts)),
           rootEntries
         ),
         isCompilerConfig
@@ -249,6 +282,12 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       Arr.filter(configs, ({ file }) => isProjectConfig(file)),
       ({ file }) => file
     );
+    // Shared organization policies run for every repository. Owner-specific
+    // React, UI, Tailwind, i18n, backend SDK, and path-naming checks run only
+    // when judging the owner repository itself.
+    const isOwner =
+      (yield* fileSystem.realPath(root)) ===
+      (yield* fileSystem.realPath(owner));
     const sourceViolations = yield* inspectSources(
       root,
       sources,
@@ -257,18 +296,27 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       Arr.appendAll(
         yield* publishedDirectories(root, workspaces),
         declarationDirectories(configs)
-      )
+      ),
+      isOwner
     );
-    const sheetViolations = yield* Effect.forEach(
-      Arr.filter(workspaces, (file) => STYLESHEET_PATTERN.test(file)),
-      (file) =>
-        Effect.map(fileSystem.readFileString(file), (sourceText) =>
-          inspectStylesheet(path.relative(root, file), sourceText)
+    const sheetViolations = isOwner
+      ? yield* Effect.forEach(
+          Arr.filter(workspaces, (file) => STYLESHEET_PATTERN.test(file)),
+          (file) =>
+            Effect.map(fileSystem.readFileString(file), (sourceText) =>
+              inspectStylesheet(relativePath(file), sourceText)
+            )
         )
-    );
-    const sdkViolations = yield* inspectSdkReach(root, workspaces);
-    const dictionaryViolations = yield* inspectDictionaries(root, workspaces);
-    const messageViolations = yield* inspectMessageReach(root, workspaces);
+      : [];
+    const sdkViolations = isOwner
+      ? yield* inspectSdkReach(root, workspaces)
+      : [];
+    const dictionaryViolations = isOwner
+      ? yield* inspectDictionaries(root, workspaces)
+      : [];
+    const messageViolations = isOwner
+      ? yield* inspectMessageReach(root, workspaces)
+      : [];
     // A merge that stopped on a conflict leaves Git's marker lines in a file; every text file is read for them, the
     // repository root's own included.
     const markerViolations = yield* Effect.forEach(
@@ -281,25 +329,26 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
       ),
       (file) =>
         Effect.map(fileSystem.readFileString(file), (sourceText) =>
-          inspectMarkers(
-            Arr.join(Str.split(path.relative(root, file), path.sep), "/"),
-            sourceText
-          )
+          inspectMarkers(relativePath(file), sourceText)
         )
     );
-    // Every hand-written path is named, the documents and the agent skills' tooling included, by repository path. A
-    // repository that runs this check from another one names its paths by its own rules, so only the owner is judged.
-    const isOwner =
-      (yield* fileSystem.realPath(root)) ===
-      (yield* fileSystem.realPath(owner));
-    const repositoryPaths = Arr.map(
-      relative(Arr.flatten([workspaces, scripts, agents, docs])),
-      (file) => Arr.join(Str.split(file, path.sep), "/")
+    const repositoryPaths = relative(
+      Arr.flatten([workspaces, scripts, agents, docs])
     );
     const names = isOwner
       ? nameViolations(
           repositoryPaths,
           yield* manifestEntries(root, repositoryPaths)
+        )
+      : [];
+    const tailwindViolations = isOwner
+      ? Arr.flatMap(sources, ({ file, sourceText }) =>
+          inspectTailwindSource(file, sourceText)
+        )
+      : [];
+    const frameViolations = isOwner
+      ? Arr.flatMap(sources, ({ file, sourceText }) =>
+          inspectFrameSource(file, sourceText)
         )
       : [];
     const reports = Arr.filter(
@@ -344,16 +393,8 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
         ),
         lineReport(sharedViolations),
         lineReport(cohortViolations),
-        lineReport(
-          Arr.flatMap(sources, ({ file, sourceText }) =>
-            inspectTailwindSource(file, sourceText)
-          )
-        ),
-        lineReport(
-          Arr.flatMap(sources, ({ file, sourceText }) =>
-            inspectFrameSource(file, sourceText)
-          )
-        ),
+        lineReport(tailwindViolations),
+        lineReport(frameViolations),
       ],
       Str.isNonEmpty
     );

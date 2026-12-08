@@ -17,13 +17,29 @@ import { capture, makeCapture } from "#scripts/test.capture";
 
 const CLEAN_TEST =
   'import { it } from "@effect/vitest";\nit("reads", () => {});\n';
+const BASE_CONFIG =
+  '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n';
+const OWNER_GLOBAL_DATE_CONFIG =
+  '{"compilerOptions":{"plugins":[{"name":"@effect/language-service","diagnosticSeverity":{"globalDate":"error"}}]}}\n';
+const LONG_MODULE_ERROR =
+  "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n";
+const PASSED = {
+  status: 0,
+  stderr: [],
+  stdout: ["Test ownership checks passed.\n"],
+};
 
 /** A shared compiler configuration with its Effect block, beside the package manifest text given. */
 const sharedPackageFiles = (manifest: string) => ({
-  "packages/typescript-config/base.json":
-    '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
+  "packages/typescript-config/base.json": BASE_CONFIG,
   "packages/typescript-config/package.json": manifest,
 });
+const REPO_SHARED_CONFIG = sharedPackageFiles(
+  '{"name":"@repo/typescript-config"}\n'
+);
+const NAKAFA_SHARED_CONFIG = sharedPackageFiles(
+  '{"name":"@nakafa/typescript-config"}\n'
+);
 
 /** The installed compiler plugin of every fixture: it defines no rule, so no fixture owes a decision. */
 const PLUGIN_FILES = {
@@ -31,13 +47,14 @@ const PLUGIN_FILES = {
     '{"definitions":{"effectLanguageServicePluginDiagnosticSeverityDefinition":{"properties":{}}}}\n',
 };
 
-/** Writes fixture files below one repository root, beside the fixture's compiler plugin. */
-const writeFixtures = Effect.fn("TestPolicyTest.writeFixtures")(function* (
-  root: string,
+/** Creates a scoped temporary repository with the given fixture files beside the compiler plugin. */
+const makeRepo = Effect.fn("TestPolicyTest.makeRepo")(function* (
+  prefix: string,
   files: Readonly<Record<string, string>>
 ) {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const root = yield* fileSystem.makeTempDirectoryScoped({ prefix });
   yield* Effect.forEach(
     Rec.toEntries({ ...PLUGIN_FILES, ...files }),
     ([file, content]) =>
@@ -49,6 +66,7 @@ const writeFixtures = Effect.fn("TestPolicyTest.writeFixtures")(function* (
       ),
     { discard: true }
   );
+  return root;
 });
 
 /** Runs the test policy against a fixture with captured standard streams. */
@@ -98,11 +116,8 @@ function unreadableFile(unreadablePath: string) {
 describe("test ownership policy", () => {
   it.effect("accepts colocated tests and skips generated output", () =>
     Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const root = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "test-policy-clean-",
-      });
-      yield* writeFixtures(root, {
+      const root = yield* makeRepo("test-policy-clean-", {
+        ...REPO_SHARED_CONFIG,
         "apps/web/style.test.ts":
           'import { it } from "@effect/vitest";\nimport { style } from "./style";\nit("keeps size-[4px]", () => style);\n',
         "apps/web/style.ts": 'export const style = "w-[calc(100%-2rem)]";\n',
@@ -116,10 +131,6 @@ describe("test ownership policy", () => {
         "packages/core/_generated/api.ts":
           "try {\n  run();\n} catch {\n  stop();\n}\n",
         "packages/core/node_modules/dependency/view.test.tsx": CLEAN_TEST,
-        "packages/typescript-config/base.json":
-          '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
-        "packages/typescript-config/package.json":
-          '{"name":"@repo/typescript-config"}\n',
         "packages/core/types.d.ts":
           'export declare const narrowed: typeof value === "object";\n',
         ".agents/skills/content/scripts/run.ts":
@@ -134,21 +145,13 @@ describe("test ownership policy", () => {
           '{"extends":"../packages/typescript-config/base.json"}\n',
       });
 
-      assert.deepStrictEqual(yield* checkFixture(root), {
-        status: 0,
-        stderr: [],
-        stdout: ["Test ownership checks passed.\n"],
-      });
+      assert.deepStrictEqual(yield* checkFixture(root), PASSED);
     }).pipe(Effect.provide(NodeServices.layer))
   );
 
   it.effect("reports ownership, layout, runner, and source violations", () =>
     Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const root = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "test-policy-dirty-",
-      });
-      yield* writeFixtures(root, {
+      const root = yield* makeRepo("test-policy-dirty-", {
         "apps/web/card.tsx": 'const card = "size-[4px]";\n',
         "apps/web/orphan.test.ts": CLEAN_TEST,
         "apps/web/view.test.tsx": CLEAN_TEST,
@@ -161,8 +164,7 @@ describe("test ownership policy", () => {
           "export function read() {\n  try {\n    return 1;\n  } catch {\n    return 0;\n  }\n}\n",
         "apps/web/store.ts":
           "const store = new Map();\nconst names = Object.keys(value);\n",
-        "apps/web/tsconfig.json":
-          '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
+        "apps/web/tsconfig.json": BASE_CONFIG,
         "packages/typescript-config/package.json":
           '{"name":"@repo/typescript-config"}\n',
         "tsconfig.json": '{"compilerOptions":{"plugins":[]}}\n',
@@ -185,88 +187,73 @@ describe("test ownership policy", () => {
   );
 
   it.effect.each([
-    {
-      category: "an orphan test",
-      files: { "apps/web/orphan.test.ts": CLEAN_TEST },
-    },
-    {
-      category: "a TSX test",
-      files: {
+    ["an orphan test", { "apps/web/orphan.test.ts": CLEAN_TEST }],
+    [
+      "a TSX test",
+      {
         "apps/web/view.test.tsx": CLEAN_TEST,
         "apps/web/view.ts": "const view = true;\n",
       },
-    },
-    {
-      category: "a nested test folder",
-      files: { "packages/core/__test__/value.ts": "const value = 1;\n" },
-    },
-    {
-      category: "a test that runs its Effect",
-      files: {
+    ],
+    [
+      "a nested test folder",
+      { "packages/core/__test__/value.ts": "const value = 1;\n" },
+    ],
+    [
+      "a test that runs its Effect",
+      {
         "scripts/runner.test.ts":
           'import { Effect } from "effect";\nEffect.runSync(program);\n',
         "scripts/runner.ts": "const runner = true;\n",
       },
-    },
-    {
-      category: "an arbitrary value a Tailwind class repeats",
-      files: { "apps/web/card.tsx": 'const card = "ring-[3px]";\n' },
-    },
-    {
-      category: "a class string kept in a constant",
-      files: {
+    ],
+    [
+      "an arbitrary value a Tailwind class repeats",
+      { "apps/web/card.tsx": 'const card = "ring-[3px]";\n' },
+    ],
+    [
+      "a class string kept in a constant",
+      {
         "apps/web/card.tsx":
           'const STYLE = "flex gap-2";\nconst Card = () => <div className={STYLE} />;\n',
       },
-    },
-    {
-      category: "a native Map",
-      files: { "apps/web/store.ts": "const store = new Map();\n" },
-    },
-    {
-      category: "an Object helper",
-      files: {
-        "apps/web/store.ts": "const store = Object.keys(value);\n",
-      },
-    },
-    {
-      category: "an export that no other module names",
-      files: { "apps/web/lonely.ts": "export const lonely = 1;\n" },
-    },
-    {
-      category: "the @ai-sdk/gateway package",
-      files: {
+    ],
+    ["a native Map", { "apps/web/store.ts": "const store = new Map();\n" }],
+    [
+      "an Object helper",
+      { "apps/web/store.ts": "const store = Object.keys(value);\n" },
+    ],
+    [
+      "an export that no other module names",
+      { "apps/web/lonely.ts": "export const lonely = 1;\n" },
+    ],
+    [
+      "the @ai-sdk/gateway package",
+      {
         "packages/core/model.ts":
           'import { createGateway } from "@ai-sdk/gateway";\n',
       },
-    },
-    {
-      category: "typeof-object narrowing",
-      files: {
+    ],
+    [
+      "typeof-object narrowing",
+      {
         "packages/core/guard.ts":
           'const isRecord = (value: unknown) => typeof value === "object";\n',
       },
-    },
-    {
-      category: "a dictionary key named twice",
-      files: {
+    ],
+    [
+      "a dictionary key named twice",
+      {
         "packages/internationalization/dictionaries/en.json":
           '{"Exams":{},"Exams":{}}\n',
       },
-    },
-  ])("fails for $category alone", ({ files }) =>
+    ],
+  ] as const)("fails for $0 alone", ([, files]) =>
     Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const root = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "test-policy-category-",
-      });
-      yield* writeFixtures(root, {
+      const root = yield* makeRepo("test-policy-category-", {
+        ...REPO_SHARED_CONFIG,
         "apps/web/value.ts": "const value = 1;\n",
         "packages/core/value.ts": "const value = 1;\n",
-        "packages/typescript-config/base.json":
-          '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
-        "packages/typescript-config/package.json":
-          '{"name":"@repo/typescript-config"}\n',
         "scripts/tool.ts": "const tool = true;\n",
         "tsconfig.json":
           '{"extends":"./packages/typescript-config/base.json"}\n',
@@ -282,131 +269,181 @@ describe("test ownership policy", () => {
 
   it.effect("reports unreadable repository sources as typed failures", () =>
     Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
       const path = yield* Path.Path;
-      const repository = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "test-policy-unreadable-",
-      });
-      yield* writeFixtures(repository, {
+      const repository = yield* makeRepo("test-policy-unreadable-", {
+        ...REPO_SHARED_CONFIG,
         "apps/web/value.test.ts": CLEAN_TEST,
         "apps/web/value.ts": "export const value = 1;\n",
         "packages/core/_generated/api.ts": "export const api = 1;\n",
         "packages/core/value.ts": "export const value = 1;\n",
         "packages/internationalization/dictionaries/en.json": '{"Common":{}}\n',
-        "packages/typescript-config/base.json":
-          '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
-        "packages/typescript-config/package.json":
-          '{"name":"@repo/typescript-config"}\n',
         "scripts/tool.ts": "export const tool = true;\n",
         "tsconfig.json":
           '{"extends":"./packages/typescript-config/base.json"}\n',
       });
-      const unreadableTest = path.join(repository, "apps/web/value.test.ts");
-      const unreadableSource = path.join(repository, "scripts/tool.ts");
-      const unreadableGenerated = path.join(
-        repository,
-        "packages/core/_generated/api.ts"
+      const unreadablePaths = Arr.map(
+        [
+          "apps/web/value.test.ts",
+          "scripts/tool.ts",
+          "packages/core/_generated/api.ts",
+          "packages/internationalization/dictionaries/en.json",
+        ],
+        (file) => path.join(repository, file)
       );
-      const unreadableDictionary = path.join(
-        repository,
-        "packages/internationalization/dictionaries/en.json"
+      const failures = yield* Effect.forEach(unreadablePaths, (target) =>
+        checkFixture(repository).pipe(
+          Effect.provide(unreadableFile(target)),
+          Effect.flip
+        )
       );
-
-      const failures = [
-        yield* checkFixture(repository).pipe(
-          Effect.provide(unreadableFile(unreadableTest)),
-          Effect.flip
-        ),
-        yield* checkFixture(repository).pipe(
-          Effect.provide(unreadableFile(unreadableSource)),
-          Effect.flip
-        ),
-        yield* checkFixture(repository).pipe(
-          Effect.provide(unreadableFile(unreadableGenerated)),
-          Effect.flip
-        ),
-        yield* checkFixture(repository).pipe(
-          Effect.provide(unreadableFile(unreadableDictionary)),
-          Effect.flip
-        ),
-      ];
-
       assert.deepStrictEqual(
         Arr.map(failures, ({ _tag, message }) => [_tag, message]),
-        [
-          ["RepositoryReadError", `Unable to read ${unreadableTest}.`],
-          ["RepositoryReadError", `Unable to read ${unreadableSource}.`],
-          ["RepositoryReadError", `Unable to read ${unreadableGenerated}.`],
-          ["RepositoryReadError", `Unable to read ${unreadableDictionary}.`],
-        ]
+        Arr.map(unreadablePaths, (target) => [
+          "RepositoryReadError",
+          `Unable to read ${target}.`,
+        ])
       );
     }).pipe(Effect.provide(NodeServices.layer))
   );
 
-  it.effect("names the shared package that the repository declares", () =>
-    Effect.gen(function* () {
-      const fileSystem = yield* FileSystem.FileSystem;
-      const root = yield* fileSystem.makeTempDirectoryScoped({
-        prefix: "test-policy-declared-package-",
-      });
-      yield* writeFixtures(root, {
-        ...sharedPackageFiles('{"name":"@nakafa/typescript-config"}\n'),
-        "apps/web/tsconfig.json":
-          '{"extends":"@nakafa/typescript-config/base.json"}\n',
-      });
+  it.effect(
+    "accepts a declared shared package name and rejects an undeclared one",
+    () =>
+      Effect.gen(function* () {
+        const valid = yield* makeRepo("test-policy-declared-package-", {
+          ...NAKAFA_SHARED_CONFIG,
+          "apps/web/tsconfig.json":
+            '{"extends":"@nakafa/typescript-config/base.json"}\n',
+        });
+        assert.deepStrictEqual(yield* checkFixture(valid), PASSED);
 
-      assert.deepStrictEqual(yield* checkFixture(root), {
-        status: 0,
-        stderr: [],
-        stdout: ["Test ownership checks passed.\n"],
-      });
-    }).pipe(Effect.provide(NodeServices.layer))
+        const invalid = yield* makeRepo("test-policy-undeclared-package-", {
+          ...NAKAFA_SHARED_CONFIG,
+          "apps/web/tsconfig.json":
+            '{"extends":"@repo/typescript-config/base.json"}\n',
+        });
+        assert.deepStrictEqual(yield* checkFixture(invalid), {
+          status: 1,
+          stderr: [
+            "apps/web/tsconfig.json: extend a shared configuration that declares the @effect/language-service block, by its @nakafa/typescript-config/ name or by a relative path, or declare the block in a shared configuration that extends nothing.\n",
+          ],
+          stdout: [],
+        });
+      }).pipe(Effect.provide(NodeServices.layer))
+  );
+
+  it.effect(
+    "enforces every shared policy for consumer repositories while skipping owner-only web checks",
+    () =>
+      Effect.gen(function* () {
+        const root = yield* makeRepo("test-policy-consumer-", {
+          ...NAKAFA_SHARED_CONFIG,
+          "apps/web/badge.tsx": 'const badge = "size-[4px]";\n',
+          "apps/web/card.tsx":
+            'const STYLE = "flex gap-2";\nexport default function Card() {\n  return <div className={STYLE} />;\n}\n',
+          "apps/web/list.ts":
+            "const values = [1, 2];\nvalues.map((item) => item);\n",
+          "apps/web/lonely.ts": "export const lonely = 1;\n",
+          "apps/web/long.ts": `${"const line = 1;\n".repeat(501)}`,
+          "apps/web/store.ts": "const store = new Map();\n",
+          "apps/web/styles.css": "html:has(.open) { color: red; }\n",
+          "apps/www/src/page.tsx": 'const frame = "max-w-7xl";\n',
+          "apps/www/src/routes/page.tsx":
+            'export function Page() {\n  return useTranslations("Common");\n}\n',
+          "docs/conflict.md": "<<<<<<< HEAD\na\n=======\nb\n>>>>>>> main\n",
+          "docs/two-words.md": "# Notes\n",
+          "package.json": '{"devDependencies":{"effect":"4.0.1"}}\n',
+          "packages/backend/confect/tables/users.ts":
+            'import { generateText } from "ai";\nvoid generateText;\n',
+          "packages/core/model.ts":
+            'import { createGateway } from "@ai-sdk/gateway";\n',
+          "packages/internationalization/dictionaries/en.json":
+            '{"Exams":{},"Exams":{}}\n',
+          "scripts/osv": "echo local\n",
+          "tsconfig.json":
+            '{"extends":"./packages/typescript-config/base.json","compilerOptions":{"jsx":"preserve","noEmit":true,"strict":true,"target":"es2022"},"include":["**/*.ts","**/*.tsx"]}\n',
+        });
+        const owner = yield* makeRepo("test-policy-consumer-owner-", {
+          "package.json": '{"devDependencies":{"effect":"4.0.2"}}\n',
+          "packages/typescript-config/base.json": OWNER_GLOBAL_DATE_CONFIG,
+          "scripts/osv": "echo owner\n",
+        });
+
+        const consumer = yield* checkFixture(root, owner);
+        assert.strictEqual(consumer.status, 1);
+        assert.deepStrictEqual(consumer.stdout, []);
+        const consumerOutput = Arr.join(Arr.map(consumer.stderr, String), "\n");
+        for (const expected of [
+          "apps/web/list.ts:2:",
+          "array-method",
+          "apps/web/store.ts:1:",
+          "map-set",
+          LONG_MODULE_ERROR,
+          "apps/web/lonely.ts:1: no other module names lonely",
+          "apps/web/card.tsx:1: STYLE keeps class strings in a constant",
+          "docs/conflict.md:1:",
+          'packages/typescript-config/base.json: set globalDate to "error"',
+          "scripts/osv differs from the copy in the repository that owns this check",
+          "effect is pinned at 4.0.1 here and at 4.0.2",
+        ]) {
+          assert.include(consumerOutput, expected);
+        }
+        const ownerOnlyMarkers = [
+          "@ai-sdk/gateway",
+          "use size-1 instead of size-[4px]",
+          "read the page's frame from shared/page/width.ts",
+          "html, body or :root",
+          "Exams is named more than once",
+          "reads the Common messages",
+          'imports "ai"',
+          "two-words.md names more than one word",
+        ];
+        for (const skipped of ownerOnlyMarkers) {
+          assert.notInclude(consumerOutput, skipped);
+        }
+        const ownerOutput = Arr.join(
+          Arr.map((yield* checkFixture(root, root)).stderr, String),
+          "\n"
+        );
+        for (const marker of ownerOnlyMarkers) {
+          assert.include(ownerOutput, marker);
+        }
+      }).pipe(Effect.provide(NodeServices.layer))
   );
 
   it.effect(
     "compares the rule decisions with the repository that owns the check",
     () =>
       Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
         const path = yield* Path.Path;
-        const root = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "test-policy-judged-",
-        });
-        const owner = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "test-policy-owner-",
-        });
-        yield* writeFixtures(root, {
-          ...sharedPackageFiles('{"name":"@nakafa/typescript-config"}\n'),
+        const root = yield* makeRepo("test-policy-judged-", {
+          ...NAKAFA_SHARED_CONFIG,
           "apps/web/long.ts": `${"const line = 1;\n".repeat(501)}`,
           "apps/web/tsconfig.json":
             '{"extends":"@nakafa/typescript-config/base.json"}\n',
           "docs/two-words.md": "# Notes\n",
         });
-        yield* writeFixtures(owner, {
-          "packages/typescript-config/base.json":
-            '{"compilerOptions":{"plugins":[{"name":"@effect/language-service","diagnosticSeverity":{"globalDate":"error"}}]}}\n',
+        const owner = yield* makeRepo("test-policy-owner-", {
+          "packages/typescript-config/base.json": OWNER_GLOBAL_DATE_CONFIG,
         });
 
         assert.deepStrictEqual(yield* checkFixture(root, owner), {
           status: 1,
           stderr: [
-            "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
+            LONG_MODULE_ERROR,
             'packages/typescript-config/base.json: set globalDate to "error" in diagnosticSeverity, as the repository that owns this check decides it, so both repositories enforce the same rules.\n',
           ],
           stdout: [],
         });
-        // The repository that owns the check has no other owner to compare with, and also judges its own path names.
         assert.deepStrictEqual((yield* checkFixture(root, root)).stderr, [
-          "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
+          LONG_MODULE_ERROR,
           "docs/two-words.md: two-words.md names more than one word. Name every file and folder with one domain word, and group a longer capability under its own folder.\n",
         ]);
-        // An owner whose configuration declares no plugins has no decisions to compare.
-        const plain = path.join(owner, "plain");
-        yield* writeFixtures(plain, {
+        const plain = yield* makeRepo("test-policy-plain-", {
           "packages/typescript-config/base.json": "{}\n",
         });
         assert.deepStrictEqual((yield* checkFixture(root, plain)).stderr, [
-          "apps/web/long.ts: split this module by capability: it has 501 non-JSDoc lines, and a hand-written module has at most 500.\n",
+          LONG_MODULE_ERROR,
         ]);
         const missing = yield* checkFixture(
           root,
@@ -422,75 +459,32 @@ describe("test ownership policy", () => {
       }).pipe(Effect.provide(NodeServices.layer))
   );
 
-  it.effect(
-    "rejects a shared package name that the repository does not declare",
-    () =>
+  it.effect.each([
+    [
+      "is missing",
+      {
+        "apps/web/value.ts": "export const value = 1;\n",
+        "packages/typescript-config/base.json": BASE_CONFIG,
+      },
+      "packages/typescript-config/package.json is missing or unreadable, so the compiler configuration policy cannot name the shared package.",
+    ],
+    [
+      "names no package",
+      {
+        ...sharedPackageFiles('{"version":"0.1.0"}\n'),
+        "apps/web/value.ts": "export const value = 1;\n",
+      },
+      "packages/typescript-config/package.json must be JSON with a string name, so the compiler configuration policy cannot name the shared package.",
+    ],
+  ] as const)(
+    "fails with a typed error when the shared package file $0",
+    ([, files, expected]) =>
       Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const root = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "test-policy-undeclared-package-",
-        });
-        yield* writeFixtures(root, {
-          ...sharedPackageFiles('{"name":"@nakafa/typescript-config"}\n'),
-          "apps/web/tsconfig.json":
-            '{"extends":"@repo/typescript-config/base.json"}\n',
-        });
-
-        assert.deepStrictEqual(yield* checkFixture(root), {
-          status: 1,
-          stderr: [
-            "apps/web/tsconfig.json: extend a shared configuration that declares the @effect/language-service block, by its @nakafa/typescript-config/ name or by a relative path, or declare the block in a shared configuration that extends nothing.\n",
-          ],
-          stdout: [],
-        });
-      }).pipe(Effect.provide(NodeServices.layer))
-  );
-
-  it.effect(
-    "fails with a typed error when the shared package file is missing",
-    () =>
-      Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const root = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "test-policy-missing-package-",
-        });
-        yield* writeFixtures(root, {
-          "apps/web/value.ts": "export const value = 1;\n",
-          "packages/typescript-config/base.json":
-            '{"compilerOptions":{"plugins":[{"name":"@effect/language-service"}]}}\n',
-        });
-
+        const root = yield* makeRepo("test-policy-shared-package-", files);
         const failure = yield* checkFixture(root).pipe(Effect.flip);
         assert.deepStrictEqual(
           [failure._tag, failure.message],
-          [
-            "SharedPackageError",
-            "packages/typescript-config/package.json is missing or unreadable, so the compiler configuration policy cannot name the shared package.",
-          ]
-        );
-      }).pipe(Effect.provide(NodeServices.layer))
-  );
-
-  it.effect(
-    "fails with a typed error when the shared package file names no package",
-    () =>
-      Effect.gen(function* () {
-        const fileSystem = yield* FileSystem.FileSystem;
-        const root = yield* fileSystem.makeTempDirectoryScoped({
-          prefix: "test-policy-unnamed-package-",
-        });
-        yield* writeFixtures(root, {
-          ...sharedPackageFiles('{"version":"0.1.0"}\n'),
-          "apps/web/value.ts": "export const value = 1;\n",
-        });
-
-        const failure = yield* checkFixture(root).pipe(Effect.flip);
-        assert.deepStrictEqual(
-          [failure._tag, failure.message],
-          [
-            "SharedPackageError",
-            "packages/typescript-config/package.json must be JSON with a string name, so the compiler configuration policy cannot name the shared package.",
-          ]
+          ["SharedPackageError", expected]
         );
       }).pipe(Effect.provide(NodeServices.layer))
   );

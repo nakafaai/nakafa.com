@@ -323,6 +323,9 @@ export const inspectDictionaries = Effect.fn(
   const dictionaries = Arr.filter(files, (file) =>
     DICTIONARY_FILE_PATTERN.test(relativePath(file))
   );
+  if (Arr.isReadonlyArrayEmpty(dictionaries)) {
+    return [];
+  }
   const sources = yield* Effect.forEach(dictionaries, (file) =>
     Effect.map(
       fileSystem.readFileString(file).pipe(
