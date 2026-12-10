@@ -11,10 +11,11 @@ import { cn } from "cn";
 import { Array as Arr, Match } from "effect";
 import type { ReactNode } from "react";
 import { useLocale, useMessages, useTimeZone } from "use-intl";
+import { createTranslator } from "use-intl/core";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { homeSections } from "@/components/marketing/about/later";
-import { MarketingCurriculaProvider } from "@/components/marketing/page/curricula";
 import { MarketingPageBody } from "@/components/marketing/page/body";
+import { MarketingCurriculaProvider } from "@/components/marketing/page/curricula";
 import { MarketingPageHero } from "@/components/marketing/page/hero";
 import { schoolSections } from "@/components/marketing/school/later";
 import { MarketingFaq } from "@/components/marketing/shared/faq";
@@ -36,7 +37,12 @@ import { readStaticData } from "@/lib/static/data";
 const LEGAL_PAGE_IMAGE = "/og.png";
 
 /** Extra in-app namespaces used by embedded School product showcases. */
-const MARKETING_SHOWCASE_NAMESPACES = ["Classroom", "Emoji", "Exams"] as const;
+const MARKETING_SHOWCASE_NAMESPACES = [
+  "Classroom",
+  "Common",
+  "Emoji",
+  "Exams",
+] as const;
 
 /**
  * A signed site page authored in Aksara under its own public path in each
@@ -67,7 +73,16 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
                     openMarketingClosing(marketing.audience)
                 ),
           ]);
-          return { ...marketing, inApp };
+          const tCommon = createTranslator({
+            locale: params.locale,
+            messages: inApp,
+            namespace: "Common",
+          });
+          return {
+            ...marketing,
+            breadcrumb: { home: tCommon("home"), school: tCommon("school") },
+            inApp,
+          };
         },
         Missing: () => {
           throw notFound();
@@ -80,8 +95,14 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
       return {};
     }
     if (loaderData._tag === "Marketing") {
-      const { alternates, audience, canonicalPath, faqs, metadata } =
-        loaderData;
+      const {
+        alternates,
+        audience,
+        breadcrumb,
+        canonicalPath,
+        faqs,
+        metadata,
+      } = loaderData;
       const isSchool = audience === "school";
       const url = `${COMPANY_IDENTITY.url}${canonicalPath}`;
       const image = getAppSocialArtwork({
@@ -90,16 +111,14 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
         publicPath: isSchool ? "school" : "",
       });
       const relativePath = canonicalPath.slice(`/${params.locale}`.length);
+      const page = { name: metadata.title, path: relativePath };
       const breadcrumbs = isSchool
         ? [
-            { name: COMPANY_IDENTITY.brandName, path: "" },
-            { name: "Nakafa School", path: "/school" },
-            { name: metadata.title, path: relativePath },
+            { name: breadcrumb.home, path: "" },
+            { name: breadcrumb.school, path: "/school" },
+            page,
           ]
-        : [
-            { name: COMPANY_IDENTITY.brandName, path: "" },
-            { name: metadata.title, path: relativePath },
-          ];
+        : [{ name: breadcrumb.home, path: "" }, page];
       return toRouterHead(
         createSeoHead({
           alternates: toHeadAlternates(alternates),
@@ -200,7 +219,6 @@ function SitePage() {
           <div className="relative grid grid-cols-1">
             <MarketingPageHero
               action={data.action}
-              audience={data.audience}
               lead={data.metadata.description}
               title={data.metadata.title}
             />

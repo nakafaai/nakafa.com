@@ -3,11 +3,6 @@ import { APPLICATION_ROUTE_ROOTS } from "@repo/contents/route/root";
 import type { PublicRouteAppSegment } from "@repo/contents/route/surface";
 import { PUBLIC_ROUTE_SURFACES } from "@repo/contents/route/surface";
 import { Array as Arr, HashSet, Option, Record as Rec } from "effect";
-import {
-  COMPARE_SLUGS,
-  CONSUMER_FEATURE_SLUGS,
-  SCHOOL_CAPABILITY_SLUGS,
-} from "@/lib/marketing/slugs";
 import { isProfileTab, readProfileRoot } from "@/lib/profile/route";
 import { userSettingsSections } from "@/lib/settings/routes";
 import type { FileRouteTypes } from "@/routeTree.gen";
@@ -69,18 +64,15 @@ export function isApplicationRouteRoot(locale: PublicLocale, root: string) {
   return Option.isSome(readPublicSurface(locale, root));
 }
 
+/** The root of the School pages on a main host, and of the school tree on a school's own host. */
+export const SCHOOL_ROOT = "school";
+
 /**
- * The pages under `school` that a main host serves: the public landing, the
- * account's School entry, the page where an account opens its own school, and
- * the pricing. No school can take these addresses.
+ * The pages under `school` that a main host's own routes serve: the public
+ * landing, the account's School entry, the page where an account opens its own
+ * school, and the pricing. No school and no signed Page can take these addresses.
  */
-export const MAIN_HOST_SCHOOL_PAGES = [
-  "",
-  ...SCHOOL_CAPABILITY_SLUGS,
-  "enter",
-  "new",
-  "pricing",
-];
+export const MAIN_HOST_SCHOOL_PAGES = ["", "enter", "new", "pricing"];
 
 /** The first segment of one route path below the locale, which names the route's root. */
 type RootOf<Path> = Path extends `/$locale/${infer Rest}`
@@ -117,10 +109,7 @@ const ROOT_RULES: { readonly [Root in ApplicationRoot]: RootRule } = {
   auth: isRootPage,
   chat: (segments) => segments.length <= 1,
   comment: (segments) => segments.length === 1,
-  compare: (segments) => Arr.contains(COMPARE_SLUGS, Arr.join(segments, "/")),
   contributor: isRootPage,
-  features: (segments) =>
-    Arr.contains(CONSUMER_FEATURE_SLUGS, Arr.join(segments, "/")),
   home: isRootPage,
   notifications: isRootPage,
   onboarding: isRootPage,
@@ -130,7 +119,8 @@ const ROOT_RULES: { readonly [Root in ApplicationRoot]: RootRule } = {
   quran: (segments) => segments.length <= 1,
   // The main host serves the public School landing and its pricing, the
   // account's School entry, and the page where an account opens its own school;
-  // every other school page lives on the school's own host.
+  // a signed Page may take any other page one segment below (`isReservedPagePath`),
+  // and every school page lives on the school's own host.
   school: (segments) =>
     Arr.contains(MAIN_HOST_SCHOOL_PAGES, Arr.join(segments, "/")),
   search: isRootPage,
@@ -179,22 +169,21 @@ export function isApplicationRoutePath(
 }
 
 /**
- * Checks whether one signed Page path would be shadowed by the application.
- * English marketing paths under `features/*`, `compare/*`, and
- * `school/<capability>` belong to Aksara-authored marketing pages, while
- * concrete application routes (including `school`, `school/pricing`,
- * `school/enter`, `school/new`, and tenant school paths) stay reserved.
+ * Checks whether the application owns one public path, so a signed Page there
+ * would be shadowed. Every path below a concrete application root is owned,
+ * except one segment below `school` that no main host School page names: the
+ * splat serves such a signed Page, such as a School capability page, because
+ * the school tree itself lives on each school's own host. Every other path,
+ * the marketing feature and comparison pages included, belongs to the signed
+ * Page catalog.
  */
 export function isReservedPagePath(locale: PublicLocale, publicPath: string) {
   const [root, ...segments] = publicPath.split("/");
   if (!root) {
     return false;
   }
-  if (root === "features" || root === "compare") {
-    return segments.length === 0;
-  }
-  if (root === "school") {
-    return !Arr.contains(SCHOOL_CAPABILITY_SLUGS, Arr.join(segments, "/"));
+  if (root === SCHOOL_ROOT && segments.length === 1) {
+    return Arr.contains(MAIN_HOST_SCHOOL_PAGES, Arr.join(segments, "/"));
   }
 
   return isApplicationRouteRoot(locale, root);

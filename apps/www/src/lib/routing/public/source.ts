@@ -14,7 +14,7 @@ import { matchesPreviewRoute } from "@/lib/content/preview/route";
 import { readActiveContentRoute } from "@/lib/content/published/route";
 import {
   isApplicationRoutePath,
-  isApplicationRouteRoot,
+  isReservedPagePath,
 } from "@/lib/ownership/route";
 
 const REJECTED_PUBLIC_ROOTS = HashSet.make("/learn");
@@ -110,14 +110,13 @@ function readMissingHtmlRouteLocale({
     });
   }
 
-  if (isApplicationRouteRoot(locale, root)) {
-    const publicPath = Arr.join([root, ...segments], "/");
+  const publicPath = Arr.join([root, ...segments], "/");
+  if (isReservedPagePath(locale, publicPath)) {
     return Effect.succeed(
       isApplicationRoutePath(locale, publicPath) ? null : locale
     );
   }
 
-  const publicPath = Arr.join([root, ...segments], "/");
   if (!Schema.is(PublicPathSchema)(publicPath)) {
     return Effect.succeed(locale);
   }
