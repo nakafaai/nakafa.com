@@ -80,6 +80,7 @@ describe("legal page head facts", () => {
         ...testPageProjection,
         metadata: {
           ...testPageProjection.metadata,
+          action: { label: "Open a 3D lab", target: "curricula" },
           audience: "consumer",
           faqs,
           faqTitle: "Frequently asked questions",
@@ -92,6 +93,7 @@ describe("legal page head facts", () => {
     });
     expect(facts._tag).toBe("Marketing");
     expect(facts).toMatchObject({
+      action: { label: "Open a 3D lab", target: "curricula" },
       audience: "consumer",
       body: "rendered legal body",
       curricula: [],

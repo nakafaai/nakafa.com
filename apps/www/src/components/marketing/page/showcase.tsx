@@ -95,6 +95,8 @@ const SchoolYearShowcase = lazy(() =>
 /**
  * Lazily renders one live interactive Nakafa product showcase inside an
  * Aksara-authored marketing page so each route loads only the widget it shows.
+ * It spans the full width of the page (`MarketingPageBody`), like the same
+ * band on the home and School pages.
  */
 export function ProductShowcase({
   showcase,
@@ -102,7 +104,8 @@ export function ProductShowcase({
   readonly showcase: MarketingShowcase;
 }) {
   return (
-    <Suspense fallback={null}>
+    <div className="mx-[calc(50%-50cqw)]">
+      <Suspense fallback={null}>
       {Match.value(showcase).pipe(
         Match.when("curricula", () => <CurriculaShowcase />),
         Match.when("lesson", () => <LessonShowcase />),
@@ -123,6 +126,7 @@ export function ProductShowcase({
         Match.when("tryout", () => <TryoutShowcase />),
         Match.exhaustive
       )}
-    </Suspense>
+      </Suspense>
+    </div>
   );
 }

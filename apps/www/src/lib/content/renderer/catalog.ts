@@ -13,6 +13,7 @@ import { fluidRenderers } from "@/lib/content/renderer/registry/fluid";
 import { geneticsRenderers } from "@/lib/content/renderer/registry/genetics";
 import { gravityRenderers } from "@/lib/content/renderer/registry/gravity";
 import { heatRenderers } from "@/lib/content/renderer/registry/heat";
+import { marketingRenderers } from "@/lib/content/renderer/registry/marketing";
 import { mathematicsRenderers } from "@/lib/content/renderer/registry/mathematics";
 import { measureRenderers } from "@/lib/content/renderer/registry/measure";
 import { mechanicsRenderers } from "@/lib/content/renderer/registry/mechanics";
@@ -53,6 +54,7 @@ export const catalogRenderers = [
   ...opticsRenderers,
   ...wavesRenderers,
   ...politicsRenderers,
+  ...marketingRenderers,
 ] satisfies readonly RendererImplementation[];
 
 /** Finds the renderer of one catalog component by its name. */

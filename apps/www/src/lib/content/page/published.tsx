@@ -11,7 +11,6 @@ import type {
 } from "@/lib/content/published/exchange";
 import { readCurrentPublishedContent } from "@/lib/content/published/exchange";
 import { decodePublishedPage } from "@/lib/content/published/projection";
-import { marketingRenderers } from "@/lib/content/renderer/registry/marketing";
 
 /** Current public Page identity resolved from signed runtime state. */
 type CurrentPublishedPageInput = PublishedContentRouteInput;
@@ -55,11 +54,7 @@ const readCurrentPublishedPage = Effect.fn(
 /** Evaluates one Page artifact already authenticated by its runtime exchange. */
 const renderPageArtifact = Effect.fn("NakafaContent.renderPageArtifact")(
   function* (data: PublishedPageData) {
-    const body = yield* readRenderedBody(
-      data.artifact,
-      Fn.identity,
-      marketingRenderers
-    );
+    const body = yield* readRenderedBody(data.artifact, Fn.identity);
     return {
       artifactHash: data.artifact.artifactHash,
       body,

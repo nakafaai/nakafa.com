@@ -5,7 +5,6 @@ import { validateRendererManifestHash } from "@nakafa/aksara-contracts/renderer/
 import { VISUAL_NAMES } from "@nakafa/aksara-contracts/visual/catalog";
 import { semanticComponentNames } from "@repo/design-system/lib/markdown/names";
 import { Array as Arr, Effect, HashSet, Order, Record as Rec } from "effect";
-import { marketingRenderers } from "@/lib/content/renderer/registry/marketing";
 import { rendererImplementations } from "@/lib/content/renderer/selection";
 
 vi.mock("use-intl", () => ({
@@ -52,14 +51,11 @@ describe("renderer manifest", () => {
 
         for (const domain of manifest.domains) {
           const requiredComponents = [...manifest.base, ...domain.components];
-          const components = yield* resolveRendererComponents(
-            {
-              contentKey,
-              rendererDomain: domain.name,
-              requiredComponents,
-            },
-            marketingRenderers
-          );
+          const components = yield* resolveRendererComponents({
+            contentKey,
+            rendererDomain: domain.name,
+            requiredComponents,
+          });
           const expectedNames = Arr.sort(
             Arr.dedupe(requiredComponents),
             Order.String
@@ -87,10 +83,7 @@ describe("renderer manifest", () => {
 
         expect(
           Arr.sort(
-            Arr.map(
-              [...rendererImplementations, ...marketingRenderers],
-              ({ name }) => name
-            ),
+            Arr.map(rendererImplementations, ({ name }) => name),
             Order.String
           )
         ).toEqual(

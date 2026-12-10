@@ -46,6 +46,7 @@ const readLegalPage = Effect.fn("www.pages.readLegal")(function* ({
 
   if (
     projection.metadata.presentation === "marketing" &&
+    projection.metadata.action !== undefined &&
     projection.metadata.audience !== undefined &&
     projection.metadata.faqTitle !== undefined &&
     projection.metadata.faqs !== undefined
@@ -54,6 +55,7 @@ const readLegalPage = Effect.fn("www.pages.readLegal")(function* ({
     const curricula = readRuntimeCurriculumOptions(curriculaCatalog);
     return {
       _tag: "Marketing" as const,
+      action: projection.metadata.action,
       alternates,
       audience: projection.metadata.audience,
       body: page.value.body,

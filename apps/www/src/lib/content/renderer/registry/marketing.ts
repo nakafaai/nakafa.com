@@ -1,31 +1,13 @@
 import { baseComponentNames } from "@repo/design-system/lib/markdown/names";
-import {
-  FitVerdict,
-  MarketingCta,
-  MarketingHero,
-  MarketingSection,
-  ProductShowcase,
-} from "@/lib/content/renderer/client/marketing";
+import { ProductShowcase } from "@/lib/content/renderer/client/marketing";
 import type { RendererImplementation } from "@/lib/content/renderer/selection";
 
-/** Marketing Visual Catalog renderers authored in Aksara site pages. */
+/**
+ * The one marketing component, a live product widget. Everything else on a
+ * marketing page is plain MDX that the design system draws. Aksara's compiler
+ * keeps it to marketing site pages.
+ */
 export const marketingRenderers = [
-  {
-    name: baseComponentNames.fitVerdict,
-    component: FitVerdict,
-  },
-  {
-    name: baseComponentNames.marketingCta,
-    component: MarketingCta,
-  },
-  {
-    name: baseComponentNames.marketingHero,
-    component: MarketingHero,
-  },
-  {
-    name: baseComponentNames.marketingSection,
-    component: MarketingSection,
-  },
   {
     name: baseComponentNames.productShowcase,
     component: ProductShowcase,

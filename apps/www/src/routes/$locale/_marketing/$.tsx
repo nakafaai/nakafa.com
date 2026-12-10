@@ -14,6 +14,8 @@ import { useLocale, useMessages, useTimeZone } from "use-intl";
 import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
 import { homeSections } from "@/components/marketing/about/later";
 import { MarketingCurriculaProvider } from "@/components/marketing/page/curricula";
+import { MarketingPageBody } from "@/components/marketing/page/body";
+import { MarketingPageHero } from "@/components/marketing/page/hero";
 import { schoolSections } from "@/components/marketing/school/later";
 import { MarketingFaq } from "@/components/marketing/shared/faq";
 import { PageField } from "@/components/marketing/shared/field";
@@ -37,10 +39,11 @@ const LEGAL_PAGE_IMAGE = "/og.png";
 const MARKETING_SHOWCASE_NAMESPACES = ["Classroom", "Emoji", "Exams"] as const;
 
 /**
- * A signed site page authored in Aksara under its own localized path in each
- * locale. Legal pages render inside the calm monospace column; marketing and
- * comparison pages render full editorial bands, live product showcases, at
- * least 5 structured FAQs, and the matching consumer or School closing band.
+ * A signed site page authored in Aksara under its own public path in each
+ * locale. Legal pages render inside the calm monospace column. Marketing and
+ * comparison pages draw their hero from metadata, their plain MDX body in the
+ * reading column with full-width live product showcases, at least 5 structured
+ * FAQs, and the matching consumer or School closing band.
  */
 export const Route = createFileRoute("/$locale/_marketing/$")({
   loader: async ({ params, preload }) => {
@@ -195,7 +198,13 @@ function SitePage() {
         <MarketingCurriculaProvider curricula={data.curricula}>
           <PageField />
           <div className="relative grid grid-cols-1">
-            {data.body}
+            <MarketingPageHero
+              action={data.action}
+              audience={data.audience}
+              lead={data.metadata.description}
+              title={data.metadata.title}
+            />
+            <MarketingPageBody>{data.body}</MarketingPageBody>
             <MarketingFaq title={data.faqTitle}>
               <FaqAccordion faqs={data.faqs} openFirst />
             </MarketingFaq>
