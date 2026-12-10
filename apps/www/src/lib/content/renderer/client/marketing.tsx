@@ -3,14 +3,6 @@
 import { lazy } from "@repo/design-system/lib/lazy";
 import { withHydrationBoundary } from "@/lib/content/renderer/client/boundary";
 
-export const ComparisonTable = withHydrationBoundary(
-  lazy(() =>
-    import("@/components/marketing/page/table").then((module) => ({
-      default: module.ComparisonTable,
-    }))
-  )
-);
-
 export const FitVerdict = withHydrationBoundary(
   lazy(() =>
     import("@/components/marketing/page/verdict").then((module) => ({

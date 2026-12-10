@@ -6,7 +6,6 @@ export const baseComponentNames = {
   blockquote: "blockquote",
   code: "code",
   codeBlock: "CodeBlock",
-  comparisonTable: "ComparisonTable",
   contentBlock: "ContentBlock",
   contentGrid: "ContentGrid",
   contentStack: "ContentStack",
