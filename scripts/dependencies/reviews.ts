@@ -73,8 +73,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@nakafa/aksara-contracts@latest",
-    "9.0.0",
-    "nakafa.com declares 9.0.0, which removes the card footer that no visual draws, the visible-length filter only it used, and five unused type exports (aksara#1084); no published content carries a footer since release corpus-20261129a. Aksara will publish the matching Effect 4.2.0 peer release next. Checked 2 December 2026.",
+    "9.1.0",
+    "nakafa.com declares 9.1.0, which adds marketing page presentation metadata (audience, faqTitle, >= 5 faqs), the 6 marketing Visual Catalog markup components, and the canonical 135 Nina acts schema (aksara#1108). Checked 3 December 2026.",
   ],
   [
     "tsrs@latest",

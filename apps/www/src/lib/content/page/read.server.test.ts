@@ -10,6 +10,16 @@ vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => new Request("https://nakafa.com/en/privacy-policy"),
 }));
 
+const readCurriculaCatalogMock = vi.hoisted(() =>
+  vi.fn(() => Effect.succeed([]))
+);
+const readCurriculaOptionsMock = vi.hoisted(() => vi.fn(() => []));
+
+vi.mock("@/lib/curriculum/model", () => ({
+  readRuntimeCurriculumCatalog: readCurriculaCatalogMock,
+  readRuntimeCurriculumOptions: readCurriculaOptionsMock,
+}));
+
 /** A signed page with its rendered body, as the published read answers it. */
 const signedPage = (projection: typeof testPageProjection) => ({
   body: "rendered legal body",
@@ -45,7 +55,7 @@ describe("legal page head facts", () => {
     expect(readPublishedPageCatalog).not.toHaveBeenCalled();
   });
 
-  it("returns the metadata and the alternates of a signed page", async () => {
+  it("returns the metadata and the alternates of a signed legal page", async () => {
     currentPage = Option.some(signedPage(testPageProjection));
     const facts = await readLegalPageHandler({
       data: { locale: "en", publicPath: "privacy-policy" },
@@ -55,5 +65,39 @@ describe("legal page head facts", () => {
       body: "rendered legal body",
       metadata: testPageProjection.metadata,
     });
+  });
+
+  it("returns marketing presentation facts with FAQs and curricula for signed marketing pages", async () => {
+    const faqs = [
+      { answer: "Free for every student.", question: "Is it free?" },
+      { answer: "Works on any phone.", question: "Does it work on mobile?" },
+      { answer: "Four languages included.", question: "Which languages?" },
+      { answer: "Real 3D STEM labs.", question: "What labs are included?" },
+      { answer: "Backed by primary sources.", question: "How is it verified?" },
+    ];
+    currentPage = Option.some(
+      signedPage({
+        ...testPageProjection,
+        metadata: {
+          ...testPageProjection.metadata,
+          audience: "consumer",
+          faqs,
+          faqTitle: "Frequently asked questions",
+          presentation: "marketing",
+        },
+      })
+    );
+    const facts = await readLegalPageHandler({
+      data: { locale: "en", publicPath: "features/3d-labs" },
+    });
+    expect(facts._tag).toBe("Marketing");
+    expect(facts).toMatchObject({
+      audience: "consumer",
+      body: "rendered legal body",
+      curricula: [],
+      faqs,
+      faqTitle: "Frequently asked questions",
+    });
+    expect(readCurriculaCatalogMock).toHaveBeenCalledWith("en");
   });
 });

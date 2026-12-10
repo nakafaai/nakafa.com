@@ -189,12 +189,24 @@ describe("public route ownership", () => {
   it("keeps signed Page paths outside application ownership", () => {
     expect(isReservedPagePath("de", "impressum")).toBe(false);
     expect(isReservedPagePath("en", "policies/accessibility")).toBe(false);
+    expect(isReservedPagePath("en", "features/3d-labs")).toBe(false);
+    expect(isReservedPagePath("en", "compare/nakafa-vs-ruangguru")).toBe(false);
+    expect(isReservedPagePath("en", "school/classroom")).toBe(false);
+    expect(isReservedPagePath("id", "fitur/lab-3d")).toBe(false);
+    expect(isReservedPagePath("id", "sekolah/ruang-kelas")).toBe(false);
     expect(isReservedPagePath("en", "")).toBe(false);
   });
 
   it("reserves nested paths under concrete application roots", () => {
     expect(isReservedPagePath("de", "search/advanced")).toBe(true);
     expect(isReservedPagePath("de", "lehrplaene/merdeka")).toBe(true);
+    expect(isReservedPagePath("en", "features")).toBe(true);
+    expect(isReservedPagePath("en", "compare")).toBe(true);
+    expect(isReservedPagePath("en", "school")).toBe(true);
+    expect(isReservedPagePath("en", "school/pricing")).toBe(true);
+    expect(isReservedPagePath("en", "school/enter")).toBe(true);
+    expect(isReservedPagePath("en", "school/new")).toBe(true);
+    expect(isReservedPagePath("en", "school/settings")).toBe(true);
   });
 
   it.each([

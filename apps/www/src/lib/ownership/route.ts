@@ -178,11 +178,23 @@ export function isApplicationRoutePath(
   );
 }
 
-/** Checks whether one signed Page path would be shadowed by the application. */
+/**
+ * Checks whether one signed Page path would be shadowed by the application.
+ * English marketing paths under `features/*`, `compare/*`, and
+ * `school/<capability>` belong to Aksara-authored marketing pages, while
+ * concrete application routes (including `school`, `school/pricing`,
+ * `school/enter`, `school/new`, and tenant school paths) stay reserved.
+ */
 export function isReservedPagePath(locale: PublicLocale, publicPath: string) {
-  const [root] = publicPath.split("/");
+  const [root, ...segments] = publicPath.split("/");
   if (!root) {
     return false;
+  }
+  if (root === "features" || root === "compare") {
+    return segments.length === 0;
+  }
+  if (root === "school") {
+    return !Arr.contains(SCHOOL_CAPABILITY_SLUGS, Arr.join(segments, "/"));
   }
 
   return isApplicationRouteRoot(locale, root);

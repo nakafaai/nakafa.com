@@ -8,6 +8,10 @@ import {
 } from "@/lib/content/page/catalog";
 import { renderCurrentPublishedPage } from "@/lib/content/page/published";
 import type { LegalPageInput } from "@/lib/content/page/read.functions";
+import {
+  readRuntimeCurriculumCatalog,
+  readRuntimeCurriculumOptions,
+} from "@/lib/curriculum/model";
 import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
 import { serverHandler } from "@/lib/server/fn";
 
@@ -15,9 +19,9 @@ import { serverHandler } from "@/lib/server/fn";
 const MISSING_LEGAL_PAGE = { _tag: "Missing" } as const;
 
 /**
- * The head facts of one reviewed legal page: its signed metadata and the
- * alternates of its counterparts in every locale. A path that no signed page
- * answers reads as missing.
+ * The head facts and rendered body of one reviewed site page: legal pages stay
+ * in the calm monospace column, while marketing pages add their locale's
+ * curriculum catalog and validated FAQ metadata for full editorial rendering.
  */
 const readLegalPage = Effect.fn("www.pages.readLegal")(function* ({
   locale,
@@ -38,14 +42,37 @@ const readLegalPage = Effect.fn("www.pages.readLegal")(function* ({
   const counterparts = yield* verifyPublishedPageCatalog(catalog, page.value);
   const { projection } = page.value;
   const canonicalPath: LocalizedPath = `/${locale}/${projection.publicPath}`;
+  const alternates = createResolvedRouteAlternates(projection, counterparts);
+
+  if (
+    projection.metadata.presentation === "marketing" &&
+    projection.metadata.audience !== undefined &&
+    projection.metadata.faqTitle !== undefined &&
+    projection.metadata.faqs !== undefined
+  ) {
+    const curriculaCatalog = yield* readRuntimeCurriculumCatalog(locale);
+    const curricula = readRuntimeCurriculumOptions(curriculaCatalog);
+    return {
+      _tag: "Marketing" as const,
+      alternates,
+      audience: projection.metadata.audience,
+      body: page.value.body,
+      canonicalPath,
+      curricula,
+      faqs: projection.metadata.faqs,
+      faqTitle: projection.metadata.faqTitle,
+      metadata: projection.metadata,
+    };
+  }
+
   return {
     _tag: "Legal" as const,
-    alternates: createResolvedRouteAlternates(projection, counterparts),
+    alternates,
     body: page.value.body,
     canonicalPath,
     metadata: projection.metadata,
   };
 });
 
-/** Reads the head facts of one legal page on the server. */
+/** Reads the head facts of one signed site page on the server. */
 export const readLegalPageHandler = serverHandler(readLegalPage);
