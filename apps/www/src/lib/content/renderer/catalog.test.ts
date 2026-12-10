@@ -7,7 +7,6 @@ import {
   FIGURE_NAMES,
   VISUAL_NAMES,
 } from "@nakafa/aksara-contracts/visual/catalog";
-import { MARKETING_VISUAL_NAMES } from "@nakafa/aksara-contracts/visual/marketing";
 import type { Types } from "effect";
 import { Array as Arr, Option, Order } from "effect";
 import type { ComponentType, ReactNode } from "react";
@@ -49,14 +48,10 @@ vi.mock("use-intl", () => ({
 }));
 
 describe("catalog renderers", () => {
-  it("register every non-marketing component of the Visual Catalog, once each", () => {
+  it("register exactly the components of the Visual Catalog, once each", () => {
     const names = Arr.map(catalogRenderers, ({ name }) => name);
-    const nonMarketing = Arr.filter(
-      VISUAL_NAMES,
-      (name) => !Arr.contains(MARKETING_VISUAL_NAMES, name)
-    );
 
-    expect(Arr.sort(names, Order.String)).toEqual(nonMarketing);
+    expect(Arr.sort(names, Order.String)).toEqual(VISUAL_NAMES);
   });
 
   it("draw every catalog figure an assessment may place, and nothing else", () => {

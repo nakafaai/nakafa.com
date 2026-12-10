@@ -1,6 +1,6 @@
 "use client";
 
-import type { MarketingTarget } from "@nakafa/aksara-contracts/visual/marketing";
+import type { MarketingTarget } from "@nakafa/aksara-contracts/projection/page";
 import { buttonVariants } from "@repo/design-system/lib/button";
 import { Array as Arr, Match, Option } from "effect";
 import type { ReactNode } from "react";
@@ -48,19 +48,15 @@ function targetOf(
 }
 
 /**
- * Renders one typed marketing CTA button resolved per locale. Every action
- * targets either an in-page anchor or one verified Nakafa route target.
+ * Renders a marketing page's one primary action, a typed Nakafa route resolved
+ * per locale.
  */
 export function MarketingActionLink({
-  anchor,
   children,
-  emphasis,
   target,
 }: {
-  readonly anchor?: string | undefined;
   readonly children: ReactNode;
-  readonly emphasis: "primary" | "secondary";
-  readonly target?: MarketingTarget | undefined;
+  readonly target: MarketingTarget;
 }) {
   const securityPolicyPath = usePageNavigation((navigation) =>
     Option.getOrUndefined(
@@ -73,22 +69,7 @@ export function MarketingActionLink({
       )
     )
   );
-  const className = buttonVariants({
-    size: "lg",
-    variant: emphasis === "primary" ? "default" : "outline",
-  });
-
-  if (anchor !== undefined) {
-    return (
-      <a className={className} href={anchor}>
-        {children}
-      </a>
-    );
-  }
-
-  if (target === undefined) {
-    return null;
-  }
+  const className = buttonVariants({ size: "lg" });
 
   if (target === "security-policy") {
     if (securityPolicyPath !== undefined) {
