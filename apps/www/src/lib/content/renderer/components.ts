@@ -3,7 +3,10 @@ import "@tanstack/react-start/server-only";
 import { semanticMdxComponents } from "@repo/design-system/lib/markdown/semantic";
 import type { MDXComponents } from "@repo/design-system/types/markdown";
 import { Array as Arr, Effect, Option, Record as Rec } from "effect";
-import type { RendererSelection } from "@/lib/content/renderer/selection";
+import type {
+  RendererImplementation,
+  RendererSelection,
+} from "@/lib/content/renderer/selection";
 import {
   RendererImplementationMissing,
   selectRendererImplementations,
@@ -22,8 +25,14 @@ function findSemanticComponent(componentName: string) {
 /** Resolves exactly the registered implementations named by an authenticated payload. */
 export const resolveRendererComponents = Effect.fn(
   "NakafaContent.resolveRendererComponents"
-)(function* (selection: RendererSelection) {
-  const selectedRenderers = yield* selectRendererImplementations(selection);
+)(function* (
+  selection: RendererSelection,
+  extraImplementations: readonly RendererImplementation[] = []
+) {
+  const selectedRenderers = yield* selectRendererImplementations(
+    selection,
+    extraImplementations
+  );
   const components: MDXComponents = { ...semanticMdxComponents };
   for (const renderer of selectedRenderers) {
     if (renderer.kind === "implementation") {

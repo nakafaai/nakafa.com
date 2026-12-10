@@ -11,6 +11,7 @@ import { captureServerExceptionSafely } from "@/lib/analytics/exception.server";
 import { renderVerifiedArtifact } from "@/lib/content/published/artifact";
 import { ContentExecutionError } from "@/lib/content/published/errors";
 import { readContentMathFonts } from "@/lib/content/renderer/fonts";
+import type { RendererImplementation } from "@/lib/content/renderer/selection";
 
 /** The render failure of one body, which names the content and the stage and nothing else. */
 const renderFailure = (artifact: SignedContentArtifact) =>
@@ -51,9 +52,13 @@ class BodyRenderError extends Schema.TaggedError<
 export const readRenderedBody = Effect.fn("NakafaContent.readRenderedBody")(
   function* (
     artifact: SignedContentArtifact,
-    arrange: (blocks: readonly ReactNode[]) => readonly ReactNode[]
+    arrange: (blocks: readonly ReactNode[]) => readonly ReactNode[],
+    extraImplementations?: readonly RendererImplementation[]
   ) {
-    const rendered = yield* renderVerifiedArtifact({ artifact });
+    const rendered = yield* renderVerifiedArtifact({
+      artifact,
+      extraImplementations,
+    });
     const arranged = arrange(rendered.blocks);
     const fonts = readContentMathFonts(artifact.payload.contentTree);
     const blocks = Arr.isReadonlyArrayEmpty(fonts)
