@@ -20,8 +20,14 @@ describe("readSchoolTreeGate", () => {
 
   it("answers a school tree page under a locale in the locale that its path names", () => {
     expect(
-      readSchoolTreeGate(requestTo("/de/school/harapan", "nakafa.test"))
+      readSchoolTreeGate(requestTo("/de/school/harapan/exams", "nakafa.test"))
     ).toStrictEqual(Option.some("de"));
+  });
+
+  it("lets a page one segment below school under a locale through to the signed Page catalog", () => {
+    expect(
+      readSchoolTreeGate(requestTo("/de/school/classroom", "nakafa.test"))
+    ).toStrictEqual(Option.none());
   });
 
   it("answers a school tree page of a request without a host header", () => {

@@ -11,6 +11,7 @@ import { cn } from "cn";
 import { Array as Arr, Match, Option } from "effect";
 import type { ComponentType, ReactNode } from "react";
 import { Suspense, use } from "react";
+import { createTranslator } from "use-intl/core";
 import { marketingPageCode } from "@/components/marketing/page/code";
 import {
   openLaterCode,
@@ -31,7 +32,12 @@ import { readStaticData } from "@/lib/static/data";
 const LEGAL_PAGE_IMAGE = "/og.png";
 
 /** Extra in-app namespaces used by embedded School product showcases. */
-const MARKETING_SHOWCASE_NAMESPACES = ["Classroom", "Emoji", "Exams"] as const;
+const MARKETING_SHOWCASE_NAMESPACES = [
+  "Classroom",
+  "Common",
+  "Emoji",
+  "Exams",
+] as const;
 
 /**
  * A signed site page authored in Aksara under its own public path in each
@@ -63,7 +69,16 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
                     openMarketingClosing(marketing.audience)
                 ),
           ]);
-          return { ...marketing, inApp };
+          const tCommon = createTranslator({
+            locale: params.locale,
+            messages: inApp,
+            namespace: "Common",
+          });
+          return {
+            ...marketing,
+            breadcrumb: { home: tCommon("home"), school: tCommon("school") },
+            inApp,
+          };
         },
         Missing: () => {
           throw notFound();
@@ -76,8 +91,14 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
       return {};
     }
     if (loaderData._tag === "Marketing") {
-      const { alternates, audience, canonicalPath, faqs, metadata } =
-        loaderData;
+      const {
+        alternates,
+        audience,
+        breadcrumb,
+        canonicalPath,
+        faqs,
+        metadata,
+      } = loaderData;
       const isSchool = audience === "school";
       const url = `${COMPANY_IDENTITY.url}${canonicalPath}`;
       const image = getAppSocialArtwork({
@@ -86,16 +107,14 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
         publicPath: isSchool ? "school" : "",
       });
       const relativePath = canonicalPath.slice(`/${params.locale}`.length);
+      const page = { name: metadata.title, path: relativePath };
       const breadcrumbs = isSchool
         ? [
-            { name: COMPANY_IDENTITY.brandName, path: "" },
-            { name: "Nakafa School", path: "/school" },
-            { name: metadata.title, path: relativePath },
+            { name: breadcrumb.home, path: "" },
+            { name: breadcrumb.school, path: "/school" },
+            page,
           ]
-        : [
-            { name: COMPANY_IDENTITY.brandName, path: "" },
-            { name: metadata.title, path: relativePath },
-          ];
+        : [{ name: breadcrumb.home, path: "" }, page];
       return toRouterHead(
         createSeoHead({
           alternates: toHeadAlternates(alternates),

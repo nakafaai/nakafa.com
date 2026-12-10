@@ -3,7 +3,11 @@ import type { Locale } from "@repo/internationalization/src/locale";
 import { decodeLocale } from "@repo/internationalization/src/locale";
 import { notFound } from "@tanstack/react-router";
 import { Array as Arr, Option } from "effect";
-import { MAIN_HOST_SCHOOL_PAGES } from "@/lib/ownership/route";
+import {
+  isReservedPagePath,
+  MAIN_HOST_SCHOOL_PAGES,
+  SCHOOL_ROOT,
+} from "@/lib/ownership/route";
 
 /*
  * The locale of an address of the main site, decided in one place (ADR 0026,
@@ -11,12 +15,10 @@ import { MAIN_HOST_SCHOOL_PAGES } from "@/lib/ownership/route";
  * none is bare and moves to the request's negotiated locale (`locale/bare.ts`).
  * The school tree is the exception: on a main host its paths are no pages, apart
  * from the main host's own School pages, which are bare like every other page
- * when they come without a locale. A school host has no locale in its paths at
+ * when they come without a locale, and the signed Pages one segment below
+ * `school` with a locale in front. A school host has no locale in its paths at
  * all. This module reads paths only, so the browser may load it.
  */
-
-/** The segment of the router tree that holds every school page (ADR 0026). */
-const SCHOOL_SEGMENT = "school";
 
 /** Decodes one path segment the way the router does, so an encoded segment names the same page. */
 const decodeSegment = Option.liftThrowable(decodeURI);
@@ -41,21 +43,38 @@ function pageSegments(pathname: string) {
 function isSchoolPage(segments: readonly string[]) {
   const [first, ...rest] = segments;
   return (
-    first === SCHOOL_SEGMENT &&
+    first === SCHOOL_ROOT &&
     rest.length <= 1 &&
     Arr.contains(MAIN_HOST_SCHOOL_PAGES, Arr.join(rest, "/"))
   );
 }
 
 /**
+ * Whether a path with a locale in front leaves its page below `school` to a
+ * signed Page, such as `/id/school/classroom`: the splat serves it from the
+ * active catalog, which answers not found for any other name
+ * (`isReservedPagePath`).
+ */
+function isSignedSchoolPage(pathname: string, segments: readonly string[]) {
+  return Option.exists(
+    pathLocale(pathname),
+    (locale) => !isReservedPagePath(locale, Arr.join(segments, "/"))
+  );
+}
+
+/**
  * Whether a path points into the school tree, with or without a locale in front.
  * Only a school host reaches that tree, so a main host answers such a path with
- * not found. The main host's own School pages are no part of it.
+ * not found. The main host's own School pages and the signed Pages one segment
+ * below `school` are no part of it.
  */
 export function isSchoolTreePath(pathname: string): boolean {
   return Option.exists(
     pageSegments(pathname),
-    (segments) => segments[0] === SCHOOL_SEGMENT && !isSchoolPage(segments)
+    (segments) =>
+      segments[0] === SCHOOL_ROOT &&
+      !isSchoolPage(segments) &&
+      !isSignedSchoolPage(pathname, segments)
   );
 }
 

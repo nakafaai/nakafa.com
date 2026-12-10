@@ -183,6 +183,33 @@ describe("public HTML route rejection", () => {
   );
 
   it.effect(
+    "reads the signed Page catalog for marketing paths and a page one segment below school",
+    () =>
+      Effect.gen(function* () {
+        publishedMocks.readActiveContentRoute.mockReturnValue(
+          Effect.succeed({ activeReleaseId: "release-active", kind: "found" })
+        );
+
+        for (const pathname of [
+          "/en/features/3d-labs",
+          "/id/compare/nakafa-vs-ruangguru",
+          "/de/school/classroom",
+        ]) {
+          const rejection = yield* readSourceBackedHtmlRouteRejection({
+            method: "GET",
+            pathname,
+          });
+          expect(rejection).toBeNull();
+        }
+        expect(publishedMocks.readActiveContentRoute).toHaveBeenCalledWith({
+          appLocale: "de",
+          family: "page",
+          publicPath: "school/classroom",
+        });
+      })
+  );
+
+  it.effect(
     "accepts the exact selected local preview before publication lookup",
     () =>
       Effect.gen(function* () {
@@ -348,6 +375,7 @@ describe("public HTML route rejection", () => {
           "/de/faecher",
           "/en/subjects/mathematics",
           "/de/try-out/a/b/c/d/e/f/g",
+          "/de/school/harapan/exams",
         ];
 
         for (const pathname of paths) {
