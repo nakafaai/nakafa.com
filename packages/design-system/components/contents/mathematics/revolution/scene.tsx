@@ -5,8 +5,8 @@ import { evaluateSolidRevolution } from "@repo/design-system/components/contents
 import { ParameterSweep } from "@repo/design-system/components/contents/mathematics/sweep";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { ArrowHelper } from "@repo/design-system/components/three/arrow";
-import { GRAPH_FULL_CIRCLE_SEGMENTS } from "@repo/design-system/components/three/data/quality";
 import { GraphTag } from "@repo/design-system/components/three/tag";
+import { GRAPH_FULL_CIRCLE_SEGMENTS } from "@repo/design-system/lib/geometry/quality";
 import { Array as Arr } from "effect";
 import type { ComponentProps } from "react";
 import { useMemo } from "react";

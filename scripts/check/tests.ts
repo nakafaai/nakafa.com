@@ -83,6 +83,7 @@ import {
   inspectVisualFooters,
   inspectVisualSource,
 } from "#scripts/check/visuals";
+import { inspectWebglReach } from "#scripts/check/webgl";
 import { runEntry } from "#scripts/entry";
 import { writeError, writeOutput } from "#scripts/output";
 
@@ -317,6 +318,9 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
     const messageViolations = isOwner
       ? yield* inspectMessageReach(root, workspaces)
       : [];
+    const webglViolations = isOwner
+      ? yield* inspectWebglReach(root, workspaces)
+      : [];
     // A merge that stopped on a conflict leaves Git's marker lines in a file; every text file is read for them, the
     // repository root's own included.
     const markerViolations = yield* Effect.forEach(
@@ -380,6 +384,7 @@ export const checkTestPolicy = Effect.fn("RepositoryPolicy.checkTests")(
         lineReport(sdkViolations),
         lineReport(dictionaryViolations),
         lineReport(messageViolations),
+        lineReport(webglViolations),
         lineReport(Arr.flatten(markerViolations)),
         lineReport(inspectMediaFiles(repositoryPaths)),
         lineReport(names),
