@@ -716,7 +716,6 @@
     "content-actions": "Aksi konten",
     "continue": "Lanjut",
     "contributor": "Kontributor",
-    "contributor-description": "Orang ini ikut membangun Nakafa.",
     "copy": "Salin",
     "copy-code": "Salin kode",
     "copy-content": "Salin Konten",
@@ -1004,7 +1003,8 @@
     "less": "Lebih sedikit",
     "date": "Tanggal",
     "start": "Mulai",
-    "stop": "Hentikan"
+    "stop": "Hentikan",
+    "reviewed-by": "Ditinjau oleh"
   },
   "Compare": {
     "shared": {

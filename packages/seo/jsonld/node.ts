@@ -83,6 +83,10 @@ const ContributorsInput = Schema.Struct({
   name: Schema.String,
   people: Schema.Array(
     Schema.Struct({
+      /** The degrees, posts or certificates the person holds, each as they write it. */
+      credentials: Schema.Array(Schema.String),
+      /** A few words about the person in the page's language, when they gave some. */
+      description: Schema.optionalKey(Schema.String),
       name: Schema.String,
       profiles: Schema.Array(Schema.String),
       username: Schema.String,
@@ -260,9 +264,9 @@ export function makePracticeTestNode(input: typeof PracticeTestInput.Type) {
 }
 
 /**
- * The people who write and build the site, by name and with their public profiles,
- * so an answer service can tell who stands behind a lesson. The page draws them as
- * avatars, whose names are not text.
+ * The people who write and build the site, by name, with what they told about
+ * themselves, their credentials and their public profiles, so an answer service
+ * can tell who stands behind a lesson. The page shows the same words as text.
  */
 export function makeContributorsNode(input: typeof ContributorsInput.Type) {
   return {
@@ -286,6 +290,17 @@ export function makeContributorsNode(input: typeof ContributorsInput.Type) {
           ),
           name: person.name,
           url: toPersonProfileUrl(input.url, person.name),
+          ...(person.description === undefined
+            ? {}
+            : { description: person.description }),
+          ...(person.credentials.length === 0
+            ? {}
+            : {
+                hasCredential: Arr.map(person.credentials, (name) => ({
+                  "@type": "EducationalOccupationalCredential",
+                  name,
+                })),
+              }),
           ...(person.profiles.length === 0 ? {} : { sameAs: person.profiles }),
         },
       })),

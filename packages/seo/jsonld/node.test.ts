@@ -132,12 +132,19 @@ describe("makeContributorsNode", () => {
       name: "Contributor",
       people: [
         {
+          credentials: [],
           name: "Nabil Akbarazzima Fatih",
           profiles: ["https://github.com/nabilfatih"],
           username: "nabilfatih",
         },
-        { name: "Nur Sita Utami", profiles: [], username: "utamisita" },
-        { name: "---", profiles: [], username: "fallback" },
+        {
+          credentials: ["B.Sc. Mathematics"],
+          description: "Writes the mathematics lessons.",
+          name: "Nur Sita Utami",
+          profiles: [],
+          username: "utamisita",
+        },
+        { credentials: [], name: "---", profiles: [], username: "fallback" },
       ],
       url: "https://nakafa.com/en/contributor",
     });
@@ -159,6 +166,13 @@ describe("makeContributorsNode", () => {
         item: {
           "@type": "Person",
           "@id": "https://nakafa.com/#person-nur-sita-utami",
+          description: "Writes the mathematics lessons.",
+          hasCredential: [
+            {
+              "@type": "EducationalOccupationalCredential",
+              name: "B.Sc. Mathematics",
+            },
+          ],
           name: "Nur Sita Utami",
           url: "https://nakafa.com/en/contributor#person-nur-sita-utami",
         },

@@ -716,7 +716,6 @@
     "content-actions": "Content actions",
     "continue": "Continue",
     "contributor": "Contributor",
-    "contributor-description": "This person helps build Nakafa.",
     "copy": "Copy",
     "copy-code": "Copy code",
     "copy-content": "Copy Content",
@@ -1004,7 +1003,8 @@
     "less": "Show less",
     "date": "Date",
     "start": "Start",
-    "stop": "Stop"
+    "stop": "Stop",
+    "reviewed-by": "Reviewed by"
   },
   "Compare": {
     "shared": {

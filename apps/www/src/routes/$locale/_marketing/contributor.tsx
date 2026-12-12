@@ -8,7 +8,7 @@ import { cn } from "cn";
 import { Array as Arr, Predicate } from "effect";
 import { useTranslations } from "use-intl";
 import { createTranslator } from "use-intl/core";
-import { ContributorGallery } from "@/components/contributor/gallery";
+import { ContributorPeople } from "@/components/contributor/people";
 import { Page } from "@/components/shared/page/frame";
 import { pageBodyVariants } from "@/components/shared/page/width";
 import { contributors } from "@/lib/data/contributor";
@@ -66,14 +66,21 @@ export const Route = createFileRoute("/$locale/_marketing/contributor")({
                 description: loaderData.description,
                 inLanguage: params.locale,
                 name: loaderData.name,
-                people: Arr.map(contributors, ({ name, social, username }) => ({
-                  name,
-                  username,
-                  profiles: Arr.filter(
-                    [social?.twitter, social?.github, social?.linkedin],
-                    Predicate.isNotUndefined
-                  ),
-                })),
+                people: Arr.map(
+                  contributors,
+                  ({ bio, credentials, name, social, username }) => ({
+                    credentials: credentials ?? [],
+                    ...(bio === undefined
+                      ? {}
+                      : { description: bio[params.locale] }),
+                    name,
+                    username,
+                    profiles: Arr.filter(
+                      [social?.twitter, social?.github, social?.linkedin],
+                      Predicate.isNotUndefined
+                    ),
+                  })
+                ),
                 url: `${COMPANY_IDENTITY.url}/${params.locale}/contributor`,
               }),
             ],
@@ -87,7 +94,7 @@ export const Route = createFileRoute("/$locale/_marketing/contributor")({
   component: ContributorPage,
 });
 
-/** The contributors page: its header and the gallery of contributors with symmetric vertical rhythm. */
+/** The contributors page: its header and every contributor as text, with symmetric vertical rhythm. */
 function ContributorPage() {
   const t = useTranslations("Contributor");
   return (
@@ -101,7 +108,7 @@ function ContributorPage() {
             {t("description")}
           </p>
         </header>
-        <ContributorGallery contributors={contributors} />
+        <ContributorPeople contributors={contributors} />
       </section>
     </Page>
   );

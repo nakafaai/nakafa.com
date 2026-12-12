@@ -1,4 +1,5 @@
 import type { Contributor } from "@repo/contents/contributor";
+import { Array as Arr, Option, Result } from "effect";
 
 export const contributors: Contributor[] = [
   {
@@ -117,3 +118,22 @@ export const contributors: Contributor[] = [
     type: "community",
   },
 ];
+
+/**
+ * The contributors of `people` who check the lessons of one lesson's subject before they are
+ * published, by the material domain its key names (`lesson.<domain>.<topic>`). A
+ * subject no contributor reviews has none, so no page claims a review that did not
+ * happen.
+ */
+export function readLessonReviewers(
+  people: readonly Contributor[],
+  materialKey: string
+) {
+  const domain = Arr.get(materialKey.split("."), 1);
+  return Arr.filterMap(people, (contributor) =>
+    Option.isSome(domain) &&
+    Arr.contains(contributor.reviews ?? [], domain.value)
+      ? Result.succeed({ name: contributor.name })
+      : Result.failVoid
+  );
+}

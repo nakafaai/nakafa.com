@@ -25,16 +25,22 @@ const CONTRIBUTOR_ANCHORS = HashMap.fromIterable(
 );
 
 /**
- * Says who wrote a lesson or an article and when, under its title, so a reader
- * and a search engine read the same names and dates as the structured data. The
- * authors stand on the left, each with their animal, and the dates on the right.
- * On a narrow screen the dates take a row of their own.
+ * Says who wrote a lesson or an article, who checked it and when, under its
+ * title, so a reader and a search engine read the same names and dates as the
+ * structured data. The authors stand on the left, each with their animal, the
+ * reviewers of its subject after them, and the dates on the right. On a narrow
+ * screen the dates take a row of their own.
  */
 export function ContentByline({
   authors,
   dateModified,
   datePublished,
-}: PublicationDates & { authors: readonly { readonly name: string }[] }) {
+  reviewers = [],
+}: PublicationDates & {
+  authors: readonly { readonly name: string }[];
+  /** The contributors who check this subject's lessons, from `readLessonReviewers`. */
+  reviewers?: readonly { readonly name: string }[];
+}) {
   const tCommon = useTranslations("Common");
 
   return (
@@ -49,6 +55,14 @@ export function ContentByline({
           {Arr.map(authors, ({ name }, index) => (
             <BylineAuthor first={index === 0} key={name} name={name} />
           ))}
+          {Arr.isReadonlyArrayNonEmpty(reviewers) ? (
+            <span className="text-muted-foreground font-normal">
+              {` · ${tCommon("reviewed-by")} `}
+              {Arr.map(reviewers, ({ name }, index) => (
+                <BylineAuthor first={index === 0} key={name} name={name} />
+              ))}
+            </span>
+          ) : null}
         </p>
       </div>
       <dl className="text-muted-foreground flex flex-wrap items-center gap-x-4 gap-y-1">

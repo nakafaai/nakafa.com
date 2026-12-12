@@ -716,7 +716,6 @@
     "content-actions": "Aktionen zum Inhalt",
     "continue": "Weiter",
     "contributor": "Mitwirkende Person",
-    "contributor-description": "Diese Person baut Nakafa mit auf.",
     "copy": "Kopieren",
     "copy-code": "Code kopieren",
     "copy-content": "Inhalt kopieren",
@@ -1004,7 +1003,8 @@
     "less": "Weniger",
     "date": "Datum",
     "start": "Starten",
-    "stop": "Stoppen"
+    "stop": "Stoppen",
+    "reviewed-by": "Geprüft von"
   },
   "Compare": {
     "shared": {

@@ -16,6 +16,7 @@ import { getMaterialPublication } from "@/lib/content/material/publication";
 import { outcome } from "@/lib/content/outcome";
 import { readPublishedProgramCatalog } from "@/lib/content/program/catalog";
 import { getAksaraUrl } from "@/lib/content/repository";
+import { contributors, readLessonReviewers } from "@/lib/data/contributor";
 import { getLlmsMarkdownPath } from "@/lib/llms/format";
 import { getLocaleOrThrow } from "@/lib/routing/locale/address";
 import { createResolvedRouteAlternates } from "@/lib/seo/alternates";
@@ -83,6 +84,7 @@ export const readMaterialPage = Effect.fn("www.materials.material.read")(
         },
         locale,
         metadata: published.metadata,
+        reviewers: readLessonReviewers(contributors, route.materialKey),
         placements: orderPlacements(
           placements,
           Arr.map(catalog.entries, ({ program }) => program.key)

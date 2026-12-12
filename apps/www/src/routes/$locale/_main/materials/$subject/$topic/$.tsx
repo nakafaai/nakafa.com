@@ -175,6 +175,7 @@ function MaterialPage() {
                 ? {}
                 : { dateModified: metadata.dateModified })}
               datePublished={metadata.datePublished}
+              reviewers={page.reviewers}
             />
           </ContentTitle>
           <PageBody>

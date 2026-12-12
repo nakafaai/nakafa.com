@@ -716,7 +716,6 @@
     "content-actions": "Tindakan kandungan",
     "continue": "Teruskan",
     "contributor": "Penyumbang",
-    "contributor-description": "Orang ini membantu membina Nakafa.",
     "copy": "Salin",
     "copy-code": "Salin kod",
     "copy-content": "Salin Kandungan",
@@ -1004,7 +1003,8 @@
     "less": "Kurangkan",
     "date": "Tarikh",
     "start": "Mula",
-    "stop": "Henti"
+    "stop": "Henti",
+    "reviewed-by": "Disemak oleh"
   },
   "Compare": {
     "shared": {
