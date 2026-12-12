@@ -149,9 +149,9 @@ function Powerhouse() {
     <group position={[HOUSE.at, BED, 0.04 - deep / 2 + 0.06]}>
       {Arr.map(walls, (wall) => (
         <RoundedBox
-          args={wall.size}
+          args={[...wall.size]}
           castShadow
-          key={wall.at.join()}
+          key={Arr.join(Arr.map(wall.at, String), ":")}
           position={wall.at}
           radius={0.0015}
           receiveShadow

@@ -1,4 +1,3 @@
-import { RoundedBox } from "@react-three/drei";
 import {
   ABSORBED_SUNLIGHT,
   ABSORPTANCE,
@@ -13,17 +12,13 @@ import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import { Flux } from "@repo/design-system/components/three/energy/flux";
-import { Sweep } from "@repo/design-system/components/three/form/part";
+import { GroundPatch } from "@repo/design-system/components/three/energy/patch";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { Matter } from "@repo/design-system/components/three/matter/material";
-import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
 import { useVisualScene } from "@repo/design-system/components/visual/card";
 import { getColor } from "@repo/design-system/lib/color";
-import { ENERGY_COLORS } from "@repo/design-system/lib/material/energy";
 import { MACHINE_COLORS } from "@repo/design-system/lib/material/machine";
 import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Array as Arr } from "effect";
 import { useMemo } from "react";
 import { Color } from "three";
 
@@ -121,7 +116,10 @@ export function GreenhouseScene({
   const passed = (1 - absorptance) * emitted;
   const top = LAYER.under + LAYER.thick;
   const kelvin = surfaceTemperature(absorptance);
-  const warmth = Math.min(Math.max((kelvin - BARE_TEMPERATURE) / PARCHED, 0), 1);
+  const warmth = Math.min(
+    Math.max((kelvin - BARE_TEMPERATURE) / PARCHED, 0),
+    1
+  );
   const lawn = useMemo(
     () =>
       `#${new Color(ROAD_COLORS.grass)
@@ -142,71 +140,15 @@ export function GreenhouseScene({
         maxPolarAngle={Math.PI * 0.48}
       />
       <CameraBounds bounds={FRAME}>
-        <RoundedBox
-          args={[GROUND.wide, GROUND.thick, GROUND.deep]}
-          castShadow
-          position={[0, -GROUND.thick / 2 - 0.01, 0]}
-          radius={0.004}
-          receiveShadow
-          smoothness={3}
-        >
-          <SurfaceMaterial
-            bump={1}
-            color={ENERGY_COLORS.soil}
-            repeat={[6, 1]}
-            roughness={0.96}
-            surface="soil"
-          />
-        </RoundedBox>
-        <RoundedBox
-          args={[GROUND.wide, 0.012, GROUND.deep]}
-          position={[0, -0.006, 0]}
-          radius={0.003}
-          receiveShadow
-          smoothness={2}
-        >
-          <SurfaceMaterial
-            color={lawn}
-            repeat={[8, 4]}
-            roughness={0.9}
-            surface="grass"
-          />
-        </RoundedBox>
-        {Arr.map([-1, 1] as const, (x) =>
-          Arr.map([-1, 1] as const, (z) => (
-            <mesh castShadow key={`${x}:${z}`}>
-              <Sweep
-                path={[
-                  [
-                    x * (GROUND.wide / 2 - 0.02),
-                    0,
-                    z * (GROUND.deep / 2 - 0.02),
-                  ],
-                  [
-                    x * (GROUND.wide / 2 - 0.02),
-                    LAYER.under,
-                    z * (GROUND.deep / 2 - 0.02),
-                  ],
-                ]}
-                radius={0.004}
-              />
-              <Matter finish="brushed" of="steel" />
-            </mesh>
-          ))
-        )}
-        <RoundedBox
-          args={[GROUND.wide, LAYER.thick, GROUND.deep]}
-          position={[0, LAYER.under + LAYER.thick / 2, 0]}
-          radius={0.004}
-          renderOrder={3}
-          smoothness={3}
-        >
-          <Matter
-            color={getColor("SLATE", 400)}
-            of="plastic"
-            opacity={0.18 + absorptance * 0.55}
-          />
-        </RoundedBox>
+        <GroundPatch
+          deep={GROUND.deep}
+          haze={absorptance}
+          lawn={lawn}
+          layer={LAYER.thick}
+          thick={GROUND.thick}
+          under={LAYER.under}
+          wide={GROUND.wide}
+        />
         <Flux
           color={LIGHT_COLORS.sunlight}
           from={[LANES.sunlight, SPACE, 0]}

@@ -98,7 +98,7 @@ function Cottage({
           smoothness={2}
         >
           <Matter
-            color={lit ? ENERGY_COLORS.windowGlow : getColor("ZINC", 800)}
+            color={lit ? ENERGY_COLORS.windowGlow : getColor("ZINC", 900)}
             glow={lit ? 1.4 : 0}
             of="light"
           />
@@ -148,7 +148,7 @@ export function Hamlet({ lights }: { readonly lights: readonly boolean[] }) {
         />
       </RoundedBox>
       {Arr.map(HOUSES, (at, index) => (
-        <group key={at.join()} position={at}>
+        <group key={Arr.join(Arr.map(at, String), ":")} position={at}>
           <Cottage
             lit={Option.getOrElse(Arr.get(lights, index), () => false)}
             walls={walls}

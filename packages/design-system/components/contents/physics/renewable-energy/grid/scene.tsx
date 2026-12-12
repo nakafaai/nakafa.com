@@ -49,7 +49,7 @@ const CHART_TOP = 70;
 /** The board, the chart and its labels, framed at every width. */
 const FRAME = {
   x: { max: BOARD.long / 2, min: -BOARD.long / 2 },
-  y: { max: CHART_TOP * KILOWATT + 0.05, min: 0 },
+  y: { max: CHART_TOP * KILOWATT + 0.07, min: 0 },
   z: { max: BOARD.deep / 2, min: -BOARD.deep / 2 },
 } as const;
 
@@ -169,11 +169,20 @@ export function GridScene({ schedule }: { readonly schedule: Schedule }) {
         <Reading
           position={[
             CHART.first - HOUR_PITCH / 2,
-            CHART_TOP * KILOWATT + 0.02,
+            CHART_TOP * KILOWATT + 0.05,
             CHART.back,
           ]}
         >
-          {`${String(hour).padStart(2, "0")}{:}00\\quad P=${measure(power, "\\text{ kW}", 0)}`}
+          {`${String(hour).padStart(2, "0")}{:}00`}
+        </Reading>
+        <Reading
+          position={[
+            CHART.first - HOUR_PITCH / 2,
+            CHART_TOP * KILOWATT + 0.018,
+            CHART.back,
+          ]}
+        >
+          {`P=${measure(power, "\\text{ kW}", 0)}`}
         </Reading>
       </CameraBounds>
     </group>

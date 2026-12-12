@@ -1,3 +1,4 @@
+import { RoundedBox } from "@react-three/drei";
 import type { Spot } from "@repo/design-system/components/three/energy/sankey";
 import { bandOutline } from "@repo/design-system/components/three/energy/sankey";
 import { Matter } from "@repo/design-system/components/three/matter/material";
@@ -7,6 +8,9 @@ import { ExtrudeGeometry, Shape } from "three";
 
 /** How far the band's edges are rounded off. */
 const BEVEL = 0.003;
+
+/** How thick the glowing floor under a chart is. */
+export const POOL_THICK = 0.008;
 
 /**
  * A band of glowing acrylic in a Sankey chart of energy, standing in the
@@ -92,5 +96,70 @@ export function Source({
       <sphereGeometry args={[radius, 32, 24]} />
       <Matter color={color} glow={1.2} of="light" />
     </mesh>
+  );
+}
+
+/**
+ * A machine in a Sankey chart of energy: a slab of brushed steel `tall`
+ * high and `depth` deep, standing across the bands on the origin, where the
+ * energy it is handed splits into what it passes on and what it loses.
+ *
+ * @example
+ * <Machine depth={0.12} tall={0.45} />
+ *
+ * @param depth - How far it reaches toward the reader and away
+ * @param tall - How tall it stands, centred on the origin
+ */
+export function Machine({
+  depth,
+  tall,
+}: {
+  readonly depth: number;
+  readonly tall: number;
+}) {
+  return (
+    <RoundedBox
+      args={[0.03, tall, depth]}
+      castShadow
+      radius={0.006}
+      receiveShadow
+      smoothness={3}
+    >
+      <Matter finish="brushed" of="steel" />
+    </RoundedBox>
+  );
+}
+
+/**
+ * The glowing floor a Sankey chart's losses pour into, `long` along x and
+ * `deep` along z, lying on y = 0 with its middle on the origin, lit in the
+ * colour of the energy handed to the surroundings.
+ *
+ * @example
+ * <Pool color={pink} deep={0.24} long={0.9} />
+ *
+ * @param color - The colour of the energy it gathers
+ * @param deep - How far it reaches toward the reader and away
+ * @param long - How far it runs along x
+ */
+export function Pool({
+  color,
+  deep,
+  long,
+}: {
+  readonly color: string;
+  readonly deep: number;
+  readonly long: number;
+}) {
+  return (
+    <RoundedBox
+      args={[long, POOL_THICK, deep]}
+      position={[0, POOL_THICK / 2, 0]}
+      radius={POOL_THICK / 2}
+      receiveShadow
+      smoothness={2}
+    >
+      <Matter color={color} glow={0.25} of="plastic" />
+    </RoundedBox>
   );
 }

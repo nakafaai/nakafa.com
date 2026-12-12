@@ -21,7 +21,7 @@ describe("a cutaway model of a hydropower dam", () => {
   it("holds the highest head under its crest and the lowest over its intake", () => {
     expect(surfaceAt(100)).toBeLessThan(CREST);
     expect(surfaceAt(20)).toBeGreaterThan(INTAKE[1]);
-    expect(CREST - BED).toBeCloseTo(108 / SCALE, 10);
+    expect(CREST - BED).toBeCloseTo(116 / SCALE, 10);
   });
 
   it("carries a parcel from the intake to the turbine along the penstock", () => {

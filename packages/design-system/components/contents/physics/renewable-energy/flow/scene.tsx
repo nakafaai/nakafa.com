@@ -1,4 +1,3 @@
-import { RoundedBox } from "@react-three/drei";
 import type { Plant } from "@repo/design-system/components/contents/physics/renewable-energy/flow/stages";
 import {
   INPUT_ENERGY,
@@ -11,12 +10,14 @@ import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import {
+  Machine,
+  POOL_THICK,
+  Pool,
   Ribbon,
   Source,
 } from "@repo/design-system/components/three/energy/ribbon";
 import { Sparks } from "@repo/design-system/components/three/energy/sparks";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { Matter } from "@repo/design-system/components/three/matter/material";
 import { useVisualScene } from "@repo/design-system/components/visual/card";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
@@ -50,9 +51,6 @@ const DEPTH = 0.07;
 
 /** How far along the gap to the next machine a loss lands on the floor. */
 const LANDING = 0.62;
-
-/** How high the glowing floor the losses pour into stands. */
-const POOL = 0.008;
 
 /** The bands, machines, pool and labels, framed at every width. */
 const FRAME = {
@@ -132,7 +130,7 @@ export function FlowScene({ plant }: { readonly plant: Plant }) {
       />
       <CameraBounds bounds={FRAME}>
         <group
-          position={[RUN.start - 0.06, TOP - (INPUT_ENERGY * JOULE) / 2, 0]}
+          position={[RUN.start - 0.08, TOP - (INPUT_ENERGY * JOULE) / 2, 0]}
         >
           <Source color={color} radius={0.05} />
         </group>
@@ -153,23 +151,19 @@ export function FlowScene({ plant }: { readonly plant: Plant }) {
                 depth={DEPTH * 0.9}
                 from={[x, TOP - stage.kept * JOULE]}
                 thick={stage.lost * JOULE}
-                to={[x + gap * LANDING, POOL + stage.lost * JOULE]}
+                to={[x + gap * LANDING, POOL_THICK + stage.lost * JOULE]}
               />
-              <RoundedBox
-                args={[0.03, stage.entering * JOULE + 0.05, DEPTH + 0.05]}
-                castShadow
-                position={[x, TOP - (stage.entering * JOULE) / 2, 0]}
-                radius={0.006}
-                receiveShadow
-                smoothness={3}
-              >
-                <Matter finish="brushed" of="steel" />
-              </RoundedBox>
+              <group position={[x, TOP - (stage.entering * JOULE) / 2, 0]}>
+                <Machine
+                  depth={DEPTH + 0.05}
+                  tall={stage.entering * JOULE + 0.05}
+                />
+              </group>
               <Reading
                 anchor="left"
                 position={[
                   x + gap * LANDING + 0.012,
-                  POOL + stage.lost * JOULE + 0.03,
+                  POOL_THICK + stage.lost * JOULE + 0.03,
                   0,
                 ]}
               >
@@ -185,15 +179,13 @@ export function FlowScene({ plant }: { readonly plant: Plant }) {
           thick={useful * JOULE}
           to={[RUN.end, TOP]}
         />
-        <RoundedBox
-          args={[RUN.end - RUN.start, POOL, 0.24]}
-          position={[(RUN.start + RUN.end) / 2 + gap / 2, POOL / 2, 0]}
-          radius={POOL / 2}
-          receiveShadow
-          smoothness={2}
-        >
-          <Matter color={FLOW_COLORS.lost} glow={0.25} of="plastic" />
-        </RoundedBox>
+        <group position={[(machineAt(0) + RUN.end) / 2 - 0.03, 0, 0]}>
+          <Pool
+            color={FLOW_COLORS.lost}
+            deep={0.24}
+            long={RUN.end - machineAt(0) + 0.06}
+          />
+        </group>
         <Sparks
           color={getColor("WHITE")}
           count={16}
@@ -201,7 +193,7 @@ export function FlowScene({ plant }: { readonly plant: Plant }) {
           place={place}
           size={0.004}
         />
-        <Reading anchor="center" position={[RUN.start - 0.06, TOP + 0.04, 0]}>
+        <Reading anchor="center" position={[RUN.start - 0.08, TOP + 0.04, 0]}>
           {measure(INPUT_ENERGY, "\\text{ J}", 0)}
         </Reading>
         <Reading anchor="right" position={[RUN.end, TOP + 0.03, 0]}>

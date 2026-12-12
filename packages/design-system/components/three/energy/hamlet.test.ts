@@ -28,7 +28,7 @@ describe("a model village on a mini-grid", () => {
     }
     const sorted = Arr.sort(
       Arr.map(HOUSES, ([x]) => x),
-      Order.number
+      Order.Number
     );
     const gaps = Arr.zipWith(Arr.drop(sorted, 1), sorted, (b, a) => b - a);
     expect(Math.min(...gaps)).toBeGreaterThan(0);

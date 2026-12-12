@@ -1,4 +1,4 @@
-import { Array as Arr, Option } from "effect";
+import { Array as Arr } from "effect";
 
 /**
  * A cutaway teaching model of a hydropower dam at 1 : 400, in metres of the
@@ -26,14 +26,14 @@ export const BED = 0.03;
 /** The dam's section as x and y, from its heel up its upstream face, over its crest and down to its toe. */
 export const DAM = [
   [0, BED],
-  [0, BED + 108 / SCALE],
-  [0.022, BED + 108 / SCALE],
-  [0.022, BED + 92 / SCALE],
-  [0.022 + (92 / SCALE) * 0.78, BED],
+  [0, BED + 116 / SCALE],
+  [0.022, BED + 116 / SCALE],
+  [0.022, BED + 100 / SCALE],
+  [0.022 + (100 / SCALE) * 0.78, BED],
 ] as const;
 
 /** Where the dam's crest stands. */
-export const CREST = BED + 108 / SCALE;
+export const CREST = BED + 116 / SCALE;
 
 /** The powerhouse at the dam's toe: its middle along the river, its size, and how high its turbine's axis is. */
 export const HOUSE = {
@@ -86,9 +86,10 @@ const STARTS = Arr.scan(LEGS, 0, (sum, leg) => sum + leg.long);
  */
 export function parcelAt(share: number): readonly [number, number, number] {
   const wanted = Math.min(Math.max(share, 0), 1) * Arr.lastNonEmpty(STARTS);
-  const index = Option.getOrElse(
-    Arr.findLastIndex(Arr.dropRight(STARTS, 1), (start) => start <= wanted),
-    () => 0
+  const index = Arr.reduce(
+    Arr.dropRight(STARTS, 1),
+    0,
+    (found, start, at) => (start <= wanted ? at : found)
   );
   const leg = LEGS[index];
   const along = Math.min((wanted - STARTS[index]) / leg.long, 1);

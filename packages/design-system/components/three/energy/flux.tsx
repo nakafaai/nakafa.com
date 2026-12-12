@@ -15,10 +15,10 @@ import type { Mesh } from "three";
 import { Euler, Quaternion, Vector3 } from "three";
 
 /** How many beads of light ride one arrow. */
-const BEADS = 4;
+const BEADS = 3;
 
 /** How much wider than the shaft a bead is. */
-const BEAD_SIZE = 1.7;
+const BEAD_SIZE = 1.2;
 
 /** The way every arrow is built before it is turned to its direction. */
 const UP = new Vector3(0, 1, 0);
@@ -70,9 +70,9 @@ export function Flux({
     if (playing) {
       travel.current += simulationStep(delta) * BEAD_PACE;
     }
-    for (const [index, bead] of beads.current.entries()) {
+    Arr.forEach(beads.current, (bead, index) => {
       bead?.position.set(0, beadAt(travel.current, index, BEADS, run), 0);
-    }
+    });
   });
 
   if (radius < 0.0004 || run <= 0) {
