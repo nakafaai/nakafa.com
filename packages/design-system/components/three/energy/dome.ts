@@ -14,13 +14,13 @@ import { Array as Arr } from "effect";
 export const BLOCK = { back: 0.26, left: -0.4, right: 0.42, top: 0.3 } as const;
 
 /** The dome's inside: its radius, the height of its floor and of its springing, where the wall starts to curve. */
-export const DOME = { floor: 0.045, radius: 0.1, spring: 0.11 } as const;
+export const DOME = { floor: 0.03, radius: 0.15, spring: 0.08 } as const;
 
 /** The brick wall's thickness. */
 export const BRICK = 0.014;
 
 /** Where the slurry's surface stands inside the dome. */
-export const SLURRY = DOME.spring + 0.035;
+export const SLURRY = DOME.spring + 0.02;
 
 /** Points round a quarter turn of the dome's crown. */
 const STEPS = 14;
@@ -68,19 +68,20 @@ export const SLURRY_DEPTH = SLURRY - DOME.floor;
 export const STOVE = { back: -0.05, x: 0.27 } as const;
 
 /**
- * The gas pipe, in the plane of the cut: from the crown up through the
- * soil, along under the yard, up beside the stove, then back into it.
+ * The gas pipe, in the plane of the cut: from the crown straight up through
+ * the soil, along over the yard clear of the outlet pit, across to the
+ * stove, then down into its side.
  */
 export const GAS_PIPE = {
   bend: 0.012,
   kind: "route",
   points: [
     [0, DOME.spring + DOME.radius + BRICK, 0],
-    [0, BLOCK.top - 0.03, 0],
-    [STOVE.x - 0.06, BLOCK.top - 0.03, 0],
-    [STOVE.x - 0.06, BLOCK.top + 0.025, 0],
-    [STOVE.x - 0.06, BLOCK.top + 0.025, STOVE.back],
-    [STOVE.x - 0.034, BLOCK.top + 0.025, STOVE.back],
+    [0, BLOCK.top + 0.045, 0],
+    [STOVE.x - 0.06, BLOCK.top + 0.045, 0],
+    [STOVE.x - 0.06, BLOCK.top + 0.045, STOVE.back],
+    [STOVE.x - 0.06, BLOCK.top + 0.037, STOVE.back],
+    [STOVE.x - 0.034, BLOCK.top + 0.037, STOVE.back],
   ],
 } as const;
 

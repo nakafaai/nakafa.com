@@ -18,18 +18,45 @@ import {
   FLOOR,
 } from "@repo/design-system/components/three/apparatus/jug";
 import { Kettle } from "@repo/design-system/components/three/apparatus/kettle";
+import { Lead } from "@repo/design-system/components/three/apparatus/lead";
+import {
+  METER_POSTS,
+  Meter,
+} from "@repo/design-system/components/three/apparatus/meter";
 import { Stand } from "@repo/design-system/components/three/apparatus/stand";
-import { Thermometer } from "@repo/design-system/components/three/apparatus/thermometer";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import { ReadingPlate } from "@repo/design-system/components/three/energy/plate";
+import { Sweep } from "@repo/design-system/components/three/form/part";
+import { Matter } from "@repo/design-system/components/three/matter/material";
+import { LABWARE_COLORS } from "@repo/design-system/lib/material/labware";
 import { useState } from "react";
 
 /** How many wall seconds the heating plays in, sped up from minutes. */
 const PLAY_SECONDS = 7;
 
-/** Where the thermometer stands in the jug: its bulb a centimetre over the plate, toward the spout. */
-const PROBE = [0.032, FLOOR + 0.01, 0] as const;
+/** Where the temperature probe stands in the jug: its tip a centimetre over the plate, toward the spout. */
+const PROBE = [0.026, FLOOR + 0.01, 0] as const;
+
+/** How high the probe's steel sheath reaches, above the clamp that holds it, and how thick it is. */
+const PROBE_TOP = 0.36;
+const PROBE_RADIUS = 0.003;
+
+/**
+ * The dial thermometer the probe reads into: a bench meter at demonstration
+ * size on the bench in front of the stand, its scale from 0 to 100 °C.
+ */
+const DIAL = { at: [0.2, 0, 0.07], size: 1.4 } as const;
+
+/** The dial's scale, in degrees Celsius. */
+const DIAL_SCALE = { from: 0, major: 20, minor: 5, to: 100 } as const;
+
+/** Where the probe's lead plugs into the dial. */
+const DIAL_POST = [
+  DIAL.at[0] + METER_POSTS[0][0] * DIAL.size,
+  DIAL.at[1] + METER_POSTS[0][1] * DIAL.size,
+  DIAL.at[2] + METER_POSTS[0][2] * DIAL.size,
+] as const;
 
 /**
  * Where the retort stand that holds the thermometer stands on the bench, as
@@ -41,9 +68,9 @@ const STAND = [0.34, -0.12] as const;
 
 /** The kettle, the thermometer and the stand, framed at every width. */
 const FRAME = {
-  x: { max: 0.36, min: -0.13 },
+  x: { max: 0.36, min: -0.11 },
   y: { max: 0.4, min: 0 },
-  z: { max: 0.1, min: -0.16 },
+  z: { max: 0.14, min: -0.16 },
 } as const;
 
 /** What the scene reads on every frame: the water's temperature and the element's work so far. */
@@ -64,7 +91,6 @@ function useHeating(fill: Fill) {
   const celsius = () => waterTemperature(fill, now.seconds);
   return {
     boil: () => boilOf((celsius() - START_TEMPERATURE) / TEMPERATURE_RISE),
-    celsius,
     heated,
     on: heated < duration,
     playing,
@@ -72,8 +98,9 @@ function useHeating(fill: Fill) {
 }
 
 /**
- * A 2100 W glass kettle on the bench with a thermometer held in its water
- * by a retort stand. While the card plays the heating runs sped up from
+ * A 2100 W glass kettle on the bench with a temperature probe held in its
+ * water by a retort stand and wired to a dial thermometer whose needle
+ * climbs to 100 °C. While the card plays the heating runs sped up from
  * minutes to seconds: the element delivers P t, the water warms at the rate
  * it arrives, bubbles grow on the plate and the water boils and steams at
  * 100 °C, when the kettle switches itself off.
@@ -100,13 +127,31 @@ export function KettleScene({ fill }: { readonly fill: Fill }) {
       />
       <CameraBounds bounds={FRAME}>
         <Kettle boil={heating.boil} mass={FILL_MASS[fill]} on={heating.on} />
-        <group position={PROBE}>
-          <Thermometer celsius={heating.celsius} />
+        <mesh castShadow position={PROBE}>
+          <Sweep
+            ends="round"
+            path={[
+              [0, 0, 0],
+              [0, PROBE_TOP - PROBE[1], 0],
+            ]}
+            radius={PROBE_RADIUS}
+          />
+          <Matter finish="brushed" of="steel" />
+        </mesh>
+        <Lead
+          color={LABWARE_COLORS.leadBlack}
+          ends={["bare", "plug"]}
+          from={[PROBE[0], PROBE_TOP, PROBE[2]]}
+          lift={0.03}
+          to={DIAL_POST}
+        />
+        <group position={DIAL.at} scale={DIAL.size}>
+          <Meter reading={celsius} scale={DIAL_SCALE} unit="°C" />
         </group>
         <Stand
           at={STAND}
           height={0.44}
-          holds={[{ at: [PROBE[0], 0.33, PROBE[2]], radius: 0.0036 }]}
+          holds={[{ at: [PROBE[0], 0.33, PROBE[2]], radius: PROBE_RADIUS }]}
         />
         <ReadingPlate fontSize={0.016} position={[PROBE[0] + 0.03, 0.38, 0]}>
           <InlineMath math={`T=${measure(celsius, "^\\circ\\text{C}", 0)}`} />

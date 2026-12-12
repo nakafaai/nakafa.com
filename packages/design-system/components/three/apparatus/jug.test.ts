@@ -19,10 +19,15 @@ describe("a glass jug kettle", () => {
     expect(boreAt(RIM + 0.1)).toBeCloseTo(SLEEVE[4][0] - WALL, 10);
   });
 
-  it("holds a litre of water about six centimetres deep", () => {
+  it("holds a litre of water about ten centimetres deep, half its height", () => {
     const depth = levelOf(1) - FLOOR;
-    expect(depth).toBeGreaterThan(0.055);
-    expect(depth).toBeLessThan(0.065);
+    expect(depth).toBeGreaterThan(0.09);
+    expect(depth).toBeLessThan(0.105);
+  });
+
+  it("holds its 1.7 L below the rim", () => {
+    expect(levelOf(1.7)).toBeLessThan(RIM - 0.02);
+    expect(levelOf(1.7) - FLOOR).toBeGreaterThan((RIM - FLOOR) * 0.8);
   });
 
   it("fills higher with more water, and never past its rim", () => {

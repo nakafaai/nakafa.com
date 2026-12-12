@@ -345,7 +345,7 @@ export function DigesterModel({
           <Burner count={12} radius={0.014}>
             <Flame
               color={KITCHEN_COLORS.flame}
-              tall={0.008 + flame * 0.02}
+              tall={0.014 + flame * 0.03}
               wide={0.008}
             />
           </Burner>
