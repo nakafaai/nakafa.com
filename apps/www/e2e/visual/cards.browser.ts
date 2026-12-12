@@ -96,7 +96,7 @@ const presentLab = Effect.fn("NakafaE2E.presentVisualLab")(function* (
   presentation: "fullscreen" | "immersive"
 ) {
   yield* openVisualLesson(page, pinnedRoutes.exponent.en, en.Common.fullscreen);
-  const card = yield* revealLab(page);
+  const card = yield* revealLab(page, en.Common.play);
   yield* Effect.promise(() =>
     card.locator(BACTERIA_SCENE).evaluate((element, probe) => {
       element.setAttribute("data-visual-probe", probe);
@@ -151,13 +151,13 @@ const presentLab = Effect.fn("NakafaE2E.presentVisualLab")(function* (
 });
 
 /**
- * Lets the animated lab grow through every generation without a press. Nothing
- * is pressed while it advances on its own, so any shift it records is one no
- * input explains.
+ * Starts the animated lab and lets it grow through every generation. Nothing
+ * else is pressed while it advances on its own, so any shift it records is
+ * one no input explains.
  */
 const growLab = Effect.fn("NakafaE2E.growVisualLab")(function* (page: Page) {
   yield* openVisualLesson(page, pinnedRoutes.exponent.en, en.Common.fullscreen);
-  const card = yield* revealLab(page);
+  const card = yield* revealLab(page, en.Common.play);
   yield* expectLabStill(page, card, en.Common.play);
 });
 
@@ -389,7 +389,7 @@ const toggleInLocale = Effect.fn("NakafaE2E.toggleVisualInLocale")(function* (
     pinnedRoutes.exponent[locale],
     messages.Common.fullscreen
   );
-  const card = yield* revealLab(page);
+  const card = yield* revealLab(page, messages.Common.play);
   const action = yield* revealAction(card, messages.Common.fullscreen);
 
   yield* Effect.promise(async () => {

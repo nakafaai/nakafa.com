@@ -260,7 +260,7 @@ const expectLabBands = Effect.fn("NakafaE2E.expectLabBands")(function* (
   page: Page
 ) {
   yield* openVisualLesson(page, pinnedRoutes.exponent.en, en.Common.fullscreen);
-  const card = yield* revealLab(page);
+  const card = yield* revealLab(page, en.Common.play);
   yield* expectBandsInOrder(card);
   yield* expectFullscreenEndsActions(card);
   yield* expectControlsOnlyInBands(page);

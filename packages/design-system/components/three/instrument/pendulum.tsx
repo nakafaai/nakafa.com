@@ -6,7 +6,7 @@ import { SurfaceMaterial } from "@repo/design-system/components/three/surface/ma
 import { APPARATUS_COLORS } from "@repo/design-system/lib/material/apparatus";
 import { INSTRUMENT_COLORS } from "@repo/design-system/lib/material/instrument";
 
-/** The radius of the bob, in millimetres. */
+/** The radius of the bob when the author names none, in millimetres. */
 const BOB = 25;
 
 /** How far the rod stands behind the thread, how far the bob clears the bench, and how far the rod rises over the arm. */
@@ -45,13 +45,16 @@ function Cork({ side }: { readonly side: number }) {
  * It is drawn in scene units on the bench, with the bob at rest over the
  * origin and swinging along x.
  *
+ * @param bob - The radius of the bob, in millimetres
  * @param length - From the cork to the middle of the bob, in millimetres
  * @param swing - Reads the thread's angle from the vertical, in radians
  */
 export function Pendulum({
+  bob = BOB,
   length,
   swing,
 }: {
+  readonly bob?: number;
   readonly length: number;
   readonly swing: () => number;
 }) {
@@ -64,7 +67,7 @@ export function Pendulum({
         <Cork side={1} />
       </group>
       <group position={[0, -GRIP * MILLIMETRE, 0]}>
-        <Bob cord={length} radius={BOB} swing={swing}>
+        <Bob cord={length} radius={bob} swing={swing}>
           <SurfaceMaterial
             bump={0.2}
             color={INSTRUMENT_COLORS.brass}
