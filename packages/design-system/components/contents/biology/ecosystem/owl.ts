@@ -39,8 +39,9 @@ const trunk: Loft["paint"] = (along, around, color) => {
 };
 
 /**
- * A barn owl's wing on its `upper` side: golden buff over grey near the body,
- * the flight feathers barred dark toward the tip, and white below.
+ * A barn owl's wing on its `upper` side: golden buff washed with grey and
+ * flecked pale over the coverts, the flight feathers faintly barred and
+ * darkening toward the tip, and white below.
  */
 function wing(upper: (around: number) => boolean): Loft["paint"] {
   return (along, around, color) => {
@@ -48,13 +49,16 @@ function wing(upper: (around: number) => boolean): Loft["paint"] {
       color.copy(WHITE);
       return;
     }
-    const bars = along > 0.45 && Math.cos(along * 2 * Math.PI * 9) > 0.55;
+    const outer = Math.min(1, Math.max(0, (along - 0.45) * 4));
+    const bars = outer * Math.max(0, Math.cos(along * 2 * Math.PI * 9)) ** 6;
     const wash = fractalAt(along, around, 12, 6, 313, 3);
+    const fleck = fractalAt(along, around, 60, 30, 317, 2) > 0.72 ? 0.5 : 0;
     color
       .copy(GOLD)
-      .lerp(GREY, 0.5 * wash * (1 - along))
-      .lerp(BAR, bars ? 0.75 : 0)
-      .lerp(BAR, along > 0.9 ? 0.5 : 0);
+      .lerp(GREY, 0.55 * wash * (1 - along * 0.6))
+      .lerp(WHITE, fleck * (1 - along))
+      .lerp(BAR, bars * 0.3)
+      .lerp(BAR, Math.max(0, along - 0.85) * 2.4);
   };
 }
 

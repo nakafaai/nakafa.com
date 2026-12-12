@@ -59,6 +59,9 @@ const REST_DAYS = 16;
 const DAYS_PER_SECOND = 8;
 const WALK_LAPSE = 4;
 
+/** The eaves of the three-storey shophouses, in metres above the street. */
+const EAVES = 10;
+
 /** How far a person walks in one step, in metres: a stride flips at each. */
 const STEP = 0.75;
 
@@ -353,11 +356,13 @@ export function TownSquare({
         maxDistance={140}
         minDistance={12}
       />
+      {/* The fit holds the square and the shophouse fronts behind it, up to
+          their eaves, so a tall card shows the town and not empty road. */}
       <CameraBounds
         bounds={{
           x: { max: SQUARE.width / 2, min: -SQUARE.width / 2 },
-          y: { max: 2, min: 0 },
-          z: { max: SQUARE.depth / 2, min: -SQUARE.depth / 2 },
+          y: { max: EAVES, min: 0 },
+          z: { max: SQUARE.depth / 2, min: FRONTAGE },
         }}
       >
         <group />
