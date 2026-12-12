@@ -100,6 +100,7 @@
     "capnp-es": "0.0.17",
     "convex-helpers": "0.1.137",
     "cross-spawn": "7.1.2",
+    "css-what": "8.1.0",
     "engine.io": "6.6.13",
     "glob": "14.0.7",
     "micromark-extension-math@3.1.0>katex": "0.19.1",

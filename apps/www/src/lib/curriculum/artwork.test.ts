@@ -32,6 +32,54 @@ describe("curriculum card artwork", () => {
       "/open-graph/curriculum/en-singapore-moe.png",
       "/open-graph/curriculum/en-singapore-moe.png",
     ]);
+    for (const program of ["gymnasiale-oberstufe", "studienkolleg"]) {
+      expect(cardFiles(`${program}:root`)).toEqual(
+        Arr.replicate(`/open-graph/curriculum/en-${program}.png`, 4)
+      );
+    }
+  });
+
+  it("draws the Gymnasiale Oberstufe phases in the lettering of their labels", () => {
+    expect(cardFiles("introductory-phase")).toEqual([
+      "/open-graph/grade/en-introductory-phase.png",
+      "/open-graph/grade/id-introductory-phase.png",
+      "/open-graph/grade/de-introductory-phase.png",
+      "/open-graph/grade/ms-introductory-phase.png",
+    ]);
+    for (const phase of [1, 2, 3, 4]) {
+      expect(cardFiles(`qualification-phase-${phase}`)).toEqual(
+        Arr.replicate(
+          `/open-graph/grade/en-qualification-phase-${phase}.png`,
+          4
+        )
+      );
+    }
+  });
+
+  it("draws a course's own design where the plain subject's would say less", () => {
+    for (const nodeKey of [
+      "class-11-advanced-mathematics",
+      "class-12-advanced-mathematics",
+    ]) {
+      expect(cardFiles(nodeKey)).toEqual([
+        "/open-graph/subject/en-advanced-mathematics.png",
+        "/open-graph/subject/id-advanced-mathematics.png",
+        "/open-graph/subject/de-advanced-mathematics.png",
+        "/open-graph/subject/ms-advanced-mathematics.png",
+      ]);
+    }
+    for (const nodeKey of [
+      "tu-darmstadt-t-mathematics",
+      "hannover-t-mathematics",
+      "sachsen-t-mathematics",
+    ]) {
+      expect(cardFiles(nodeKey)).toEqual([
+        "/open-graph/subject/en-t-kurs-mathematics.png",
+        "/open-graph/subject/id-t-kurs-mathematics.png",
+        "/open-graph/subject/de-t-kurs-mathematics.png",
+        "/open-graph/subject/ms-t-kurs-mathematics.png",
+      ]);
+    }
   });
 
   it("draws a plain subject in each locale's own lettering", () => {
@@ -95,15 +143,12 @@ describe("curriculum card artwork", () => {
   });
 
   it.each([
-    "hannover-t-mathematics",
+    "hannover-m-mathematics",
     "hannover-m-biology",
     "sachsen-m-mathematics",
+    "tu-darmstadt-t-physics",
     "biology-0610",
     "mathematics-0580",
-    "class-11-advanced-mathematics",
-    "gymnasiale-oberstufe:root",
-    "qualification-phase-1",
-    "studienkolleg:root",
   ])("draws a tile for %s, which no design names yet", (nodeKey) => {
     expect(cardFiles(nodeKey)).toEqual([
       undefined,
@@ -126,6 +171,13 @@ describe("curriculum card artwork", () => {
     expect(getCurriculumRouteSocialImage("de", testProgramRoot)).toBe(
       "/open-graph/curriculum/id-merdeka.png"
     );
+    expect(
+      getCurriculumRouteSocialImage("ms", {
+        ...testProgramRoot,
+        nodeKey: "studienkolleg:root",
+        publicPath: PublicPathSchema.make("kurikulum/studienkolleg"),
+      })
+    ).toBe("/open-graph/curriculum/en-studienkolleg.png");
     expect(
       getCurriculumRouteSocialImage("en", {
         ...testProgramRoot,

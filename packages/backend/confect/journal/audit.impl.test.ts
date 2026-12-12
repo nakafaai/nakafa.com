@@ -5,7 +5,11 @@ import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { ChangeView, SubjectView } from "@repo/backend/confect/journal/schema";
 import type { Contract } from "@repo/backend/confect/tenancy/contract";
-import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
+import {
+  slugOf,
+  TENANCY_NOW,
+  tenancyFixture,
+} from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Exit, Option, Schema } from "effect";
 
 const nf = slugOf("nf");
@@ -41,7 +45,7 @@ const provisioned = Effect.fn("test.audit.provisioned")(function* (
 
 describe("journal/audit list", () => {
   it.effect(
-    "shows an operator's change as Nakafa staff, without the operator's identity",
+    "shows an operator's change as Nakafa staff and an integration client's as the school API, without either one's identity",
     () =>
       Effect.gen(function* () {
         const fixture = yield* tenancyFixture;
@@ -55,14 +59,32 @@ describe("journal/audit list", () => {
             })
           )
         );
+        const clientId = yield* fixture.run(
+          Effect.flatMap(DatabaseWriter, (writer) =>
+            writer.table("integrationClients").insert({
+              actions: ["person.view"],
+              name: "Sinkron Harapan",
+              revokedAt: null,
+              rotatedAt: TENANCY_NOW,
+              scope: { kind: "tenant" },
+              secretHash: "0".repeat(64),
+              status: "active",
+              tenantId: fixture.tenants.nf,
+            })
+          )
+        );
         yield* fixture.run(
           provisioned(fixture.tenants.nf, 1, {
             id: operatorId,
             kind: "operator",
           })
         );
+        yield* fixture.run(
+          provisioned(fixture.tenants.nf, 1, { id: clientId, kind: "client" })
+        );
         const result = yield* fixture.as("auditor").query(audit, page(10));
         expect(Arr.map(result.page, (entry) => entry.actor)).toEqual([
+          { kind: "client" },
           { kind: "operator" },
         ]);
       })

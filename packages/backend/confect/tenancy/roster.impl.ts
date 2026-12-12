@@ -27,6 +27,7 @@ import {
   tenantAuthority,
 } from "@repo/backend/confect/tenancy/authority";
 import { createPerson } from "@repo/backend/confect/tenancy/create";
+import { emailOf } from "@repo/backend/confect/tenancy/email";
 import {
   AddressInvited,
   AddressMember,
@@ -35,7 +36,6 @@ import {
 import {
   addressInvited,
   addressJoined,
-  addressOf,
   earlierInvitee,
   expireInvite,
   pendingInviteOf,
@@ -99,7 +99,7 @@ const memberRow = Effect.fn("tenancy.roster.member")(function* (
   const carded = claimed ? false : yield* holdsLiveCard(person);
   const grants = yield* activeGrants(person._id);
   return {
-    email: yield* addressOf(person),
+    email: yield* emailOf(person),
     id: person._id,
     name: person.name,
     removable: yield* removableBy(person, grants, caller, managesOwners),

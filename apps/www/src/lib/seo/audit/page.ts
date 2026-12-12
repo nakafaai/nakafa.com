@@ -58,6 +58,14 @@ export function isIndexable(facts: PageFacts) {
   return Arr.some(facts.robots, (robots) => robots.startsWith("index"));
 }
 
+/**
+ * Whether search engines may follow a page's links: an indexable page, or a hub
+ * that says `noindex,follow`, which search does not list but crawls through.
+ */
+export function isFollowed(facts: PageFacts) {
+  return isIndexable(facts) || Arr.contains(facts.robots, "noindex,follow");
+}
+
 /** Whether `wanted` appear in `names` in the same order, each after the one before. */
 function isOrderedWithin(wanted: readonly string[], names: readonly string[]) {
   return Option.isSome(

@@ -53,6 +53,7 @@ export const Route = createFileRoute("/$locale/_main/curricula/$curriculum/$")({
       canonicalPath,
       description,
       image,
+      indexable,
       locale,
       title,
     } = loaderData;
@@ -62,7 +63,7 @@ export const Route = createFileRoute("/$locale/_main/curricula/$curriculum/$")({
         canonicalPath,
         description,
         image,
-        indexable: true,
+        indexable,
         jsonLd: [
           ...makeBreadcrumbNodes(breadcrumbs),
           makeCourseNode({
@@ -91,6 +92,7 @@ export const Route = createFileRoute("/$locale/_main/curricula/$curriculum/$")({
         kind: "curriculum",
         locale,
         parts: [title],
+        robotsFollow: true,
         type: "website",
       })
     );

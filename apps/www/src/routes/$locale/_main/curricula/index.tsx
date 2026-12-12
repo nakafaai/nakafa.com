@@ -40,7 +40,8 @@ export const Route = createFileRoute("/$locale/_main/curricula/")({
         canonicalPath: `/${locale}/curricula`,
         description,
         image,
-        indexable: true,
+        // The chooser lists no lessons of its own, so search follows it but does not list it.
+        indexable: false,
         jsonLd: [
           ...makeBreadcrumbNodes(breadcrumbs),
           makeCollectionPageNode({
@@ -57,6 +58,7 @@ export const Route = createFileRoute("/$locale/_main/curricula/")({
         locale,
         absoluteTitle: metadataTitle,
         parts: [],
+        robotsFollow: true,
         type: "website",
       })
     );

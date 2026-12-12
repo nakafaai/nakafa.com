@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { beforeEach, describe, expect, it } from "@effect/vitest";
-import { Effect } from "effect";
+import { Array as Arr, Effect } from "effect";
 import {
   readTryoutEntryPath,
   readTryoutHubHandler,
@@ -9,30 +9,19 @@ import {
 } from "@/components/tryout/route/hub.server";
 
 const mocks = vi.hoisted(() => ({
-  getOgUrl: vi.fn(),
   readServerTranslator: vi.fn(),
-  readTryoutCountryPage: vi.fn(),
   readTryoutHubPage: vi.fn(),
   readTryoutRouteLabels: vi.fn(),
-  withExamArtwork: vi.fn(),
 }));
 
 vi.mock("@tanstack/react-start/server", () => ({
   getRequest: () => new Request("https://nakafa.com/en/try-out"),
 }));
 vi.mock("@/components/tryout/catalog/source.server", () => ({
-  readTryoutCountryPage: mocks.readTryoutCountryPage,
   readTryoutHubPage: mocks.readTryoutHubPage,
-}));
-vi.mock("@/components/tryout/route/catalog.server", () => ({
-  withExamArtwork: mocks.withExamArtwork,
 }));
 vi.mock("@/components/tryout/route/metadata.server", () => ({
   readTryoutRouteLabels: mocks.readTryoutRouteLabels,
-}));
-vi.mock("@/lib/seo/social", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@/lib/seo/social")>()),
-  getOgUrl: mocks.getOgUrl,
 }));
 vi.mock("@repo/internationalization/src/translator", () => ({
   readServerTranslator: mocks.readServerTranslator,
@@ -40,20 +29,39 @@ vi.mock("@repo/internationalization/src/translator", () => ({
 
 const INDONESIA = "try-out/indonesia";
 const GERMANY = "try-out/germany";
-const SNBT_TRACK = "try-out/indonesia/snbt/2027/utbk";
-const TKA_GROUP = "try-out/indonesia/tka/sma";
+const MALAYSIA = "try-out/malaysia";
+const ATLANTIS = "try-out/atlantis";
 
 const HUB = {
   countries: [
-    { countryCode: "ID", publicPath: INDONESIA, title: "Indonesia" },
-    { countryCode: "DE", publicPath: GERMANY, title: "Germany" },
+    {
+      countryCode: "ID",
+      countryKey: "indonesia",
+      description: "Indonesian exams",
+      examCount: 2,
+      publicPath: INDONESIA,
+      title: "Indonesia",
+    },
+    {
+      countryCode: "DE",
+      countryKey: "germany",
+      examCount: 1,
+      publicPath: GERMANY,
+      title: "Germany",
+    },
+    {
+      countryCode: "MY",
+      countryKey: "malaysia",
+      examCount: 1,
+      publicPath: MALAYSIA,
+      title: "Malaysia",
+    },
   ],
   sourceRevision: "2026-10-01",
 };
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mocks.getOgUrl.mockReturnValue("/en/og/image.png");
   mocks.readTryoutRouteLabels.mockReturnValue(Effect.succeed({ home: "Home" }));
   mocks.readServerTranslator.mockImplementation(
     ({ namespace }: { readonly namespace: string }) =>
@@ -62,47 +70,6 @@ beforeEach(() => {
       )
   );
   mocks.readTryoutHubPage.mockReturnValue(Effect.succeed(HUB));
-  mocks.withExamArtwork.mockImplementation(
-    (
-      _locale: string,
-      _countryKey: string,
-      exam: { readonly examKey: string }
-    ) =>
-      Effect.succeed(
-        exam.examKey === "snbt" ? { ...exam, imageSrc: "snbt-card.png" } : exam
-      )
-  );
-  mocks.readTryoutCountryPage.mockImplementation(
-    (_locale: string, path: string) => {
-      if (path === INDONESIA) {
-        return Effect.succeedSome({
-          country: {
-            countryCode: "ID",
-            countryKey: "indonesia",
-            description: "Indonesian exams",
-            publicPath: INDONESIA,
-            title: "Indonesia",
-          },
-          exams: [
-            {
-              description: "University entrance test",
-              entryPath: SNBT_TRACK,
-              examKey: "snbt",
-              publicPath: "try-out/indonesia/snbt",
-              title: "SNBT",
-            },
-            {
-              entryPath: TKA_GROUP,
-              examKey: "tka",
-              publicPath: "try-out/indonesia/tka",
-              title: "TKA",
-            },
-          ],
-        });
-      }
-      return Effect.succeedNone;
-    }
-  );
 });
 
 describe("readTryoutEntryPath", () => {
@@ -122,17 +89,31 @@ describe("readTryoutEntryPath", () => {
 
 describe("readTryoutHubRoute", () => {
   it.effect(
-    "builds the catalog hub with countries, exams, and CollectionPage items",
+    "lists each country alone, in catalog order, with its own design and its page",
     () =>
       Effect.gen(function* () {
         const route = yield* readTryoutHubRoute("en");
 
         expect(route.kind).toBe("found");
         expect(route.title).toBe("Try out");
-        expect(route.countries).toHaveLength(1);
-        expect(route.countries[0]?.exams).toMatchObject([
-          { examKey: "snbt", imageSrc: "snbt-card.png" },
-          { examKey: "tka" },
+        expect(
+          Arr.map(route.countries, (country) => ({
+            imageSrc: "imageSrc" in country ? country.imageSrc : undefined,
+            publicPath: country.publicPath,
+          }))
+        ).toEqual([
+          {
+            imageSrc: "/open-graph/tryout/indonesia/en-index.png",
+            publicPath: INDONESIA,
+          },
+          {
+            imageSrc: "/open-graph/tryout/germany/en-index.png",
+            publicPath: GERMANY,
+          },
+          {
+            imageSrc: "/open-graph/tryout/malaysia/en-index.png",
+            publicPath: MALAYSIA,
+          },
         ]);
         expect(route.head).toEqual({
           breadcrumbs: [
@@ -151,7 +132,7 @@ describe("readTryoutHubRoute", () => {
           ],
           canonicalPath: "/en/try-out",
           description: "Tryouts.metadata-description",
-          image: "/en/og/image.png",
+          image: "/open-graph/tryout/en-index.png",
           items: [
             {
               description: "Indonesian exams",
@@ -159,13 +140,12 @@ describe("readTryoutHubRoute", () => {
               url: "https://nakafa.com/en/try-out/indonesia",
             },
             {
-              description: "University entrance test",
-              name: "SNBT",
-              url: "https://nakafa.com/en/try-out/indonesia/snbt/2027/utbk",
+              name: "Germany",
+              url: "https://nakafa.com/en/try-out/germany",
             },
             {
-              name: "TKA",
-              url: "https://nakafa.com/en/try-out/indonesia/tka/sma",
+              name: "Malaysia",
+              url: "https://nakafa.com/en/try-out/malaysia",
             },
           ],
           title: "Try out",
@@ -173,33 +153,37 @@ describe("readTryoutHubRoute", () => {
       })
   );
 
-  it.effect("handles countries without descriptions cleanly", () =>
-    Effect.gen(function* () {
-      mocks.readTryoutCountryPage.mockReturnValueOnce(
-        Effect.succeedSome({
-          country: {
-            countryCode: "ID",
-            countryKey: "indonesia",
-            publicPath: INDONESIA,
-            title: "Indonesia",
-          },
-          exams: [
-            {
-              entryPath: TKA_GROUP,
-              examKey: "tka",
-              publicPath: "try-out/indonesia/tka",
-              title: "TKA",
-            },
-          ],
-        })
-      );
+  it.effect(
+    "draws a tile for a country without a design, and shares the English hub design where the title differs",
+    () =>
+      Effect.gen(function* () {
+        mocks.readTryoutHubPage.mockReturnValueOnce(
+          Effect.succeed({
+            countries: [
+              {
+                countryCode: "XA",
+                countryKey: "atlantis",
+                examCount: 0,
+                publicPath: ATLANTIS,
+                title: "Atlantis",
+              },
+            ],
+            sourceRevision: "2026-10-01",
+          })
+        );
 
-      const route = yield* readTryoutHubRoute("en");
-      expect(route.head.items[0]).toEqual({
-        name: "Indonesia",
-        url: "https://nakafa.com/en/try-out/indonesia",
-      });
-    })
+        const route = yield* readTryoutHubRoute("de");
+        expect(route.countries).toEqual([
+          {
+            countryCode: "XA",
+            countryKey: "atlantis",
+            examCount: 0,
+            publicPath: ATLANTIS,
+            title: "Atlantis",
+          },
+        ]);
+        expect(route.head.image).toBe("/open-graph/tryout/en-index.png");
+      })
   );
 
   it("answers the hub route through its server handler", async () => {

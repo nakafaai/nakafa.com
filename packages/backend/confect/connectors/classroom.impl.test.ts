@@ -177,24 +177,52 @@ describe("connectors/classroom", () => {
     })
   );
 
-  it.effect("refuses a member the roster import is closed to", () =>
-    Effect.gen(function* () {
-      const { classId, connectionId, fixture } = yield* school;
-      yield* fixture.as("admin").mutation(classroom.link, {
-        classId,
-        connectionId,
-        courseId: "c1",
-        slug: nf,
-      });
-      rosterAnswers();
+  it.effect(
+    "refuses a course of a school with no Classroom connection, without calling Google",
+    () =>
+      Effect.gen(function* () {
+        const fixture = yield* keyedFixture;
 
-      const refused = yield* fixture
-        .as("student")
-        .action(classroom.importRoster, { courseId: "c1", slug: nf })
-        .pipe(Effect.flip);
+        const refused = yield* fixture
+          .as("admin")
+          .action(classroom.importRoster, { courseId: "c1", slug: nf })
+          .pipe(Effect.flip);
 
-      expect(refused).toMatchObject({ _tag: "AccessDenied" });
-    })
+        expect(refused).toMatchObject({
+          _tag: "AccessDenied",
+          reason: "resource",
+        });
+        expect(fetcher).not.toHaveBeenCalled();
+      })
+  );
+
+  it.effect(
+    "refuses a member the roster import is closed to, and someone of another school",
+    () =>
+      Effect.gen(function* () {
+        const { classId, connectionId, fixture } = yield* school;
+        yield* fixture.as("admin").mutation(classroom.link, {
+          classId,
+          connectionId,
+          courseId: "c1",
+          slug: nf,
+        });
+        rosterAnswers();
+        const outsider = yield* otherSchoolTeacher(fixture);
+
+        const refused = yield* Effect.forEach(
+          [fixture.as("student"), outsider],
+          (caller) =>
+            caller
+              .action(classroom.importRoster, { courseId: "c1", slug: nf })
+              .pipe(Effect.flip)
+        );
+
+        expect(refused).toMatchObject([
+          { _tag: "AccessDenied" },
+          { _tag: "AccessDenied", action: "roster.import", reason: "role" },
+        ]);
+      })
   );
 
   it.effect(

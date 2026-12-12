@@ -1,9 +1,20 @@
 import { SITE_ORIGIN } from "@repo/seo/origin";
-import { Array as Arr, HashMap, Option, Record as Rec, Schema } from "effect";
+import {
+  Array as Arr,
+  HashMap,
+  HashSet,
+  Option,
+  Record as Rec,
+  Schema,
+} from "effect";
 // The Vite config imports this module, and only package imports resolve there.
 import { PageFacts } from "#www/src/lib/seo/audit/html";
 import type { PageAudit } from "#www/src/lib/seo/audit/page";
-import { auditPage, isIndexable } from "#www/src/lib/seo/audit/page";
+import {
+  auditPage,
+  isFollowed,
+  isIndexable,
+} from "#www/src/lib/seo/audit/page";
 
 /** One page that the build wrote, by its path, with what a crawler reads in it. */
 const BuiltPage = Schema.Struct({
@@ -49,12 +60,14 @@ function toSitePath(href: string) {
 
 /**
  * The problems of the links between pages: an alternate must answer with an
- * indexable page that names this page back, and a crumb must lead to an
- * indexable page.
+ * indexable page that names this page back, and a crumb must lead to a page that
+ * search indexes or follows: a hub that lists no content of its own says
+ * `noindex,follow`, and the pages under it still name it in their trail.
  */
 function checkLinks(
   audits: readonly (readonly [string, PageAudit])[],
-  byPath: HashMap.HashMap<string, PageAudit>
+  byPath: HashMap.HashMap<string, PageAudit>,
+  followed: HashSet.HashSet<string>
 ) {
   return Arr.flatMap(audits, ([path, audit]) => [
     ...Arr.flatMap(audit.alternates, (href) => {
@@ -69,12 +82,11 @@ function checkLinks(
         : [`${path}: the alternate ${href} does not name the page back`];
     }),
     ...Arr.flatMap(audit.crumbs, (href) =>
-      toSitePath(href).pipe(
-        Option.flatMap((other) => HashMap.get(byPath, other)),
-        Option.isSome
-      )
+      Option.exists(toSitePath(href), (other) => HashSet.has(followed, other))
         ? []
-        : [`${path}: the crumb ${href} is no indexable page`]
+        : [
+            `${path}: the crumb ${href} is no page that search indexes or follows`,
+          ]
     ),
   ]);
 }
@@ -82,9 +94,10 @@ function checkLinks(
 /**
  * Checks every page that the build wrote against the search contract. A page in
  * the sitemap must be indexable; every indexable page must pass `auditPage`; no two
- * pages of a locale share a title or a description; and alternates and crumbs lead
- * to indexable pages, each alternate naming its page back. A page that is not
- * indexable, such as a try-out section, is left to its robots rule.
+ * pages of a locale share a title or a description; alternates lead to indexable
+ * pages, each naming its page back; and crumbs lead to pages that search indexes or
+ * follows. A page that is not indexable, such as a try-out section, is left to its
+ * robots rule.
  */
 export function auditSite(
   pages: readonly BuiltPage[],
@@ -105,6 +118,15 @@ export function auditSite(
     ...Arr.flatMap(audits, ([, audit]) => audit.problems),
     ...checkUnique("title", audits, (audit) => audit.title),
     ...checkUnique("description", audits, (audit) => audit.description),
-    ...checkLinks(audits, byPath),
+    ...checkLinks(
+      audits,
+      byPath,
+      HashSet.fromIterable(
+        Arr.map(
+          Arr.filter(pages, (page) => isFollowed(page.facts)),
+          (page) => page.path
+        )
+      )
+    ),
   ];
 }

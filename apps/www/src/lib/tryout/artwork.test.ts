@@ -3,7 +3,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
+  getTryoutCountryCardArtwork,
   getTryoutCountryPageArtwork,
+  getTryoutHubSocialImage,
   getTryoutSectionArtwork,
   getTryoutTrackCatalogArtwork,
   resolveTryoutExamArtwork,
@@ -30,19 +32,47 @@ describe("try-out artwork", () => {
       })
   );
 
-  it.each(["en", "id", "de"] as const)(
-    "keeps a country's design for its own page's social image, and lends it to no card, in %s",
+  it.each(["en", "id", "de", "ms"] as const)(
+    "draws each country's own design on its hub card and its page's social image in %s",
     (locale) => {
-      expect(getTryoutCountryPageArtwork(locale, "germany")).toBe(
-        "/open-graph/tryout/germany/en-index.png"
-      );
-      expect(getTryoutCountryPageArtwork(locale, "indonesia")).toBe(
-        "/open-graph/tryout/indonesia/en-index.png"
-      );
-      expect(getTryoutCountryPageArtwork(locale, "malaysia")).toBeUndefined();
-      // An entity's design is no country page's image.
-      expect(getTryoutCountryPageArtwork(locale, "snbt")).toBeUndefined();
+      for (const countryKey of ["indonesia", "germany", "malaysia"]) {
+        const file = `/open-graph/tryout/${countryKey}/en-index.png`;
+        expect(getTryoutCountryCardArtwork(locale, countryKey)).toBe(file);
+        expect(getTryoutCountryPageArtwork(locale, countryKey)).toBe(file);
+      }
+      // A country without a design draws a tile, and an exam's design is no country's.
+      for (const countryKey of ["atlantis", "snbt"]) {
+        expect(getTryoutCountryCardArtwork(locale, countryKey)).toBeUndefined();
+        expect(getTryoutCountryPageArtwork(locale, countryKey)).toBeUndefined();
+      }
     }
+  );
+
+  it.each(["en", "id", "de", "ms"] as const)(
+    "shares the Try out design as the hub's social image in %s, where only en and id read it",
+    (locale) => {
+      expect(getTryoutHubSocialImage(locale)).toBe(
+        "/open-graph/tryout/en-index.png"
+      );
+    }
+  );
+
+  it.effect.each(["en", "id", "de", "ms"] as const)(
+    "draws SPM's own name in its one design in %s",
+    (appLocale) =>
+      Effect.gen(function* () {
+        expect(
+          yield* resolveTryoutExamArtwork({
+            appLocale,
+            countryKey: "malaysia",
+            examKey: "spm",
+            publicPath: "try-out/malaysia/spm",
+          })
+        ).toEqual({
+          cardImageSrc: "/open-graph/tryout/malaysia/en-spm.png",
+          socialImageSrc: "/open-graph/tryout/malaysia/en-spm.png",
+        });
+      })
   );
 
   it.effect.each(["en", "id", "de"] as const)(
@@ -203,15 +233,20 @@ describe("try-out artwork", () => {
     ["id", undefined],
     ["ms", undefined],
   ] as const)(
-    "draws Darmstadt Mathematics in German alone, and borrows no other lettering, for %s readers",
+    "draws both Kollegs' Mathematik tests in German alone, and borrows no other lettering, for %s readers",
     (locale, file) => {
-      expect(
-        getTryoutTrackCatalogArtwork(locale, {
-          countryKey: "germany",
-          examKey: "entrance-examination",
-          trackKey: "tu-darmstadt-mathematics",
-        })
-      ).toBe(file);
+      for (const trackKey of [
+        "tu-darmstadt-mathematics",
+        "hs-kaiserslautern-mathematics",
+      ]) {
+        expect(
+          getTryoutTrackCatalogArtwork(locale, {
+            countryKey: "germany",
+            examKey: "entrance-examination",
+            trackKey,
+          })
+        ).toBe(file);
+      }
     }
   );
 
@@ -219,7 +254,7 @@ describe("try-out artwork", () => {
     ["en", "en", "en", "en"],
     ["id", "id", "id", "id"],
     ["de", "de", "de", "de"],
-    ["ms", undefined, "id", "id"],
+    ["ms", "ms", "id", "id"],
   ] as const)(
     "draws the SPM subjects in %s where their lettering is drawn",
     (locale, physics, chemistry, biology) => {

@@ -167,7 +167,45 @@ describe("auditSite", () => {
         Arr.filter(SITEMAP, (path) => path !== "/id/kurikulum/merdeka")
       )
     ).toStrictEqual([
-      `${PAGE_PATH}: the crumb https://nakafa.com/id/kurikulum/merdeka is no indexable page`,
+      `${PAGE_PATH}: the crumb https://nakafa.com/id/kurikulum/merdeka is no page that search indexes or follows`,
+    ]);
+  });
+
+  it("lets a crumb lead to a hub that search follows but does not list", () => {
+    const pages = Arr.map(site(), (page) =>
+      page.path === "/id/kurikulum/merdeka"
+        ? {
+            facts: { ...page.facts, robots: ["noindex,follow"] },
+            path: page.path,
+          }
+        : page
+    );
+
+    expect(
+      auditSite(
+        pages,
+        Arr.filter(SITEMAP, (path) => path !== "/id/kurikulum/merdeka")
+      )
+    ).toStrictEqual([]);
+  });
+
+  it("refuses a crumb that leads to a page search neither lists nor follows", () => {
+    const pages = Arr.map(site(), (page) =>
+      page.path === "/id/kurikulum/merdeka"
+        ? {
+            facts: { ...page.facts, robots: ["noindex,nofollow"] },
+            path: page.path,
+          }
+        : page
+    );
+
+    expect(
+      auditSite(
+        pages,
+        Arr.filter(SITEMAP, (path) => path !== "/id/kurikulum/merdeka")
+      )
+    ).toStrictEqual([
+      `${PAGE_PATH}: the crumb https://nakafa.com/id/kurikulum/merdeka is no page that search indexes or follows`,
     ]);
   });
 });

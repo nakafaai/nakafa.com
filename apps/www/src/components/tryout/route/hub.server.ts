@@ -4,15 +4,14 @@ import { readServerTranslator } from "@repo/internationalization/src/translator"
 import { SITE_ORIGIN } from "@repo/seo/origin";
 import { Array as Arr, Effect, Option } from "effect";
 import { readLocaleCountry } from "@/components/tryout/catalog/options";
-import {
-  readTryoutCountryPage,
-  readTryoutHubPage,
-} from "@/components/tryout/catalog/source.server";
-import { withExamArtwork } from "@/components/tryout/route/catalog.server";
+import { readTryoutHubPage } from "@/components/tryout/catalog/source.server";
 import { readTryoutRouteLabels } from "@/components/tryout/route/metadata.server";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
-import { getOgUrl } from "@/lib/seo/social";
 import { serverHandler } from "@/lib/server/fn";
+import {
+  getTryoutCountryCardArtwork,
+  getTryoutHubSocialImage,
+} from "@/lib/tryout/artwork";
 
 /**
  * The locale's default try-out country entry path, for the sidebar and shell shortcuts that open
@@ -28,21 +27,14 @@ export const readTryoutEntryPath = Effect.fn("www.tryout.route.readEntryPath")(
   }
 );
 
-/** Reads one country of the try-out hub with its exams and reviewed artwork. */
-const readHubCountry = Effect.fn("www.tryout.route.readHubCountry")(function* (
+/** One country card of the hub, with the country's own design when it has one. */
+function withCountryArtwork<Country extends { readonly countryKey: string }>(
   locale: Locale,
-  countryPublicPath: string
+  country: Country
 ) {
-  const countryPage = yield* readTryoutCountryPage(locale, countryPublicPath);
-  if (Option.isNone(countryPage)) {
-    return Option.none();
-  }
-  const { country, exams: rawExams } = countryPage.value;
-  const exams = yield* Effect.forEach(rawExams, (exam) =>
-    withExamArtwork(locale, country.countryKey, exam)
-  );
-  return Option.some({ country, exams });
-});
+  const imageSrc = getTryoutCountryCardArtwork(locale, country.countryKey);
+  return imageSrc ? { ...country, imageSrc } : country;
+}
 
 /** Builds one CollectionPage entry for the try-out catalog hub. */
 function makeHubItem(
@@ -59,8 +51,10 @@ function makeHubItem(
 }
 
 /**
- * Reads the public try-out catalog hub (`/{locale}/try-out`): every published country with its
- * exam families, plus the head metadata and CollectionPage entries.
+ * Reads the public try-out catalog hub (`/{locale}/try-out`): one card for each
+ * published country in catalog order, each opening that country's page, plus
+ * the head metadata and a CollectionPage that lists the countries. The hub
+ * reads no country's exams: each country page shows its own.
  */
 export const readTryoutHubRoute = Effect.fn("www.tryout.route.readHub")(
   function* (locale: Locale) {
@@ -77,30 +71,19 @@ export const readTryoutHubRoute = Effect.fn("www.tryout.route.readHub")(
       ],
       { concurrency: "unbounded" }
     );
-    const countries = Arr.getSomes(
-      yield* Effect.forEach(
-        hub.countries,
-        (country) => readHubCountry(locale, country.publicPath),
-        { concurrency: "unbounded" }
-      )
+    const countries = Arr.map(hub.countries, (country) =>
+      withCountryArtwork(locale, country)
     );
     const title = tCommon("try-out");
     const description = tTryouts("metadata-description");
     const canonicalPath = LocalizedPath.make(`/${locale}/try-out`);
-    const rawItems = Arr.flatMap(countries, ({ country, exams }) => [
+    const items = Arr.map(countries, (country) =>
       makeHubItem(
         locale,
         country.title,
         country.publicPath,
         country.description
-      ),
-      ...Arr.map(exams, (exam) =>
-        makeHubItem(locale, exam.title, exam.entryPath, exam.description)
-      ),
-    ]);
-    const items = Arr.dedupeWith(
-      rawItems,
-      (left, right) => left.url === right.url
+      )
     );
     return {
       countries,
@@ -111,7 +94,7 @@ export const readTryoutHubRoute = Effect.fn("www.tryout.route.readHub")(
         ]),
         canonicalPath,
         description,
-        image: getOgUrl(locale, "/try-out"),
+        image: getTryoutHubSocialImage(locale),
         items,
         title,
       },

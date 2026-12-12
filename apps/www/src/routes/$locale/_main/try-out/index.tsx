@@ -16,9 +16,10 @@ import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
 /**
- * The public try-out catalog hub (`/{locale}/try-out`): lists every published country,
- * exam family, and track at HTTP 200 so learners and crawlers can browse the entire
- * try-out catalog from one indexable page.
+ * The public try-out catalog hub (`/{locale}/try-out`): one card for each published
+ * country at HTTP 200, each opening that country's try-out page, so learners and
+ * crawlers reach every country's exams from one page that search follows but does
+ * not list.
  */
 export const Route = createFileRoute("/$locale/_main/try-out/")({
   loader: ({ params }) =>
@@ -36,7 +37,8 @@ export const Route = createFileRoute("/$locale/_main/try-out/")({
         canonicalPath,
         description,
         image,
-        indexable: true,
+        // The hub holds no sets of its own, so search follows it but does not list it (`lib/sitemap/routes.ts`).
+        indexable: false,
         jsonLd: [
           ...makeBreadcrumbNodes(breadcrumbs),
           makeCollectionPageNode({
@@ -49,6 +51,7 @@ export const Route = createFileRoute("/$locale/_main/try-out/")({
         kind: "hub",
         locale: params.locale,
         parts: [title],
+        robotsFollow: true,
         type: "website",
       })
     );

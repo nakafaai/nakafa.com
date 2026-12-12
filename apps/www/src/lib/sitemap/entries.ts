@@ -21,6 +21,8 @@ const SitemapAlternate = Schema.Struct({
 const SitemapPageUrl = Schema.Struct({
   alternates: SitemapAlternate.pipe(Schema.Array, Schema.optionalKey),
   lastModified: Schema.optionalKey(Schema.String),
+  /** True for a page the build writes but the sitemap leaves out (`isListedEntry`). */
+  unlisted: Schema.optionalKey(Schema.Literal(true)),
   url: Schema.String,
 });
 
@@ -30,6 +32,7 @@ const SitemapEntryOptions = Schema.Struct({
   alternates: Schema.Boolean,
   lastModified: Schema.optionalKey(Schema.String),
   locales: Schema.Array(ActiveAppLocaleCodeSchema),
+  unlisted: Schema.optionalKey(Schema.Literal(true)),
 });
 type SitemapEntryOptions = typeof SitemapEntryOptions.Type;
 
@@ -41,6 +44,7 @@ type SitemapPageEntryOptions = typeof SitemapPageEntryOptions.Type;
 const SitemapRouteEntry = Schema.Struct({
   lastModified: Schema.optionalKey(Schema.String),
   path: Schema.String,
+  unlisted: Schema.optionalKey(Schema.Literal(true)),
 });
 type SitemapRouteEntry = typeof SitemapRouteEntry.Type;
 
@@ -54,6 +58,7 @@ function getEntries(href: string, options: SitemapEntryOptions) {
     ...(options.lastModified === undefined
       ? {}
       : { lastModified: options.lastModified }),
+    ...(options.unlisted === undefined ? {} : { unlisted: options.unlisted }),
     url: getUrl(href, locale),
   }));
 }
@@ -101,6 +106,7 @@ export const getSitemapEntries = Effect.fn("www.sitemap.entries.page")(
           ...(route.lastModified === undefined
             ? {}
             : { lastModified: route.lastModified }),
+          ...(route.unlisted === undefined ? {} : { unlisted: route.unlisted }),
           locales,
         })
     );
