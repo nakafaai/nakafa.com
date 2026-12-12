@@ -105,9 +105,10 @@ function volumeTo(y: number) {
  */
 export function levelOf(mass: number) {
   const wanted = mass / DENSITY;
+  const whole: readonly [number, number] = [FLOOR, RIM];
   const [low, high] = Arr.reduce(
     Arr.range(1, SEARCH),
-    [FLOOR, RIM] as readonly [number, number],
+    whole,
     ([bottom, top]): readonly [number, number] => {
       const middle = (bottom + top) / 2;
       return volumeTo(middle) < wanted
