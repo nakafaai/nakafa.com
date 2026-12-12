@@ -73,8 +73,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@nakafa/aksara-contracts@latest",
-    "9.1.0",
-    "nakafa.com declares 9.1.0, which adds marketing page presentation metadata (audience, faqTitle, >= 5 faqs), the 6 marketing Visual Catalog markup components, and the canonical 135 Nina acts schema (aksara#1108). Checked 3 December 2026.",
+    "10.0.0",
+    "nakafa.com declares 10.0.0, which gives marketing pages their hero action, audience, FAQ heading and at least 5 FAQs, keeps ProductShowcase as the one marketing Visual Catalog component, and removes ComparisonTable and the Nina acts schema (aksara#1115). Checked 12 December 2026.",
   ],
   [
     "tsrs@latest",
