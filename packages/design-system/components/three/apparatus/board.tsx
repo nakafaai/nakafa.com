@@ -27,11 +27,16 @@ const FOOT = { long: 0.32, tall: 0.05, wide: 0.06 } as const;
 
 /**
  * The marks of the grid: a line every `step` across the whole grid, every
- * fifth one bolder, and along its left edge a stick painted in bands one
- * square tall, alternately red and white, as the metre stick of a strobe
- * photograph is.
+ * fifth one bolder, and `stick` squares in from its left edge a stick
+ * painted in bands one square tall, alternately red and white, as the metre
+ * stick of a strobe photograph is.
  */
-function gridMarks(wide: number, tall: number, step: number): Mark[] {
+function gridMarks(
+  wide: number,
+  tall: number,
+  step: number,
+  stick: number
+): Mark[] {
   const across = Math.round(wide / step);
   const up = Math.round(tall / step);
   const line = (index: number) => step * LINE * (index % 5 === 0 ? MAJOR : 1);
@@ -51,7 +56,7 @@ function gridMarks(wide: number, tall: number, step: number): Mark[] {
   }));
   const bands = Arr.makeBy(up, (index) => ({
     at: [
-      -wide / 2 + (step * STICK) / 2,
+      -wide / 2 + stick * step + (step * STICK) / 2,
       (index + 0.5) * step - tall / 2,
     ] as const,
     height: step,
@@ -66,29 +71,37 @@ function gridMarks(wide: number, tall: number, step: number): Mark[] {
 /**
  * The backdrop of a strobe photograph: a matt black board standing on two
  * feet on the floor, painted with a white grid of `step` squares whose lines
- * are bolder every fifth square, and a red and white metre stick along the
- * left edge of the grid. The grid's lower left corner is at the origin; the
- * floor lies `floor` below it, and the board faces +z.
+ * are bolder every fifth square, and a red and white metre stick standing
+ * `stick` squares in from the left edge of the grid. The grid's lower left
+ * corner is at the origin; the floor lies `floor` below it, and the board
+ * faces +z.
  *
  * @param wide - How wide the grid is, in metres, a whole number of squares
  * @param tall - How tall the grid is, in metres, a whole number of squares
  * @param step - The side of one square of the grid
  * @param floor - How far below the grid's lower edge the floor is
+ * @param stick - How many squares in from the grid's left edge the metre stick stands
  */
 export function GridBoard({
   floor,
   step,
+  stick,
   tall,
   wide,
 }: {
   readonly floor: number;
   readonly step: number;
+  readonly stick: number;
   readonly tall: number;
   readonly wide: number;
 }) {
   const sheet = useMemo(
-    () => ({ height: tall, marks: gridMarks(wide, tall, step), width: wide }),
-    [step, tall, wide]
+    () => ({
+      height: tall,
+      marks: gridMarks(wide, tall, step, stick),
+      width: wide,
+    }),
+    [step, stick, tall, wide]
   );
   const high = tall + floor + MARGIN;
   const board = { high, wide: wide + 2 * MARGIN } as const;

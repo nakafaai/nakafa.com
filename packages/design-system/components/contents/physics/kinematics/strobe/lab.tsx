@@ -86,6 +86,9 @@ const ORIGIN = [0, 0, 0] as const;
 /** How long a velocity component is drawn, in metres per m/s. */
 const ARROW_SCALE = 0.12;
 
+/** How wide the board is at least, in heights of the photograph, so it fills a wide frame behind a tall photograph. */
+const BOARD_SHAPE = 1.7;
+
 /** How far the camera stands from the board, in widths of the photograph: far, so the grid and the balls line up. */
 const DISTANCE = 3.2;
 
@@ -211,9 +214,18 @@ function PhotoScene({ shot }: { readonly shot: StrobeShot }) {
   const images = useRef<(Group | null)[]>([]);
   const radius = BALL_RADIUS[shot];
   const step = GRID_STEP[shot];
+  const span = Math.max(
+    frame.right - frame.left,
+    (frame.top - frame.bottom) * BOARD_SHAPE
+  );
+  const centre = (frame.left + frame.right) / 2;
+  const photo = Math.floor(frame.left / step + 1e-6) * step;
   const grid = {
-    left: Math.floor(frame.left / step + 1e-6) * step,
-    right: Math.ceil(frame.right / step - 1e-6) * step,
+    left: Math.min(photo, Math.floor((centre - span / 2) / step) * step),
+    right: Math.max(
+      Math.ceil(frame.right / step - 1e-6) * step,
+      Math.ceil((centre + span / 2) / step) * step
+    ),
     top: Math.ceil(frame.top / step - 1e-6) * step,
   };
   const bounds = {
@@ -240,6 +252,7 @@ function PhotoScene({ shot }: { readonly shot: StrobeShot }) {
           <GridBoard
             floor={FLOOR_DROP[shot]}
             step={step}
+            stick={Math.round((photo - grid.left) / step)}
             tall={grid.top}
             wide={grid.right - grid.left}
           />
