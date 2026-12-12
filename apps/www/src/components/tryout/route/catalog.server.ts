@@ -28,7 +28,7 @@ import {
 } from "@/lib/tryout/artwork";
 
 /** One exam card with the reviewed artwork the catalog names for it, when it has one. */
-export const withExamArtwork = Effect.fn("www.tryout.route.examArtwork")(
+const withExamArtwork = Effect.fn("www.tryout.route.examArtwork")(
   function* <
     Exam extends { readonly examKey: string; readonly publicPath: string },
   >(locale: Locale, countryKey: string, exam: Exam) {

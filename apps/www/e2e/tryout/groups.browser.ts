@@ -12,11 +12,15 @@ import {
 const INDONESIA = "/en/try-out/indonesia";
 /** Germany's page, which holds the Aufnahmeprüfung. */
 const GERMANY = "/en/try-out/germany";
+/** Malaysia's page, which holds SPM. */
+const MALAYSIA = "/en/try-out/malaysia";
 /** The name of an exam card's link and of a subject card's link. */
 const EXAM_CARD = /^View options /u;
 const SUBJECT_CARD = /^View sets /u;
-/** The country's design, which only its own page's metadata names. */
+/** Germany's design, which its card on the hub draws and its own page's metadata names. */
 const GERMANY_DESIGN = /\/open-graph\/tryout\/germany\/en-index\.png$/u;
+/** The Try out design, the hub's social image. */
+const HUB_DESIGN = /\/open-graph\/tryout\/en-index\.png$/u;
 /** The Darmstadt Mathematics test in German, the one locale its design is lettered in. */
 const DARMSTADT_GERMAN =
   "/de/try-out/deutschland/aufnahmepruefung/studienkolleg-der-tu-darmstadt/mathematik";
@@ -34,16 +38,38 @@ function cardPaths(page: Page, name: RegExp) {
 }
 
 /**
- * The address of Try out is an indexable catalog hub listing every published
- * country and its exams at HTTP 200, while each country page shows its own
- * exams alone and its crumb opens every other country.
+ * The address of Try out is an indexable catalog hub at HTTP 200 that shows
+ * one card for each country alone, in catalog order, each with the country's
+ * own design and opening that country's page, while each country page shows
+ * its own exams alone and its crumb opens every other country.
  */
-for (const [locale, country] of [
-  ["en", INDONESIA],
-  ["id", "/id/try-out/indonesia"],
-  ["de", "/de/try-out/deutschland"],
+for (const [locale, countries, action] of [
+  [
+    "en",
+    [INDONESIA, GERMANY, MALAYSIA],
+    /^View options (?:Indonesia|Germany|Malaysia)$/u,
+  ],
+  [
+    "id",
+    ["/id/try-out/indonesia", "/id/try-out/jerman", "/id/try-out/malaysia"],
+    /^Lihat pilihan (?:Indonesia|Jerman|Malaysia)$/u,
+  ],
+  [
+    "de",
+    [
+      "/de/try-out/indonesien",
+      "/de/try-out/deutschland",
+      "/de/try-out/malaysia",
+    ],
+    /^Optionen anzeigen (?:Indonesien|Deutschland|Malaysia)$/u,
+  ],
+  [
+    "ms",
+    ["/ms/try-out/indonesia", "/ms/try-out/jerman", "/ms/try-out/malaysia"],
+    /^Lihat pilihan (?:Indonesia|Jerman|Malaysia)$/u,
+  ],
 ] as const) {
-  test(`the address of Try out serves the catalog hub at HTTP 200 in ${locale}`, async ({
+  test(`the address of Try out shows only the country cards at HTTP 200 in ${locale}`, async ({
     page,
     request,
   }) => {
@@ -53,9 +79,15 @@ for (const [locale, country] of [
 
     expect(response.status()).toBe(200);
     await visit(page, `/${locale}/try-out`);
-    await expect(
-      page.locator(`main a[href="${country}"]`).first()
-    ).toBeVisible();
+    const main = page.locator("main");
+    expect(await cardPaths(page, action)).toEqual(countries);
+    await expect(main.locator('[data-slot="card"]')).toHaveCount(3);
+    await expect(main.locator('[data-slot="card"] img')).toHaveCount(3);
+    await expect(main.locator('[data-slot="tile"]')).toHaveCount(0);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      HUB_DESIGN
+    );
   });
 }
 
@@ -108,8 +140,8 @@ test("reaches every exam's set table in at most two clicks from its country", as
 });
 
 /**
- * SNBT, TKA and the Aufnahmeprüfung each have their own exam artwork. Germany
- * keeps its own share image, and the Darmstadt Mathematics test shares its
+ * SNBT, TKA, the Aufnahmeprüfung and SPM each have their own exam artwork.
+ * Germany shares its own design, and the Darmstadt Mathematics test shares its
  * German design on its German page.
  */
 test("draws each exam card with its own design", async ({ page }) => {
@@ -124,6 +156,10 @@ test("draws each exam card with its own design", async ({ page }) => {
     "content",
     GERMANY_DESIGN
   );
+
+  await visit(page, MALAYSIA);
+  await expect(page.locator("main img")).toHaveCount(1);
+  await expect(page.locator('main [data-slot="tile"]')).toHaveCount(0);
 
   await visit(page, DARMSTADT_GERMAN);
   await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
