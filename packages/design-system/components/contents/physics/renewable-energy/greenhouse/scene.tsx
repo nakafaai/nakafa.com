@@ -84,7 +84,7 @@ function Reading({
       fontSize={0.017}
       minimumFontSize={14}
       outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.0022}
+      outlineWidth={0.0034}
       position={position}
     >
       <InlineMath math={children} />

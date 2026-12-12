@@ -25,6 +25,7 @@ import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr, Option } from "effect";
+import type { ReactNode } from "react";
 import { useState } from "react";
 
 /** The colours of the demand, the grid's capacity, and the hour the grid falls short. */
@@ -49,29 +50,32 @@ const CHART_TOP = 70;
 /** The board, the chart and its labels, framed at every width. */
 const FRAME = {
   x: { max: BOARD.long / 2, min: -BOARD.long / 2 },
-  y: { max: CHART_TOP * KILOWATT + 0.07, min: 0 },
+  y: { max: CHART_TOP * KILOWATT + 0.1, min: 0 },
   z: { max: BOARD.deep / 2, min: -BOARD.deep / 2 },
 } as const;
 
 /** A label on the model: light ink on a dark halo, at the model's size. */
 function Reading({
+  anchorY = "middle",
   children,
   position,
 }: {
-  readonly children: string;
+  readonly anchorY?: "bottom" | "middle";
+  readonly children: ReactNode;
   readonly position: readonly [number, number, number];
 }) {
   return (
     <ThreeLabel
       anchorX="left"
+      anchorY={anchorY}
       color={getColor("WHITE")}
       fontSize={0.022}
       minimumFontSize={14}
       outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.0026}
+      outlineWidth={0.0044}
       position={position}
     >
-      <InlineMath math={children} />
+      {children}
     </ThreeLabel>
   );
 }
@@ -164,25 +168,22 @@ export function GridScene({ schedule }: { readonly schedule: Schedule }) {
             CHART.back,
           ]}
         >
-          {`P_{\\max}=${measure(CAPACITY, "\\text{ kW}", 0)}`}
+          <InlineMath
+            math={`P_{\\max}=${measure(CAPACITY, "\\text{ kW}", 0)}`}
+          />
         </Reading>
         <Reading
+          anchorY="bottom"
           position={[
             CHART.first - HOUR_PITCH / 2,
-            CHART_TOP * KILOWATT + 0.05,
+            CHART_TOP * KILOWATT + 0.012,
             CHART.back,
           ]}
         >
-          {`${String(hour).padStart(2, "0")}{:}00`}
-        </Reading>
-        <Reading
-          position={[
-            CHART.first - HOUR_PITCH / 2,
-            CHART_TOP * KILOWATT + 0.018,
-            CHART.back,
-          ]}
-        >
-          {`P=${measure(power, "\\text{ kW}", 0)}`}
+          <span className="flex flex-col gap-1">
+            <InlineMath math={`${String(hour).padStart(2, "0")}{:}00`} />
+            <InlineMath math={`P=${measure(power, "\\text{ kW}", 0)}`} />
+          </span>
         </Reading>
       </CameraBounds>
     </group>
