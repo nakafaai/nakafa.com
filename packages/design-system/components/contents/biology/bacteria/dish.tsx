@@ -100,15 +100,24 @@ const BEAD = [
   [0, 0.03],
 ] as const;
 
-/** A fresh cell at the start line, pointing a seeded random way. */
-function newSwimmer(seed: number): Swimmer {
+/**
+ * The seeds of each cell's random turns. With Berg's numbers in `SWIM` the
+ * sensing cell is ahead of the mutant about three quarters of the time in a
+ * well this small (3,540 seed pairs, from 8 s to 120 s), because both soon
+ * reach its walls. This pair shows that typical outcome from the eighth
+ * second on, so a learner sees the drift and not the noise.
+ */
+const SEEDS = { mutant: 59, sensing: 35 } as const;
+
+/** A fresh cell at the start line `y` micrometres off the dish's axis, pointing a seeded random way. */
+function newSwimmer(seed: number, y: number): Swimmer {
   return {
     heading: hashUnit(seed, 0) * Math.PI * 2,
     left: SWIM.run,
     runs: 0,
     tumbling: false,
     x: START_X,
-    y: seed === 1 ? -40 : 40,
+    y,
   };
 }
 
@@ -177,15 +186,19 @@ const HALO = Arr.makeBy(16, (step) => {
  * A cell in the dish, in micrometres: its state, its motors, its body and
  * the beads of its trail, with how many it has laid and where the last lies.
  */
-function makeLane(seed: number, phase: number) {
+function makeLane(sensing: boolean, phase: number) {
   const motor: RefObject<Motor> = { current: { phase, splay: 0 } };
+  const seed = sensing ? SEEDS.sensing : SEEDS.mutant;
+  const y = sensing ? -40 : 40;
   return {
     beads: createRef<InstancedMesh>(),
     cell: createRef<Group>(),
     laid: { count: 0, x: 0, y: 0 },
     motor,
     seed,
-    swimmer: newSwimmer(seed),
+    sensing,
+    swimmer: newSwimmer(seed, y),
+    y,
   };
 }
 type Lane = ReturnType<typeof makeLane>;
@@ -228,7 +241,7 @@ function showCell(lane: Lane, delta: number) {
 
 /** Puts a lane back at the start line with no trail. */
 function restart(lane: Lane) {
-  lane.swimmer = newSwimmer(lane.seed);
+  lane.swimmer = newSwimmer(lane.seed, lane.y);
   lane.laid.count = 0;
   lane.motor.current.splay = 0;
   const beads = lane.beads.current;
@@ -259,7 +272,9 @@ export function ChemotaxisDish({
   const { advance, time } = useSimulationClock(0);
   const place = useRef(new Object3D());
   const reported = useRef(-1);
-  const [lanes] = useState(() => [makeLane(1, 0), makeLane(2, 1.7)] as const);
+  const [lanes] = useState(
+    () => [makeLane(true, 0), makeLane(false, 1.7)] as const
+  );
 
   const rewind = () => {
     for (const lane of lanes) {
@@ -279,15 +294,11 @@ export function ChemotaxisDish({
     }
     const step = Math.max(0, time.current - before) * TIME_LAPSE;
     const shown = time.current > before ? simulationStep(delta) : 0;
-    for (let index = 0; index < lanes.length; index += 1) {
-      const lane = lanes[index];
-      if (lane === undefined) {
-        continue;
-      }
+    for (const lane of lanes) {
       if (step > 0) {
         lane.swimmer = keepOffGrain(
           keepInDish(
-            stepSwimmer(lane.swimmer, step, index === 0, (runs, salt) =>
+            stepSwimmer(lane.swimmer, step, lane.sensing, (runs, salt) =>
               hashUnit(runs * 7 + lane.seed, salt)
             ),
             DISH / 2 - CELL_REACH
@@ -355,7 +366,7 @@ export function ChemotaxisDish({
       </group>
       <CameraBounds exclude>
         {Arr.map(lanes, (lane) => {
-          const tint = lane.seed === 1 ? sensingTint : mutantTint;
+          const tint = lane.sensing ? sensingTint : mutantTint;
           return (
             <group key={lane.seed}>
               <instancedMesh
