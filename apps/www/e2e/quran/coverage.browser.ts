@@ -362,6 +362,11 @@ const verifyQuranLocaleCoverage = Effect.fn(
     name: contract.bibliographyLabel,
   });
   yield* Effect.promise(() => expect(bibliography).toBeVisible());
+  // A menu list holds only its items: the bibliography's sheet stands inside its
+  // own item, beside its button, never as a bare child of the list.
+  yield* Effect.promise(() =>
+    expect(page.locator('[data-sidebar="menu"] > :not(li)')).toHaveCount(0)
+  );
   yield* Effect.promise(() => waitUntilTakenOver(bibliography));
   yield* Effect.promise(() => bibliography.click());
   const bibliographySheet = page.locator(SHEET_POPUP);
