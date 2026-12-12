@@ -16,6 +16,7 @@ import {
   isOneSentence,
   SENTENCE_KEYS,
 } from "#scripts/check/sentences";
+import { holdsSeparator, SEPARATOR_RULE } from "#scripts/check/separators";
 import type { RepositorySource } from "#scripts/check/source";
 import { children, parseSources } from "#scripts/check/source";
 import { isNamedProperty, repeatedWords } from "#scripts/check/words";
@@ -155,6 +156,15 @@ const EYEBROW_RULE: ValueRule = {
   strays: () => true,
 };
 
+/**
+ * No text separates its parts with a glyph. A page's search title, under `SEO`, is
+ * not text a page shows: a search engine reads it, and its parts keep their dash.
+ */
+const SEPARATOR_VALUE_RULE: ValueRule = {
+  covers: (_key, keyPath) => !keyPath.startsWith("SEO."),
+  strays: holdsSeparator,
+};
+
 /** A listed message (see `SENTENCE_KEYS`) is one sentence that ends with a period, a question mark or an exclamation mark. */
 function sentenceRule(listed: HashSet.HashSet<string>): ValueRule {
   return {
@@ -238,7 +248,8 @@ function formalFindings(file: string, sourceFile: SourceFile) {
  * It also reports a dropdown's label that holds more than one word, since a label
  * names what is chosen in one word in every language, an empty list's words
  * that run past one sentence, a value that speaks formally, a `listed` message
- * that is not one sentence, a `listed` key that no dictionary holds although
+ * that is not one sentence, a value that separates its parts with a glyph
+ * (`separators.ts`), a `listed` key that no dictionary holds although
  * one holds its namespace, and a word that two keys hold in every locale
  * (`words.ts`).
  */
@@ -298,6 +309,10 @@ export const dictionaryFindings = Effect.fn(
         strayValues(sourceFile, sourceFile, [], EYEBROW_RULE),
         ({ keyPath, line }) =>
           `${file}:${line}: ${keyPath} names an eyebrow, which Nakafa forbids (brand.md): drop the eyebrow and let the heading lead.`
+      ),
+      Arr.map(
+        strayValues(sourceFile, sourceFile, [], SEPARATOR_VALUE_RULE),
+        ({ keyPath, line }) => `${file}:${line}: ${keyPath}: ${SEPARATOR_RULE}.`
       ),
       Arr.map(
         strayValues(sourceFile, sourceFile, [], sentenceRule(listed)),
