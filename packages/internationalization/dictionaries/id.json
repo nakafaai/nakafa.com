@@ -2388,7 +2388,8 @@
           "note": "Pindah bahasa di konsep yang sama tanpa kehilangan posisi belajarmu."
         },
         "2": {
-          "value": "SD - Kuliah",
+          "value": "SD",
+          "to": "Kuliah",
           "label": "Lengkap lintas jenjang",
           "note": "Mencakup SD, SMP, SMA, persiapan SNBT, Cambridge International, hingga dasar AI-DS."
         },

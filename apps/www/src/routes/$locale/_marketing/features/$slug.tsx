@@ -181,6 +181,8 @@ export const Route = createFileRoute("/$locale/_marketing/features/$slug")({
           key,
           label: t(`proof.${key}.label`),
           note: t(`proof.${key}.note`),
+          // The second figure spans school to university, one stage per line.
+          to: key === "2" ? t("proof.2.to") : undefined,
           value: t(`proof.${key}.value`, { locales: facts.localeCount }),
         })),
         slug,

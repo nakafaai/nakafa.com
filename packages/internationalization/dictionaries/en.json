@@ -2388,7 +2388,8 @@
           "note": "Switch languages cleanly on the same concept without losing your curriculum place."
         },
         "2": {
-          "value": "K-12 + Uni",
+          "value": "K-12",
+          "to": "Uni",
           "label": "Primary through university",
           "note": "Covers SD, SMP, SMA, SNBT prep, Cambridge International, and AI-DS foundations."
         },
@@ -3459,7 +3460,7 @@
         "1": {
           "value": "{proStorage}",
           "label": "Drive storage in School Pro",
-          "note": "Expand up to {maxStorage} on School Max or add 100 GB / 1 TB packs anytime."
+          "note": "Expand up to {maxStorage} on School Max or add 100 GB or 1 TB packs anytime."
         },
         "2": {
           "value": "{addedStorage}",

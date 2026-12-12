@@ -9,6 +9,8 @@ const ProofEntrySchema = Schema.Struct({
   label: Schema.String,
   note: Schema.String,
   value: Schema.String,
+  /** The far end of a figure that spans two stages, drawn on its own line under `value`. */
+  to: Schema.optional(Schema.String),
 });
 
 type ProofEntry = typeof ProofEntrySchema.Type;
@@ -69,8 +71,9 @@ export function ProofItems({ items }: { items: readonly ProofEntry[] }) {
       {Arr.map(items, (item) => (
         <Card className="min-w-0" key={item.key}>
           <div className="grid gap-2 px-(--card-spacing)">
-            <p className="font-mono text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
-              {item.value}
+            <p className="grid font-mono text-2xl font-medium tracking-tight tabular-nums sm:text-3xl">
+              <span>{item.value}</span>
+              {item.to === undefined ? null : <span>{item.to}</span>}
             </p>
             <h3 className="text-base font-medium text-balance">{item.label}</h3>
             <p className="text-muted-foreground text-sm leading-relaxed text-pretty">
