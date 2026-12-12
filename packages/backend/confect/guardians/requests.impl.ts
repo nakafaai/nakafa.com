@@ -1,9 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianRequestsTable from "@repo/backend/confect/_generated/tables/guardianRequests";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { schoolKeys } from "@repo/backend/confect/classroom/forum/views";
 import { GuardianLink } from "@repo/backend/confect/guardians/access";
@@ -25,14 +29,13 @@ const REQUEST_PAGE = 50;
 
 /** Writes a parent's request, sealed with the school key. */
 const ask = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ask",
   Effect.fn("guardians.requests.ask")(function* ({ kind, text }) {
     const link = yield* GuardianLink;
     const createdAt = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("guardianRequests")
+      .table(guardianRequestsTable)
       .insert({
         createdAt,
         kind,
@@ -53,13 +56,12 @@ const ask = FunctionImpl.make(
 
 /** A parent's requests about one child, newest first. */
 const ofLink = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ofLink",
   Effect.fn("guardians.requests.ofLink")(function* () {
     const link = yield* GuardianLink;
     const rows = yield* (yield* DatabaseReader)
-      .table("guardianRequests")
+      .table(guardianRequestsTable)
       .index("by_linkId", (query) => query.eq("linkId", link._id), "desc")
       .take(REQUEST_PAGE)
       .pipe(Effect.orDie);
@@ -78,14 +80,13 @@ const ofLink = FunctionImpl.make(
 
 /** What waits for the school office, oldest first. */
 const waiting = FunctionImpl.make(
-  databaseSchema,
   spec,
   "waiting",
   Effect.fn("guardians.requests.waiting")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const rows = yield* reader
-      .table("guardianRequests")
+      .table(guardianRequestsTable)
       .index("by_tenantId_and_state", (query) =>
         query.eq("tenantId", tenant._id).eq("state", "waiting")
       )
@@ -99,7 +100,7 @@ const waiting = FunctionImpl.make(
     const page = yield* Effect.forEach(rows.page, (row) =>
       Effect.gen(function* () {
         const student = yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(row.studentPersonId);
         return {
           ...Struct.pick(row, ["createdAt", "kind", "linkId", "state"]),
@@ -115,21 +116,20 @@ const waiting = FunctionImpl.make(
 
 /** Answers a waiting request once, and journals it. A request of another link, or one already answered, changes nothing. */
 const answer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "answer",
   Effect.fn("guardians.requests.answer")(function* ({ decision, requestId }) {
     const { person } = yield* Member;
     const link = yield* GuardianLink;
     const row = yield* (yield* DatabaseReader)
-      .table("guardianRequests")
+      .table(guardianRequestsTable)
       .get(requestId)
       .pipe(Effect.orDie);
     if (row.linkId !== link._id || row.state !== "waiting") {
       return null;
     }
     yield* (yield* DatabaseWriter)
-      .table("guardianRequests")
+      .table(guardianRequestsTable)
       .patch(requestId, { state: decision })
       .pipe(Effect.orDie);
     yield* guardianLinkAuthority.record(personActor(person), link, {
@@ -141,7 +141,7 @@ const answer = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(ask),
   Layer.provide(ofLink),
   Layer.provide(waiting),

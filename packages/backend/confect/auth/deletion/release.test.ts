@@ -5,6 +5,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { ACCOUNT_DELETION_TRANSACTION_BATCH_SIZE } from "@repo/backend/confect/auth/deletion/constants";
 import { finalizeAccountDeletion } from "@repo/backend/confect/auth/deletion/finalize";
 import { releaseTenantPeople } from "@repo/backend/confect/auth/deletion/release";
@@ -38,7 +42,7 @@ type Fixture = Effect.Success<typeof tenancyFixture>;
 const deleteAndFinalize = (userId: GenericId.GenericId<"users">) =>
   Effect.gen(function* () {
     yield* (yield* DatabaseWriter)
-      .table("users")
+      .table(usersTable)
       .patch(userId, { deletedAt: yield* Clock.currentTimeMillis });
     yield* finalizeAccountDeletion(userId);
   });
@@ -54,7 +58,7 @@ const claimPersons = (
       Effect.forEach(
         Arr.makeBy(count, (index) => index),
         (index) =>
-          writer.table("tenantPeople").insert({
+          writer.table(tenantPeopleTable).insert({
             account: {
               claimedAt: NOW,
               method: "operator",
@@ -76,7 +80,7 @@ const claimedBy = (fixture: Fixture, userId: GenericId.GenericId<"users">) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .index("by_account_userId_and_kind_and_status", (query) =>
           query.eq("account.userId", userId)
         )
@@ -117,8 +121,8 @@ describe("auth/deletion release", () => {
         const released = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all({
-              invite: reader.table("tenantInvites").get(inviteId),
-              person: reader.table("tenantPeople").get(personId),
+              invite: reader.table(tenantInvitesTable).get(inviteId),
+              person: reader.table(tenantPeopleTable).get(personId),
             })
           )
         );
@@ -159,8 +163,8 @@ describe("auth/deletion release", () => {
         const released = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all({
-              person: reader.table("tenantPeople").get(person._id),
-              visit: reader.table("tenantVisits").get(visit.id),
+              person: reader.table(tenantPeopleTable).get(person._id),
+              visit: reader.table(tenantVisitsTable).get(visit.id),
             })
           )
         );
@@ -223,7 +227,7 @@ describe("auth/deletion release", () => {
         yield* fixture.run(deleteAndFinalize(staff.userId));
         const released = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(person._id)
+            reader.table(tenantPeopleTable).get(person._id)
           )
         );
         expect(released).toMatchObject({
@@ -258,7 +262,7 @@ describe("auth/deletion release", () => {
       yield* fixture.run(deleteAndFinalize(account.userId));
       const person = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("tenantPeople").get(personId)
+          reader.table(tenantPeopleTable).get(personId)
         )
       );
       expect(person.account).toEqual({ state: "unclaimed" });
@@ -271,7 +275,7 @@ describe("auth/deletion release", () => {
       const account = yield* fixture.account("kepala", guru);
       const user = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("users").get(account.userId)
+          reader.table(usersTable).get(account.userId)
         )
       );
       yield* claimPersons(fixture, account.userId, BATCH_PLUS_ONE);
@@ -306,7 +310,7 @@ describe("auth/deletion release", () => {
       const account = yield* fixture.account("sendiri", guru);
       const user = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("users").get(account.userId)
+          reader.table(usersTable).get(account.userId)
         )
       );
       expect(yield* fixture.run(releaseTenantPeople(user, NOW))).toBe(false);

@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import articleBucketsTable from "@repo/backend/confect/_generated/tables/articleBuckets";
 import {
   CONTENT_BUCKET_SIZE,
   isProjectionBucket,
@@ -33,7 +34,7 @@ export const adjustArticleBucket = Effect.fn(
     );
   }
   const existing = yield* database
-    .table("articleBuckets")
+    .table(articleBucketsTable)
     .get("by_slot_and_appLocale_and_bucket", slot, appLocale, bucket)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -57,7 +58,7 @@ export const adjustArticleBucket = Effect.fn(
   }
   if (articleCount === 0 && categoryCount === 0) {
     const empty = yield* Effect.fromNullishOr(existing).pipe(Effect.orDie);
-    yield* writer.table("articleBuckets").delete(empty._id);
+    yield* writer.table(articleBucketsTable).delete(empty._id);
     return;
   }
   const row = {
@@ -69,10 +70,10 @@ export const adjustArticleBucket = Effect.fn(
   };
   if (existing) {
     yield* writer
-      .table("articleBuckets")
+      .table(articleBucketsTable)
       .replace(existing._id, row)
       .pipe(Effect.orDie);
     return;
   }
-  yield* writer.table("articleBuckets").insert(row).pipe(Effect.orDie);
+  yield* writer.table(articleBucketsTable).insert(row).pipe(Effect.orDie);
 });

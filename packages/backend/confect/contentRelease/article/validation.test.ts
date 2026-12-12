@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { validateArticleModel } from "@repo/backend/confect/contentRelease/article/validation";
 import { writeArticle } from "@repo/backend/confect/contentRelease/article/write";
 import { RELEASE_PAGE_LIMIT } from "@repo/backend/confect/contentRelease/spec";
@@ -51,7 +52,10 @@ function insertCatalog(ctx: MutationCtx) {
       assert(head);
       yield* writeArticle("blue", head, projection).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       );
     }
@@ -65,7 +69,10 @@ describe("contentRelease/article/validation", () => {
       Effect.runPromise(
         validateArticleModel("blue", undefined, 1).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -80,7 +87,10 @@ describe("contentRelease/article/validation", () => {
         Effect.runPromise(
           validateArticleModel("blue", first.cursor, 1).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -117,7 +127,10 @@ describe("contentRelease/article/validation", () => {
           Effect.runPromise(
             validateArticleModel("blue", undefined, 1).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )

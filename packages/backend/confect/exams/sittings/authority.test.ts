@@ -2,6 +2,9 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import type { ReasonCode } from "@repo/backend/confect/exams/sittings/schema";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -81,7 +84,7 @@ describe("exams/sittings authority", () => {
         const { cohortId, periodId } = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const period = yield* writer.table("tenantPeriods").insert({
+            const period = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -89,7 +92,7 @@ describe("exams/sittings authority", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smp,
             });
-            const cohort = yield* writer.table("tenantCohorts").insert({
+            const cohort = yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10A",
               nameKey: "10a",
@@ -110,7 +113,7 @@ describe("exams/sittings authority", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeriods")
+              .table(tenantPeriodsTable)
               .patch(periodId, { status: "archived" })
           )
         );
@@ -231,7 +234,7 @@ describe("exams/sittings authority", () => {
         const entered = yield* enterStudent(fixture, made.id, made.token);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examAttempts").delete(entered.attempt)
+            writer.table(examAttemptsTable).delete(entered.attempt)
           )
         );
         const missing = yield* fixture

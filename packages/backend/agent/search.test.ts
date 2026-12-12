@@ -1,7 +1,7 @@
 import { RegisteredFunction } from "@confect/server";
 import { expect, it } from "@effect/vitest";
 import { searchNakafaContent } from "@repo/backend/agent/search";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { NAKAFA_AGENT_MAX_QUERY_LENGTH } from "@repo/contents/agent/search";
 import { Effect } from "effect";
@@ -12,7 +12,7 @@ it("rejects a malformed search response instead of presenting unverified results
     const error = await Effect.runPromise(
       searchNakafaContent({ queries: ["algebra"], locale: "en" }).pipe(
         Effect.flip,
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     );
     expect(error).toMatchObject({
@@ -37,7 +37,7 @@ it("refuses a query of one character more than the limit, before the read model"
           search(NAKAFA_AGENT_MAX_QUERY_LENGTH + 1),
         ],
         { concurrency: 1 }
-      ).pipe(Effect.provide(RegisteredFunction.actionLayer(schema, ctx)))
+      ).pipe(Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx)))
     );
 
     // A query of the most characters reaches the read model, which the mock

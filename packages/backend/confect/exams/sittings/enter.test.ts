@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { nf } from "@repo/backend/test/editor";
 import { archiveUnit } from "@repo/backend/test/exams";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -150,7 +153,7 @@ describe("exams/sittings entry", () => {
         const made = yield* openedSitting(fixture, "PTS");
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examSittings").delete(made.id)
+            writer.table(examSittingsTable).delete(made.id)
           )
         );
         const failure = yield* entryOf(fixture, {
@@ -373,11 +376,11 @@ describe("exams/sittings entry", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const cohort = yield* (yield* DatabaseReader)
-              .table("tenantCohorts")
+              .table(tenantCohortsTable)
               .get(cohortId)
               .pipe(Effect.orDie);
             yield* (yield* DatabaseWriter)
-              .table("tenantPeriods")
+              .table(tenantPeriodsTable)
               .patch(cohort.periodId, { status: "archived" })
               .pipe(Effect.orDie);
           })

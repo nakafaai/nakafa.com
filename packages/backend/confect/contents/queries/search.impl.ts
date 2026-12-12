@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contents/queries/search.spec";
 import { validateContentSearchInput } from "@repo/backend/confect/contents/search/input";
 import { readContentSearchDocuments } from "@repo/backend/confect/contents/search/read";
@@ -17,7 +19,6 @@ import { Effect, Layer } from "effect";
  *   https://docs.convex.dev/understanding/best-practices/
  */
 const search = FunctionImpl.make(
-  databaseSchema,
   spec,
   "search",
   Effect.fn("contents.queries.search.search")(function* (args) {
@@ -33,7 +34,7 @@ const search = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(search),
   GroupImpl.finalize
 );

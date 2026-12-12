@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/credits/mutations.spec";
 import {
   getCurrentCreditResetTimestamp,
@@ -9,7 +11,6 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Clock, Effect, Layer } from "effect";
 
 const syncCreditResetPeriod = FunctionImpl.make(
-  databaseSchema,
   spec,
   "syncCreditResetPeriod",
   Effect.fn("credits.mutations.syncCreditResetPeriod")(function* (args) {
@@ -21,7 +22,6 @@ const syncCreditResetPeriod = FunctionImpl.make(
   })
 );
 const syncAllCreditResetPeriods = FunctionImpl.make(
-  databaseSchema,
   spec,
   "syncAllCreditResetPeriods",
   Effect.fn("credits.mutations.syncAllCreditResetPeriods")(function* () {
@@ -37,7 +37,7 @@ const syncAllCreditResetPeriods = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(syncCreditResetPeriod),
   Layer.provide(syncAllCreditResetPeriods),
   Layer.provide(atomic),

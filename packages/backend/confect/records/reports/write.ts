@@ -1,13 +1,13 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import type { ReportCardsDoc } from "@repo/backend/confect/_generated/docs";
 import recordsInternal from "@repo/backend/confect/_generated/refs/records.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { Report } from "@repo/backend/confect/records/access";
 import {
@@ -32,11 +32,11 @@ const replaceReport = Effect.fn("records.reports.replace")(function* (
   next: typeof reportCardValidator.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("reportCards")
+    .table(reportCardsTable)
     .replace(id, next)
     .pipe(Effect.orDie);
   const row = yield* (yield* DatabaseReader)
-    .table("reportCards")
+    .table(reportCardsTable)
     .get(id)
     .pipe(Effect.orDie);
   return reportView(row);
@@ -52,7 +52,6 @@ const storedOf = (report: ReportCardsDoc) =>
  * back first.
  */
 export const write = FunctionImpl.make(
-  databaseSchema,
   spec,
   "write",
   Effect.fn("records.reports.write")(function* ({ note, personId }) {
@@ -74,7 +73,7 @@ export const write = FunctionImpl.make(
       });
     }
     const id = yield* (yield* DatabaseWriter)
-      .table("reportCards")
+      .table(reportCardsTable)
       .insert({
         cohortId: cohort._id,
         createdAt: now,
@@ -87,7 +86,7 @@ export const write = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const row = yield* (yield* DatabaseReader)
-      .table("reportCards")
+      .table(reportCardsTable)
       .get(id)
       .pipe(Effect.orDie);
     return reportView(row);
@@ -96,7 +95,6 @@ export const write = FunctionImpl.make(
 
 /** Hands a draft in for the principal's approval. */
 export const complete = FunctionImpl.make(
-  databaseSchema,
   spec,
   "complete",
   Effect.fn("records.reports.complete")(function* () {
@@ -116,7 +114,6 @@ export const complete = FunctionImpl.make(
 
 /** Takes a handed-in report back to a draft, while the principal has not approved it. */
 export const reopen = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reopen",
   Effect.fn("records.reports.reopen")(function* () {
@@ -150,7 +147,6 @@ const drawReport = Effect.fn("records.reports.draw")(function* (
  * approved with, so a failed draw never strands it.
  */
 export const approve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "approve",
   Effect.fn("records.reports.approve")(function* () {

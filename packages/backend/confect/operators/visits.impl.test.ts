@@ -1,6 +1,10 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
 import {
   grantsOf,
@@ -134,7 +138,7 @@ describe("operators/visits request", () => {
       const gone = yield* fixture.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          const tenantId = yield* writer.table("tenants").insert({
+          const tenantId = yield* writer.table(tenantsTable).insert({
             country: "ID",
             currency: "IDR",
             kind: "school",
@@ -143,7 +147,7 @@ describe("operators/visits request", () => {
             slug: slugOf("hilang"),
             status: "active",
           });
-          yield* writer.table("tenants").delete(tenantId);
+          yield* writer.table(tenantsTable).delete(tenantId);
           return tenantId;
         })
       );
@@ -334,7 +338,7 @@ describe("operators/visits approve", () => {
         });
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").patch(staff.userId, {
+            writer.table(usersTable).patch(staff.userId, {
               deletedAt: TENANCY_NOW,
             })
           )
@@ -377,7 +381,7 @@ describe("operators/visits approve", () => {
         const staff = yield* operatorAccount(fixture, "teaching");
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").insert({
+            writer.table(tenantPeopleTable).insert({
               account: {
                 claimedAt: TENANCY_NOW,
                 method: "invite",
@@ -437,7 +441,7 @@ describe("operators/visits approve", () => {
         expect(again).toMatchObject({ _tag: "VisitNotPending" });
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantVisits").delete(visit.id)
+            writer.table(tenantVisitsTable).delete(visit.id)
           )
         );
         const missing = yield* fixture

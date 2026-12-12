@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
   classOf,
@@ -134,12 +135,12 @@ describe("records/reports own", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const rows = yield* (yield* DatabaseReader)
-              .table("bucketFiles")
+              .table(bucketFilesTable)
               .index("by_creation_time")
               .take(8);
             const writer = yield* DatabaseWriter;
             yield* Effect.forEach(rows, (row) =>
-              writer.table("bucketFiles").delete(row._id)
+              writer.table(bucketFilesTable).delete(row._id)
             );
           }).pipe(Effect.orDie)
         );

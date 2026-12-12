@@ -1,5 +1,4 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { releasedGradesOf } from "@repo/backend/confect/records/grades/released";
 import spec from "@repo/backend/confect/records/grades.spec";
@@ -10,7 +9,6 @@ import { Effect } from "effect";
  * caller's own rows only, so no classmate's grade is ever loaded, and a member who holds no grade reads none.
  */
 export const own = FunctionImpl.make(
-  databaseSchema,
   spec,
   "own",
   Effect.fn("records.grades.own")(function* () {

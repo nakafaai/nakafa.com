@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   firstActiveUnit,
   required,
@@ -41,11 +42,11 @@ export const seedCard = Effect.fn("identity.seed.card")(function* (args: {
     "The school has no Owner."
   );
   const issuer = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(owner.personId)
     .pipe(Effect.orDie);
   const personId = yield* writer
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .insert({
       account: { state: "unclaimed" },
       kind: "member",
@@ -55,7 +56,7 @@ export const seedCard = Effect.fn("identity.seed.card")(function* (args: {
     })
     .pipe(Effect.orDie);
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   yield* assignRole(systemActor, person, "student", {

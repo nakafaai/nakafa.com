@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   journal,
   slugOf,
@@ -80,7 +82,7 @@ describe("tenancy/periods create", () => {
       const fixture = yield* tenancyFixture;
       const kiritimati = yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantUnits").insert({
+          writer.table(tenantUnitsTable).insert({
             contentLanguage: "id",
             level: "smp",
             name: "SMP Kiritimati",
@@ -323,7 +325,7 @@ describe("tenancy/periods archived school", () => {
       const fixture = yield* tenancyFixture;
       const planned = yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantPeriods").insert({
+          writer.table(tenantPeriodsTable).insert({
             end: "2026-12-19",
             name: "Lama",
             start: "2026-07-13",

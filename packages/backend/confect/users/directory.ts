@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { userDataValidator } from "@repo/backend/confect/lib/validators/user";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Array as Arr, Effect, HashMap, Struct } from "effect";
@@ -9,7 +10,7 @@ type UserData = typeof userDataValidator.Type;
 export const getAppUserByUsername = Effect.fn("users.directory.username")(
   function* (username: string) {
     return yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get("by_username", username)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -25,7 +26,7 @@ export const getUserMap = Effect.fn("users.directory.read")(function* (
   const database = yield* DatabaseReader;
   const users = yield* Effect.forEach(Arr.dedupe(userIds), (id) =>
     database
-      .table("users")
+      .table(usersTable)
       .get(id)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

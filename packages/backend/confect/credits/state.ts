@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import creditResetPeriodsTable from "@repo/backend/confect/_generated/tables/creditResetPeriods";
 import { getPlanCreditConfig } from "@repo/backend/confect/credits/constants";
 import { CreditStateError } from "@repo/backend/confect/credits/spec";
 import type { UserPlan } from "@repo/backend/confect/users/schema";
@@ -83,7 +84,7 @@ const readPeriod = Effect.fn("credits.readPeriod")(
   function* (plan: UserPlan) {
     const reader = yield* DatabaseReader;
     return yield* reader
-      .table("creditResetPeriods")
+      .table(creditResetPeriodsTable)
       .get("by_plan", plan)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -135,7 +136,7 @@ export const upsertStoredCreditResetTimestamp = Effect.fn(
   function* (plan: UserPlan, resetAt: number) {
     const existing = yield* readPeriod(plan);
     const writer = yield* DatabaseWriter;
-    const periods = writer.table("creditResetPeriods");
+    const periods = writer.table(creditResetPeriodsTable);
     if (!existing) {
       yield* periods
         .insert({

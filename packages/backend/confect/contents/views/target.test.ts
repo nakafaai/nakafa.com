@@ -11,7 +11,8 @@ import {
   MaterialKeySchema,
   MaterialLessonProjectionSchema,
 } from "@nakafa/aksara-contracts/projection/material";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type {
   DurableMaterialTargetInput,
   IncomingContentViewTargetInput,
@@ -46,7 +47,9 @@ function validateIncomingTarget(
   return target.query((ctx) =>
     Effect.runPromise(
       validateIncomingContentTarget(input).pipe(
-        Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+        Effect.provide(
+          ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+        )
       )
     )
   );
@@ -60,7 +63,9 @@ function hydrateMaterial(
   return target.query((ctx) =>
     Effect.runPromise(
       hydrateMaterialTarget(input).pipe(
-        Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+        Effect.provide(
+          ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+        )
       )
     )
   );
@@ -109,7 +114,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -144,7 +152,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -179,7 +190,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -205,7 +219,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -242,7 +259,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([current]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -345,7 +365,10 @@ describe("contents/views/target", () => {
       Effect.runPromise(
         activateMaterialCatalog([projection]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

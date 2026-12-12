@@ -1,7 +1,8 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import workflowTest from "@convex-dev/workflow/test";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { declareWelcomeIntent } from "@repo/backend/confect/emails/welcome/impl";
 import { api } from "@repo/backend/convex/_generated/api";
 import {
@@ -126,7 +127,9 @@ describe("onboarding", () => {
           test.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               declareWelcomeIntent(identity.userId).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )

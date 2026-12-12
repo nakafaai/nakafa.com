@@ -4,8 +4,9 @@ import type { MessageDoc } from "@convex-dev/agent/validators";
 import { vMessageWithMetadata } from "@convex-dev/agent/validators";
 import { components } from "@repo/backend/confect/_generated/components";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { MutationCtx } from "@repo/backend/confect/_generated/services";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   identityOf,
   openMessage,
@@ -233,7 +234,9 @@ export function sealThreadIn(
   return t.mutation((ctx) =>
     Effect.runPromise(
       sealThreadRows(threadId, owner).pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -253,7 +256,9 @@ export function writtenThreadIn(
   return t.mutation((ctx) =>
     Effect.runPromise(
       rewriteThreadRows(threadId, owner, "writer").pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -272,7 +277,9 @@ export function plainThreadIn(
   return t.mutation((ctx) =>
     Effect.runPromise(
       rewriteThreadRows(threadId, owner, "plain").pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );

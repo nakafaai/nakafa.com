@@ -1,4 +1,5 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import { archiveMark } from "@repo/backend/confect/classroom/archive";
 import { classTask } from "@repo/backend/confect/classroom/tasks/views";
 import { Effect } from "effect";
@@ -15,7 +16,7 @@ export const shelveTask = Effect.fn("classroom.tasks.shelve")(function* (
   const found = yield* classTask(address, "task.manage");
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .patch(found._id, { archivedAt: yield* archiveMark(archived) })
     .pipe(Effect.orDie);
 });

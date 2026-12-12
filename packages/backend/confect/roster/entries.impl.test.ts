@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import rosterEntriesTable from "@repo/backend/confect/_generated/tables/rosterEntries";
 import { denied, nf } from "@repo/backend/test/classroom";
 import { asStaffSchool, NISN, setRoster } from "@repo/backend/test/guardians";
 import {
@@ -20,7 +21,7 @@ beforeEach(() => {
 
 /** The stored roster row of the school's student. */
 const storedRow = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("rosterEntries").index("by_creation_time").first()
+  reader.table(rosterEntriesTable).index("by_creation_time").first()
 );
 
 describe("roster/entries", () => {

@@ -1,9 +1,20 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { isLive } from "@repo/backend/confect/guardians/link";
 import member from "@repo/backend/confect/middleware/member.impl";
@@ -27,14 +38,13 @@ const LINK_SCAN = 20;
  * large the school grows: a step stops at its first row, and the cohorts stop at their limit.
  */
 const state = FunctionImpl.make(
-  databaseSchema,
   spec,
   "state",
   Effect.fn("tenancy.setup.state")(function* () {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const units = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id).eq("status", "active")
       )
@@ -43,7 +53,7 @@ const state = FunctionImpl.make(
     const periods = Arr.getSomes(
       yield* Effect.forEach(units, (unit) =>
         reader
-          .table("tenantPeriods")
+          .table(tenantPeriodsTable)
           .index("by_unitId_and_status", (query) =>
             query.eq("unitId", unit._id).eq("status", "active")
           )
@@ -55,7 +65,7 @@ const state = FunctionImpl.make(
       Arr.flatten(
         yield* Effect.forEach(periods, (period) =>
           reader
-            .table("tenantCohorts")
+            .table(tenantCohortsTable)
             .index("by_periodId_and_nameKey", (query) =>
               query.eq("periodId", period._id)
             )
@@ -67,7 +77,7 @@ const state = FunctionImpl.make(
     );
     const placed = yield* Effect.findFirst(cohorts, (cohort) =>
       reader
-        .table("tenantCohortMembers")
+        .table(tenantCohortMembersTable)
         .index("by_cohortId_and_personId", (query) =>
           query.eq("cohortId", cohort._id)
         )
@@ -76,7 +86,7 @@ const state = FunctionImpl.make(
     );
     const classroom = yield* Effect.findFirst(cohorts, (cohort) =>
       reader
-        .table("classes")
+        .table(classesTable)
         .index("by_cohortId_and_status_and_nameKey", (query) =>
           query.eq("cohortId", cohort._id).eq("status", "active")
         )
@@ -84,7 +94,7 @@ const state = FunctionImpl.make(
         .pipe(Effect.map(Option.isSome), Effect.orDie)
     );
     const student = yield* reader
-      .table("tenantGrants")
+      .table(tenantGrantsTable)
       .index("by_tenantId_and_role_key_and_status", (query) =>
         query
           .eq("tenantId", tenant._id)
@@ -94,12 +104,12 @@ const state = FunctionImpl.make(
       .first()
       .pipe(Effect.orDie);
     const exam = yield* reader
-      .table("exams")
+      .table(examsTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id))
       .first()
       .pipe(Effect.orDie);
     const teacher = yield* reader
-      .table("tenantGrants")
+      .table(tenantGrantsTable)
       .index("by_tenantId_and_role_key_and_status", (query) =>
         query
           .eq("tenantId", tenant._id)
@@ -109,7 +119,7 @@ const state = FunctionImpl.make(
       .first()
       .pipe(Effect.orDie);
     const links = yield* reader
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id), "desc")
       .take(LINK_SCAN)
       .pipe(Effect.orDie);
@@ -129,7 +139,6 @@ const state = FunctionImpl.make(
 
 /** Marks the setup finished once, so a second press writes and records nothing. */
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("tenancy.setup.finish")(function* () {
@@ -138,7 +147,7 @@ const finish = FunctionImpl.make(
       return null;
     }
     yield* (yield* DatabaseWriter)
-      .table("tenants")
+      .table(tenantsTable)
       .replace(
         tenant._id,
         Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), {
@@ -153,7 +162,7 @@ const finish = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(state),
   Layer.provide(finish),
   Layer.provide(session),

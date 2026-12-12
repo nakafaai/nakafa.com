@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationDeliveriesTable from "@repo/backend/confect/_generated/tables/integrationDeliveries";
+import integrationWebhooksTable from "@repo/backend/confect/_generated/tables/integrationWebhooks";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
 import { WEBHOOK_LIMIT } from "@repo/backend/confect/integrations/hook";
 import { openSecret } from "@repo/backend/confect/integrations/webhook";
 import { cursorOf } from "@repo/backend/confect/journal/store";
@@ -54,7 +57,7 @@ const seeded = Effect.fn("test.webhooks.seeded")(function* (fixture: Fixture) {
 /** One stored webhook, read inside the fixture. */
 const stored = (webhookId: GenericId.GenericId<"integrationWebhooks">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("integrationWebhooks").get(webhookId).pipe(Effect.orDie)
+    reader.table(integrationWebhooksTable).get(webhookId).pipe(Effect.orDie)
   );
 
 /** Writes one attempt of a webhook directly, as a run does. */
@@ -65,7 +68,7 @@ const attempted = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("integrationDeliveries").insert({
+      writer.table(integrationDeliveriesTable).insert({
         attempt: 1,
         change: "unit.created",
         dueAt: TENANCY_NOW,
@@ -342,7 +345,7 @@ describe("integrations/webhooks revoke", () => {
         Effect.gen(function* () {
           const cursor = yield* cursorOf(webhook.id, fixture.tenants.nf, null);
           yield* (yield* DatabaseWriter)
-            .table("journalCursors")
+            .table(journalCursorsTable)
             .delete(Option.getOrThrow(cursor)._id)
             .pipe(Effect.orDie);
         })

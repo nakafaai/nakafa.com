@@ -8,6 +8,9 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import pushSubscriptionsTable from "@repo/backend/confect/_generated/tables/pushSubscriptions";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   ACCOUNT_TIME_ZONE,
   quietHoursEnd,
@@ -55,7 +58,7 @@ const scheduleSend = Effect.fn("notifications.schedule.send")(function* (
 const firstSubscription = Effect.fn("notifications.schedule.subscribed")(
   function* (userId: GenericId.GenericId<"users">) {
     return yield* (yield* DatabaseReader)
-      .table("pushSubscriptions")
+      .table(pushSubscriptionsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .first()
       .pipe(Effect.orDie);
@@ -86,7 +89,7 @@ export const schedulePush = Effect.fn("notifications.schedule.push")(function* (
     return;
   }
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(unitId)
     .pipe(Effect.orDie);
   yield* scheduleSend(
@@ -116,7 +119,7 @@ export const scheduleAccountPush = Effect.fn(
     return;
   }
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(Effect.orDie);
   yield* scheduleSend(

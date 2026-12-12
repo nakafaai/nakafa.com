@@ -1,7 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantAssignmentsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantAssignmentsTable from "@repo/backend/confect/_generated/tables/tenantAssignments";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -33,7 +36,6 @@ const view = (assignment: TenantAssignmentsDoc) =>
  * homeroom teacher of one cohort per period, so each check is one indexed read.
  */
 const assign = FunctionImpl.make(
-  databaseSchema,
   spec,
   "assign",
   Effect.fn("tenancy.assignments.assign")(function* ({ personId }) {
@@ -48,7 +50,7 @@ const assign = FunctionImpl.make(
       replacing
     );
     const assignment = yield* (yield* DatabaseReader)
-      .table("tenantAssignments")
+      .table(tenantAssignmentsTable)
       .get(assignmentId)
       .pipe(Effect.orDie);
     return view(assignment);
@@ -61,7 +63,6 @@ const assign = FunctionImpl.make(
  * no slot, and their row stays until an assignment replaces it.
  */
 const unassign = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unassign",
   Effect.fn("tenancy.assignments.unassign")(function* () {
@@ -76,7 +77,7 @@ const unassign = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(assign),
   Layer.provide(unassign),
   Layer.provide(session),

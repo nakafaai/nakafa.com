@@ -6,6 +6,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import type { ExamResponse } from "@repo/backend/confect/assessment/response";
 import {
   newChoiceAnswers,
@@ -56,7 +60,7 @@ const setInteractions = (
     Effect.gen(function* () {
       const answers = yield* encodeAnswers(interactions);
       yield* (yield* DatabaseWriter)
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .patch(questionId, { answers });
     })
   );
@@ -93,7 +97,7 @@ const journalCount = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("journalEntries")
+        .table(journalEntriesTable)
         .index("by_creation_time")
         .take(1000)
         .pipe(
@@ -138,7 +142,7 @@ describe("exams/sittings answer", () => {
         const rows = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("examAnswers")
+              .table(examAnswersTable)
               .index("by_creation_time")
               .take(10)
               .pipe(Effect.orDie)
@@ -412,7 +416,7 @@ describe("exams/sittings answer", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("examSittings")
+            .table(examSittingsTable)
             .patch(sittingId, { tenantId: fixture.tenants.other })
             .pipe(Effect.orDie)
         )

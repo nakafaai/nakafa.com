@@ -1,5 +1,7 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import { billingOffer } from "@repo/backend/confect/billing/catalog";
 import { BillingRail } from "@repo/backend/confect/billing/schema";
@@ -24,7 +26,7 @@ export const proHoldingOf = Effect.fn("billing.checkout.proHolding")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const grants = yield* reader
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .index("by_userId_and_validTo", (query) =>
       query.eq("userId", userId).gt("validTo", now)
     )
@@ -42,7 +44,7 @@ export const proHoldingOf = Effect.fn("billing.checkout.proHolding")(function* (
     }
     for (const status of PRO_HOLDING_STATUSES) {
       const subscription = yield* reader
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .index("by_accountId_and_status", (query) =>
           query.eq("accountId", account.value._id).eq("status", status)
         )

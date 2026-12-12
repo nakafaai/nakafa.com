@@ -1,3 +1,15 @@
-import unnamed from "../../tables/articleCatalog";
+import articleCatalogTable from "../../tables/articleCatalog";
 
-export default unnamed("articleCatalog");
+/**
+ * Table handle for `articleCatalog`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default articleCatalogTable("articleCatalog");

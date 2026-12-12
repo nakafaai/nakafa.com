@@ -2,6 +2,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaUploadsTable from "@repo/backend/confect/_generated/tables/ninaUploads";
+import postLikesTable from "@repo/backend/confect/_generated/tables/postLikes";
+import postsTable from "@repo/backend/confect/_generated/tables/posts";
 import {
   cleanupCommentLikes,
   cleanupCommentReports,
@@ -31,7 +35,7 @@ const cleanupPostLikes = Effect.fn("auth.cleanup.cleanupPostLikes")(
   function* (userId: Id<"users">) {
     const database = yield* DatabaseReader;
     const likes = yield* database
-      .table("postLikes")
+      .table(postLikesTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(POST_LIKE_CLEANUP_BATCH_SIZE)
       .pipe(Effect.orDie);
@@ -54,7 +58,7 @@ const cleanupPosts = Effect.fn("auth.cleanup.cleanupPosts")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const post = yield* database
-      .table("posts")
+      .table(postsTable)
       .index("by_authorId", (query) => query.eq("authorId", userId))
       .first()
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
@@ -64,7 +68,7 @@ const cleanupPosts = Effect.fn("auth.cleanup.cleanupPosts")(
     if ((yield* removePostLikeBatch(post._id)) > 0) {
       return true;
     }
-    yield* writer.table("posts").delete(post._id);
+    yield* writer.table(postsTable).delete(post._id);
     return true;
   },
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
@@ -76,14 +80,14 @@ const cleanupChats = Effect.fn("auth.cleanup.cleanupChats")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const chat = yield* database
-      .table("chats")
+      .table(chatsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .first()
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
     if (!chat) {
       return false;
     }
-    yield* writer.table("chats").delete(chat._id);
+    yield* writer.table(chatsTable).delete(chat._id);
     return true;
   },
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
@@ -95,12 +99,15 @@ const cleanupNinaUploads = Effect.fn("auth.cleanup.ninaUploads")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const uploads = yield* reader
-      .table("ninaUploads")
+      .table(ninaUploadsTable)
       .index("by_userId_and_expiresAt", (q) => q.eq("userId", userId))
       .take(25)
       .pipe(Effect.orDie);
     for (const upload of uploads) {
-      yield* writer.table("ninaUploads").delete(upload._id).pipe(Effect.orDie);
+      yield* writer
+        .table(ninaUploadsTable)
+        .delete(upload._id)
+        .pipe(Effect.orDie);
       if (upload.state.status === "ready") {
         yield* deleteFile(upload.state.fileId);
       }

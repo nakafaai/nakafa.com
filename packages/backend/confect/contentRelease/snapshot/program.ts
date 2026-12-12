@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
+import programCatalogTable from "@repo/backend/confect/_generated/tables/programCatalog";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { addProgramBucketRoute } from "@repo/backend/confect/contentRelease/program/bucket";
 import type {
@@ -16,14 +18,14 @@ const loadProgramIndex = Effect.fn("contentRelease.loadProgramIndex")(
     const database = yield* DatabaseReader;
     return yield* Effect.all([
       database
-        .table("programCatalog")
+        .table(programCatalogTable)
         .get("by_snapshotId_and_index", snapshotId, index)
         .pipe(
           Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
           Effect.orDie
         ),
       database
-        .table("curriculumRoutes")
+        .table(curriculumRoutesTable)
         .get("by_snapshotId_and_index", snapshotId, index)
         .pipe(
           Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -46,7 +48,7 @@ export const stageProgram = Effect.fn("contentRelease.stageProgram")(function* (
     index
   );
   const byIdentity = yield* database
-    .table("programCatalog")
+    .table(programCatalogTable)
     .get("by_snapshotId_and_programKey", snapshotId, document.programKey)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -68,7 +70,7 @@ export const stageProgram = Effect.fn("contentRelease.stageProgram")(function* (
     return true;
   }
   yield* writer
-    .table("programCatalog")
+    .table(programCatalogTable)
     .insert({ ...document, index, snapshotId })
     .pipe(Effect.orDie);
   return false;
@@ -89,7 +91,7 @@ export const stageCurriculum = Effect.fn("contentRelease.stageCurriculum")(
     );
     const [byPath, byNode] = yield* Effect.all([
       database
-        .table("curriculumRoutes")
+        .table(curriculumRoutesTable)
         .get(
           "by_snapshotId_and_appLocale_and_path",
           snapshotId,
@@ -101,7 +103,7 @@ export const stageCurriculum = Effect.fn("contentRelease.stageCurriculum")(
           Effect.orDie
         ),
       database
-        .table("curriculumRoutes")
+        .table(curriculumRoutesTable)
         .get(
           "by_snapshotId_and_appLocale_and_programKey_and_nodeKey",
           snapshotId,
@@ -137,7 +139,7 @@ export const stageCurriculum = Effect.fn("contentRelease.stageCurriculum")(
       return true;
     }
     yield* writer
-      .table("curriculumRoutes")
+      .table(curriculumRoutesTable)
       .insert({ ...document, index, snapshotId })
       .pipe(Effect.orDie);
     if (document.bucket !== undefined) {

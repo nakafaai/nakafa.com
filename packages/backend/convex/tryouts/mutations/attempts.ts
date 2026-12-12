@@ -2,4 +2,3 @@ import registeredFunctions from "../../../confect/_generated/registeredFunctions
 
 export const discardAttempt = registeredFunctions.discardAttempt;
 export const startAttempt = registeredFunctions.startAttempt;
-export const experimental_reuseContext = true;

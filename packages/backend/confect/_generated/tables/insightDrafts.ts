@@ -1,3 +1,15 @@
-import unnamed from "../../tables/insightDrafts";
+import insightDraftsTable from "../../tables/insightDrafts";
 
-export default unnamed("insightDrafts");
+/**
+ * Table handle for `insightDrafts`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default insightDraftsTable("insightDrafts");

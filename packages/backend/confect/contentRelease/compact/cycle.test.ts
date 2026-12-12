@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   ensureCompactionRow,
   isCompactionIdle,
@@ -27,7 +28,7 @@ function idle(t: TestConvex<typeof schema>) {
     assert.ok(compaction);
     return await Effect.runPromise(
       isCompactionIdle(compaction).pipe(
-        Effect.provide(mutationLayer(confectSchema, ctx))
+        Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
       )
     );
   });
@@ -61,7 +62,7 @@ describe("contentRelease/compact/cycle", () => {
     const created = await t.mutation((ctx) =>
       Effect.runPromise(
         ensureCompactionRow().pipe(
-          Effect.provide(mutationLayer(confectSchema, ctx))
+          Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
         )
       )
     );
@@ -81,7 +82,7 @@ describe("contentRelease/compact/cycle", () => {
     const read = await t.mutation(async (ctx) => ({
       row: await Effect.runPromise(
         ensureCompactionRow().pipe(
-          Effect.provide(mutationLayer(confectSchema, ctx))
+          Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
         )
       ),
       metrics: await ctx.meta.getTransactionMetrics(),

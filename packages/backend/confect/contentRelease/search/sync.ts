@@ -1,6 +1,7 @@
 import type { SignedContentRelease } from "@nakafa/aksara-contracts/release";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadModelItems } from "@repo/backend/confect/contentRelease/models/items";
 import type { ModelBuildPage } from "@repo/backend/confect/contentRelease/models/spec";
@@ -28,7 +29,7 @@ export const loadSearchArtifact = Effect.fn(
 ) {
   const database = yield* DatabaseReader;
   const row = yield* database
-    .table("contentArtifacts")
+    .table(contentArtifactsTable)
     .get("by_artifactHash", artifactHash)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

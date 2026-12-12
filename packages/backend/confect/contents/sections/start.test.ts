@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { startSectionBuild } from "@repo/backend/confect/contents/sections/start";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { ConfigProvider, Effect } from "effect";
@@ -13,7 +13,7 @@ describe("section build start", () => {
     await t.action((ctx) =>
       Effect.runPromise(
         startSectionBuild("release-1").pipe(
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
         )
       )
     );
@@ -34,7 +34,7 @@ describe("section build start", () => {
     await t.action((ctx) =>
       Effect.runPromise(
         startSectionBuild("release-1").pipe(
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx)),
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx)),
           Effect.provideService(
             ConfigProvider.ConfigProvider,
             ConfigProvider.fromUnknown({ SECTION_INDEX: "off" })

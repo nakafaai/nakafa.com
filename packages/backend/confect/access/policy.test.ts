@@ -5,6 +5,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { grantAuthority } from "@repo/backend/confect/access/authority";
 import type { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Authority } from "@repo/backend/confect/access/policy";
@@ -48,7 +54,7 @@ describe("access/policy authority", () => {
         const outcomes = yield* fixture.run(
           Effect.gen(function* () {
             yield* (yield* DatabaseWriter)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .delete(fixture.invited);
             const asOwner = Effect.provideService(
               Member,
@@ -89,10 +95,10 @@ describe("access/policy authority", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const foreign = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.otherOwner.personId);
             const own = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.teacher.personId);
             const asAdmin = Effect.provideService(
               Member,
@@ -106,7 +112,7 @@ describe("access/policy authority", () => {
                 yield* tenantAuthority
                   .check(
                     "tenant.view",
-                    yield* reader.table("tenants").get(fixture.tenants.other)
+                    yield* reader.table(tenantsTable).get(fixture.tenants.other)
                   )
                   .pipe(verdict, asAdmin),
               ],
@@ -145,7 +151,7 @@ describe("access/policy authority", () => {
         const { cohortId, gone, periodId } = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const term = yield* writer.table("tenantPeriods").insert({
+            const term = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -154,19 +160,19 @@ describe("access/policy authority", () => {
               unitId,
             });
             const cohort = { grade: 7, periodId: term, tenantId, unitId };
-            const kept = yield* writer.table("tenantCohorts").insert({
+            const kept = yield* writer.table(tenantCohortsTable).insert({
               ...cohort,
               name: "7A",
               nameKey: "7a",
               status: "archived",
             });
-            const removed = yield* writer.table("tenantCohorts").insert({
+            const removed = yield* writer.table(tenantCohortsTable).insert({
               ...cohort,
               name: "7B",
               nameKey: "7b",
               status: "archived",
             });
-            yield* writer.table("tenantCohorts").delete(removed);
+            yield* writer.table(tenantCohortsTable).delete(removed);
             return { cohortId: kept, gone: removed, periodId: term };
           }).pipe(Effect.orDie)
         );
@@ -178,7 +184,7 @@ describe("access/policy authority", () => {
               yield* principal(fixture.people.owner.personId)
             );
             const cohort = yield* (yield* DatabaseReader)
-              .table("tenantCohorts")
+              .table(tenantCohortsTable)
               .get(cohortId)
               .pipe(Effect.orDie);
             const restored = Struct.assign(cohort, { status: active });
@@ -200,7 +206,7 @@ describe("access/policy authority", () => {
                 .pipe(verdict, asOwner),
             ];
             yield* (yield* DatabaseWriter)
-              .table("tenantPeriods")
+              .table(tenantPeriodsTable)
               .patch(periodId, { status: "active" })
               .pipe(Effect.orDie);
             const after = yield* cohortAuthority
@@ -249,7 +255,7 @@ describe("access/policy authority", () => {
             const owner = yield* principal(fixture.people.owner.personId);
             const teacher = yield* principal(fixture.people.teacher.personId);
             const teacherGrant = yield* (yield* DatabaseReader)
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .get(fixture.people.teacher.grantId);
             const asOwner = Effect.provideService(Member, owner);
             return [
@@ -309,7 +315,7 @@ describe("access/policy journal record", () => {
         const filed = yield* fixture.run(
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
-            const people = reader.table("tenantPeople");
+            const people = reader.table(tenantPeopleTable);
             const recorded = [
               yield* personAuthority.record(
                 { id: owner.personId, kind: "person" },
@@ -323,7 +329,7 @@ describe("access/policy journal record", () => {
               ),
             ];
             return yield* Effect.forEach(recorded, (id) =>
-              reader.table("journalEntries").get(id)
+              reader.table(journalEntriesTable).get(id)
             );
           }).pipe(Effect.orDie)
         );
@@ -353,7 +359,7 @@ describe("access/policy journal record", () => {
             yield* personAuthority.record(
               system,
               yield* (yield* DatabaseReader)
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .get(fixture.people.teacher.personId),
               { type: "person.created" }
             );
@@ -363,7 +369,7 @@ describe("access/policy journal record", () => {
         .pipe(Effect.exit);
       const entries = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("journalEntries").index("by_creation_time").take(10)
+          reader.table(journalEntriesTable).index("by_creation_time").take(10)
         )
       );
       expect(Exit.isFailure(exit)).toBe(true);

@@ -1,6 +1,7 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { Id as IdSchema } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import learningViewsTable from "@repo/backend/confect/_generated/tables/learningViews";
 import { toContentViewIoError } from "@repo/backend/confect/contents/views/spec";
 import type { ContentViewTarget } from "@repo/backend/confect/contents/views/target";
 import { Effect, flow, Option, Schema } from "effect";
@@ -53,7 +54,7 @@ const loadLatestDeviceView = Effect.fn("contents.views.loadLatestDeviceView")(
   ) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("learningViews")
+      .table(learningViewsTable)
       .index(
         "by_deviceId_and_content_id_and_contextKey_and_lastViewedAt",
         (q) =>
@@ -85,7 +86,7 @@ const loadAccountView = Effect.fn("contents.views.loadAccountView")(
   ) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("learningViews")
+      .table(learningViewsTable)
       .index("by_userId_and_deviceId_and_content_id_and_contextKey", (q) =>
         q
           .eq("userId", input.userId)

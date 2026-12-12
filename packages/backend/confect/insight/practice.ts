@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import insightSharesTable from "@repo/backend/confect/_generated/tables/insightShares";
+import tryoutSetProgressTable from "@repo/backend/confect/_generated/tables/tryoutSetProgress";
 import type { PracticeTopic } from "@repo/backend/confect/insight/schema";
 import {
   Array as Arr,
@@ -30,7 +32,7 @@ export const practiceOf = Effect.fn("insight.practice.of")(function* (
   }
   const { userId } = person.account;
   const rows = yield* (yield* DatabaseReader)
-    .table("tryoutSetProgress")
+    .table(tryoutSetProgressTable)
     .index("by_userId_and_set", (query) => query.eq("userId", userId))
     .take(SET_PAGE)
     .pipe(Effect.orDie);
@@ -55,7 +57,7 @@ export const sharesOf = Effect.fn("insight.practice.shares")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("insightShares")
+    .table(insightSharesTable)
     .index("by_personId_and_topic", (query) => query.eq("personId", personId))
     .take(SHARE_PAGE)
     .pipe(Effect.orDie);

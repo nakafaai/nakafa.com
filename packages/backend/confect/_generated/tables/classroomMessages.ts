@@ -1,3 +1,15 @@
-import unnamed from "../../tables/classroomMessages";
+import classroomMessagesTable from "../../tables/classroomMessages";
 
-export default unnamed("classroomMessages");
+/**
+ * Table handle for `classroomMessages`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default classroomMessagesTable("classroomMessages");

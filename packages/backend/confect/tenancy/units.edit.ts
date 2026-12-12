@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { unitAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -13,7 +13,6 @@ import { Effect, Struct } from "effect";
  * its own, and values already stored write and record nothing.
  */
 export const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("tenancy.units.edit")(function* ({ level, name, unitId }) {
@@ -23,7 +22,7 @@ export const edit = FunctionImpl.make(
       return { level, name };
     }
     yield* (yield* DatabaseWriter)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .replace(
         unit._id,
         Struct.assign(Struct.omit(unit, ["_creationTime", "_id"]), {

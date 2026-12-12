@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorEventsTable from "@repo/backend/confect/_generated/tables/connectorEvents";
 import spec from "@repo/backend/confect/connectors/events.spec";
 import { eventTitleField } from "@repo/backend/confect/connectors/mirror";
 import { readLearnerKeys } from "@repo/backend/confect/vault/keys";
@@ -19,12 +22,11 @@ const UPCOMING_LIMIT = 50;
  * still running counts, and each title is opened with the account's key.
  */
 const upcoming = FunctionImpl.make(
-  databaseSchema,
   spec,
   "upcoming",
   Effect.fn("connectors.events.upcoming")(function* ({ from, until, userId }) {
     const rows = yield* (yield* DatabaseReader)
-      .table("connectorEvents")
+      .table(connectorEventsTable)
       .index("by_userId_and_start", (query) =>
         query
           .eq("userId", userId)
@@ -56,7 +58,7 @@ const upcoming = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(upcoming),
   GroupImpl.finalize
 );

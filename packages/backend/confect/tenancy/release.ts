@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { purgeInbox } from "@repo/backend/confect/notifications/purge";
 import { personAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -32,7 +34,7 @@ export const releaseAccount = Effect.fn("tenancy.release.account")(function* (
   actor: typeof TenantActor.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .replace(
       person._id,
       Struct.assign(Struct.omit(person, ["_creationTime", "_id"]), {
@@ -42,7 +44,7 @@ export const releaseAccount = Effect.fn("tenancy.release.account")(function* (
     )
     .pipe(Effect.orDie);
   const accepted = yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_personId_and_state_status", (query) =>
       query.eq("personId", person._id).eq("state.status", "accepted")
     )

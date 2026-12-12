@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutScoresTable from "@repo/backend/confect/_generated/tables/tryoutScores";
 import { TryoutRuntimeError } from "@repo/backend/confect/tryouts/runtime/error";
 import type {
   TryoutScoreResult,
@@ -17,7 +18,7 @@ export const loadAttemptScoreResult = Effect.fn("tryouts.score.loadAttempt")(
       return null;
     }
     const score = yield* database
-      .table("tryoutScores")
+      .table(tryoutScoresTable)
       .get("by_tryoutAttemptId", attempt._id)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

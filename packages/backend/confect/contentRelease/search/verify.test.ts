@@ -5,6 +5,8 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import { loadSearchOwner } from "@repo/backend/confect/contentRelease/search/owner";
 import { resolveSearchProjection } from "@repo/backend/confect/contentRelease/search/verify";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -42,12 +44,12 @@ describe("search result publication integrity", () => {
               insertRuntimeIndex(ctx, projection.contentKey)
             );
             const state = yield* reader
-              .table("contentState")
+              .table(contentStateTable)
               .index("by_key", (q) => q.eq("key", "primary"))
               .first();
             assert(Option.isSome(state));
             const runtime = yield* testRuntimeRelease();
-            yield* writer.table("contentState").patch(state.value._id, {
+            yield* writer.table(contentStateTable).patch(state.value._id, {
               searchManifestHash: runtime.manifestHash,
               searchReleaseId: TEST_RUNTIME_RELEASE.releaseId,
               searchSequence: TEST_RUNTIME_RELEASE.sequence,
@@ -55,7 +57,7 @@ describe("search result publication integrity", () => {
             const owner = yield* loadSearchOwner();
             assert(owner);
             const hits = yield* reader
-              .table("contentIndex")
+              .table(contentIndexTable)
               .index("by_creation_time")
               .collect();
             assert.strictEqual(hits.length, 1);
@@ -98,9 +100,11 @@ describe("search result publication integrity", () => {
             ];
             for (const patch of patches) {
               yield* writer
-                .table("contentIndex")
+                .table(contentIndexTable)
                 .patch(original._id, { ...identity, ...patch });
-              const row = yield* reader.table("contentIndex").get(original._id);
+              const row = yield* reader
+                .table(contentIndexTable)
+                .get(original._id);
               expect(
                 yield* resolveSearchProjection(row, owner).pipe(Effect.flip)
               ).toMatchObject({
@@ -112,13 +116,15 @@ describe("search result publication integrity", () => {
             const page = yield* Effect.promise(() =>
               insertTestPage(ctx, "en", "terms-of-service", TEST_PAGE_PATH)
             );
-            yield* writer.table("contentIndex").patch(original._id, {
+            yield* writer.table(contentIndexTable).patch(original._id, {
               ...identity,
               contentKey: TEST_PAGE_KEY,
               projectionHash: testTextHash(page),
               publicPath: TEST_PAGE_PATH,
             });
-            const row = yield* reader.table("contentIndex").get(original._id);
+            const row = yield* reader
+              .table(contentIndexTable)
+              .get(original._id);
             expect(
               yield* resolveSearchProjection(row, owner).pipe(Effect.flip)
             ).toMatchObject({

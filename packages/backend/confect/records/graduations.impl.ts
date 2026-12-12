@@ -1,5 +1,4 @@
-import { GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { GroupImpl } from "@repo/backend/confect/_generated/server";
 import member from "@repo/backend/confect/middleware/member.impl";
 import session from "@repo/backend/confect/middleware/session.impl";
 import {
@@ -17,7 +16,7 @@ import {
 import { Layer } from "effect";
 
 /** The graduation of a unit's last grade: the principal records the decision and issues the SKL. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cohorts),
   Layer.provide(get),
   Layer.provide(sheet),

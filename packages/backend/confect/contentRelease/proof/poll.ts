@@ -5,6 +5,7 @@ import {
   MutationCtx as MutationCtxService,
   QueryCtx as QueryCtxService,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import type { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadStaged } from "@repo/backend/confect/contentRelease/model";
@@ -163,7 +164,7 @@ const finalizeProof = Effect.fn("contentRelease.finalizeProof")(function* (
   yield* decodeProofJson(proofJson);
   const now = yield* Clock.currentTimeMillis;
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       proofFailure: undefined,
       proofWorkflowId: undefined,
@@ -185,7 +186,7 @@ const failedProof = Effect.fn("contentRelease.failedProof")(function* (
 ) {
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       proofFailure: reason,
       proofAt: undefined,
@@ -329,7 +330,7 @@ const startProof = Effect.fn("contentRelease.startProof")(function* (
     release.releaseId
   );
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       proofFailure: undefined,
       proofWorkflowId,

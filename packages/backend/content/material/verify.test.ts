@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { verifyMaterial } from "@repo/backend/content/material/verify";
 import schema from "@repo/backend/convex/schema";
@@ -21,7 +22,10 @@ describe("standalone material authentication", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateMaterialCatalog().pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

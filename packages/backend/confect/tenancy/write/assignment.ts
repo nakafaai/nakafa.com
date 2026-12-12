@@ -8,6 +8,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantAssignmentsTable from "@repo/backend/confect/_generated/tables/tenantAssignments";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import {
   cohortAuthority,
@@ -39,7 +41,7 @@ export const checkHomeroom = Effect.fn("tenancy.write.assignment.check")(
     const holder = yield* homeroomOf(cohort._id);
     if (Option.isSome(holder)) {
       const teacher = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(holder.value.personId)
         .pipe(Effect.orDie);
       if (holdsSlot(teacher)) {
@@ -61,7 +63,7 @@ export const removeHomeroom = Effect.fn("tenancy.write.assignment.remove")(
     assignment: TenantAssignmentsDoc
   ) {
     yield* (yield* DatabaseWriter)
-      .table("tenantAssignments")
+      .table(tenantAssignmentsTable)
       .delete(assignment._id)
       .pipe(Effect.orDie);
     yield* cohortAuthority.record(actor, cohort, {
@@ -88,7 +90,7 @@ export const insertHomeroom = Effect.fn("tenancy.write.assignment.insert")(
       yield* removeHomeroom(actor, cohort, replacing.value);
     }
     const assignmentId = yield* (yield* DatabaseWriter)
-      .table("tenantAssignments")
+      .table(tenantAssignmentsTable)
       .insert({
         cohortId: cohort._id,
         kind: "homeroom",
@@ -117,7 +119,7 @@ export const clearRemovedHomeroom = Effect.fn("tenancy.write.assignment.clear")(
       return;
     }
     const teacher = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(holder.value.personId)
       .pipe(Effect.orDie);
     if (!holdsSlot(teacher)) {

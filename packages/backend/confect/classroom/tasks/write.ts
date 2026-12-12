@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
@@ -36,7 +37,7 @@ const freeAddress = Effect.fn("classroom.tasks.address")(function* (
   const firstFree = (index: number): Effect.Effect<string> => {
     const slug = index === 1 ? base : `${base}-${index}`;
     return reader
-      .table("classroomTasks")
+      .table(classroomTasksTable)
       .index("by_classId_and_slug", (query) =>
         query.eq("classId", row._id).eq("slug", slug)
       )
@@ -95,7 +96,7 @@ export const writeTask = Effect.fn("classroom.tasks.write")(function* (
   const row = yield* Class;
   const reader = yield* DatabaseReader;
   const sent = yield* reader
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .index("by_classId_and_clientKey", (query) =>
       query.eq("classId", row._id).eq("clientKey", draft.clientKey)
     )
@@ -108,7 +109,7 @@ export const writeTask = Effect.fn("classroom.tasks.write")(function* (
   const writer = yield* DatabaseWriter;
   const now = yield* Clock.currentTimeMillis;
   const taskId = yield* writer
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .insert({
       ...fields,
       ...reach,
@@ -145,8 +146,11 @@ export const writeTask = Effect.fn("classroom.tasks.write")(function* (
     row.unitId
   );
   yield* writer
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .patch(taskId, { jobs })
     .pipe(Effect.orDie);
-  return yield* reader.table("classroomTasks").get(taskId).pipe(Effect.orDie);
+  return yield* reader
+    .table(classroomTasksTable)
+    .get(taskId)
+    .pipe(Effect.orDie);
 });

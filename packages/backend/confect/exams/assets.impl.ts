@@ -1,9 +1,11 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import bucketInternal from "@repo/backend/confect/_generated/refs/bucket.server";
 import examsPublic from "@repo/backend/confect/_generated/refs/exams";
 import examsInternal from "@repo/backend/confect/_generated/refs/exams.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -11,6 +13,10 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
+import examAudioTable from "@repo/backend/confect/_generated/tables/examAudio";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { deleteFile, reserveUpload } from "@repo/backend/confect/bucket/file";
@@ -49,7 +55,6 @@ const HEAD_BYTES = 16;
  * other charges the exam's school and answers the R2 address it is uploaded to, which binds its length and type.
  */
 const reserve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserve",
   Effect.fn("exams.assets.reserve")(function* ({
@@ -74,7 +79,6 @@ const reserve = FunctionImpl.make(
 
 /** Answers nothing, because the middleware of the function is the check: a teacher who may edit the exam may add an image. */
 const canAdd = FunctionImpl.make(
-  databaseSchema,
   spec,
   "canAdd",
   Effect.fn("exams.assets.canAdd")(() => Effect.succeed({}))
@@ -111,7 +115,6 @@ const mayAdd = Effect.fn("exams.assets.mayAdd")(function* (
  * refusal names why.
  */
 const register = FunctionImpl.make(
-  databaseSchema,
   spec,
   "register",
   Effect.fn("exams.assets.register")(
@@ -152,7 +155,6 @@ const register = FunctionImpl.make(
  * is deleted, and the refusal names why.
  */
 const registerAudio = FunctionImpl.make(
-  databaseSchema,
   spec,
   "registerAudio",
   Effect.fn("exams.assets.registerAudio")(
@@ -187,17 +189,16 @@ const registerAudio = FunctionImpl.make(
 
 /** Stores the row of a registered clip, in the school that holds its exam. */
 const commitAudio = FunctionImpl.make(
-  databaseSchema,
   spec,
   "commitAudio",
   Effect.fn("exams.assets.commitAudio")(function* (args) {
     const exam = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(args.examId)
       .pipe(Effect.orDie);
     const createdAt = yield* Clock.currentTimeMillis;
     const id = yield* (yield* DatabaseWriter)
-      .table("examAudio")
+      .table(examAudioTable)
       .insert({
         byteSize: args.byteSize,
         contentType: args.contentType,
@@ -214,12 +215,11 @@ const commitAudio = FunctionImpl.make(
 
 /** The media of one question of the exam as a paper plays it, for the teacher's editor and try. */
 const media = FunctionImpl.make(
-  databaseSchema,
   spec,
   "media",
   Effect.fn("exams.assets.media")(function* ({ examId, questionId }) {
     const question = yield* (yield* DatabaseReader)
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .get(questionId)
       .pipe(Effect.orDie);
     if (question.examId !== examId) {
@@ -237,17 +237,16 @@ const media = FunctionImpl.make(
  * the exam, so the image belongs to the school that holds its exam.
  */
 const commit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "commit",
   Effect.fn("exams.assets.commit")(function* (args) {
     const exam = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(args.examId)
       .pipe(Effect.orDie);
     const createdAt = yield* Clock.currentTimeMillis;
     const id = yield* (yield* DatabaseWriter)
-      .table("examAssets")
+      .table(examAssetsTable)
       .insert({
         byteSize: args.byteSize,
         contentType: args.contentType,
@@ -270,7 +269,6 @@ const commit = FunctionImpl.make(
  * no longer exists is left out of the answer.
  */
 const urls = FunctionImpl.make(
-  databaseSchema,
   spec,
   "urls",
   Effect.fn("exams.assets.urls")(function* ({ assets, examId }) {
@@ -284,12 +282,12 @@ const deleteUnsharedFile = Effect.fn("exams.assets.deleteUnshared")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const pictures = yield* reader
-    .table("examAssets")
+    .table(examAssetsTable)
     .index("by_fileId", (query) => query.eq("fileId", fileId))
     .take(1)
     .pipe(Effect.orDie);
   const clips = yield* reader
-    .table("examAudio")
+    .table(examAudioTable)
     .index("by_fileId", (query) => query.eq("fileId", fileId))
     .take(1)
     .pipe(Effect.orDie);
@@ -303,12 +301,11 @@ const deleteUnsharedFile = Effect.fn("exams.assets.deleteUnshared")(function* (
  * fills a page starts the next one, so no call deletes more than `MAX_ASSET_READS` images.
  */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("exams.assets.sweep")(function* ({ examId }) {
     const assets = yield* (yield* DatabaseReader)
-      .table("examAssets")
+      .table(examAssetsTable)
       .index("by_examId", (query) => query.eq("examId", examId))
       .take(MAX_ASSET_READS)
       .pipe(Effect.orDie);
@@ -317,13 +314,13 @@ const sweep = FunctionImpl.make(
       assets,
       (asset) =>
         writer
-          .table("examAssets")
+          .table(examAssetsTable)
           .delete(asset._id)
           .pipe(Effect.orDie, Effect.andThen(deleteUnsharedFile(asset.fileId))),
       { discard: true }
     );
     const clips = yield* (yield* DatabaseReader)
-      .table("examAudio")
+      .table(examAudioTable)
       .index("by_examId", (query) => query.eq("examId", examId))
       .take(MAX_ASSET_READS)
       .pipe(Effect.orDie);
@@ -331,7 +328,7 @@ const sweep = FunctionImpl.make(
       clips,
       (clip) =>
         writer
-          .table("examAudio")
+          .table(examAudioTable)
           .delete(clip._id)
           .pipe(Effect.orDie, Effect.andThen(deleteUnsharedFile(clip.fileId))),
       { discard: true }
@@ -348,7 +345,7 @@ const sweep = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(reserve),
   Layer.provide(canAdd),
   Layer.provide(register),

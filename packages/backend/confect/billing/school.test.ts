@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import type { SchoolOrder } from "@repo/backend/confect/billing/quote";
 import { schoolPeriod } from "@repo/backend/confect/billing/quote";
 import {
@@ -35,7 +36,7 @@ afterEach(() => {
 /** The school as Confect reads it, with its slug decoded, for the billing programs that take one. */
 const readTenant = (tenantId: Id<"tenants">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("tenants").get(tenantId).pipe(Effect.orDie)
+    reader.table(tenantsTable).get(tenantId).pipe(Effect.orDie)
   );
 
 /** The journal entries of one change type that a school holds. */

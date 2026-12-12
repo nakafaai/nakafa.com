@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import {
   abortEvidence,
   validateAbortedRelease,
@@ -124,7 +125,7 @@ export const statusProgram = Effect.fn("contentRelease.status")(function* (
 ) {
   const database = yield* DatabaseReader;
   const release = yield* database
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .get("by_releaseId", releaseId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

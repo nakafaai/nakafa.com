@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { placeAt } from "@repo/backend/confect/exams/order";
 import { Effect } from "effect";
 
@@ -16,7 +17,7 @@ export const moveQuestion = Effect.fn("exams.question.move")(function* (
 ) {
   const questions = placeAt(exam.questions, questionId, index);
   yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .patch(exam._id, { questions })
     .pipe(Effect.orDie);
   return { questions };

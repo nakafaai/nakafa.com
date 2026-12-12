@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { journal, slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
@@ -130,7 +132,7 @@ describe("tenancy/cohorts edit grade", () => {
         // A cohort written before its unit changed level keeps its grade through a rename.
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantCohorts").patch(tenth.id, { grade: 7 })
+            writer.table(tenantCohortsTable).patch(tenth.id, { grade: 7 })
           ).pipe(Effect.orDie)
         );
         const renamed = yield* fixture.as("admin").mutation(edit, {
@@ -152,7 +154,7 @@ describe("tenancy/cohorts archived school", () => {
       const cohortId = yield* fixture.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          const periodId = yield* writer.table("tenantPeriods").insert({
+          const periodId = yield* writer.table(tenantPeriodsTable).insert({
             end: "2026-12-19",
             name: "Smk",
             start: "2026-07-13",
@@ -160,7 +162,7 @@ describe("tenancy/cohorts archived school", () => {
             tenantId: fixture.tenants.nf,
             unitId: fixture.units.smk,
           });
-          return yield* writer.table("tenantCohorts").insert({
+          return yield* writer.table(tenantCohortsTable).insert({
             grade: 10,
             name: "10A",
             nameKey: "10a",

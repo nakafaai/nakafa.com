@@ -1,5 +1,5 @@
 import { RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { describe, expect, it } from "@effect/vitest";
@@ -73,7 +73,9 @@ function current(stored: unknown) {
           ContentVerificationKeyResolver,
           TEST_KEY_RESOLVER
         ),
-        Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+        Effect.provide(
+          RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+        )
       )
     );
   });
@@ -171,7 +173,7 @@ describe("authenticated current publication evidence", () => {
                     TEST_KEY_RESOLVER
                   ),
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               );

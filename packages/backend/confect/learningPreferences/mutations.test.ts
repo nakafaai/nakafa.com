@@ -12,7 +12,8 @@ import {
   LearningProgramKeySchema,
   LearningProgramSchema,
 } from "@nakafa/aksara-contracts/program/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { readLearningPreferenceByUserId } from "@repo/backend/confect/learningPreferences/impl";
 import {
   createConvexTestWithAuth,
@@ -84,7 +85,10 @@ const seedTryoutPreferenceUser = Effect.fn(
           return user;
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -304,7 +308,9 @@ describe("learningPreferences", () => {
                 ),
               (querySpy) => Effect.sync(() => querySpy.mockRestore())
             ).pipe(
-              Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+              Effect.provide(
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+              )
             )
           )
         )
@@ -355,7 +361,10 @@ const syncPrograms = Effect.fn("test.learningPreferences.syncPrograms")(
         Effect.runPromiseWith(runtimeServices)(
           activateProgramSnapshot(data).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )

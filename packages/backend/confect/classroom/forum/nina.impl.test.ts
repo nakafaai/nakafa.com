@@ -4,6 +4,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import creditPoolsTable from "@repo/backend/confect/_generated/tables/creditPools";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { GatewayFailure } from "@repo/backend/confect/gateway/failure";
 import { embeddingDimensions } from "@repo/backend/confect/gateway/model";
 import {
@@ -52,13 +57,13 @@ const withPool = (fixture: Fixture, ninaSeats: number) =>
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
       const tenant = yield* (yield* DatabaseReader)
-        .table("tenants")
+        .table(tenantsTable)
         .get(fixture.tenants.nf);
-      yield* writer.table("tenants").patch(fixture.tenants.nf, {
+      yield* writer.table(tenantsTable).patch(fixture.tenants.nf, {
         policies: { ...tenant.policies, nina: true },
       });
       if (ninaSeats > 0) {
-        yield* writer.table("billingGrants").insert({
+        yield* writer.table(billingGrantsTable).insert({
           ninaSeats,
           product: "school",
           scope: { kind: "tenant" },
@@ -77,7 +82,7 @@ const poolUsed = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("creditPools")
+        .table(creditPoolsTable)
         .index("by_creation_time")
         .first()
         .pipe(
@@ -113,7 +118,7 @@ const teacherRows = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("notifications")
+        .table(notificationsTable)
         .index("by_recipientPersonId_and_createdAt", (query) =>
           query.eq("recipientPersonId", fixture.people.teacher.personId)
         )
@@ -417,10 +422,10 @@ describe("classroom/forum nina", () => {
       yield* fixture.run(
         Effect.gen(function* () {
           const tenant = yield* (yield* DatabaseReader)
-            .table("tenants")
+            .table(tenantsTable)
             .get(fixture.tenants.nf);
           yield* (yield* DatabaseWriter)
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, {
               policies: { ...tenant.policies, ninaDailyCredits: 1 },
             });
@@ -445,7 +450,7 @@ describe("classroom/forum nina", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.people.student.personId, {
                 account: { state: "unclaimed" },
               })

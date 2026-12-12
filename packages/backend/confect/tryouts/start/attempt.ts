@@ -8,6 +8,7 @@ import {
 } from "@repo/backend/confect/_generated/services";
 import irtScaleVersions from "@repo/backend/confect/_generated/tables/irtScaleVersions";
 import tryoutAttempts from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { tryoutGate } from "@repo/backend/confect/tryouts/gate";
 import { readWorkingLanguage } from "@repo/backend/confect/tryouts/language";
@@ -65,11 +66,11 @@ export const createTryoutAttempt = Effect.fn(
     frozen.placements.length
   );
   const attemptId = yield* writer
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .insert(values)
     .pipe(Effect.mapError(toTryoutStartError));
   const attempt = yield* (yield* DatabaseReader)
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(attemptId)
     .pipe(Effect.mapError(toTryoutStartError));
   yield* persistAttemptStart({

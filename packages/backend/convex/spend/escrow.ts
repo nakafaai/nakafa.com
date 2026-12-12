@@ -3,4 +3,3 @@ import registeredFunctions from "../../confect/_generated/registeredFunctions/sp
 export const fold = registeredFunctions.fold;
 export const hold = registeredFunctions.hold;
 export const settle = registeredFunctions.settle;
-export const experimental_reuseContext = true;

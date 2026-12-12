@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import creditResetPeriodsTable from "@repo/backend/confect/_generated/tables/creditResetPeriods";
 import { CreditStateError } from "@repo/backend/confect/credits/spec";
 import {
   getCreditResetGrantTransaction,
@@ -29,11 +30,11 @@ describe("credit period and balance", () => {
         yield* confect.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            yield* writer.table("creditResetPeriods").insert({
+            yield* writer.table(creditResetPeriodsTable).insert({
               plan: "free",
               resetAt: previousDay,
             });
-            yield* writer.table("creditResetPeriods").insert({
+            yield* writer.table(creditResetPeriodsTable).insert({
               plan: "free",
               resetAt: day,
             });
@@ -148,7 +149,7 @@ describe("credit period and balance", () => {
             yield* upsertStoredCreditResetTimestamp("free", previousDay);
             const reader = yield* DatabaseReader;
             const periods = yield* reader
-              .table("creditResetPeriods")
+              .table(creditResetPeriodsTable)
               .index("by_plan", (q) => q.eq("plan", "free"))
               .collect();
             expect(periods).toHaveLength(1);

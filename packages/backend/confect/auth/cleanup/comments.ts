@@ -2,6 +2,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import commentLikesTable from "@repo/backend/confect/_generated/tables/commentLikes";
+import commentReportsTable from "@repo/backend/confect/_generated/tables/commentReports";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
+import commentUploadsTable from "@repo/backend/confect/_generated/tables/commentUploads";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import { removeCommentLike } from "@repo/backend/confect/comments/likes";
 import { findComment } from "@repo/backend/confect/comments/rows";
@@ -32,7 +36,7 @@ const rethreadMembers = Effect.fn("auth.cleanup.rethreadMembers")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const members = yield* database
-    .table("comments")
+    .table(commentsTable)
     .index("by_threadId", (query) => query.eq("threadId", threadId))
     .take(COMMENT_REFERENCE_BATCH_SIZE)
     .pipe(Effect.orDie);
@@ -40,17 +44,17 @@ const rethreadMembers = Effect.fn("auth.cleanup.rethreadMembers")(function* (
     const root = yield* rootAfterPromotion(member);
     if (root._id === member._id) {
       yield* writer
-        .table("comments")
+        .table(commentsTable)
         .patch(member._id, TOP_LEVEL)
         .pipe(Effect.orDie);
       continue;
     }
     yield* writer
-      .table("comments")
+      .table(commentsTable)
       .patch(member._id, { threadId: root._id })
       .pipe(Effect.orDie);
     yield* writer
-      .table("comments")
+      .table(commentsTable)
       .patch(root._id, { replyCount: root.replyCount + 1 })
       .pipe(Effect.orDie);
   }
@@ -68,13 +72,13 @@ export const cleanupComments = Effect.fn("auth.cleanup.cleanupComments")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const referencedReplies = yield* database
-      .table("comments")
+      .table(commentsTable)
       .index("by_replyToUserId", (query) => query.eq("replyToUserId", userId))
       .take(COMMENT_REFERENCE_BATCH_SIZE)
       .pipe(Effect.orDie);
     for (const reply of referencedReplies) {
       yield* writer
-        .table("comments")
+        .table(commentsTable)
         .patch(reply._id, {
           replyToUserId: undefined,
         })
@@ -84,7 +88,7 @@ export const cleanupComments = Effect.fn("auth.cleanup.cleanupComments")(
       return true;
     }
     const comment = yield* database
-      .table("comments")
+      .table(commentsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .first()
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
@@ -92,7 +96,7 @@ export const cleanupComments = Effect.fn("auth.cleanup.cleanupComments")(
       return false;
     }
     const replies = yield* database
-      .table("comments")
+      .table(commentsTable)
       .index("by_parentId", (query) => query.eq("parentId", comment._id))
       .take(COMMENT_REFERENCE_BATCH_SIZE)
       .pipe(Effect.orDie);
@@ -102,7 +106,7 @@ export const cleanupComments = Effect.fn("auth.cleanup.cleanupComments")(
         : yield* findComment(comment.parentId);
     for (const reply of replies) {
       yield* writer
-        .table("comments")
+        .table(commentsTable)
         .patch(
           reply._id,
           parent === null
@@ -120,7 +124,7 @@ export const cleanupComments = Effect.fn("auth.cleanup.cleanupComments")(
     if (parent === null && (yield* rethreadMembers(comment._id))) {
       return true;
     }
-    yield* writer.table("comments").delete(comment._id);
+    yield* writer.table(commentsTable).delete(comment._id);
     return true;
   },
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
@@ -137,7 +141,7 @@ export const cleanupCommentLikes = Effect.fn(
   function* (userId: Id<"users">) {
     const database = yield* DatabaseReader;
     const likes = yield* database
-      .table("commentLikes")
+      .table(commentLikesTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(COMMENT_LIKE_CLEANUP_BATCH_SIZE)
       .pipe(Effect.orDie);
@@ -156,13 +160,13 @@ export const cleanupCommentReports = Effect.fn(
 )(
   function* (userId: Id<"users">) {
     const reports = yield* (yield* DatabaseReader)
-      .table("commentReports")
+      .table(commentReportsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(COMMENT_REFERENCE_BATCH_SIZE)
       .pipe(Effect.orDie);
     const writer = yield* DatabaseWriter;
     yield* Effect.forEach(reports, (report) =>
-      writer.table("commentReports").delete(report._id)
+      writer.table(commentReportsTable).delete(report._id)
     );
     return reports.length > 0;
   },
@@ -175,7 +179,7 @@ export const cleanupCommentUploads = Effect.fn(
 )(
   function* (userId: Id<"users">) {
     const uploads = yield* (yield* DatabaseReader)
-      .table("commentUploads")
+      .table(commentUploadsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(COMMENT_REFERENCE_BATCH_SIZE)
       .pipe(Effect.orDie);

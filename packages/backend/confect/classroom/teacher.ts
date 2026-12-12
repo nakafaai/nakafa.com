@@ -1,24 +1,11 @@
 import type { GenericId } from "@confect/core";
 import type { TenantGrantsDoc } from "@repo/backend/confect/_generated/docs";
-import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { GrantScope } from "@repo/backend/confect/access/schema";
 import { CLASS_LIMIT } from "@repo/backend/confect/classroom/class";
-import { Array as Arr, Effect, Schema } from "effect";
-
-/**
- * A subject teacher of one class: a Person who teaches it. `periodId` is the
- * class's period, copied for indexing, so one Person's teaching of a period is
- * one indexed range.
- */
-export const classTeacherValidator = Schema.Struct({
-  classId: Id("classes"),
-  createdAt: Schema.Finite,
-  periodId: Id("tenantPeriods"),
-  personId: Id("tenantPeople"),
-  tenantId: Id("tenants"),
-});
+import { Array as Arr, Effect } from "effect";
 
 /** The assignment of one Person to teach one class, if it exists. */
 export const teacherAssignment = Effect.fn("classroom.teacher.assignment")(
@@ -27,7 +14,7 @@ export const teacherAssignment = Effect.fn("classroom.teacher.assignment")(
     personId: GenericId.GenericId<"tenantPeople">
   ) {
     return yield* (yield* DatabaseReader)
-      .table("classTeachers")
+      .table(classTeachersTable)
       .get("by_classId_and_personId", classId, personId)
       .pipe(
         Effect.asSome,
@@ -47,7 +34,7 @@ export const teachingIn = Effect.fn("classroom.teacher.teaching")(function* (
   periodId: GenericId.GenericId<"tenantPeriods">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classTeachers")
+    .table(classTeachersTable)
     .index("by_personId_and_periodId", (query) =>
       query.eq("personId", personId).eq("periodId", periodId)
     )

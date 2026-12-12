@@ -1,9 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import type { ClassStatus } from "@repo/backend/confect/classroom/class";
 import { classSlugOf, classView } from "@repo/backend/confect/classroom/class";
@@ -29,7 +29,6 @@ import { Clock, Effect, Option, Struct } from "effect";
  * nothing.
  */
 export const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.classes.restore")(function* ({ classId }) {
@@ -45,7 +44,7 @@ export const restore = FunctionImpl.make(
       Struct.assign(row, { status })
     );
     const sameName = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_nameKey", (query) =>
         query
           .eq("cohortId", row.cohortId)
@@ -58,7 +57,7 @@ export const restore = FunctionImpl.make(
       return yield* new ClassNameTaken();
     }
     const sameSubject = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_subjectKey", (query) =>
         query
           .eq("cohortId", row.cohortId)
@@ -79,7 +78,7 @@ export const restore = FunctionImpl.make(
       updatedAt: yield* Clock.currentTimeMillis,
     });
     yield* (yield* DatabaseWriter)
-      .table("classes")
+      .table(classesTable)
       .replace(row._id, Struct.omit(restored, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), row, {

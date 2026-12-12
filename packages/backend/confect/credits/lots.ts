@@ -5,6 +5,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import creditLotsTable from "@repo/backend/confect/_generated/tables/creditLots";
+import creditTransactionsTable from "@repo/backend/confect/_generated/tables/creditTransactions";
 import {
   MAX_CREDIT_LOTS,
   TOP_UP_PACK_CREDITS,
@@ -29,7 +31,7 @@ type SpendableLot = CreditLot;
 const readLot = Effect.fn("credits.lots.read")(function* (lotId: CreditLotId) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("creditLots")
+    .table(creditLotsTable)
     .get(lotId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -47,7 +49,7 @@ export const readSpendableLots = Effect.fn("credits.lots.readSpendable")(
   function* (userId: UserId, now: number) {
     const reader = yield* DatabaseReader;
     return yield* reader
-      .table("creditLots")
+      .table(creditLotsTable)
       .index("by_userId_and_state_and_expiresAt", (query) =>
         query.eq("userId", userId).eq("state", "active").gt("expiresAt", now)
       )
@@ -85,11 +87,11 @@ export const debitLot = Effect.fn("credits.lots.debit")(function* (
   const writer = yield* DatabaseWriter;
   const remaining = lot.remaining - credits;
   yield* writer
-    .table("creditLots")
+    .table(creditLotsTable)
     .patch(lot._id, { remaining })
     .pipe(Effect.orDie);
   return yield* writer
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .insert({
       userId: lot.userId,
       amount: -credits,
@@ -116,11 +118,11 @@ export const restoreLot = Effect.fn("credits.lots.restore")(function* (
   const remaining = lot.remaining + draw.credits;
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("creditLots")
+    .table(creditLotsTable)
     .patch(lot._id, { remaining })
     .pipe(Effect.orDie);
   yield* writer
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .insert({
       userId: lot.userId,
       amount: draw.credits,
@@ -141,7 +143,7 @@ const endLot = Effect.fn("credits.lots.end")(function* (
   const writer = yield* DatabaseWriter;
   if (lot.remaining > 0) {
     yield* writer
-      .table("creditTransactions")
+      .table(creditTransactionsTable)
       .insert({
         userId: lot.userId,
         amount: -lot.remaining,
@@ -152,7 +154,7 @@ const endLot = Effect.fn("credits.lots.end")(function* (
       .pipe(Effect.orDie);
   }
   yield* writer
-    .table("creditLots")
+    .table(creditLotsTable)
     .patch(lot._id, { remaining: 0, state })
     .pipe(Effect.orDie);
 });
@@ -175,7 +177,7 @@ const readRunningLots = Effect.fn("credits.lots.readRunning")(function* (
 ) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("creditLots")
+    .table(creditLotsTable)
     .index("by_userId_and_state_and_expiresAt", (query) =>
       query.eq("userId", userId).eq("state", "active")
     )
@@ -207,7 +209,7 @@ export const refundLotOfPayment = Effect.fn("credits.lots.refundPayment")(
   function* (paymentId: PaymentId) {
     const reader = yield* DatabaseReader;
     const lot = yield* reader
-      .table("creditLots")
+      .table(creditLotsTable)
       .index("by_paymentId", (query) => query.eq("paymentId", paymentId))
       .first()
       .pipe(Effect.orDie);
@@ -236,7 +238,7 @@ export const grantTopUpLot = Effect.fn("credits.lots.grant")(function* (input: {
   );
   const writer = yield* DatabaseWriter;
   const lotId = yield* writer
-    .table("creditLots")
+    .table(creditLotsTable)
     .insert({
       userId: input.userId,
       paymentId: input.paymentId,
@@ -247,7 +249,7 @@ export const grantTopUpLot = Effect.fn("credits.lots.grant")(function* (input: {
     })
     .pipe(Effect.orDie);
   yield* writer
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .insert({
       userId: input.userId,
       amount: TOP_UP_PACK_CREDITS,

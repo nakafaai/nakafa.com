@@ -5,6 +5,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import type { PlacedQuestion } from "@repo/backend/confect/exams/import";
 import { encodeKey } from "@repo/backend/confect/exams/question";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
@@ -24,9 +28,9 @@ const { keys, place } = refs.public.exams.imports;
 const questionsOf = (examId: GenericId.GenericId<"exams">) =>
   Effect.gen(function* () {
     const reader = yield* DatabaseReader;
-    const exam = yield* reader.table("exams").get(examId).pipe(Effect.orDie);
+    const exam = yield* reader.table(examsTable).get(examId).pipe(Effect.orDie);
     return yield* Effect.forEach(exam.questions, (id) =>
-      reader.table("examQuestions").get(id).pipe(Effect.orDie)
+      reader.table(examQuestionsTable).get(id).pipe(Effect.orDie)
     );
   });
 
@@ -40,7 +44,7 @@ const firstOf = (examId: GenericId.GenericId<"exams">) =>
 const snapshotOf = (documentId: GenericId.GenericId<"editorDocuments">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("editorSnapshots")
+      .table(editorSnapshotsTable)
       .index("by_documentId", (query) => query.eq("documentId", documentId))
       .first()
       .pipe(
@@ -53,7 +57,7 @@ const snapshotOf = (documentId: GenericId.GenericId<"editorDocuments">) =>
 const freeze = (examId: GenericId.GenericId<"exams">) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
     writer
-      .table("exams")
+      .table(examsTable)
       .patch(examId, { frozenAt: TENANCY_NOW })
       .pipe(Effect.orDie)
   );
@@ -65,7 +69,7 @@ const fill = (
 ) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
     writer
-      .table("exams")
+      .table(examsTable)
       .patch(examId, { questions: Arr.makeBy(200, () => questionId) })
       .pipe(Effect.orDie)
   );
@@ -74,7 +78,7 @@ const fill = (
 const edit = (documentId: GenericId.GenericId<"editorDocuments">) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
     writer
-      .table("editorDocuments")
+      .table(editorDocumentsTable)
       .patch(documentId, { head: 1 })
       .pipe(Effect.orDie)
   );
@@ -83,7 +87,7 @@ const edit = (documentId: GenericId.GenericId<"editorDocuments">) =>
 const touch = (questionId: GenericId.GenericId<"examQuestions">) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
     writer
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .patch(questionId, { revision: 1 })
       .pipe(Effect.orDie)
   );

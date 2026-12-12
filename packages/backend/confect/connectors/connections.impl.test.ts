@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
 import { createTenantKey } from "@repo/backend/confect/vault/keys";
@@ -38,7 +40,7 @@ const drive = (refreshToken: string) => ({
 /** One stored connection, read inside the fixture. */
 const stored = (connectionId: GenericId.GenericId<"connectorConnections">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("connectorConnections").get(connectionId).pipe(Effect.orDie)
+    reader.table(connectorConnectionsTable).get(connectionId).pipe(Effect.orDie)
   );
 
 /** Whether a connection still holds a sealed token. */
@@ -47,7 +49,7 @@ const holdsSecret = (
 ) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("connectorSecrets")
+      .table(connectorSecretsTable)
       .index("by_connectionId", (query) =>
         query.eq("connectionId", connectionId)
       )
@@ -110,7 +112,7 @@ describe("connectors/connections list", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("connectorConnections")
+              .table(connectorConnectionsTable)
               .patch(made, { status: "reconnect" })
           )
         );
@@ -242,7 +244,7 @@ describe("connectors/connections disconnect", () => {
         const fixture = yield* tenancyFixture;
         const connectionId = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("connectorConnections").insert({
+            writer.table(connectorConnectionsTable).insert({
               connector: "drive",
               googleAccountKey: null,
               lastSyncedAt: null,
@@ -355,7 +357,7 @@ describe("connectors/connections disconnect", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("connectorConnections").delete(missing)
+            writer.table(connectorConnectionsTable).delete(missing)
           )
         );
         const byStudent = yield* fixture

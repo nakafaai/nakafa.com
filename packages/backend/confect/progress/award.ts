@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import progressTable from "@repo/backend/confect/_generated/tables/progress";
+import progressAwardsTable from "@repo/backend/confect/_generated/tables/progressAwards";
 import {
   reachedBadges,
   tallyAfter,
@@ -47,7 +49,7 @@ export const grantAward = Effect.fn("progress.grantAward")(function* (
   const writer = yield* DatabaseWriter;
   const key = keyOf(source);
   const held = yield* database
-    .table("progressAwards")
+    .table(progressAwardsTable)
     .index("by_userId_and_key", (query) =>
       query.eq("userId", userId).eq("key", key)
     )
@@ -59,7 +61,7 @@ export const grantAward = Effect.fn("progress.grantAward")(function* (
   const progress = yield* ensureProgress(userId);
   const day = yield* todayOf(progress.timeZone);
   const today = yield* database
-    .table("progressAwards")
+    .table(progressAwardsTable)
     .index("by_userId_and_day", (query) =>
       query.eq("userId", userId).eq("day", day)
     )
@@ -80,11 +82,11 @@ export const grantAward = Effect.fn("progress.grantAward")(function* (
     userId,
     ...(source._tag === "lesson" ? { subject: source.subject } : {}),
   };
-  yield* writer.table("progressAwards").insert(grant).pipe(Effect.orDie);
+  yield* writer.table(progressAwardsTable).insert(grant).pipe(Effect.orDie);
   const streak = streakAfter(progress.learned, progress.streak ?? 0, day);
   const tally = tallyAfter(progress.tally, source, today.length === 0, streak);
   yield* writer
-    .table("progress")
+    .table(progressTable)
     .patch(progress._id, {
       learned: day,
       lifetime: progress.lifetime + grant.stars,

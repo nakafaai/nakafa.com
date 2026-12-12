@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   decodeFeedCursor,
   FeedCursorJson,
@@ -63,10 +65,10 @@ const rowsAtOneTime = (fixture: Fixture, personIds: readonly PersonId[]) =>
           (personId) =>
             Effect.gen(function* () {
               const person = yield* reader
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .get(personId)
                 .pipe(Effect.orDie);
-              return yield* writer.table("notifications").insert({
+              return yield* writer.table(notificationsTable).insert({
                 changeType: "person.invited",
                 createdAt: NOW,
                 inviteId: made.id,

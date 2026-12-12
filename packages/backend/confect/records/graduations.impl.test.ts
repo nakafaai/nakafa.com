@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
   classOf,
@@ -339,7 +340,7 @@ describe("records/graduations", () => {
         ).toMatchObject({ _tag: "GraduationNotFinal" });
         const other = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantUnits").insert({
+            writer.table(tenantUnitsTable).insert({
               contentLanguage: "id",
               level: "other",
               name: "Kursus Nakafa",

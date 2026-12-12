@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import billingPublic from "@repo/backend/confect/_generated/refs/billing";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   ActionCtx,
   QueryRunner,
@@ -32,7 +34,6 @@ import { Effect, Layer } from "effect";
  * customer, and names the school, which the subscription's webhook grants Pro to.
  */
 const checkout = FunctionImpl.make(
-  databaseSchema,
   spec,
   "checkout",
   Effect.fn("billing.polar.school.checkout")(function* ({
@@ -84,7 +85,7 @@ const checkout = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(checkout),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

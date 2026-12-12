@@ -172,7 +172,7 @@ const searchText = Effect.fn("contents.search.searchText")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("quranSearch")
+    .table(quranSearchTable)
     .search("search_text", (search) =>
       search
         .search("text", query)

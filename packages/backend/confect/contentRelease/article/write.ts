@@ -1,6 +1,7 @@
 import type { ArticleProjection } from "@nakafa/aksara-contracts/projection/article";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
 import { adjustArticleBucket } from "@repo/backend/confect/contentRelease/article/bucket";
 import {
   loadArticle,
@@ -106,7 +107,7 @@ export const writeArticle = Effect.fn("contentRelease.writeArticle")(function* (
       );
     }
     yield* writer
-      .table("articleCatalog")
+      .table(articleCatalogTable)
       .replace(existing._id, entry)
       .pipe(Effect.orDie);
     if (existing.category !== entry.category) {
@@ -120,7 +121,7 @@ export const writeArticle = Effect.fn("contentRelease.writeArticle")(function* (
       "article",
       1
     );
-    yield* writer.table("articleCatalog").insert(entry).pipe(Effect.orDie);
+    yield* writer.table(articleCatalogTable).insert(entry).pipe(Effect.orDie);
   }
   yield* stageCategory(entry, projection.categoryRouteSlug);
 });
@@ -140,7 +141,7 @@ export const deleteArticle = Effect.fn("contentRelease.deleteArticle")(
       "article",
       -1
     );
-    yield* writer.table("articleCatalog").delete(existing._id);
+    yield* writer.table(articleCatalogTable).delete(existing._id);
     yield* reconcileCategory(slot, appLocale, existing.category);
   }
 );

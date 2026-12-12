@@ -1,12 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { readWelcomeIntentInput } from "@repo/backend/confect/emails/welcome/input";
 import { enqueueRenderedWelcomeProgram } from "@repo/backend/confect/emails/welcome/internal";
 import spec from "@repo/backend/confect/emails/welcome/internal.spec";
 import { Effect, Layer } from "effect";
 
 const readIntentInput = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readIntentInput",
   Effect.fn("emails.welcome.internal.readIntentInput")(function* ({
@@ -16,7 +17,6 @@ const readIntentInput = FunctionImpl.make(
   })
 );
 const enqueueRenderedWelcome = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enqueueRenderedWelcome",
   Effect.fn("emails.welcome.internal.enqueueRenderedWelcome")(function* ({
@@ -26,7 +26,7 @@ const enqueueRenderedWelcome = FunctionImpl.make(
     return yield* enqueueRenderedWelcomeProgram(intentId, message);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(readIntentInput),
   Layer.provide(enqueueRenderedWelcome),
   GroupImpl.finalize

@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   deliveriesOf,
   deliveryInstant,
@@ -27,7 +28,7 @@ export const scheduleSittingNotices = Effect.fn(
   "notifications.sittings.schedule"
 )(function* (sitting: Pick<ExamSittingsDoc, "_id" | "opensAt" | "unitId">) {
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(sitting.unitId)
     .pipe(Effect.orDie);
   // A unit's time zone is checked as an IANA zone where it is written, so one that does not read is a defect.

@@ -2,6 +2,8 @@ import { ScoringStrategySchema } from "@nakafa/aksara-contracts/assessment/scori
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutScoresTable from "@repo/backend/confect/_generated/tables/tryoutScores";
 import type { EndReason } from "@repo/backend/confect/assessment/gate/end";
 import { statusOf } from "@repo/backend/confect/assessment/gate/end";
 import { answersQuestion } from "@repo/backend/confect/assessment/parts";
@@ -150,7 +152,7 @@ export const finalizeAttemptScore = Effect.fn(
   });
   const owner = readAttemptScoreOwner(args.attempt);
   const scoreId = yield* writer
-    .table("tryoutScores")
+    .table(tryoutScoresTable)
     .insert(
       attemptScoreValues({
         attempt: args.attempt,
@@ -162,7 +164,7 @@ export const finalizeAttemptScore = Effect.fn(
     .pipe(Effect.mapError(toTryoutRuntimeError));
   const status = statusOf(args.endReason);
   yield* writer
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .patch(args.attempt._id, {
       completedAt: args.now,
       endReason: args.endReason,

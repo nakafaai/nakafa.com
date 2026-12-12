@@ -1,5 +1,5 @@
 import { RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { afterEach, describe, expect, it } from "@effect/vitest";
@@ -37,7 +37,9 @@ describe("public agent quota", () => {
               Effect.as(new Response("admitted"))
             )
           ).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         );
         expect(response.status).toBe(503);
@@ -59,7 +61,9 @@ describe("public agent quota", () => {
           "identity-failure",
           enforceAgentReadLimit(input).pipe(Effect.as(new Response("admitted")))
         ).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
       expect(response.status).toBe(500);
@@ -85,7 +89,9 @@ describe("public agent quota", () => {
               Effect.as(new Response("admitted"))
             )
           ).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         );
         expect(response.status).toBe(503);

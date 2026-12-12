@@ -88,6 +88,47 @@ export default spec;
     })
   );
 
+  it.effect("reads the GroupSpec alias that Confect 11's codegen imports", () =>
+    Effect.gen(function* () {
+      const source = `import { GroupSpec as GroupSpec_, Spec } from "@confect/core";
+import nina_turnsSpec from "../nina/turns.spec";
+const spec: Spec.Spec<{}> = Spec.fromGroups({
+  ["nina"]: GroupSpec_.addGroupsAt(GroupSpec_.make(), {
+    ["turns"]: nina_turnsSpec,
+  }),
+}) as typeof spec;
+export default spec;
+`;
+
+      expect(yield* readAssembly(source)).toEqual([
+        {
+          localName: "nina_turnsSpec",
+          nestedSegments: ["nina", "turns"],
+          specifier: "../nina/turns.spec",
+        },
+      ]);
+    })
+  );
+
+  it.effect(
+    "fails when the spec imports no GroupSpec and Spec from @confect/core",
+    () =>
+      Effect.gen(function* () {
+        const source = `import * as Core from "@confect/core";
+import "@confect/core";
+import storage from "../storage.spec";
+const spec = Core.Spec.fromGroups({ ["storage"]: storage });
+export default spec;
+`;
+
+        expect(yield* readAssembly(source).pipe(Effect.flip)).toMatchObject({
+          _tag: "RefsSourceError",
+          message:
+            "The assembled spec must import GroupSpec and Spec from @confect/core.",
+        });
+      })
+  );
+
   it.effect("fails when a default import is never nested", () =>
     Effect.gen(function* () {
       const source = assembled(

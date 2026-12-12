@@ -13,6 +13,7 @@ import {
   isComputedPropertyName,
   isIdentifier,
   isImportDeclaration,
+  isNamedImports,
   isObjectLiteralExpression,
   isPropertyAccessExpression,
   isPropertyAssignment,
@@ -56,6 +57,15 @@ export const AssembledLeaf = Schema.Struct({
   specifier: Schema.String,
 });
 
+/**
+ * The names the spec binds Confect's `GroupSpec` and `Spec` to. Confect's codegen
+ * may alias them, as Confect 11 imports `GroupSpec as GroupSpec_`.
+ */
+const CoreNames = Schema.Struct({
+  groupSpec: Schema.String,
+  spec: Schema.String,
+});
+
 /** Whether a node reads `owner.member`, such as `GroupSpec.make`. */
 const isStaticMember = (node: Expression, owner: string, member: string) =>
   isPropertyAccessExpression(node) &&
@@ -73,19 +83,23 @@ const withoutAssertion = (expression: Expression): Expression =>
     : expression;
 
 /** Whether a node calls `GroupSpec.make()`, the empty base of a group. */
-const isGroupBase = (node: Expression) =>
+const isGroupBase = (node: Expression, names: typeof CoreNames.Type) =>
   isCallExpression(node) &&
   node.arguments.length === 0 &&
-  isStaticMember(node.expression, "GroupSpec", "make");
+  isStaticMember(node.expression, names.groupSpec, "make");
 
 /** Whether a node calls `Spec.fromGroups(...)`, which starts the assembled spec. */
-const isSpecFactory = (node: Expression): node is CallExpression =>
+const isSpecFactory = (
+  node: Expression,
+  names: typeof CoreNames.Type
+): node is CallExpression =>
   isCallExpression(node) &&
-  isStaticMember(node.expression, "Spec", "fromGroups");
+  isStaticMember(node.expression, names.spec, "fromGroups");
 
 /** The base and the group object of a `GroupSpec.addGroupsAt(base, { ... })` call. */
 const addGroupsCall = (
-  expression: Expression
+  expression: Expression,
+  names: typeof CoreNames.Type
 ): Option.Option<{
   readonly base: Expression;
   readonly groups: ObjectLiteralExpression;
@@ -93,7 +107,7 @@ const addGroupsCall = (
   if (
     !(
       isCallExpression(expression) &&
-      isStaticMember(expression.expression, "GroupSpec", "addGroupsAt") &&
+      isStaticMember(expression.expression, names.groupSpec, "addGroupsAt") &&
       expression.arguments.length === 2
     )
   ) {
@@ -139,6 +153,38 @@ const openSourceFile = Effect.fn("RefsAssembly.openSourceFile")(function* (
   return yield* Effect.fromNullishOr(
     project.program.getSourceFile(SPEC_FILE)
   ).pipe(Effect.orDie);
+});
+
+/** The name one `@confect/core` import of the spec binds `exported` to, if any. */
+const coreName = (sourceFile: SourceFile, exported: string) =>
+  Arr.findFirst(
+    Arr.flatMap(sourceFile.statements, (statement) => {
+      const bindings =
+        isImportDeclaration(statement) &&
+        isStringLiteral(statement.moduleSpecifier) &&
+        statement.moduleSpecifier.text === "@confect/core"
+          ? statement.importClause?.namedBindings
+          : undefined;
+      return bindings !== undefined && isNamedImports(bindings)
+        ? bindings.elements
+        : [];
+    }),
+    (element) => (element.propertyName ?? element.name).text === exported
+  ).pipe(Option.map((element) => element.name.text));
+
+/** The names the spec imports `GroupSpec` and `Spec` from `@confect/core` under. */
+const coreNames = Effect.fn("RefsAssembly.coreNames")(function* (
+  sourceFile: SourceFile
+) {
+  const groupSpec = coreName(sourceFile, "GroupSpec");
+  const spec = coreName(sourceFile, "Spec");
+  if (Option.isNone(groupSpec) || Option.isNone(spec)) {
+    return yield* new RefsSourceError({
+      message:
+        "The assembled spec must import GroupSpec and Spec from @confect/core.",
+    });
+  }
+  return { groupSpec: groupSpec.value, spec: spec.value };
 });
 
 /** The default imports of the spec: each leaf spec under the name it is bound to. */
@@ -189,11 +235,12 @@ const unexpectedGroup = (segments: readonly string[]) =>
 /** The leaves under one group object, nested at `segments` plus the name of each property. */
 const groupsNesting = Effect.fn("RefsAssembly.groupsNesting")(function* (
   groups: ObjectLiteralExpression,
-  segments: readonly string[]
+  segments: readonly string[],
+  names: typeof CoreNames.Type
 ): Effect.fn.Return<readonly (typeof NestedLeaf.Type)[], RefsSourceError> {
   const entries = yield* Effect.forEach(groups.properties, groupEntry);
   const nested = yield* Effect.forEach(entries, ({ initializer, name }) =>
-    groupNesting(initializer, [...segments, name])
+    groupNesting(initializer, [...segments, name], names)
   );
   return Arr.flatten(nested);
 });
@@ -201,22 +248,23 @@ const groupsNesting = Effect.fn("RefsAssembly.groupsNesting")(function* (
 /** The leaves under one group expression: a leaf import, or a group that may hold its own leaf. */
 const groupNesting = Effect.fn("RefsAssembly.groupNesting")(function* (
   expression: Expression,
-  segments: readonly string[]
+  segments: readonly string[],
+  names: typeof CoreNames.Type
 ): Effect.fn.Return<readonly (typeof NestedLeaf.Type)[], RefsSourceError> {
   if (isIdentifier(expression)) {
     return [{ localName: expression.text, segments }];
   }
-  const call = addGroupsCall(expression);
+  const call = addGroupsCall(expression, names);
   if (Option.isNone(call)) {
     return yield* unexpectedGroup(segments);
   }
   const { base, groups } = call.value;
   if (isIdentifier(base)) {
-    const children = yield* groupsNesting(groups, segments);
+    const children = yield* groupsNesting(groups, segments, names);
     return [{ localName: base.text, segments }, ...children];
   }
-  if (isGroupBase(base)) {
-    return yield* groupsNesting(groups, segments);
+  if (isGroupBase(base, names)) {
+    return yield* groupsNesting(groups, segments, names);
   }
   return yield* unexpectedGroup(segments);
 });
@@ -225,6 +273,7 @@ const groupNesting = Effect.fn("RefsAssembly.groupNesting")(function* (
 const specNesting = Effect.fn("RefsAssembly.specNesting")(function* (
   sourceFile: SourceFile
 ): Effect.fn.Return<readonly (typeof NestedLeaf.Type)[], RefsSourceError> {
+  const names = yield* coreNames(sourceFile);
   const declaration = Arr.findFirst(
     Arr.flatMap(sourceFile.statements, (statement) =>
       isVariableStatement(statement)
@@ -243,7 +292,7 @@ const specNesting = Effect.fn("RefsAssembly.specNesting")(function* (
     });
   }
   const assembled = withoutAssertion(expression.value);
-  if (!isSpecFactory(assembled)) {
+  if (!isSpecFactory(assembled, names)) {
     return yield* new RefsSourceError({
       message: "The assembled spec must start from Spec.fromGroups().",
     });
@@ -254,7 +303,7 @@ const specNesting = Effect.fn("RefsAssembly.specNesting")(function* (
       message: "Spec.fromGroups takes one object of groups.",
     });
   }
-  return yield* groupsNesting(groups, []);
+  return yield* groupsNesting(groups, [], names);
 });
 
 /** Pairs one default import with its single nesting in the spec. */

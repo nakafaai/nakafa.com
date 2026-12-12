@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentSectionSourcesTable from "@repo/backend/confect/_generated/tables/contentSectionSources";
+import contentSectionsTable from "@repo/backend/confect/_generated/tables/contentSections";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadVersion } from "@repo/backend/confect/contentRelease/model";
 import {
@@ -72,7 +74,7 @@ export const pruneSections = Effect.fn("contents.sections.prune")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const page = yield* reader
-    .table("contentSectionSources")
+    .table(contentSectionSourcesTable)
     .index("by_appLocale_and_contentKey")
     .paginate({ cursor: input.cursor, numItems: PRUNE_SOURCES_PER_PAGE })
     .pipe(Effect.orDie);
@@ -83,7 +85,7 @@ export const pruneSections = Effect.fn("contents.sections.prune")(function* (
       continue;
     }
     const rows = yield* reader
-      .table("contentSections")
+      .table(contentSectionsTable)
       .index("by_appLocale_and_contentKey_and_ordinal", (index) =>
         index
           .eq("appLocale", source.appLocale)
@@ -109,10 +111,10 @@ export const pruneSections = Effect.fn("contents.sections.prune")(function* (
     }
     yield* Effect.forEach(
       rows,
-      ({ _id }) => writer.table("contentSections").delete(_id),
+      ({ _id }) => writer.table(contentSectionsTable).delete(_id),
       { discard: true }
     );
-    yield* writer.table("contentSectionSources").delete(source._id);
+    yield* writer.table(contentSectionSourcesTable).delete(source._id);
     budget -= rows.length;
   }
   return {

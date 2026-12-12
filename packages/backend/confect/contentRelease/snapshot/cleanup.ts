@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentSnapshotsTable from "@repo/backend/confect/_generated/tables/contentSnapshots";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { isSnapshotReferenced } from "@repo/backend/confect/contentRelease/snapshot/retention";
 import {
@@ -17,7 +18,7 @@ const loadExpiredSnapshot = Effect.fn("contentRelease.loadExpiredSnapshot")(
   function* (cutoff: number) {
     const database = yield* DatabaseReader;
     const retry = yield* database
-      .table("contentSnapshots")
+      .table(contentSnapshotsTable)
       .index("by_cleanupRetryAt_and_family_and_snapshotId", (query) =>
         query.gt("cleanupRetryAt", undefined).lte("cleanupRetryAt", cutoff)
       )
@@ -27,7 +28,7 @@ const loadExpiredSnapshot = Effect.fn("contentRelease.loadExpiredSnapshot")(
       return retry;
     }
     return yield* database
-      .table("contentSnapshots")
+      .table(contentSnapshotsTable)
       .index("by_retainUntil_and_family_and_snapshotId", (query) =>
         query.lte("retainUntil", cutoff)
       )
@@ -47,7 +48,7 @@ const persistCleanup = Effect.fn("contentRelease.persistSnapshotCleanup")(
   ) {
     const writer = yield* DatabaseWriter;
     yield* writer
-      .table("contentSnapshots")
+      .table(contentSnapshotsTable)
       .patch(snapshot._id, {
         cleanupAt: snapshot.cleanupAt ?? cutoff,
         cleanupIndex,
@@ -99,7 +100,7 @@ export const compactSnapshots = Effect.fn("contentRelease.compactSnapshots")(
         );
       }
       yield* writer
-        .table("contentSnapshots")
+        .table(contentSnapshotsTable)
         .patch(snapshot._id, {
           retainUntil: cutoff + ROLLBACK_RETENTION_MS,
         })
@@ -148,7 +149,7 @@ export const compactSnapshots = Effect.fn("contentRelease.compactSnapshots")(
         done: false,
       };
     }
-    yield* writer.table("contentSnapshots").delete(snapshot._id);
+    yield* writer.table(contentSnapshotsTable).delete(snapshot._id);
     return {
       cursor: null,
       deleted: children.children.length + 1,

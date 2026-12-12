@@ -14,7 +14,8 @@ import { LearningProgramKeySchema } from "@nakafa/aksara-contracts/program/spec"
 import type { MaterialLessonProjection } from "@nakafa/aksara-contracts/projection/material";
 import type { ContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
 import { canonicalizeContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { LearningContextInput } from "@repo/backend/confect/contents/context";
 import type schema from "@repo/backend/convex/schema";
 import { FUNCTION_MATERIAL } from "@repo/backend/test/content/material";
@@ -142,7 +143,11 @@ const stagePlacement = Effect.fn("contents.views.test.stagePlacement")(
                 offset + 100,
                 row.source,
                 row.rowJson
-              ).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              ).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         ),
@@ -165,7 +170,7 @@ export const activatePlacement = Effect.fn(
     target.mutation((ctx) =>
       Effect.runPromiseWith(runtimeServices)(
         activateProgramSnapshot(data).pipe(
-          Effect.provide(mutationLayer(confectSchema, ctx))
+          Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
         )
       )
     )
@@ -175,7 +180,7 @@ export const activatePlacement = Effect.fn(
     target.mutation((ctx) =>
       Effect.runPromiseWith(runtimeServices)(
         insertMaterialProjection(projection).pipe(
-          Effect.provide(mutationLayer(confectSchema, ctx))
+          Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
         )
       )
     )

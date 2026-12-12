@@ -1,7 +1,8 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { afterEach, assert, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { readCaller } from "@repo/backend/confect/auth/caller";
 import {
   createConvexTestWithAuth,
@@ -52,7 +53,7 @@ function callerOf(
     prepare(ctx);
     return Effect.runPromise(
       readCaller(ctx).pipe(
-        Effect.provide(mutationLayer(confectSchema, ctx)),
+        Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx)),
         Effect.match({
           onFailure: ({ _tag, code, message }) => ({
             failure: { _tag, code, message },

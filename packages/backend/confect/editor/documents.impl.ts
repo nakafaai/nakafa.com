@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { Document } from "@repo/backend/confect/editor/access";
 import { documentAccess } from "@repo/backend/confect/editor/authority";
@@ -25,7 +27,6 @@ import { Array as Arr, Effect, Layer, Option } from "effect";
  * answers only the session's own author.
  */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("editor.documents.open")(function* ({ clientId }) {
@@ -53,7 +54,7 @@ const open = FunctionImpl.make(
  * Implements the documents group of `documents.spec.ts`: create and open. The
  * document access check provides the document to `open`.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(open),
   Layer.provide(session),
   Layer.provide(member),

@@ -6,6 +6,15 @@ import type {
   TenantsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { NINA_NAME } from "@repo/backend/confect/classroom/forum/nina";
 import { mayIn, principalOf } from "@repo/backend/confect/classroom/roster";
 import type {
@@ -26,7 +35,10 @@ const classPart = Effect.fn("notifications.detail.class")(function* (
   tenant: TenantsDoc
 ) {
   const reader = yield* DatabaseReader;
-  const klass = yield* reader.table("classes").get(classId).pipe(Effect.option);
+  const klass = yield* reader
+    .table(classesTable)
+    .get(classId)
+    .pipe(Effect.option);
   if (Option.isNone(klass) || klass.value.tenantId !== tenant._id) {
     return Option.none();
   }
@@ -40,7 +52,7 @@ const classPart = Effect.fn("notifications.detail.class")(function* (
     return Option.none();
   }
   const author = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(authorId)
     .pipe(Effect.option);
   return Option.some({
@@ -60,7 +72,7 @@ const taskPart = Effect.fn("notifications.detail.task")(function* (
   tenant: TenantsDoc
 ) {
   const task = yield* (yield* DatabaseReader)
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .get(taskId)
     .pipe(Effect.option);
   if (Option.isNone(task)) {
@@ -99,7 +111,7 @@ const detailOf = Effect.fn("notifications.detail")(function* (
       "announcement.posted": (announcement) =>
         Effect.gen(function* () {
           const post = yield* reader
-            .table("classroomPosts")
+            .table(classroomPostsTable)
             .get(announcement.postId)
             .pipe(Effect.option);
           if (Option.isNone(post)) {
@@ -127,7 +139,7 @@ const detailOf = Effect.fn("notifications.detail")(function* (
       "forum.mentioned": (mention) =>
         Effect.gen(function* () {
           const message = yield* reader
-            .table("classroomMessages")
+            .table(classroomMessagesTable)
             .get(mention.messageId)
             .pipe(Effect.option);
           if (Option.isNone(message)) {
@@ -143,7 +155,7 @@ const detailOf = Effect.fn("notifications.detail")(function* (
             message.value.threadId === undefined
               ? Option.none()
               : yield* reader
-                  .table("classroomThreads")
+                  .table(classroomThreadsTable)
                   .get(message.value.threadId)
                   .pipe(Effect.option);
           return Option.map(part, (found) => ({
@@ -180,20 +192,20 @@ const examOf = Effect.fn("notifications.detail.exam")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const sitting = yield* reader
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(row.sittingId)
     .pipe(Effect.option);
   if (Option.isNone(sitting) || sitting.value.state === "closed") {
     return null;
   }
   const exam = yield* reader
-    .table("exams")
+    .table(examsTable)
     .get(sitting.value.examId)
     .pipe(Effect.orDie);
   const student =
     row.changeType === "exam.reminder"
       ? yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(row.studentPersonId)
           .pipe(
             Effect.map((person) => person.name),
@@ -218,21 +230,21 @@ const gradeOf = Effect.fn("notifications.detail.grade")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const grade = yield* reader
-    .table("classGrades")
+    .table(classGradesTable)
     .get(row.gradeId)
     .pipe(Effect.option);
   if (Option.isNone(grade) || grade.value.state !== "released") {
     return null;
   }
   const klass = yield* reader
-    .table("classes")
+    .table(classesTable)
     .get(grade.value.classId)
     .pipe(Effect.orDie);
   const student =
     row.studentPersonId === row.recipientPersonId
       ? null
       : yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(row.studentPersonId)
           .pipe(
             Effect.map((person) => person.name),
@@ -247,18 +259,18 @@ const missedOf = Effect.fn("notifications.detail.missed")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const task = yield* reader
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .get(row.taskId)
     .pipe(Effect.option);
   if (Option.isNone(task)) {
     return null;
   }
   const klass = yield* reader
-    .table("classes")
+    .table(classesTable)
     .get(task.value.classId)
     .pipe(Effect.orDie);
   const student = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(row.studentPersonId)
     .pipe(Effect.orDie);
   return { className: klass.name, student: student.name };

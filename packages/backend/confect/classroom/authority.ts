@@ -1,8 +1,10 @@
 import type { GenericId } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
 import type { ClassesDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Authority } from "@repo/backend/confect/access/policy";
 import { Class, ClassAccess } from "@repo/backend/confect/classroom/access";
 import { classKind } from "@repo/backend/confect/classroom/kinds";
@@ -23,7 +25,7 @@ const readCohort = Effect.fnUntraced(function* (
   cohortId: GenericId.GenericId<"tenantCohorts">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(cohortId)
     .pipe(Effect.orDie);
 });
@@ -33,7 +35,7 @@ const readPeriod = Effect.fnUntraced(function* (
   periodId: GenericId.GenericId<"tenantPeriods">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(periodId)
     .pipe(Effect.orDie);
 });
@@ -43,7 +45,7 @@ const readUnit = Effect.fnUntraced(function* (
   unitId: GenericId.GenericId<"tenantUnits">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(unitId)
     .pipe(Effect.orDie);
 });
@@ -113,7 +115,6 @@ export const classAuthority = Authority.make(
 
 /** Checks a class action on the class its access spec names, and provides the loaded class to the function. */
 export const classAccess = MiddlewareImpl.make(
-  databaseSchema,
   ClassAccess,
   classAuthority.middleware(Class)
 );

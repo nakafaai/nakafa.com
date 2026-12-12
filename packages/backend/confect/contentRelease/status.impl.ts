@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   currentProgram,
   statusProgram,
@@ -8,7 +10,6 @@ import spec from "@repo/backend/confect/contentRelease/status.spec";
 import { Effect, Layer } from "effect";
 
 const getStatus = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getStatus",
   Effect.fn("contentRelease.status.getStatus")(function* (args) {
@@ -16,14 +17,13 @@ const getStatus = FunctionImpl.make(
   })
 );
 const current = FunctionImpl.make(
-  databaseSchema,
   spec,
   "current",
   Effect.fn("contentRelease.status.current")(function* () {
     return yield* currentProgram();
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getStatus),
   Layer.provide(current),
   GroupImpl.finalize

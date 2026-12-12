@@ -1,5 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorKeysTable from "@repo/backend/confect/_generated/tables/connectorKeys";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import {
   ensureConnectorKeys,
@@ -23,11 +26,11 @@ const bothRetired = `${current},${retired},${former}`;
 const keyRoots = Effect.fn("test.vault.rewrap.roots")(function* () {
   const reader = yield* DatabaseReader;
   const learners = yield* reader
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .index("by_creation_time")
     .collect();
   const schools = yield* reader
-    .table("tenantKeys")
+    .table(tenantKeysTable)
     .index("by_creation_time")
     .collect();
   return {
@@ -40,7 +43,7 @@ const keyRoots = Effect.fn("test.vault.rewrap.roots")(function* () {
 const connectorRoots = Effect.fn("test.vault.rewrap.connectorRoots")(
   function* () {
     const rows = yield* (yield* DatabaseReader)
-      .table("connectorKeys")
+      .table(connectorKeysTable)
       .index("by_creation_time")
       .collect();
     return Arr.map(rows, (row) => row.root);

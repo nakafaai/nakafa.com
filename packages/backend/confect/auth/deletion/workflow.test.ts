@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import type { StartCleanupWorkflow } from "@repo/backend/confect/auth/deletion/workflow";
 import { launchDeletedUserCleanupProgram } from "@repo/backend/confect/auth/deletion/workflow";
@@ -55,7 +56,10 @@ describe("auth/deletion/workflow", () => {
               );
             }).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -93,7 +97,10 @@ describe("auth/deletion/workflow", () => {
                 return userId;
               }).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -123,7 +130,9 @@ describe("auth/deletion/workflow", () => {
               Effect.runPromiseWith(runtimeServices)(
                 launchDeletedUserCleanupProgram(userId, starters).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -174,7 +183,9 @@ describe("auth/deletion/workflow", () => {
               Effect.runPromiseWith(runtimeServices)(
                 launchDeletedUserCleanupProgram(userId, starters).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

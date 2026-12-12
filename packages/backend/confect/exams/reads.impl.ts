@@ -1,14 +1,17 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import bucketInternal from "@repo/backend/confect/_generated/refs/bucket.server";
 import examsPublic from "@repo/backend/confect/_generated/refs/exams";
 import examsInternal from "@repo/backend/confect/_generated/refs/exams.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
@@ -44,7 +47,6 @@ const HEAD_BYTES = 16;
  * the exam, and the school is whose budget the read is held against.
  */
 const canRead = FunctionImpl.make(
-  databaseSchema,
   spec,
   "canRead",
   Effect.fn("exams.reads.canRead")(function* () {
@@ -152,7 +154,6 @@ const readPart = (content: UserContent, claim: Claim) =>
  * figures from the pages it holds and places the questions next.
  */
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("exams.reads.read")(
@@ -183,7 +184,6 @@ const read = FunctionImpl.make(
  * refused as a missing object, so Nina never sees another school's file.
  */
 const pictures = FunctionImpl.make(
-  databaseSchema,
   spec,
   "pictures",
   Effect.fn("exams.reads.pictures")(function* ({ assets, examId }) {
@@ -191,7 +191,7 @@ const pictures = FunctionImpl.make(
     return yield* Effect.forEach(assets, (assetId) =>
       Effect.gen(function* () {
         const asset = yield* reader
-          .table("examAssets")
+          .table(examAssetsTable)
           .get(assetId)
           .pipe(Effect.option);
         if (Option.isNone(asset) || asset.value.examId !== examId) {
@@ -208,7 +208,6 @@ const pictures = FunctionImpl.make(
 
 /** Deletes the page images of a read, whether Nina read them or the read was refused. */
 const discard = FunctionImpl.make(
-  databaseSchema,
   spec,
   "discard",
   Effect.fn("exams.reads.discard")(function* ({ images }) {
@@ -217,7 +216,7 @@ const discard = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(canRead),
   Layer.provide(read),
   Layer.provide(pictures),

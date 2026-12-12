@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import {
   freezeExam,
   requireDocumentUnfrozen,
@@ -82,7 +83,7 @@ describe("exams/freeze", () => {
         const row = () =>
           fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
-              reader.table("exams").get(exam.id).pipe(Effect.orDie)
+              reader.table(examsTable).get(exam.id).pipe(Effect.orDie)
             )
           );
         const unfrozen = yield* row();

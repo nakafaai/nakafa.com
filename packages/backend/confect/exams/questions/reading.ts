@@ -6,6 +6,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import type { ReadingSource } from "@repo/backend/confect/exams/question";
 import { createEmptyDocument } from "@repo/backend/confect/exams/questions/place";
@@ -24,7 +25,7 @@ const readingOf = Effect.fn("exams.question.reading.source")(function* (
     return yield* createEmptyDocument(exam);
   }
   const shared = yield* (yield* DatabaseReader)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(source)
     .pipe(Effect.option);
   if (Option.isNone(shared) || shared.value.examId !== exam._id) {
@@ -45,7 +46,7 @@ export const setReading = Effect.fn("exams.question.reading")(function* (
   const reading = yield* readingOf(exam, source);
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, { reading, updatedAt: at })
     .pipe(Effect.orDie);
   if (reading !== question.reading) {

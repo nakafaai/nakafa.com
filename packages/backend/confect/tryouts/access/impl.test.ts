@@ -3,7 +3,8 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { getIncludedAttemptAccess } from "@repo/backend/confect/tryouts/access/impl";
 import { TryoutStartError } from "@repo/backend/confect/tryouts/start/spec";
@@ -43,7 +44,12 @@ function resolveAccess(ctx: MutationCtx, userId: Id<"users">) {
     trackKey: "2027",
     userId,
   }).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 
@@ -189,7 +195,9 @@ describe("tryouts/access/impl", () => {
               },
               onSuccess: () => null,
             }),
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         );
       });

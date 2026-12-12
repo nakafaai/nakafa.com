@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { MAX_BATCH_BYTES } from "@repo/backend/confect/editor/size";
 import type { SinceReply } from "@repo/backend/confect/editor/view";
 import {
@@ -134,7 +136,7 @@ describe("editor/steps submit", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantUnits")
+              .table(tenantUnitsTable)
               .patch(fixture.units.smp, { status: "archived" })
           )
         );
@@ -449,7 +451,7 @@ describe("editor/steps since", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("editorSteps").delete(dropped._id)
+            writer.table(editorStepsTable).delete(dropped._id)
           )
         );
         const beforeGap = yield* readSince(fixture, "teacher", documentId, 0);

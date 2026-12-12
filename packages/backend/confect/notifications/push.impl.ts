@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import pushSubscriptionsTable from "@repo/backend/confect/_generated/tables/pushSubscriptions";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import session from "@repo/backend/confect/middleware/session.impl";
 import spec from "@repo/backend/confect/notifications/push.spec";
@@ -15,7 +18,7 @@ const byEndpoint = Effect.fn("notifications.push.byEndpoint")(function* (
   endpoint: string
 ) {
   return yield* (yield* DatabaseReader)
-    .table("pushSubscriptions")
+    .table(pushSubscriptionsTable)
     .index("by_endpoint", (query) => query.eq("endpoint", endpoint))
     .first()
     .pipe(Effect.orDie);
@@ -27,12 +30,11 @@ const byEndpoint = Effect.fn("notifications.push.byEndpoint")(function* (
  * at most SUBSCRIPTION_LIMIT browsers, and the oldest one goes first.
  */
 const subscribe = FunctionImpl.make(
-  databaseSchema,
   spec,
   "subscribe",
   Effect.fn("notifications.push.subscribe")(function* (keys) {
     const { appUser } = yield* requireAuth();
-    const writer = (yield* DatabaseWriter).table("pushSubscriptions");
+    const writer = (yield* DatabaseWriter).table(pushSubscriptionsTable);
     const createdAt = yield* Clock.currentTimeMillis;
     const existing = yield* byEndpoint(keys.endpoint);
     if (Option.isSome(existing)) {
@@ -46,7 +48,7 @@ const subscribe = FunctionImpl.make(
       return null;
     }
     const held = yield* (yield* DatabaseReader)
-      .table("pushSubscriptions")
+      .table(pushSubscriptionsTable)
       .index("by_userId", (query) => query.eq("userId", appUser._id))
       .take(SUBSCRIPTION_LIMIT)
       .pipe(Effect.orDie);
@@ -64,7 +66,6 @@ const subscribe = FunctionImpl.make(
 
 /** The deployment's VAPID public key, from `WEB_PUSH_PUBLIC_KEY`, or null while push is not set up. */
 const publicKey = FunctionImpl.make(
-  databaseSchema,
   spec,
   "publicKey",
   Effect.fn("notifications.push.publicKey")(function* () {
@@ -75,7 +76,7 @@ const publicKey = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(publicKey),
   Layer.provide(subscribe),
   Layer.provide(session),

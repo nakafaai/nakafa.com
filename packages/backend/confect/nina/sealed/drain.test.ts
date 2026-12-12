@@ -4,7 +4,8 @@ import { saveMessages } from "@convex-dev/agent";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   SEAL_RESERVE_BYTES,
   SEAL_TRIES,
@@ -392,7 +393,12 @@ describe("Nina drain keeps a broken turn from holding the turns behind it", () =
       Effect.runPromise(
         ensureLearnerKeys(f.identity.userId).pipe(
           Effect.asVoid,
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );
@@ -425,7 +431,12 @@ describe("Nina drain keeps a broken turn from holding the turns behind it", () =
       Effect.runPromise(
         ensureLearnerKeys(f.identity.userId).pipe(
           Effect.asVoid,
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );

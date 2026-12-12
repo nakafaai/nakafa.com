@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentArtifactFactsTable from "@repo/backend/confect/_generated/tables/contentArtifactFacts";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { validateAbortedRelease } from "@repo/backend/confect/contentRelease/abort";
 import { deleteStoredArtifact } from "@repo/backend/confect/contentRelease/artifact/facts";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
@@ -102,7 +104,7 @@ export const cleanupProgram = Effect.fn("contentRelease.cleanup")(function* (
   }
   const cleanupHash = release.cleanupHash;
   const page = yield* (yield* DatabaseReader)
-    .table("contentArtifactFacts")
+    .table(contentArtifactFactsTable)
     .index("by_artifactHash", (query) =>
       cleanupHash ? query.gt("artifactHash", cleanupHash) : query
     )
@@ -132,7 +134,7 @@ export const cleanupProgram = Effect.fn("contentRelease.cleanup")(function* (
   const complete = exhausted && futureAt === undefined;
   const nextRetry = exhausted ? futureAt : undefined;
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       cleanupAt: complete ? now : undefined,
       cleanupDeletedArtifacts: nextArtifacts,

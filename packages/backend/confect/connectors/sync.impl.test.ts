@@ -5,6 +5,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorEventsTable from "@repo/backend/confect/_generated/tables/connectorEvents";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import { createTenantKey } from "@repo/backend/confect/vault/keys";
 import {
@@ -72,7 +76,7 @@ const connectionOf = (
   fixture.run(
     Effect.gen(function* () {
       const user = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.student.personId);
       if (user.account.state !== "claimed") {
         return yield* Effect.die("The student holds an account.");
@@ -89,7 +93,7 @@ const connectionOf = (
         }
       );
       yield* (yield* DatabaseWriter)
-        .table("connectorConnections")
+        .table(connectorConnectionsTable)
         .patch(connectionId, { nextSyncAt: TENANCY_NOW });
       return connectionId;
     }).pipe(Effect.orDie)
@@ -98,12 +102,12 @@ const connectionOf = (
 /** A stored row of a table, read inside the fixture. */
 const rowOf = (connectionId: GenericId.GenericId<"connectorConnections">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("connectorConnections").get(connectionId).pipe(Effect.orDie)
+    reader.table(connectorConnectionsTable).get(connectionId).pipe(Effect.orDie)
   );
 
 /** Every mirrored event. */
 const mirror = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("connectorEvents").index("by_creation_time").take(50)
+  reader.table(connectorEventsTable).index("by_creation_time").take(50)
 );
 
 describe("connectors/sync", () => {
@@ -203,14 +207,14 @@ describe("connectors/sync", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const secret = yield* (yield* DatabaseReader)
-              .table("connectorSecrets")
+              .table(connectorSecretsTable)
               .index("by_connectionId", (query) =>
                 query.eq("connectionId", calendar)
               )
               .first();
             if (secret._tag === "Some") {
               yield* (yield* DatabaseWriter)
-                .table("connectorSecrets")
+                .table(connectorSecretsTable)
                 .delete(secret.value._id);
             }
           }).pipe(Effect.orDie)
@@ -243,7 +247,7 @@ describe("connectors/sync", () => {
               }
             );
             yield* (yield* DatabaseWriter)
-              .table("connectorConnections")
+              .table(connectorConnectionsTable)
               .patch(connectionId, { nextSyncAt: TENANCY_NOW });
             return connectionId;
           }).pipe(Effect.orDie)
@@ -252,7 +256,7 @@ describe("connectors/sync", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("connectorConnections")
+              .table(connectorConnectionsTable)
               .patch(idle, { nextSyncAt: null })
           ).pipe(Effect.orDie)
         );

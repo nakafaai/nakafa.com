@@ -2,7 +2,8 @@
 
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { readSnapshotWindow } from "@repo/backend/confect/contentRelease/proof/window";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
@@ -28,7 +29,10 @@ describe("contentRelease/proof/window", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageProgramSnapshot(data, batchSize).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -39,7 +43,7 @@ describe("contentRelease/proof/window", () => {
             Effect.runPromiseWith(runtimeServices)(
               readSnapshotWindow("release-test", "program", 0, batches, 1).pipe(
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )

@@ -3,7 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
-import type commentLikesTable from "@repo/backend/confect/_generated/tables/commentLikes";
+import commentLikesTable from "@repo/backend/confect/_generated/tables/commentLikes";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import type { CommentDoc } from "@repo/backend/confect/comments/rows";
 import { findCommentLike } from "@repo/backend/confect/comments/rows";
 import { COMMENT_LIKE_CLEANUP_BATCH_SIZE } from "@repo/backend/confect/triggers/comments/cleanup";
@@ -24,11 +25,11 @@ export const addCommentLike = Effect.fn("comments.likes.addCommentLike")(
       return;
     }
     yield* writer
-      .table("commentLikes")
+      .table(commentLikesTable)
       .insert({ commentId: comment._id, userId })
       .pipe(Effect.orDie);
     yield* writer
-      .table("comments")
+      .table(commentsTable)
       .replace(comment._id, {
         ...Struct.omit(comment, ["_id", "_creationTime"]),
         likeCount: comment.likeCount + 1,
@@ -44,12 +45,12 @@ export const addCommentLike = Effect.fn("comments.likes.addCommentLike")(
 export const removeCommentLike = Effect.fn("comments.likes.removeCommentLike")(
   function* (like: LikeDoc, comment: CommentDoc | null) {
     const writer = yield* DatabaseWriter;
-    yield* writer.table("commentLikes").delete(like._id);
+    yield* writer.table(commentLikesTable).delete(like._id);
     if (comment === null) {
       return;
     }
     yield* writer
-      .table("comments")
+      .table(commentsTable)
       .replace(comment._id, {
         ...Struct.omit(comment, ["_id", "_creationTime"]),
         likeCount: comment.likeCount - 1,
@@ -82,12 +83,12 @@ export const removeCommentLikeBatch = Effect.fn(
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const likes = yield* reader
-    .table("commentLikes")
+    .table(commentLikesTable)
     .index("by_commentId_and_userId", (q) => q.eq("commentId", commentId))
     .take(COMMENT_LIKE_CLEANUP_BATCH_SIZE)
     .pipe(Effect.orDie);
   for (const like of likes) {
-    yield* writer.table("commentLikes").delete(like._id);
+    yield* writer.table(commentLikesTable).delete(like._id);
   }
   return likes.length;
 });

@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
 import { nf } from "@repo/backend/test/editor";
 import {
   CLOSES_AT,
@@ -88,7 +89,7 @@ describe("exams/results students", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("examAttempts")
+              .table(examAttemptsTable)
               .patch(entered.attempt, {
                 state: "submitted",
                 submittedAt: OPENS_AT,

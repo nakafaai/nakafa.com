@@ -1,11 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import ninaInternal from "@repo/backend/confect/_generated/refs/nina.server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { setNinaMemoryPaused } from "@repo/backend/confect/learningPreferences/impl";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
@@ -73,7 +76,6 @@ const sealDraft = Effect.fn("nina.memory.sealDraft")(function* (
  * from the learner's bucket first (`limitWrites`).
  */
 const add = FunctionImpl.make(
-  schema,
   spec,
   "add",
   Effect.fn("nina.memory.add")(function* (draft) {
@@ -89,7 +91,7 @@ const add = FunctionImpl.make(
       clearedAt
     );
     const id = yield* (yield* DatabaseWriter)
-      .table("ninaMemories")
+      .table(ninaMemoriesTable)
       .insert({
         author: "learner",
         confirmedAt,
@@ -115,7 +117,6 @@ const add = FunctionImpl.make(
  * (`limitWrites`), which a person who types slowly never empties.
  */
 const edit = FunctionImpl.make(
-  schema,
   spec,
   "edit",
   Effect.fn("nina.memory.edit")(function* ({ id, ...draft }) {
@@ -135,7 +136,7 @@ const edit = FunctionImpl.make(
       clearedAt
     );
     yield* (yield* DatabaseWriter)
-      .table("ninaMemories")
+      .table(ninaMemoriesTable)
       .patch(id, { author: "learner", confirmedAt, text, title })
       .pipe(Effect.orDie);
     yield* syncKeys(keys, id, {
@@ -154,7 +155,6 @@ const edit = FunctionImpl.make(
  * and is built again from scratch (`requestPortrait`).
  */
 const remove = FunctionImpl.make(
-  schema,
   spec,
   "remove",
   Effect.fn("nina.memory.remove")(function* ({ id }) {
@@ -178,7 +178,6 @@ const remove = FunctionImpl.make(
  * the next memory.
  */
 const pause = FunctionImpl.make(
-  schema,
   spec,
   "pause",
   Effect.fn("nina.memory.pause")(function* ({ paused }) {
@@ -202,7 +201,6 @@ const pause = FunctionImpl.make(
  * meets one huge transaction. A memory written after this moment stays.
  */
 const clear = FunctionImpl.make(
-  schema,
   spec,
   "clear",
   Effect.fn("nina.memory.clear")(function* () {
@@ -214,7 +212,6 @@ const clear = FunctionImpl.make(
 
 /** Writes the memories a capture call found and returns how many it wrote or confirmed. */
 const capture = FunctionImpl.make(
-  schema,
   spec,
   "capture",
   Effect.fn("nina.memory.capture")(function* (args) {
@@ -224,7 +221,6 @@ const capture = FunctionImpl.make(
 
 /** Deletes one batch of a learner's memories and goes on while a batch is full. */
 const drain = FunctionImpl.make(
-  schema,
   spec,
   "drain",
   Effect.fn("nina.memory.drain")(function* ({ through, userId }) {
@@ -234,7 +230,6 @@ const drain = FunctionImpl.make(
 
 /** Deletes one batch of the situations that have ended, and runs again while a batch is full. */
 const expire = FunctionImpl.make(
-  schema,
   spec,
   "expire",
   Effect.fn("nina.memory.expire")(function* () {
@@ -250,7 +245,7 @@ const expire = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(state),
   Layer.provide(add),

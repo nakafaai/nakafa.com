@@ -1,6 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import type {
   GraduationCohort,
@@ -40,14 +43,13 @@ const COHORT_LIMIT = 100;
  * the Admin, or Staff. Ordered by unit, then by name.
  */
 export const cohorts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cohorts",
   Effect.fn("records.graduations.cohorts")(function* () {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const units = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id).eq("status", "active")
       )
@@ -56,7 +58,7 @@ export const cohorts = FunctionImpl.make(
     const perUnit = yield* Effect.forEach(units, (unit) =>
       Effect.gen(function* () {
         const active = yield* reader
-          .table("tenantPeriods")
+          .table(tenantPeriodsTable)
           .index("by_unitId_and_status", (query) =>
             query.eq("unitId", unit._id).eq("status", "active")
           )
@@ -67,7 +69,7 @@ export const cohorts = FunctionImpl.make(
           return [];
         }
         const rows = yield* reader
-          .table("tenantCohorts")
+          .table(tenantCohortsTable)
           .index("by_periodId_and_nameKey", (query) =>
             query.eq("periodId", active.value._id)
           )
@@ -104,7 +106,6 @@ export const cohorts = FunctionImpl.make(
  * its grade and the grade that does, so its address reads a truthful page and no refusal.
  */
 export const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("records.graduations.get")(function* () {
@@ -122,7 +123,7 @@ export const get = FunctionImpl.make(
       return elsewhere;
     }
     const period = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .get(row.periodId)
       .pipe(Effect.orDie);
     const [graduation, onPeriod, onCohort] = yield* Effect.all([
@@ -157,7 +158,6 @@ export const get = FunctionImpl.make(
  * placement, with their transcript data, their SKL, and what is missing for it.
  */
 export const sheet = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sheet",
   Effect.fn("records.graduations.sheet")(function* ({ paginationOpts }) {
@@ -165,7 +165,7 @@ export const sheet = FunctionImpl.make(
     const unit = yield* finalUnit(row);
     const graduation = yield* graduationOf(row.periodId);
     const page = yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row._id)
       )
@@ -188,7 +188,6 @@ export const sheet = FunctionImpl.make(
  * student's NISN opened under the school key, for the school's own export (ADR 0033, S6).
  */
 export const readiness = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readiness",
   Effect.fn("records.graduations.readiness")(function* ({ paginationOpts }) {
@@ -197,7 +196,7 @@ export const readiness = FunctionImpl.make(
     const keys = yield* schoolKeys(row.tenantId);
     const graduation = yield* graduationOf(row.periodId);
     const page = yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row._id)
       )

@@ -1,6 +1,8 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import type { GradeLine } from "@repo/backend/confect/records/grade";
 import { gradeView } from "@repo/backend/confect/records/grade";
@@ -19,14 +21,13 @@ import { Effect, Option, Struct } from "effect";
  * (ADR 0033, S2). Each grade is judged by the scheme its entry named.
  */
 export const sheet = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sheet",
   Effect.fn("records.grades.sheet")(function* ({ paginationOpts }) {
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row.cohortId)
       )
@@ -37,11 +38,11 @@ export const sheet = FunctionImpl.make(
       (placement) =>
         Effect.gen(function* () {
           const person = yield* reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(placement.personId)
             .pipe(Effect.orDie);
           const grade = yield* reader
-            .table("classGrades")
+            .table(classGradesTable)
             .get("by_classId_and_personId", row._id, placement.personId)
             .pipe(
               Effect.asSome,
@@ -68,7 +69,6 @@ export const sheet = FunctionImpl.make(
 
 /** The scheme the class's next entry is judged by, which the gradebook judges a typed value with. */
 export const scheme = FunctionImpl.make(
-  databaseSchema,
   spec,
   "scheme",
   Effect.fn("records.grades.scheme")(function* () {

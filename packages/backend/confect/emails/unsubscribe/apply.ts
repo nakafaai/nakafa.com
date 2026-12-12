@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import emailSuppressionsTable from "@repo/backend/confect/_generated/tables/emailSuppressions";
 import type { Recipient } from "@repo/backend/confect/emails/unsubscribe/schema";
 import { suppressedAddress } from "@repo/backend/confect/emails/unsubscribe/token";
 import {
@@ -83,7 +84,7 @@ const suppressionOf = Effect.fn("emails.unsubscribe.suppressionOf")(function* (
   address: string
 ) {
   return yield* (yield* DatabaseReader)
-    .table("emailSuppressions")
+    .table(emailSuppressionsTable)
     .index("by_address", (query) => query.eq("address", address))
     .first()
     .pipe(Effect.orDie);
@@ -97,7 +98,7 @@ const suppress = Effect.fn("emails.unsubscribe.suppress")(function* (
     return;
   }
   yield* (yield* DatabaseWriter)
-    .table("emailSuppressions")
+    .table(emailSuppressionsTable)
     .insert({ address, createdAt: yield* Clock.currentTimeMillis })
     .pipe(Effect.orDie);
 });

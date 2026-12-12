@@ -5,6 +5,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import noticeMailBudgetTable from "@repo/backend/confect/_generated/tables/noticeMailBudget";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { resend } from "@repo/backend/confect/emails/client";
 import { loginAddress } from "@repo/backend/confect/identity/address";
 import {
@@ -35,7 +40,7 @@ const queued = (
   fixture.run(
     Effect.gen(function* () {
       const person = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(personId);
       yield* queueMail(kind, relation, person, fixture.units.smp, anchor);
     }).pipe(Effect.orDie)
@@ -50,7 +55,7 @@ const waiting = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("noticeMails")
+        .table(noticeMailsTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)
@@ -132,10 +137,10 @@ describe("emails/digest/internal", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             const person = yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(student);
             if (person.account.state === "claimed") {
-              yield* writer.table("users").patch(person.account.userId, {
+              yield* writer.table(usersTable).patch(person.account.userId, {
                 email: loginAddress("raka"),
               });
             }
@@ -145,7 +150,7 @@ describe("emails/digest/internal", () => {
         yield* queued(fixture, "examStart", "student", teacher);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantUnits").patch(fixture.units.smp, {
+            writer.table(tenantUnitsTable).patch(fixture.units.smp, {
               status: "archived",
             })
           ).pipe(Effect.orDie)
@@ -154,7 +159,9 @@ describe("emails/digest/internal", () => {
         yield* queued(fixture, "examStart", "student", teacher);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").patch(teacher, { status: "removed" })
+            writer
+              .table(tenantPeopleTable)
+              .patch(teacher, { status: "removed" })
           ).pipe(Effect.orDie)
         );
         expect(yield* fixture.internal.mutation(digest.claim, {})).toEqual([]);
@@ -197,13 +204,13 @@ describe("emails/digest/internal", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("users")
+              .table(usersTable)
               .patch(student, { email: loginAddress("raka") })
           ).pipe(Effect.orDie)
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").patch(teacher, { deletedAt: TENANCY_NOW })
+            writer.table(usersTable).patch(teacher, { deletedAt: TENANCY_NOW })
           ).pipe(Effect.orDie)
         );
         vi.setSystemTime(TENANCY_NOW + 10 * DAY);
@@ -212,7 +219,7 @@ describe("emails/digest/internal", () => {
         yield* replied(fixture, teacher);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").delete(teacher)
+            writer.table(usersTable).delete(teacher)
           ).pipe(Effect.orDie)
         );
         vi.setSystemTime(TENANCY_NOW + 11 * DAY);
@@ -231,7 +238,7 @@ describe("emails/digest/internal", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("noticeMailBudget")
+              .table(noticeMailBudgetTable)
               .insert({ day: "2020-01-01", sent: 80 })
           ).pipe(Effect.orDie)
         );
@@ -243,7 +250,7 @@ describe("emails/digest/internal", () => {
         const budget = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("noticeMailBudget")
+              .table(noticeMailBudgetTable)
               .index("by_creation_time")
               .first()
               .pipe(Effect.map(Option.getOrThrow), Effect.orDie)
@@ -252,7 +259,7 @@ describe("emails/digest/internal", () => {
         expect(budget.sent).toBe(1);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("noticeMailBudget").patch(budget._id, { sent: 80 })
+            writer.table(noticeMailBudgetTable).patch(budget._id, { sent: 80 })
           ).pipe(Effect.asVoid, Effect.orDie)
         );
         yield* queued(fixture, "examStart", "student", student);

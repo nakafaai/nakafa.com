@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import schoolLoginsTable from "@repo/backend/confect/_generated/tables/schoolLogins";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import type { LoginNameRefusal } from "@repo/backend/confect/identity/errors";
 import {
   LoginExists,
@@ -49,7 +52,7 @@ export const loginOf = Effect.fn("identity.logins.of")(function* (
   personId: TenantPeopleDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("schoolLogins")
+    .table(schoolLoginsTable)
     .get("by_personId", personId)
     .pipe(
       Effect.asSome,
@@ -75,7 +78,7 @@ export const loginAccountOf = Effect.fn("identity.logins.account")(function* (
   }
   const reader = yield* DatabaseReader;
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", slug))
     .first()
     .pipe(Effect.orDie);
@@ -83,7 +86,7 @@ export const loginAccountOf = Effect.fn("identity.logins.account")(function* (
     return Option.none<Id<"users">>();
   }
   const login = yield* reader
-    .table("schoolLogins")
+    .table(schoolLoginsTable)
     .index("by_tenantId_and_name", (query) =>
       query.eq("tenantId", tenant.value._id).eq("name", name.success)
     )
@@ -93,7 +96,7 @@ export const loginAccountOf = Effect.fn("identity.logins.account")(function* (
     return Option.none<Id<"users">>();
   }
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(login.value.personId)
     .pipe(Effect.orDie);
   return person.status === "active" &&
@@ -109,7 +112,7 @@ const isLoginNameTaken = Effect.fn("identity.logins.taken")(function* (
   name: string
 ) {
   const holder = yield* (yield* DatabaseReader)
-    .table("schoolLogins")
+    .table(schoolLoginsTable)
     .index("by_tenantId_and_name", (query) =>
       query.eq("tenantId", person.tenantId).eq("name", name)
     )
@@ -135,7 +138,7 @@ export const claimLoginName = Effect.fn("identity.logins.claim")(function* (
     return yield* new LoginNameTaken();
   }
   yield* (yield* DatabaseWriter)
-    .table("schoolLogins")
+    .table(schoolLoginsTable)
     .insert({ name, personId: person._id, tenantId: person.tenantId })
     .pipe(Effect.orDie);
 });
@@ -161,7 +164,7 @@ export const renameLoginName = Effect.fn("identity.logins.rename")(function* (
     return yield* new LoginNameTaken();
   }
   yield* (yield* DatabaseWriter)
-    .table("schoolLogins")
+    .table(schoolLoginsTable)
     .replace(
       login.value._id,
       Struct.assign(Struct.omit(login.value, ["_creationTime", "_id"]), {

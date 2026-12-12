@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { handleCleanupComplete as completedWorkflow } from "@repo/backend/confect/privacy/completion";
 import {
@@ -10,7 +12,6 @@ import spec from "@repo/backend/confect/privacy/recovery.spec";
 import { Effect, Layer } from "effect";
 
 const retryCleanupWorkflow = FunctionImpl.make(
-  databaseSchema,
   spec,
   "retryCleanupWorkflow",
   Effect.fn("privacy.recovery.retryCleanupWorkflow")(function* (args) {
@@ -19,13 +20,11 @@ const retryCleanupWorkflow = FunctionImpl.make(
   })
 );
 const handleCleanupComplete = FunctionImpl.make(
-  databaseSchema,
   spec,
   "handleCleanupComplete",
   completedWorkflow
 );
 const cleanupWorkflowStorage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanupWorkflowStorage",
   Effect.fn("privacy.recovery.cleanupWorkflowStorage")(function* (args) {
@@ -33,7 +32,7 @@ const cleanupWorkflowStorage = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(retryCleanupWorkflow),
   Layer.provide(handleCleanupComplete),
   Layer.provide(cleanupWorkflowStorage),

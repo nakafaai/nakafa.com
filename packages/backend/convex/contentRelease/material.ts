@@ -7,4 +7,3 @@ export const navigation = registeredFunctions.navigation;
 export const publication = registeredFunctions.publication;
 export const sitemapBuckets = registeredFunctions.sitemapBuckets;
 export const sitemapPage = registeredFunctions.sitemapPage;
-export const experimental_reuseContext = true;

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomSubmissionsTable from "@repo/backend/confect/_generated/tables/classroomSubmissions";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import {
   denied,
   firstPage,
@@ -92,7 +94,7 @@ describe("classroom/tasks", () => {
         });
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomTasks").get(first.id)
+            reader.table(classroomTasksTable).get(first.id)
           )
         );
         expect(encodeJsonText(stored.sealedText)).not.toContain("Kerjakan");
@@ -348,7 +350,7 @@ describe("classroom/tasks", () => {
         const work = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("classroomSubmissions")
+              .table(classroomSubmissionsTable)
               .index("by_taskId_and_personId")
               .take(1)
           )
@@ -398,7 +400,7 @@ describe("classroom/tasks", () => {
         expect(refused).toMatchObject(denied("role"));
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomTasks").get(task.id)
+            reader.table(classroomTasksTable).get(task.id)
           )
         );
         const notices = stored.jobs ?? [];
@@ -410,13 +412,13 @@ describe("classroom/tasks", () => {
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all([
               reader
-                .table("classroomTasks")
+                .table(classroomTasksTable)
                 .index("by_classId_and_slug", (query) =>
                   query.eq("classId", forum.classId).eq("slug", task.slug)
                 )
                 .collect(),
               reader
-                .table("classroomSubmissions")
+                .table(classroomSubmissionsTable)
                 .index("by_taskId_and_personId", (query) =>
                   query.eq("taskId", task.id)
                 )

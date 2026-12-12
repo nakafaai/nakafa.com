@@ -1,5 +1,6 @@
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { PaginationOptions } from "convex/server";
 import { Effect } from "effect";
 
@@ -14,7 +15,7 @@ export const namedPeople = Effect.fn("tenancy.named")(function* (
   paginationOpts: PaginationOptions
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .search("search_name", (index) =>
       index.search("name", search).eq("tenantId", tenantId)
     )

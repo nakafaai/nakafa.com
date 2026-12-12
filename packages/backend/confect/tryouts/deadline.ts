@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   isDue,
   sweepOverdue,
@@ -52,7 +54,7 @@ const dueAt = (
 const loadAttempt = (attemptId: Id<"tryoutAttempts">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .get(attemptId)
       .pipe(
         Effect.asSome,
@@ -84,7 +86,7 @@ export const expireSectionAt = Effect.fn("tryouts.deadline.section")(
     sectionAttemptId: Id<"tryoutSectionAttempts">;
   }) {
     const section = yield* (yield* DatabaseReader)
-      .table("tryoutSectionAttempts")
+      .table(tryoutSectionAttemptsTable)
       .get(args.sectionAttemptId)
       .pipe(
         Effect.asSome,
@@ -124,7 +126,7 @@ const overdueAttempts = (upTo: number) =>
   Effect.gen(function* () {
     const scheduler = yield* Scheduler;
     const page = yield* (yield* DatabaseReader)
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .index("by_status_and_expiresAt", (query) =>
         query.eq("status", "in-progress").lte("expiresAt", upTo)
       )
@@ -152,7 +154,7 @@ const overdueSections = (upTo: number) =>
   Effect.gen(function* () {
     const scheduler = yield* Scheduler;
     const page = yield* (yield* DatabaseReader)
-      .table("tryoutSectionAttempts")
+      .table(tryoutSectionAttemptsTable)
       .index("by_status_and_expiresAt", (query) =>
         query.eq("status", "in-progress").lte("expiresAt", upTo)
       )

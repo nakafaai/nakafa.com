@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tryoutSetBestsTable from "@repo/backend/confect/_generated/tables/tryoutSetBests";
 import { setRanks } from "@repo/backend/confect/tryouts/rank/board";
 import { toTryoutRuntimeError } from "@repo/backend/confect/tryouts/runtime/error";
 import type { DataModel } from "@repo/backend/convex/_generated/dataModel";
@@ -36,7 +37,7 @@ export const recordSetBest = Effect.fn("tryouts.rank.recordSetBest")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const held = yield* database
-    .table("tryoutSetBests")
+    .table(tryoutSetBestsTable)
     .index("by_userId_and_setIdentity", (query) =>
       query.eq("userId", attempt.userId).eq("setIdentity", attempt.setIdentity)
     )
@@ -51,11 +52,11 @@ export const recordSetBest = Effect.fn("tryouts.rank.recordSetBest")(function* (
   };
   if (Option.isNone(held)) {
     const id = yield* writer
-      .table("tryoutSetBests")
+      .table(tryoutSetBestsTable)
       .insert(values)
       .pipe(Effect.orDie);
     const best = yield* database
-      .table("tryoutSetBests")
+      .table(tryoutSetBestsTable)
       .get(id)
       .pipe(Effect.orDie);
     yield* onBoard((ctx) => setRanks.insert(ctx, best));
@@ -65,7 +66,7 @@ export const recordSetBest = Effect.fn("tryouts.rank.recordSetBest")(function* (
     return;
   }
   yield* writer
-    .table("tryoutSetBests")
+    .table(tryoutSetBestsTable)
     .patch(held.value._id, values)
     .pipe(Effect.orDie);
   yield* onBoard((ctx) =>
@@ -79,13 +80,16 @@ export const deleteSetBests = Effect.fn("tryouts.rank.deleteSetBests")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const bests = yield* database
-      .table("tryoutSetBests")
+      .table(tryoutSetBestsTable)
       .index("by_userId_and_setIdentity", (query) => query.eq("userId", userId))
       .take(batch)
       .pipe(Effect.orDie);
     for (const best of bests) {
       yield* onBoard((ctx) => setRanks.deleteIfExists(ctx, best));
-      yield* writer.table("tryoutSetBests").delete(best._id).pipe(Effect.orDie);
+      yield* writer
+        .table(tryoutSetBestsTable)
+        .delete(best._id)
+        .pipe(Effect.orDie);
     }
     return bests.length > 0;
   }

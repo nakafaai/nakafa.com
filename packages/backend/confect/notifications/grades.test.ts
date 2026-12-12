@@ -5,6 +5,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { partsOf } from "@repo/backend/confect/notifications/detail";
 import { isSchoolRow } from "@repo/backend/confect/notifications/schema";
 import {
@@ -43,14 +48,14 @@ const guardianOf = (fixture: Fixture, status: "active" | "removed") =>
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const guardianPersonId = yield* writer.table("tenantPeople").insert({
+      const guardianPersonId = yield* writer.table(tenantPeopleTable).insert({
         account: { state: "unclaimed" },
         kind: "member",
         name: "Ibu Raka",
         status,
         tenantId: fixture.tenants.nf,
       });
-      yield* writer.table("guardianLinks").insert({
+      yield* writer.table(guardianLinksTable).insert({
         email: IBU,
         expiresAt: TENANCY_NOW + 1,
         guardianPersonId,
@@ -72,10 +77,10 @@ const gradesShownTo = (
   fixture.run(
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
-      const person = yield* reader.table("tenantPeople").get(personId);
-      const tenant = yield* reader.table("tenants").get(fixture.tenants.nf);
+      const person = yield* reader.table(tenantPeopleTable).get(personId);
+      const tenant = yield* reader.table(tenantsTable).get(fixture.tenants.nf);
       const rows = yield* reader
-        .table("notifications")
+        .table(notificationsTable)
         .index("by_recipientPersonId_and_createdAt", (query) =>
           query.eq("recipientPersonId", personId)
         )
@@ -136,7 +141,7 @@ describe("notifications/grades", () => {
         expect(yield* gradesShownTo(fixture, removed)).toEqual([]);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("classGrades").patch(entered.id, { state: "draft" })
+            writer.table(classGradesTable).patch(entered.id, { state: "draft" })
           ).pipe(Effect.orDie)
         );
         expect(

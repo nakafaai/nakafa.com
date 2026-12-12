@@ -3,6 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import { writeClass } from "@repo/backend/test/classroom";
 import {
   foreignCohort,
@@ -132,7 +133,7 @@ describe("tenancy/cohorts remove", () => {
         );
         const held = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classes").get(classId)
+            reader.table(classesTable).get(classId)
           )
         );
         const refused = yield* fixture

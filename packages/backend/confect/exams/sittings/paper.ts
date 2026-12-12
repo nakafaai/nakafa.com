@@ -3,6 +3,9 @@ import type {
   ExamSittingsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentFlagsTable from "@repo/backend/confect/_generated/tables/assessmentFlags";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { rules } from "@repo/backend/confect/assessment/gate/rules";
 import { MAX_EXAM_QUESTIONS } from "@repo/backend/confect/exams/exam";
 import { paperAnswers } from "@repo/backend/confect/exams/parts";
@@ -27,7 +30,7 @@ const paperQuestion = Effect.fn("exams.sittings.paper.question")(function* (
   number: number
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
   return {
@@ -91,14 +94,14 @@ export const saved = Effect.fn("exams.sittings.saved")(function* (args: {
   const live = yield* admitted(args);
   const reader = yield* DatabaseReader;
   const answers = yield* reader
-    .table("examAnswers")
+    .table(examAnswersTable)
     .index("by_attemptId_and_questionId", (query) =>
       query.eq("attempt", live.attempt._id)
     )
     .take(MAX_EXAM_QUESTIONS)
     .pipe(Effect.orDie);
   const flags = yield* reader
-    .table("assessmentFlags")
+    .table(assessmentFlagsTable)
     .index("by_attempt_and_question", (query) =>
       query.eq("attempt", live.attempt._id)
     )

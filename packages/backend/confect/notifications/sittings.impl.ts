@@ -1,16 +1,22 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ExamSittingsDoc,
   TenantPeopleDoc,
   TenantsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import notificationsInternal from "@repo/backend/confect/_generated/refs/notifications.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { principalOf } from "@repo/backend/confect/classroom/roster";
 import { expectedSeats } from "@repo/backend/confect/exams/sittings/expected";
 import { guardiansOf } from "@repo/backend/confect/notifications/guardians";
@@ -30,7 +36,7 @@ const noticeStudent = Effect.fn("notifications.sittings.student")(function* (
   createdAt: number
 ) {
   const notificationId = yield* (yield* DatabaseWriter)
-    .table("notifications")
+    .table(notificationsTable)
     .insert({
       changeType: "exam.starting",
       createdAt,
@@ -70,7 +76,7 @@ const noticeGuardians = Effect.fn("notifications.sittings.guardians")(
       guardians,
       (guardian) =>
         Effect.gen(function* () {
-          yield* writer.table("notifications").insert({
+          yield* writer.table(notificationsTable).insert({
             changeType: "exam.reminder",
             createdAt,
             recipientPersonId: guardian._id,
@@ -98,7 +104,6 @@ const noticeGuardians = Effect.fn("notifications.sittings.guardians")(
  * run reads the next page.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("notifications.sittings.run")(function* ({
@@ -108,14 +113,14 @@ const run = FunctionImpl.make(
   }) {
     const reader = yield* DatabaseReader;
     const sitting = yield* reader
-      .table("examSittings")
+      .table(examSittingsTable)
       .get(sittingId)
       .pipe(Effect.option);
     if (Option.isNone(sitting) || sitting.value.state !== "scheduled") {
       return null;
     }
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(sitting.value.tenantId)
       .pipe(Effect.orDie);
     const page = yield* expectedSeats(sitting.value, {
@@ -128,7 +133,7 @@ const run = FunctionImpl.make(
       (seat) =>
         Effect.gen(function* () {
           const student = yield* reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(seat.id)
             .pipe(Effect.orDie);
           yield* notice === "examStart"
@@ -148,7 +153,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

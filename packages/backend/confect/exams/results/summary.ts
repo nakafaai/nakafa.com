@@ -1,5 +1,6 @@
 import type { ExamQuestionsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { questionView } from "@repo/backend/confect/exams/question";
 import {
   optionIdsOf,
@@ -16,7 +17,7 @@ import { Effect } from "effect";
 export const questionSummary = Effect.fn("exams.results.summary.question")(
   function* (questionId: ExamQuestionsDoc["_id"], number: number) {
     const row = yield* (yield* DatabaseReader)
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .get(questionId)
       .pipe(Effect.orDie);
     const view = yield* questionView(row);

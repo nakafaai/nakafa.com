@@ -1,8 +1,10 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { NoticeMailsDoc } from "@repo/backend/confect/_generated/docs";
 import emailsInternal from "@repo/backend/confect/_generated/refs/emails.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   ActionRunner,
   DatabaseReader,
@@ -10,6 +12,11 @@ import {
   MutationCtx,
   MutationRunner,
 } from "@repo/backend/confect/_generated/services";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   readMailBudget,
   spendMailBudget,
@@ -64,7 +71,7 @@ const leaveQueue = Effect.fn("emails.digest.leave")(function* (
   const writer = yield* DatabaseWriter;
   yield* Effect.forEach(
     rows,
-    (row) => writer.table("noticeMails").delete(row._id).pipe(Effect.orDie),
+    (row) => writer.table(noticeMailsTable).delete(row._id).pipe(Effect.orDie),
     { discard: true }
   );
   return Arr.filter(rows, (row) => row.expiresAt > now);
@@ -108,7 +115,7 @@ const schoolMail = Effect.fn("emails.digest.school")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const rows = yield* reader
-    .table("noticeMails")
+    .table(noticeMailsTable)
     .index("by_recipientPersonId_and_dueAt", (query) =>
       query.eq("recipientPersonId", personId).lte("dueAt", now)
     )
@@ -116,7 +123,7 @@ const schoolMail = Effect.fn("emails.digest.school")(function* (
     .pipe(Effect.orDie);
   const live = Arr.filter(yield* leaveQueue(rows, now), isSchoolMail);
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   if (
@@ -127,7 +134,7 @@ const schoolMail = Effect.fn("emails.digest.school")(function* (
     return Option.none();
   }
   const user = yield* reader
-    .table("users")
+    .table(usersTable)
     .get(person.account.userId)
     .pipe(Effect.orDie);
   if (isLoginAddress(user.email)) {
@@ -135,14 +142,14 @@ const schoolMail = Effect.fn("emails.digest.school")(function* (
   }
   const first = Arr.headNonEmpty(live);
   const unit = yield* reader
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(first.unitId)
     .pipe(Effect.orDie);
   if (unit.status !== "active") {
     return Option.none();
   }
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(first.tenantId)
     .pipe(Effect.orDie);
   const school = yield* schoolAddress(siteUrl, tenant.slug);
@@ -183,14 +190,14 @@ const accountMail = Effect.fn("emails.digest.account")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const rows = yield* reader
-    .table("noticeMails")
+    .table(noticeMailsTable)
     .index("by_recipientUserId_and_dueAt", (query) =>
       query.eq("recipientUserId", userId).lte("dueAt", now)
     )
     .take(RECIPIENT_PAGE)
     .pipe(Effect.orDie);
   const live = yield* leaveQueue(rows, now);
-  const user = yield* reader.table("users").get(userId).pipe(Effect.option);
+  const user = yield* reader.table(usersTable).get(userId).pipe(Effect.option);
   if (
     !Arr.isReadonlyArrayNonEmpty(live) ||
     Option.isNone(user) ||
@@ -236,7 +243,6 @@ const recipientOf = (row: NoticeMailsDoc) =>
  * rows share a mail when it leaves (ADR 0027). An expired row leaves with no mail.
  */
 const claim = FunctionImpl.make(
-  databaseSchema,
   spec,
   "claim",
   Effect.fn("emails.digest.claim")(function* () {
@@ -246,7 +252,7 @@ const claim = FunctionImpl.make(
     const room = Num.min(budget.left, SWEEP_MAILS);
     const waiting = yield* Effect.forEach(MAIL_RANKS, (rank) =>
       reader
-        .table("noticeMails")
+        .table(noticeMailsTable)
         .index("by_rank_and_dueAt", (query) =>
           query.eq("rank", rank).lte("dueAt", now)
         )
@@ -279,7 +285,6 @@ const claim = FunctionImpl.make(
 
 /** Hands rendered mails to the mail provider. The recipient and the first row are the idempotency key. */
 const enqueue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enqueue",
   Effect.fn("emails.digest.enqueue")(function* ({ messages }) {
@@ -305,7 +310,6 @@ const enqueue = FunctionImpl.make(
  * the inbox holds it either way, so a failed render fails this action, which Convex does not repeat, and sends nothing.
  */
 const send = FunctionImpl.make(
-  databaseSchema,
   spec,
   "send",
   Effect.fn("emails.digest.send")(function* () {
@@ -334,7 +338,7 @@ const send = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(claim),
   Layer.provide(enqueue),
   Layer.provide(send),

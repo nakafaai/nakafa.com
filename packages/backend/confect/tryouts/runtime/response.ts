@@ -1,5 +1,7 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutResponsesTable from "@repo/backend/confect/_generated/tables/tryoutResponses";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   indexTryoutResponses,
   requireTryoutResponseSection,
@@ -33,7 +35,7 @@ export const loadSectionResponseIndex = Effect.fn(
   const database = yield* DatabaseReader;
   const frozen = yield* requireTryoutResponseSection(attempt, section);
   const responses = yield* database
-    .table("tryoutResponses")
+    .table(tryoutResponsesTable)
     .index("by_tryoutSectionAttemptId_and_answeredAt", (index) =>
       index.eq("tryoutSectionAttemptId", section._id)
     )
@@ -84,14 +86,14 @@ export const loadAttemptResponses = Effect.fn(
   const { responses, sections } = yield* Effect.all(
     {
       responses: database
-        .table("tryoutResponses")
+        .table(tryoutResponsesTable)
         .index("by_tryoutAttemptId_and_answeredAt", (index) =>
           index.eq("tryoutAttemptId", attempt._id)
         )
         .take(attempt.totalQuestions + 1)
         .pipe(Effect.mapError(toTryoutRuntimeError)),
       sections: database
-        .table("tryoutSectionAttempts")
+        .table(tryoutSectionAttemptsTable)
         .index("by_tryoutAttemptId_and_sectionOrder", (index) =>
           index.eq("tryoutAttemptId", attempt._id)
         )

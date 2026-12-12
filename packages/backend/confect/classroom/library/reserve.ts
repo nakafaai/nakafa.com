@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomLibraryUploadsTable from "@repo/backend/confect/_generated/tables/classroomLibraryUploads";
 import { StorageFull } from "@repo/backend/confect/bucket/errors";
 import { objectAddress } from "@repo/backend/confect/bucket/sign";
 import {
@@ -25,7 +26,6 @@ import {
   libraryField,
 } from "@repo/backend/confect/classroom/library/item";
 import { itemPlace } from "@repo/backend/confect/classroom/library/place";
-import { Sealed } from "@repo/backend/confect/vault/schema";
 import { sealText } from "@repo/backend/confect/vault/text";
 import { randomUuid } from "@repo/utilities/uuid";
 import { Clock, Duration, Effect, Option, Schema } from "effect";
@@ -35,24 +35,6 @@ const UPLOAD_SECONDS = 900;
 
 /** How long a reservation waits for its upload before the daily sweep frees its bytes. */
 export const RESERVATION_AGE = Duration.hours(2);
-
-/**
- * One library upload that reserved its bytes before any byte arrived: the school's limit and the bucket's were
- * charged, and its object key and its sealed title wait for the upload. The title is sealed under the row the item
- * will be, so registering copies it unchanged.
- */
-export const reservationValidator = Schema.Struct({
-  authorId: Id("tenantPeople"),
-  byteSize: Schema.Int.check(Schema.isGreaterThan(0)),
-  classId: Id("classes"),
-  clientKey: ClientKey,
-  contentType: LibraryFileType,
-  createdAt: Schema.Finite,
-  folderId: Schema.optionalKey(Id("classroomFolders")),
-  objectKey: Schema.String,
-  sealedTitle: Sealed,
-  tenantId: Id("tenants"),
-});
 
 /** What one reservation asks for. */
 const ReservationRequest = Schema.Struct({
@@ -78,7 +60,7 @@ export const reserveUpload = Effect.fn("classroom.library.reserve")(function* (
   }
   const reader = yield* DatabaseReader;
   const held = yield* reader
-    .table("classroomLibraryUploads")
+    .table(classroomLibraryUploadsTable)
     .index("by_classId_and_clientKey", (query) =>
       query.eq("classId", row._id).eq("clientKey", request.clientKey)
     )
@@ -94,7 +76,7 @@ export const reserveUpload = Effect.fn("classroom.library.reserve")(function* (
   }
   const fields = { classId: row._id, clientKey: request.clientKey };
   const id = yield* (yield* DatabaseWriter)
-    .table("classroomLibraryUploads")
+    .table(classroomLibraryUploadsTable)
     .insert({
       ...fields,
       ...(yield* itemPlace(row._id, request.folderId)),
@@ -112,7 +94,7 @@ export const reserveUpload = Effect.fn("classroom.library.reserve")(function* (
     })
     .pipe(Effect.orDie);
   return yield* reader
-    .table("classroomLibraryUploads")
+    .table(classroomLibraryUploadsTable)
     .get(id)
     .pipe(Effect.orDie);
 });
@@ -136,7 +118,7 @@ export const releaseUpload = Effect.fn("classroom.library.release")(function* (
   yield* refundBytes(reservation.tenantId, reservation.byteSize);
   yield* refundBucket(reservation.byteSize);
   yield* (yield* DatabaseWriter)
-    .table("classroomLibraryUploads")
+    .table(classroomLibraryUploadsTable)
     .delete(reservationId)
     .pipe(Effect.orDie);
 });

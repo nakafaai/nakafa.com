@@ -4,6 +4,7 @@ import type {
   ClassroomThreadsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { attachmentField } from "@repo/backend/confect/classroom/forum/attachment";
@@ -158,7 +159,7 @@ export const messageViews = Effect.fn("classroom.forum.views.messages")(
         )
       ),
       (threadId) =>
-        reader.table("classroomThreads").get(threadId).pipe(Effect.orDie),
+        reader.table(classroomThreadsTable).get(threadId).pipe(Effect.orDie),
       { concurrency: "unbounded" }
     );
     // The authors, the mentioned Persons and the repliers of the page, each read once. A

@@ -1,5 +1,6 @@
 import type { PaginationOptions } from "@confect/core/PaginationOptions";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
 import { requireAcceptanceSeed } from "@repo/backend/confect/acceptance/seed";
 import { Array as Arr, Effect, Number as Num, Struct } from "effect";
 
@@ -19,7 +20,7 @@ export const storedAnswers = Effect.fn("exams.seed.answers")(function* (
 ) {
   yield* requireAcceptanceSeed();
   const page = yield* (yield* DatabaseReader)
-    .table("examAnswers")
+    .table(examAnswersTable)
     .index("by_creation_time")
     .paginate(
       Struct.assign(paginationOpts, {

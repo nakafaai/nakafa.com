@@ -1,7 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { IntegrationDeliveriesDoc } from "@repo/backend/confect/_generated/docs";
 import integrationsInternal from "@repo/backend/confect/_generated/refs/integrations.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -9,6 +11,9 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import integrationDeliveriesTable from "@repo/backend/confect/_generated/tables/integrationDeliveries";
+import integrationWebhooksTable from "@repo/backend/confect/_generated/tables/integrationWebhooks";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import { attemptOf } from "@repo/backend/confect/integrations/attempt";
 import {
   DELIVERY_RETENTION,
@@ -81,7 +86,7 @@ const recoverLost = Effect.fn("integrations.hooks.recover")(function* () {
   const writer = yield* DatabaseWriter;
   const scheduler = yield* Scheduler;
   const lost = yield* (yield* DatabaseReader)
-    .table("integrationDeliveries")
+    .table(integrationDeliveriesTable)
     .index("by_state_status_and_dueAt", (query) =>
       query
         .eq("state.status", "due")
@@ -94,7 +99,7 @@ const recoverLost = Effect.fn("integrations.hooks.recover")(function* () {
     (delivery) =>
       Effect.andThen(
         writer
-          .table("integrationDeliveries")
+          .table(integrationDeliveriesTable)
           .patch(delivery._id, { dueAt: now })
           .pipe(Effect.orDie),
         scheduler.runAfter(Duration.zero, integrationsInternal.hooks.deliver, {
@@ -107,13 +112,12 @@ const recoverLost = Effect.fn("integrations.hooks.recover")(function* () {
 
 /** Starts a run for each active webhook with unread changes, a page at a time. */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("integrations.hooks.sweep")(function* ({ cursor }) {
     const scheduler = yield* Scheduler;
     const page = yield* (yield* DatabaseReader)
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .index("by_status", (query) => query.eq("status", "active"))
       .paginate({ cursor, numItems: SWEEP_PAGE })
       .pipe(Effect.orDie);
@@ -151,7 +155,6 @@ const sweep = FunctionImpl.make(
  * ended webhook has no cursor left, so a run that was already scheduled does nothing.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("integrations.hooks.run")(function* ({ webhookId }) {
@@ -159,7 +162,7 @@ const run = FunctionImpl.make(
     const writer = yield* DatabaseWriter;
     const scheduler = yield* Scheduler;
     const webhook = yield* reader
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .get(webhookId)
       .pipe(Effect.orDie);
     const cursor = yield* cursorOf(webhookId, webhook.tenantId, null);
@@ -185,7 +188,7 @@ const run = FunctionImpl.make(
     yield* Effect.forEach(carried, ({ change, entry }, index) =>
       Effect.flatMap(
         writer
-          .table("integrationDeliveries")
+          .table(integrationDeliveriesTable)
           .insert({
             attempt: 1,
             change,
@@ -226,20 +229,19 @@ const run = FunctionImpl.make(
  * client could read it. An attempt that a retried action already settled sends nothing.
  */
 const prepare = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prepare",
   Effect.fn("integrations.hooks.prepare")(function* ({ deliveryId }) {
     const reader = yield* DatabaseReader;
     const delivery = yield* reader
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .get(deliveryId)
       .pipe(Effect.orDie);
     if (delivery.state.status !== "due") {
       return { outcome: "settled" as const };
     }
     const webhook = yield* reader
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .get(delivery.webhookId)
       .pipe(Effect.orDie);
     if (webhook.secret === null) {
@@ -247,7 +249,7 @@ const prepare = FunctionImpl.make(
     }
     const read = yield* clientRead(webhook.clientId);
     const entry = yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .get(delivery.entryId)
       .pipe(Effect.orDie);
     if (!(yield* readsSubject(entry, read))) {
@@ -267,7 +269,6 @@ const prepare = FunctionImpl.make(
 
 /** Sends one attempt and settles it. */
 const deliver = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deliver",
   Effect.fn("integrations.hooks.deliver.run")(function* ({ deliveryId }) {
@@ -297,13 +298,12 @@ const deliver = FunctionImpl.make(
  * an action the sweep sent again, stays as it is.
  */
 const settle = FunctionImpl.make(
-  databaseSchema,
   spec,
   "settle",
   Effect.fn("integrations.hooks.settle")(function* ({ deliveryId, outcome }) {
     const writer = yield* DatabaseWriter;
     const delivery = yield* (yield* DatabaseReader)
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .get(deliveryId)
       .pipe(Effect.orDie);
     if (delivery.state.status !== "due") {
@@ -311,7 +311,7 @@ const settle = FunctionImpl.make(
     }
     const at = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .patch(deliveryId, { state: { ...outcome, at } })
       .pipe(Effect.orDie);
     const delay = retryDelay(delivery.attempt);
@@ -320,7 +320,7 @@ const settle = FunctionImpl.make(
     }
     const dueAt = at + Duration.toMillis(delay.value);
     const next = yield* writer
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .insert({
         attempt: delivery.attempt + 1,
         change: delivery.change,
@@ -342,7 +342,6 @@ const settle = FunctionImpl.make(
 
 /** Deletes the attempts past the log's retention, oldest first, a page at a time. */
 const prune = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prune",
   Effect.fn("integrations.hooks.prune")(function* () {
@@ -350,7 +349,7 @@ const prune = FunctionImpl.make(
     const cutoff =
       (yield* Clock.currentTimeMillis) - Duration.toMillis(DELIVERY_RETENTION);
     const old = yield* (yield* DatabaseReader)
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .index("by_creation_time", (query) => query.lt("_creationTime", cutoff))
       .take(PRUNE_PAGE)
       .pipe(Effect.orDie);
@@ -358,7 +357,7 @@ const prune = FunctionImpl.make(
       old,
       (delivery) =>
         writer
-          .table("integrationDeliveries")
+          .table(integrationDeliveriesTable)
           .delete(delivery._id)
           .pipe(Effect.orDie),
       { discard: true }
@@ -374,7 +373,7 @@ const prune = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(sweep),
   Layer.provide(run),
   Layer.provide(prepare),

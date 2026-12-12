@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomSubmissionsTable from "@repo/backend/confect/_generated/tables/classroomSubmissions";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import { classTask } from "@repo/backend/confect/classroom/tasks/views";
 import { cancelTaskNotices } from "@repo/backend/confect/notifications/tasks";
 import { Effect } from "effect";
@@ -18,7 +20,7 @@ export const removeTask = Effect.fn("classroom.tasks.remove")(function* (
   yield* cancelTaskNotices(found);
   const writer = yield* DatabaseWriter;
   const work = yield* (yield* DatabaseReader)
-    .table("classroomSubmissions")
+    .table(classroomSubmissionsTable)
     .index("by_taskId_and_personId", (query) => query.eq("taskId", found._id))
     .collect()
     .pipe(Effect.orDie);
@@ -26,10 +28,10 @@ export const removeTask = Effect.fn("classroom.tasks.remove")(function* (
     work,
     (submission) =>
       writer
-        .table("classroomSubmissions")
+        .table(classroomSubmissionsTable)
         .delete(submission._id)
         .pipe(Effect.orDie),
     { discard: true }
   );
-  yield* writer.table("classroomTasks").delete(found._id).pipe(Effect.orDie);
+  yield* writer.table(classroomTasksTable).delete(found._id).pipe(Effect.orDie);
 });

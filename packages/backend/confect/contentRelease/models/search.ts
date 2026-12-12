@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import { reconcileModel } from "@repo/backend/confect/contentRelease/models/reconcile";
 import { Effect } from "effect";
 
@@ -13,7 +14,7 @@ export const reconcileSearchModel = Effect.fn(
   const writer = yield* DatabaseWriter;
   const sourceSlot = build.slots.searchBaseSlot;
   const targetSlot = build.slots.searchTargetSlot;
-  const query = (yield* DatabaseReader).table("contentIndex");
+  const query = (yield* DatabaseReader).table(contentIndexTable);
   return yield* reconcileModel({
     build,
     source: query.stream("by_slot_and_contentKey_and_appLocale", (index) =>
@@ -27,7 +28,7 @@ export const reconcileSearchModel = Effect.fn(
     position: (row) => [row.contentKey, row.appLocale],
     insert: ({ _creationTime, _id, ...fields }) =>
       writer
-        .table("contentIndex")
+        .table(contentIndexTable)
         .insert({
           ...fields,
           slot: targetSlot,
@@ -35,12 +36,12 @@ export const reconcileSearchModel = Effect.fn(
         .pipe(Effect.orDie, Effect.asVoid),
     replace: (target, { _creationTime, _id, ...fields }) =>
       writer
-        .table("contentIndex")
+        .table(contentIndexTable)
         .replace(target._id, {
           ...fields,
           slot: targetSlot,
         })
         .pipe(Effect.orDie),
-    remove: (target) => writer.table("contentIndex").delete(target._id),
+    remove: (target) => writer.table(contentIndexTable).delete(target._id),
   });
 });

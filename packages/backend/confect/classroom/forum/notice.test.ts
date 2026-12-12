@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   firstPage,
   forumClass,
@@ -136,10 +139,10 @@ describe("classroom/forum mentions", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const grant = yield* (yield* DatabaseReader)
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .get(fixture.people.student.grantId);
             yield* (yield* DatabaseWriter)
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .patch(grant._id, { status: "revoked" });
           })
         );
@@ -279,18 +282,18 @@ describe("classroom/forum mentions", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             yield* writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.people.student.personId, { status: "suspended" });
-            const gone = yield* writer.table("tenantPeople").insert({
+            const gone = yield* writer.table(tenantPeopleTable).insert({
               account: { state: "unclaimed" },
               kind: "member",
               name: "Tamu",
               status: "active",
               tenantId: fixture.tenants.nf,
             });
-            yield* writer.table("tenantPeople").delete(gone);
+            yield* writer.table(tenantPeopleTable).delete(gone);
             yield* writer
-              .table("classroomMessages")
+              .table(classroomMessagesTable)
               .patch(sent.id, { mentions: [{ _tag: "person", id: gone }] });
           }).pipe(Effect.orDie)
         );

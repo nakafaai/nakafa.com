@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import operatorsTable from "@repo/backend/confect/_generated/tables/operators";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { tenancyFixture } from "@repo/backend/test/tenancy";
 import { Effect, Option } from "effect";
 
@@ -33,7 +36,7 @@ export const operatorRow = Effect.fn("test.operators.row")(function* (
   userId: GenericId.GenericId<"users">,
   now: number
 ) {
-  return yield* (yield* DatabaseWriter).table("operators").insert({
+  return yield* (yield* DatabaseWriter).table(operatorsTable).insert({
     changedAt: now,
     grantedAt: now,
     status: "active",
@@ -49,7 +52,7 @@ export const personOf = Effect.fn("test.operators.person")(function* (
   const found = yield* fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .index("by_tenantId_and_account_userId", (query) =>
           query.eq("tenantId", fixture.tenants.nf).eq("account.userId", userId)
         )
@@ -71,7 +74,7 @@ export const grantsOf = Effect.fn("test.operators.grants")(function* (
   return yield* fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("tenantGrants")
+        .table(tenantGrantsTable)
         .index("by_personId_and_status", (query) =>
           query.eq("personId", personId).eq("status", "active")
         )

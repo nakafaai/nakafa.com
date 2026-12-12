@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ClassesDoc,
   ClassroomTasksDoc,
@@ -6,12 +5,23 @@ import type {
   TenantsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import notificationsInternal from "@repo/backend/confect/_generated/refs/notifications.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomSubmissionsTable from "@repo/backend/confect/_generated/tables/classroomSubmissions";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { mayIn, principalOf } from "@repo/backend/confect/classroom/roster";
 import { reaches } from "@repo/backend/confect/classroom/tasks/views";
 import { guardiansOf } from "@repo/backend/confect/notifications/guardians";
@@ -32,7 +42,7 @@ const noticeStudent = Effect.fn("notifications.tasks.student")(function* (
   createdAt: number
 ) {
   const notificationId = yield* (yield* DatabaseWriter)
-    .table("notifications")
+    .table(notificationsTable)
     .insert({
       changeType: "assignment.deadline",
       createdAt,
@@ -67,7 +77,7 @@ const noticeGuardians = Effect.fn("notifications.tasks.guardians")(function* (
     (guardian) =>
       Effect.gen(function* () {
         const notificationId = yield* writer
-          .table("notifications")
+          .table(notificationsTable)
           .insert({
             changeType: "assignment.missed",
             createdAt,
@@ -104,13 +114,12 @@ const noticeGuardians = Effect.fn("notifications.tasks.guardians")(function* (
  * and the next run reads the next page.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("notifications.tasks.run")(function* ({ cursor, notice, taskId }) {
     const reader = yield* DatabaseReader;
     const task = yield* reader
-      .table("classroomTasks")
+      .table(classroomTasksTable)
       .get(taskId)
       .pipe(Effect.option);
     // A task that is gone or archived sends nothing.
@@ -118,22 +127,22 @@ const run = FunctionImpl.make(
       return null;
     }
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(task.value.classId)
       .pipe(Effect.orDie);
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(klass.unitId)
       .pipe(Effect.orDie);
     if (unit.status !== "active") {
       return null;
     }
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(klass.tenantId)
       .pipe(Effect.orDie);
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", klass.cohortId)
       )
@@ -145,7 +154,7 @@ const run = FunctionImpl.make(
       (personId) =>
         Effect.gen(function* () {
           const student = yield* reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(personId)
             .pipe(Effect.orDie);
           const principal = yield* principalOf(student, tenant);
@@ -153,7 +162,7 @@ const run = FunctionImpl.make(
             student.status === "active" &&
             (yield* mayIn("forum.read", klass, principal));
           const handedIn = yield* reader
-            .table("classroomSubmissions")
+            .table(classroomSubmissionsTable)
             .index("by_taskId_and_personId", (query) =>
               query.eq("taskId", taskId).eq("personId", personId)
             )
@@ -182,7 +191,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

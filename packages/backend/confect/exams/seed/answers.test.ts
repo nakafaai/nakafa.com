@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { nf } from "@repo/backend/test/editor";
 import {
   CLOSES_AT,
@@ -61,13 +63,13 @@ describe("exams seed answers", () => {
         const questions = yield* fixture.run(
           Effect.gen(function* () {
             const exam = yield* (yield* DatabaseReader)
-              .table("exams")
+              .table(examsTable)
               .get(made.examId);
             const writer = yield* DatabaseWriter;
             yield* Effect.forEach(
               exam.questions,
               (question, index) =>
-                writer.table("examAnswers").insert({
+                writer.table(examAnswersTable).insert({
                   answeredAt: TENANCY_NOW + index,
                   attempt,
                   question,

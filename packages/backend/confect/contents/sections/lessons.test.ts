@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { readLessons } from "@repo/backend/confect/contents/sections/lessons";
 import { LESSONS_PER_STEP } from "@repo/backend/confect/contents/sections/limits";
 import type { lessonValidator } from "@repo/backend/confect/contents/sections/schema";
@@ -20,7 +21,10 @@ function setup() {
       Effect.runPromise(
         readLessons(input).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -31,7 +35,10 @@ function setup() {
         Effect.flip,
         Effect.map(({ _tag, code }) => ({ _tag, code })),
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         ),
         Effect.runPromise
       )

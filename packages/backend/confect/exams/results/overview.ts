@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
 import { resultAuthority } from "@repo/backend/confect/exams/results/authority";
 import { questionSummary } from "@repo/backend/confect/exams/results/summary";
@@ -13,7 +14,7 @@ import { Effect } from "effect";
 export const overview = Effect.fn("exams.results.overview")(function* () {
   const sitting = yield* ResultSitting;
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(sitting.examId)
     .pipe(Effect.orDie);
   return {

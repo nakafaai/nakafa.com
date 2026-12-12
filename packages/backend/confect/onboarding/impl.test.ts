@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   admitOnboarding,
   finishOnboarding,
@@ -114,7 +115,11 @@ describe("onboarding/impl", () => {
                 });
               });
               return Effect.runPromiseWith(runtimeServices)(
-                write.pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+                write.pipe(
+                  Effect.provide(
+                    mutationLayer<typeof confectSchema>(tableNames, ctx)
+                  )
+                )
               );
             })
           ).rejects.toMatchObject({
@@ -164,7 +169,9 @@ describe("onboarding/impl", () => {
         test.mutation((ctx) =>
           Effect.runPromiseWith(runtimeServices)(
             saveOnboardingAnswer(identity.userId, answer).pipe(
-              Effect.provide(mutationLayer(confectSchema, ctx))
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
             )
           )
         )
@@ -204,7 +211,11 @@ describe("onboarding/impl", () => {
             saveOnboardingAnswer(identity.userId, {
               kind: "role",
               value: "parent",
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -215,7 +226,11 @@ describe("onboarding/impl", () => {
             saveOnboardingAnswer(identity.userId, {
               kind: "region",
               value: "singapore",
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -226,7 +241,11 @@ describe("onboarding/impl", () => {
             saveOnboardingAnswer(identity.userId, {
               kind: "focus",
               value: "learning",
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -264,7 +283,11 @@ describe("onboarding/impl", () => {
           Effect.runPromiseWith(runtimeServices)(
             admitOnboarding({
               _id: identity.userId,
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -302,7 +325,11 @@ describe("onboarding/impl", () => {
               saveOnboardingAnswer(identity.userId, {
                 kind: "focus",
                 value: "tryout",
-              }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              }).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         ).rejects.toMatchObject({
@@ -333,7 +360,11 @@ describe("onboarding/impl", () => {
               saveOnboardingAnswer(identity.userId, {
                 kind: "role",
                 value: "student",
-              }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              }).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         ).rejects.toMatchObject({
@@ -352,7 +383,9 @@ describe("onboarding/impl", () => {
         test.mutation((ctx) =>
           Effect.runPromiseWith(runtimeServices)(
             activateProgramSnapshot(data).pipe(
-              Effect.provide(mutationLayer(confectSchema, ctx))
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
             )
           )
         )
@@ -365,7 +398,11 @@ describe("onboarding/impl", () => {
                 focus: "learning",
                 region: "indonesia",
                 role: "student",
-              }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              }).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         ).rejects.toMatchObject({
@@ -386,7 +423,11 @@ describe("onboarding/impl", () => {
             saveOnboardingAnswer(identity.userId, {
               kind: "focus",
               value: "learning",
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -398,7 +439,11 @@ describe("onboarding/impl", () => {
               focus: "learning",
               region: "germany",
               role: "teacher",
-            }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+            }).pipe(
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
+            )
           )
         )
       );
@@ -446,7 +491,11 @@ describe("onboarding/impl", () => {
                 focus: "learning",
                 region: "indonesia",
                 role: "student",
-              }).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              }).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         );

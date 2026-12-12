@@ -5,6 +5,9 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { ExamInUse } from "@repo/backend/confect/exams/errors";
 import { dropQuestion } from "@repo/backend/confect/exams/questions/remove";
 import { Array as Arr, Duration, Effect } from "effect";
@@ -22,7 +25,7 @@ export const removeExam = Effect.fn("exams.exam.remove")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const sittings = yield* reader
-    .table("examSittings")
+    .table(examSittingsTable)
     .index("by_examId_and_opensAt", (query) => query.eq("examId", exam._id))
     .take(1)
     .pipe(Effect.orDie);
@@ -33,13 +36,13 @@ export const removeExam = Effect.fn("exams.exam.remove")(function* (
     exam.questions,
     (questionId) =>
       reader
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .get(questionId)
         .pipe(Effect.orDie, Effect.flatMap(dropQuestion)),
     { discard: true }
   );
   yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .delete(exam._id)
     .pipe(Effect.orDie);
   yield* (yield* Scheduler).runAfter(

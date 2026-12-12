@@ -2,4 +2,3 @@ import registeredFunctions from "../../../confect/_generated/registeredFunctions
 
 export const context = registeredFunctions.context;
 export const stageSnapshotBatch = registeredFunctions.stageSnapshotBatch;
-export const experimental_reuseContext = true;

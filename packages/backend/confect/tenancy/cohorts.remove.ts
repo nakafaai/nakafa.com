@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { cohortAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -18,7 +18,6 @@ import { Effect, Option } from "effect";
  * with the cohort, and the journal keeps the deletion.
  */
 export const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("tenancy.cohorts.remove")(function* ({ cohortId }) {
@@ -32,7 +31,7 @@ export const remove = FunctionImpl.make(
     yield* cohortAuthority.record(actor, cohort, { type: "cohort.removed" });
     yield* clearRemovedHomeroom(actor, cohort);
     yield* (yield* DatabaseWriter)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .delete(cohort._id)
       .pipe(Effect.orDie);
     return null;

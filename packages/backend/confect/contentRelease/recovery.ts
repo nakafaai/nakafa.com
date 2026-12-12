@@ -4,6 +4,7 @@ import {
 } from "@nakafa/aksara-contracts/release/snapshot/spec";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadRelease } from "@repo/backend/confect/contentRelease/model";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
@@ -60,7 +61,7 @@ export const lookupProgram = Effect.fn("contentRelease.recoveryLookup")(
   function* (releaseId: string, recoveryId: string) {
     const database = yield* DatabaseReader;
     const recovery = yield* database
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .get("by_releaseId", recoveryId)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import type { NotificationsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { JOURNAL_COMMIT_LAG } from "@repo/backend/confect/journal/cursor";
 import {
   consumeInboxPage,
@@ -129,7 +131,9 @@ describe("notifications/inbox run", () => {
         yield* inviteAt(fixture, "nf", removed, GURU);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").patch(removed, { status: "removed" })
+            writer
+              .table(tenantPeopleTable)
+              .patch(removed, { status: "removed" })
           )
         );
         // The run reads the entry while it is unsettled, and it writes nothing.
@@ -204,7 +208,7 @@ describe("notifications/inbox run", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .patch(fixture.invited, { status: "removed" })
         )
       );
@@ -228,7 +232,7 @@ describe("notifications/inbox run", () => {
       yield* inviteAt(fixture, "nf", gone, GURU);
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantPeople").delete(gone)
+          writer.table(tenantPeopleTable).delete(gone)
         )
       );
       yield* consumeSchool(fixture, fixture.tenants.nf);
@@ -245,7 +249,7 @@ describe("notifications/inbox run", () => {
       );
       const entryId = yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("journalEntries").insert({
+          writer.table(journalEntriesTable).insert({
             actor: { kind: "system" },
             change: { invite: inviteId, type: "person.invited" },
             owner: { kind: "tenant", tenantId: fixture.tenants.nf },

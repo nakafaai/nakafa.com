@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
+import commentUploadsTable from "@repo/backend/confect/_generated/tables/commentUploads";
 import { CommentWriteError } from "@repo/backend/confect/comments/errors";
 import type { CommentPost } from "@repo/backend/confect/comments/mutations.spec";
 import { findComment } from "@repo/backend/confect/comments/rows";
@@ -29,7 +31,7 @@ export const takeUploads = Effect.fn("comments.post.takeUploads")(function* (
   return yield* Effect.forEach(Arr.dedupe(uploadIds), (uploadId) =>
     Effect.gen(function* () {
       const upload = yield* reader
-        .table("commentUploads")
+        .table(commentUploadsTable)
         .get(uploadId)
         .pipe(Effect.option);
       if (Option.isNone(upload) || upload.value.userId !== userId) {
@@ -38,7 +40,10 @@ export const takeUploads = Effect.fn("comments.post.takeUploads")(function* (
           message: "A photo of the comment is gone.",
         });
       }
-      yield* writer.table("commentUploads").delete(uploadId).pipe(Effect.orDie);
+      yield* writer
+        .table(commentUploadsTable)
+        .delete(uploadId)
+        .pipe(Effect.orDie);
       return Struct.omit(upload.value, [
         "_creationTime",
         "_id",
@@ -94,7 +99,7 @@ export const postComment = Effect.fn("comments.post")(function* (
   const parent = yield* readParent(post.parentId, slug);
   const photos = yield* takeUploads(userId, post.uploads);
   const commentId = yield* (yield* DatabaseWriter)
-    .table("comments")
+    .table(commentsTable)
     .insert({
       likeCount: 0,
       replyCount: 0,

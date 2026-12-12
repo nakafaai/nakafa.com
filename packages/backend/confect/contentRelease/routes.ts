@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import {
   hashBatch,
   validateStoredBatch,
@@ -88,7 +90,7 @@ export const stageProgram = Effect.fn("contentRelease.stageRouteBatch")(
       );
     }
     const existing = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index("by_releaseId_and_batchIndex", (query) =>
         query.eq("releaseId", releaseId).eq("batchIndex", batchIndex)
       )
@@ -128,7 +130,7 @@ export const stageProgram = Effect.fn("contentRelease.stageRouteBatch")(
       );
     }
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         stagedRoutes: release.stagedRoutes + values.length,
         updatedAt: yield* Clock.currentTimeMillis,

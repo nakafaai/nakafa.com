@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import insightInternal from "@repo/backend/confect/_generated/refs/insight.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -8,6 +10,11 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import { schoolKeys } from "@repo/backend/confect/classroom/forum/views";
@@ -49,7 +56,6 @@ const SKILL_PAGE = 50;
 
 /** Holds the credits of a draft and schedules it. A draft Nina is already writing is not asked for twice. */
 const ask = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ask",
   Effect.fn("insight.drafts.ask")(function* ({ personId }) {
@@ -57,7 +63,7 @@ const ask = FunctionImpl.make(
     const row = yield* Class;
     yield* requireStudent(personId);
     const found = yield* (yield* DatabaseReader)
-      .table("insightDrafts")
+      .table(insightDraftsTable)
       .index("by_classId_and_personId", (query) =>
         query.eq("classId", row._id).eq("personId", personId)
       )
@@ -77,7 +83,7 @@ const ask = FunctionImpl.make(
     const updatedAt = yield* Clock.currentTimeMillis;
     const draftId = yield* Option.match(found, {
       onNone: () =>
-        writer.table("insightDrafts").insert({
+        writer.table(insightDraftsTable).insert({
           askedBy: person._id,
           classId: row._id,
           periodId: row.periodId,
@@ -87,7 +93,7 @@ const ask = FunctionImpl.make(
         }),
       onSome: (draft) =>
         writer
-          .table("insightDrafts")
+          .table(insightDraftsTable)
           .replace(
             draft._id,
             Struct.assign(
@@ -108,30 +114,29 @@ const ask = FunctionImpl.make(
 
 /** Reads the numbers one draft is written from, with no name, so the model never learns who the student is. */
 const source = FunctionImpl.make(
-  databaseSchema,
   spec,
   "source",
   Effect.fn("insight.drafts.source")(function* ({ draftId }) {
     const reader = yield* DatabaseReader;
     const draft = yield* reader
-      .table("insightDrafts")
+      .table(insightDraftsTable)
       .get(draftId)
       .pipe(Effect.orDie);
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(draft.classId)
       .pipe(Effect.orDie);
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(klass.unitId)
       .pipe(Effect.orDie);
     const { kktp } = yield* schemeForEntry(draft.tenantId);
     const asker = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(draft.askedBy)
       .pipe(Effect.orDie);
     const skills = yield* reader
-      .table("insightMastery")
+      .table(insightMasteryTable)
       .index("by_personId_and_periodId_and_competency", (query) =>
         query.eq("personId", draft.personId).eq("periodId", draft.periodId)
       )
@@ -157,19 +162,18 @@ const source = FunctionImpl.make(
 
 /** Seals a draft for its teacher, or gives the credits back and removes it when Nina has none. */
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("insight.drafts.finish")(function* ({ draftId, text }) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const draft = yield* reader
-      .table("insightDrafts")
+      .table(insightDraftsTable)
       .get(draftId)
       .pipe(Effect.orDie);
     if (text !== null) {
       yield* writer
-        .table("insightDrafts")
+        .table(insightDraftsTable)
         .patch(draftId, {
           sealedText: yield* sealText(
             yield* schoolKeys(draft.tenantId),
@@ -182,14 +186,14 @@ const finish = FunctionImpl.make(
       return null;
     }
     const asker = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(draft.askedBy)
       .pipe(Effect.orDie);
     const hold = yield* schoolHoldOf(asker, draft.tenantId, 0);
     if (Option.isSome(hold)) {
       yield* movePool(hold.value.draw, hold.value.userId, -DRAFT_CREDITS);
     }
-    yield* writer.table("insightDrafts").delete(draftId).pipe(Effect.orDie);
+    yield* writer.table(insightDraftsTable).delete(draftId).pipe(Effect.orDie);
     return null;
   })
 );
@@ -216,7 +220,6 @@ const answerOf = (from: typeof DraftSource.Type) =>
 
 /** Runs one draft: the read, the model outside any transaction, and the settlement. */
 const write = FunctionImpl.make(
-  databaseSchema,
   spec,
   "write",
   Effect.fn("insight.drafts.write")(function* ({ draftId }) {
@@ -233,7 +236,7 @@ const write = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(ask),
   Layer.provide(source),
   Layer.provide(finish),

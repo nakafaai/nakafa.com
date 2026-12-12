@@ -1,23 +1,26 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { DEFAULT_TITLE } from "@repo/backend/client/nina/presentation";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { openChat, sealTitle } from "@repo/backend/confect/chats/title";
 import spec from "@repo/backend/confect/nina/presentation.spec";
 import { Effect, Layer } from "effect";
 
 const save = FunctionImpl.make(
-  schema,
   spec,
   "save",
   Effect.fn("nina.presentation.save")(function* (args) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const turn = yield* reader
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .get(args.turnId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -31,7 +34,7 @@ const save = FunctionImpl.make(
       return null;
     }
     const chat = yield* reader
-      .table("chats")
+      .table(chatsTable)
       .get(turn.chatId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -44,7 +47,7 @@ const save = FunctionImpl.make(
     // would read it once more.
     if (args.suggestions) {
       yield* writer
-        .table("ninaTurns")
+        .table(ninaTurnsTable)
         .replace(turn._id, { ...turn, suggestions: args.suggestions })
         .pipe(Effect.orDie);
     }
@@ -55,7 +58,7 @@ const save = FunctionImpl.make(
     const current = (yield* openChat(chat)).title;
     if (!current || current === DEFAULT_TITLE) {
       yield* writer
-        .table("chats")
+        .table(chatsTable)
         .replace(chat._id, {
           ...chat,
           title: yield* sealTitle(chat.userId, args.title),
@@ -66,7 +69,7 @@ const save = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(save),
   GroupImpl.finalize
 );

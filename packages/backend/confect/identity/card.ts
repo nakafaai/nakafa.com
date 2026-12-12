@@ -6,6 +6,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import loginCardsTable from "@repo/backend/confect/_generated/tables/loginCards";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { OwnerRole } from "@repo/backend/confect/access/schema";
 import { formatCardCode } from "@repo/backend/confect/identity/code";
@@ -61,7 +62,7 @@ export const cardOf = Effect.fn("identity.card.of")(function* (
   personId: TenantPeopleDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("loginCards")
+    .table(loginCardsTable)
     .index("by_personId", (query) => query.eq("personId", personId))
     .first()
     .pipe(Effect.orDie);
@@ -91,7 +92,7 @@ export const writeCard = Effect.fn("identity.card.write")(function* (
   const writer = yield* DatabaseWriter;
   if (Option.isSome(previous)) {
     yield* writer
-      .table("loginCards")
+      .table(loginCardsTable)
       .replace(previous.value._id, fields)
       .pipe(Effect.orDie);
     return {
@@ -101,7 +102,7 @@ export const writeCard = Effect.fn("identity.card.write")(function* (
     };
   }
   const cardId = yield* writer
-    .table("loginCards")
+    .table(loginCardsTable)
     .insert(fields)
     .pipe(Effect.orDie);
   return { cardId, code: formatCardCode(code), expiresAt: fields.expiresAt };
@@ -113,7 +114,7 @@ export const markRedeemed = Effect.fn("identity.card.redeemed")(function* (
   at: number
 ) {
   yield* (yield* DatabaseWriter)
-    .table("loginCards")
+    .table(loginCardsTable)
     .replace(
       card._id,
       Struct.assign(Struct.omit(card, ["_creationTime", "_id"]), {

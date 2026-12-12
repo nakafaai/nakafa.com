@@ -1,5 +1,6 @@
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { personAuthority } from "@repo/backend/confect/tenancy/authority";
 import type { PersonName } from "@repo/backend/confect/tenancy/schema";
@@ -18,7 +19,7 @@ export const renamePerson = Effect.fn("tenancy.person.rename")(function* (
     return person;
   }
   yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .replace(
       person._id,
       Struct.assign(Struct.omit(person, ["_creationTime", "_id"]), { name })

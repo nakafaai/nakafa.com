@@ -3,11 +3,12 @@ import type {
   NoticeMailsDoc,
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
-import { Id } from "@repo/backend/confect/_generated/id";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   ACCOUNT_TIME_ZONE,
   digestInstant,
@@ -33,34 +34,6 @@ import {
   Schema,
 } from "effect";
 
-/** What every waiting mail holds: when it is due, when it no longer tells anything, and its rank in the queue. */
-const mailFields = {
-  dueAt: Schema.Finite,
-  expiresAt: Schema.Finite,
-  rank: Schema.Int,
-};
-
-/**
- * One mail that waits: its recipient, the unit whose language and clock it follows, what it tells, when it is due, when
- * it no longer tells anything, and its rank, so a mail about an exam leaves ahead of a digest when the day's limit is
- * tight, or the digest of a reply, which goes to the account because a comment belongs to no school. It holds IDs and
- * codes only, because an email names no one (ADR 0027).
- */
-export const noticeMailValidator = Schema.Union([
-  Schema.Struct({
-    ...mailFields,
-    change: SchoolChange,
-    recipientPersonId: Id("tenantPeople"),
-    tenantId: Id("tenants"),
-    unitId: Id("tenantUnits"),
-  }),
-  Schema.Struct({
-    ...mailFields,
-    change: Schema.Literal("comment.replied"),
-    recipientUserId: Id("users"),
-  }),
-]);
-
 /** A mail addressed to an account, which no school holds. */
 type AccountMail = Extract<
   NoticeMailsDoc,
@@ -77,12 +50,6 @@ export const isAccountMail = (row: NoticeMailsDoc): row is AccountMail =>
 /** Whether a mail is addressed to a Person of a school. */
 export const isSchoolMail = (row: NoticeMailsDoc): row is SchoolMail =>
   !isAccountMail(row);
-
-/** The notice mails counted for one UTC day. */
-export const noticeMailBudgetValidator = Schema.Struct({
-  day: Schema.String,
-  sent: Schema.Int,
-});
 
 /** The ranks of the queue, first to leave first: what opens soon, what happened now, and the digest. */
 export const MAIL_RANKS = [0, 1, 2];
@@ -133,12 +100,12 @@ export const queueMail = Effect.fn("notifications.mail.queue")(function* (
   }
   const now = yield* Clock.currentTimeMillis;
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(unitId)
     .pipe(Effect.orDie);
   const zone = namedTimeZone(unit.timeZone);
   yield* (yield* DatabaseWriter)
-    .table("noticeMails")
+    .table(noticeMailsTable)
     .insert({
       ...MAIL_OF[kind],
       dueAt:
@@ -173,7 +140,7 @@ export const queueReplyMail = Effect.fn("notifications.mail.reply")(function* (
   }
   const now = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("noticeMails")
+    .table(noticeMailsTable)
     .insert({
       change: "comment.replied",
       dueAt: DateTime.toEpochMillis(

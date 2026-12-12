@@ -1,10 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { Exam } from "@repo/backend/confect/exams/access";
 import {
@@ -63,7 +66,6 @@ const viewOf = Effect.fn("exams.view")(function* (
  * editor draws the new exam whole on its first frame.
  */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("exams.create")(function* ({ scope, title }) {
@@ -72,7 +74,7 @@ const create = FunctionImpl.make(
     yield* authorizeScope("exam.edit", scope);
     const at = yield* Clock.currentTimeMillis;
     const examId = yield* (yield* DatabaseWriter)
-      .table("exams")
+      .table(examsTable)
       .insert({
         createdAt: at,
         createdBy: appUser._id,
@@ -91,7 +93,7 @@ const create = FunctionImpl.make(
       Effect.catchTags({ AccessDenied: Effect.die, ExamFull: Effect.die })
     );
     const exam = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(examId)
       .pipe(Effect.orDie);
     return yield* viewOf(exam);
@@ -109,13 +111,12 @@ const EXAM_PAGE_LIMIT = 20;
  * `EXAM_PAGE_LIMIT` exams, and a larger request is clamped to that size.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("exams.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const page = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id), "desc")
       .paginate(
         Struct.assign(paginationOpts, {
@@ -149,7 +150,6 @@ const list = FunctionImpl.make(
  * One exam as the editor reads it (`viewOf`).
  */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("exams.open")(function* () {
@@ -159,13 +159,12 @@ const open = FunctionImpl.make(
 
 /** Renames an exam. Its scope and questions stay as they are. */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("exams.rename")(function* ({ title }) {
     const exam = yield* Exam;
     yield* (yield* DatabaseWriter)
-      .table("exams")
+      .table(examsTable)
       .patch(exam._id, { title })
       .pipe(Effect.orDie);
     return { id: exam._id, title };
@@ -174,13 +173,12 @@ const rename = FunctionImpl.make(
 
 /** Copies an exam for a new use, however the exam it came from is locked (`duplicateExam`). */
 const duplicate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "duplicate",
   Effect.fn("exams.duplicate")(function* ({ title }) {
     const examId = yield* duplicateExam(yield* Exam, title);
     const copied = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(examId)
       .pipe(Effect.orDie);
     return yield* viewOf(copied);
@@ -189,7 +187,6 @@ const duplicate = FunctionImpl.make(
 
 /** Deletes an exam that has no sitting, with its questions, their documents, and its images (`removeExam`). */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("exams.remove")(function* () {
@@ -203,7 +200,6 @@ const remove = FunctionImpl.make(
  * must have a key that fits each question, so the sitting can be marked (round 2, decision 10).
  */
 const schedule = FunctionImpl.make(
-  databaseSchema,
   spec,
   "schedule",
   Effect.fn("exams.schedule")(function* ({ closesAt, group, opensAt, room }) {
@@ -217,7 +213,6 @@ const schedule = FunctionImpl.make(
  * them beside the whole unit. The unit must be one the caller may edit the exams of.
  */
 const cohorts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cohorts",
   Effect.fn("exams.cohorts")(function* ({ unitId }) {
@@ -226,7 +221,7 @@ const cohorts = FunctionImpl.make(
 );
 
 /** Implements the exams group of `exams.spec.ts`: create, list, open, rename, duplicate, remove, schedule, and cohorts. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(create),
   Layer.provide(list),
   Layer.provide(open),

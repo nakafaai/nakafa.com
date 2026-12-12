@@ -2,6 +2,7 @@ import type { CatalogSetSchema } from "@nakafa/aksara-contracts/assessment/catal
 import type { AppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutSetProgressTable from "@repo/backend/confect/_generated/tables/tryoutSetProgress";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { isTryoutProgressWithinReadBudget } from "@repo/backend/confect/tryouts/progress/size";
@@ -199,7 +200,7 @@ const loadSetProgress = Effect.fn("tryouts.sets.loadPublishedSetProgress")(
   function* (set: CatalogSet, user: User) {
     const database = yield* DatabaseReader;
     const rows = yield* database
-      .table("tryoutSetProgress")
+      .table(tryoutSetProgressTable)
       .index("by_userId_and_set", (query) =>
         query
           .eq("userId", user._id)

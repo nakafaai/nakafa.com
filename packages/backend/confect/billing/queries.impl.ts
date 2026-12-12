@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { billingOffer } from "@repo/backend/confect/billing/catalog";
 import { readBillingOverview } from "@repo/backend/confect/billing/overview";
@@ -16,7 +18,6 @@ import { Array as Arr, Clock, Effect, Layer, Option, Order } from "effect";
 
 /** The viewer's plan, subscription, and Nina credits, read at the moment of the query. */
 const overview = FunctionImpl.make(
-  databaseSchema,
   spec,
   "overview",
   Effect.fn("billing.queries.overview")(function* () {
@@ -28,7 +29,6 @@ const overview = FunctionImpl.make(
 
 /** The viewer's newest payments, their receipts, read at the moment of the query. */
 const payments = FunctionImpl.make(
-  databaseSchema,
   spec,
   "payments",
   Effect.fn("billing.queries.payments")(function* () {
@@ -44,7 +44,6 @@ const payments = FunctionImpl.make(
  * and Xendit's adds the passes.
  */
 const proOffers = FunctionImpl.make(
-  databaseSchema,
   spec,
   "proOffers",
   Effect.fn("billing.queries.proOffers")(function* ({ currency }) {
@@ -80,7 +79,7 @@ const proOffers = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(overview),
   Layer.provide(payments),
   Layer.provide(proOffers),

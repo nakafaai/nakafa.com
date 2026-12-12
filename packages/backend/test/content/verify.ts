@@ -8,7 +8,8 @@ import type { SignedContentRelease } from "@nakafa/aksara-contracts/release";
 import { ContentSnapshotKindSchema } from "@nakafa/aksara-contracts/release/snapshot/scope";
 import { RendererManifestEnvelopeSchema } from "@nakafa/aksara-contracts/renderer/contract";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   ProofPollCoordinator,
   pollProgram,
@@ -258,7 +259,10 @@ export function beginFixture(t: TestConvex<typeof schema>) {
     Effect.runPromise(
       beginVerification(TEST_RELEASE_ID).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )
@@ -273,7 +277,10 @@ export async function prepareContentProof(
     await Effect.runPromise(
       beginVerification(releaseId).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     );
@@ -308,7 +315,9 @@ export async function recomputeContentProof(
       Effect.runPromise(
         verifyArtifactBatchProgram(manifestHash, releaseId, batchIndex).pipe(
           Effect.provideService(ContentVerificationKeyResolver, resolver),
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       )
     );
@@ -320,7 +329,9 @@ export async function recomputeContentProof(
         Effect.runPromise(
           verifySnapshotFamilyProgram(manifestHash, releaseId, family).pipe(
             Effect.provideService(ContentVerificationKeyResolver, resolver),
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       )
@@ -336,7 +347,9 @@ export async function recomputeContentProof(
         snapshotProofs
       ).pipe(
         Effect.provideService(ContentVerificationKeyResolver, resolver),
-        Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+        Effect.provide(
+          RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+        )
       )
     )
   );
@@ -353,7 +366,10 @@ export async function completeContentProof(
       pollProgram(manifestHash, releaseId).pipe(
         Effect.provideService(ProofPollCoordinator, completedProofCoordinator),
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )

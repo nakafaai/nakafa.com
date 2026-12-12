@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
 import { getHashBucket } from "@repo/backend/confect/contentRelease/bucket";
 import { hashText } from "@repo/backend/confect/contentRelease/digest";
 import {
@@ -41,7 +42,7 @@ const loadMaterial = Effect.fn("contentRelease.loadMaterial")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("materialCatalog")
+    .table(materialCatalogTable)
     .get("by_slot_and_contentKey_and_appLocale", slot, contentKey, appLocale)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -125,13 +126,13 @@ export const writeMaterial = Effect.fn("contentRelease.writeMaterial")(
         yield* adjustMaterialBucket(slot, row.appLocale, row.bucket, 1);
       }
       yield* writer
-        .table("materialCatalog")
+        .table(materialCatalogTable)
         .replace(existing._id, row)
         .pipe(Effect.orDie);
       return;
     }
     yield* adjustMaterialBucket(slot, row.appLocale, row.bucket, 1);
-    yield* writer.table("materialCatalog").insert(row).pipe(Effect.orDie);
+    yield* writer.table(materialCatalogTable).insert(row).pipe(Effect.orDie);
   }
 );
 /** Deletes one active localized material row when its head disappears. */
@@ -143,6 +144,6 @@ export const deleteMaterial = Effect.fn("contentRelease.deleteMaterial")(
       return;
     }
     yield* adjustMaterialBucket(slot, existing.appLocale, existing.bucket, -1);
-    yield* writer.table("materialCatalog").delete(existing._id);
+    yield* writer.table(materialCatalogTable).delete(existing._id);
   }
 );

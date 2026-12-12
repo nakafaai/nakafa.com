@@ -1,9 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
 import { ensureRowSize } from "@repo/backend/confect/editor/document";
 import spec from "@repo/backend/confect/editor/fold.spec";
 import { decodedSteps, foldedText } from "@repo/backend/confect/editor/result";
@@ -19,14 +23,13 @@ import { Clock, Effect, Layer, Option } from "effect";
  * (`pendingRows`), so the fold never schedules another fold for its own backlog.
  */
 const fold = FunctionImpl.make(
-  databaseSchema,
   spec,
   "fold",
   Effect.fn("editor.fold.fold")(function* ({ documentId }) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const document = yield* reader
-      .table("editorDocuments")
+      .table(editorDocumentsTable)
       .get(documentId)
       .pipe(
         Effect.asSome,
@@ -58,11 +61,11 @@ const fold = FunctionImpl.make(
     };
     yield* ensureRowSize(row);
     yield* writer
-      .table("editorSnapshots")
+      .table(editorSnapshotsTable)
       .replace(snapshot._id, row)
       .pipe(Effect.orDie);
     yield* writer
-      .table("editorDocuments")
+      .table(editorDocumentsTable)
       .patch(documentId, { snapshotVersion: document.value.head })
       .pipe(Effect.orDie);
     return { folded: rows.length, skipped: folded.skipped };
@@ -70,7 +73,7 @@ const fold = FunctionImpl.make(
 );
 
 /** Implements the fold group of `fold.spec.ts`: the one internal fold of a document's log. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(fold),
   GroupImpl.finalize
 );

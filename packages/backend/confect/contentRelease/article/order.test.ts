@@ -1,6 +1,6 @@
 import { DatabaseReader as ConfectDatabaseReader } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { paginateArticles } from "@repo/backend/confect/contentRelease/article/order";
 import {
   PROJECTION_PAGE_BYTES,
@@ -33,7 +33,9 @@ describe("contentRelease/article/order", () => {
             maximumRowsRead: PUBLICATION_SCAN_LIMIT,
             numItems: 1,
           }).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, _ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
+            )
           )
         )
       );
@@ -81,7 +83,7 @@ describe("contentRelease/article/order", () => {
                     numItems: 1,
                   }).pipe(
                     Effect.provide(
-                      ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                      ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                     )
                   )
                 )
@@ -129,7 +131,7 @@ describe("contentRelease/article/order", () => {
                 numItems: 1,
               }).pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                 )
               )
             )
@@ -153,7 +155,7 @@ describe("contentRelease/article/order", () => {
                 numItems: 2,
               }).pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                 )
               )
             )
@@ -204,7 +206,9 @@ describe("contentRelease/article/order", () => {
           maximumRowsRead: 4,
           numItems: 1,
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, _ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
+          )
         )
       )
     );
@@ -232,7 +236,9 @@ describe("contentRelease/article/order", () => {
           maximumRowsRead: PUBLICATION_SCAN_LIMIT,
           numItems: PROJECTION_PAGE_LIMIT,
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       const metrics = await ctx.meta.getTransactionMetrics();
@@ -259,7 +265,9 @@ describe("contentRelease/article/order", () => {
           maximumRowsRead: PUBLICATION_SCAN_LIMIT,
           numItems: PROJECTION_PAGE_LIMIT,
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       const metrics = await ctx.meta.getTransactionMetrics();
@@ -292,7 +300,9 @@ describe("contentRelease/article/order", () => {
           maximumRowsRead: 4,
           numItems: 1,
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       const metrics = await ctx.meta.getTransactionMetrics();
@@ -320,7 +330,9 @@ describe("contentRelease/article/order", () => {
           maximumRowsRead: 4,
           numItems: 1,
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       const metrics = await ctx.meta.getTransactionMetrics();

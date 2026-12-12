@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import emailsInternal from "@repo/backend/confect/_generated/refs/emails.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   ActionRunner,
   DatabaseReader,
@@ -8,6 +10,12 @@ import {
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { EMAIL_FROM, sendMail } from "@repo/backend/confect/emails/client";
 import { resolveLegalLinks } from "@repo/backend/confect/emails/legal";
 import spec from "@repo/backend/confect/emails/notice/internal.spec";
@@ -30,28 +38,27 @@ import { Array as Arr, Effect, Layer, Option } from "effect";
  * unsubscribe page. A removed announcement says nothing, so nothing is sent.
  */
 const readInput = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readInput",
   Effect.fn("emails.notice.readInput")(function* ({ postId, recipients }) {
     const reader = yield* DatabaseReader;
     const post = yield* reader
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .get(postId)
       .pipe(Effect.option);
     if (Option.isNone(post)) {
       return null;
     }
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(post.value.classId)
       .pipe(Effect.orDie);
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(klass.tenantId)
       .pipe(Effect.orDie);
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(klass.unitId)
       .pipe(Effect.orDie);
     const siteUrl = yield* readSiteUrl();
@@ -69,7 +76,7 @@ const readInput = FunctionImpl.make(
     };
     const addresses = yield* Effect.forEach(recipients, (personId) =>
       Effect.gen(function* () {
-        const person = yield* reader.table("tenantPeople").get(personId);
+        const person = yield* reader.table(tenantPeopleTable).get(personId);
         if (
           person.account.state !== "claimed" ||
           Option.isSome(
@@ -78,7 +85,7 @@ const readInput = FunctionImpl.make(
         ) {
           return Option.none();
         }
-        const user = yield* reader.table("users").get(person.account.userId);
+        const user = yield* reader.table(usersTable).get(person.account.userId);
         if (isLoginAddress(user.email)) {
           return Option.none();
         }
@@ -104,7 +111,6 @@ const readInput = FunctionImpl.make(
  * sends each recipient one message.
  */
 const enqueue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enqueue",
   Effect.fn("emails.notice.enqueue")(function* ({
@@ -143,7 +149,6 @@ const enqueue = FunctionImpl.make(
  * fails this action, which Convex does not repeat, and sends nothing.
  */
 const send = FunctionImpl.make(
-  databaseSchema,
   spec,
   "send",
   Effect.fn("emails.notice.send")(function* ({ postId, recipients }) {
@@ -173,7 +178,7 @@ const send = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(readInput),
   Layer.provide(enqueue),
   Layer.provide(send),

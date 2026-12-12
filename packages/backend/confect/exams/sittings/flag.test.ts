@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentFlagsTable from "@repo/backend/confect/_generated/tables/assessmentFlags";
 import { nf } from "@repo/backend/test/editor";
 import { teacherExam } from "@repo/backend/test/exams";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -39,7 +40,7 @@ const flagRows = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("assessmentFlags")
+        .table(assessmentFlagsTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)

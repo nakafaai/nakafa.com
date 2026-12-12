@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -8,6 +10,10 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomPassagesTable from "@repo/backend/confect/_generated/tables/classroomPassages";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { readObject } from "@repo/backend/confect/bucket/object";
 import { schoolKeys } from "@repo/backend/confect/classroom/forum/views";
 import { dropPassages } from "@repo/backend/confect/classroom/library/drop";
@@ -34,17 +40,16 @@ const BATCH = 100;
 
 /** Reads what a build needs of a file. A link, a file too large to read, and a school with Nina off give nothing. */
 const source = FunctionImpl.make(
-  databaseSchema,
   spec,
   "source",
   Effect.fn("classroom.passages.source")(function* ({ itemId }) {
     const reader = yield* DatabaseReader;
     const item = yield* reader
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .get(itemId)
       .pipe(Effect.orDie);
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(item.tenantId)
       .pipe(Effect.orDie);
     if (
@@ -56,7 +61,7 @@ const source = FunctionImpl.make(
     }
     // The index is built for the teacher who added the file, in their school.
     const author = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(item.authorId)
       .pipe(Effect.orDie);
     return {
@@ -109,7 +114,6 @@ const embedded = (passages: readonly string[], claim: Claim) =>
 
 /** Reads one file, cuts it into passages, embeds them, and stores them, outside any transaction but the last. */
 const build = FunctionImpl.make(
-  databaseSchema,
   spec,
   "build",
   Effect.fn("classroom.passages.build")(function* ({ itemId }) {
@@ -146,12 +150,11 @@ const build = FunctionImpl.make(
 
 /** Replaces a file's passages, each sealed with the school key beside its vector. */
 const store = FunctionImpl.make(
-  databaseSchema,
   spec,
   "store",
   Effect.fn("classroom.passages.store")(function* ({ itemId, passages }) {
     const item = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .get(itemId)
       .pipe(Effect.orDie);
     yield* dropPassages(itemId);
@@ -161,7 +164,7 @@ const store = FunctionImpl.make(
       passages,
       ({ embedding, text }, ordinal) =>
         Effect.gen(function* () {
-          yield* writer.table("classroomPassages").insert({
+          yield* writer.table(classroomPassagesTable).insert({
             classId: item.classId,
             embedding,
             itemId,
@@ -182,19 +185,18 @@ const store = FunctionImpl.make(
 
 /** Deletes a page of a school's passages when it turns Nina off, and runs again until none is left. */
 const clear = FunctionImpl.make(
-  databaseSchema,
   spec,
   "clear",
   Effect.fn("classroom.passages.clear")(function* ({ tenantId }) {
     const rows = yield* (yield* DatabaseReader)
-      .table("classroomPassages")
+      .table(classroomPassagesTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenantId))
       .take(BATCH)
       .pipe(Effect.orDie);
     const writer = yield* DatabaseWriter;
     yield* Effect.forEach(
       rows,
-      (row) => writer.table("classroomPassages").delete(row._id),
+      (row) => writer.table(classroomPassagesTable).delete(row._id),
       { discard: true }
     ).pipe(Effect.orDie);
     if (rows.length === BATCH) {
@@ -210,12 +212,11 @@ const clear = FunctionImpl.make(
 
 /** Schedules a build of each file of a school when it turns Nina on, one page per run. */
 const rebuild = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rebuild",
   Effect.fn("classroom.passages.rebuild")(function* ({ cursor, tenantId }) {
     const page = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenantId))
       .paginate({ cursor, numItems: BATCH })
       .pipe(Effect.orDie);
@@ -241,15 +242,14 @@ const rebuild = FunctionImpl.make(
 
 /** Opens the passages a search found, each with its file's title. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("classroom.passages.open")(function* ({ ids }) {
     const reader = yield* DatabaseReader;
     return yield* Effect.forEach(ids, (id) =>
       Effect.gen(function* () {
-        const row = yield* reader.table("classroomPassages").get(id);
-        const item = yield* reader.table("classroomLibrary").get(row.itemId);
+        const row = yield* reader.table(classroomPassagesTable).get(id);
+        const item = yield* reader.table(classroomLibraryTable).get(row.itemId);
         const keys = yield* schoolKeys(row.tenantId);
         return {
           text: yield* openText(keys, passageField(row), row.sealedText),
@@ -264,7 +264,7 @@ const open = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(source),
   Layer.provide(build),
   Layer.provide(store),

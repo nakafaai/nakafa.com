@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { polarGateway } from "@repo/backend/confect/billing/polar/live";
 import {
   XenditRefundError,
@@ -10,7 +12,6 @@ import { createRefund } from "@repo/backend/confect/billing/xendit/refunds";
 import { Effect, Layer } from "effect";
 
 const refundWithoutPro = FunctionImpl.make(
-  databaseSchema,
   spec,
   "refundWithoutPro",
   Effect.fn("billing.topup.impl.refundWithoutPro")(function* ({
@@ -50,7 +51,7 @@ const refundWithoutPro = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(refundWithoutPro),
   GroupImpl.finalize
 );

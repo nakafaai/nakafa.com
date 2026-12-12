@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import googleAccountsTable from "@repo/backend/confect/_generated/tables/googleAccounts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type {
   GoogleMethod,
   GoogleProfile,
@@ -30,7 +32,7 @@ import { Clock, Effect, Option, String as Str } from "effect";
  */
 const readAccountOf = Effect.fn("auth.account.read")(function* (email: string) {
   const account = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .index("by_email", (query) => query.eq("email", email))
     .first()
     .pipe(Effect.orDie);
@@ -51,7 +53,7 @@ export const insertAccount = Effect.fn("auth.account.insert")(
   }) {
     const now = yield* Clock.currentTimeMillis;
     return yield* (yield* DatabaseWriter)
-      .table("users")
+      .table(usersTable)
       .insert({
         email: input.email,
         mascot: accountMascot(input.seed),
@@ -138,11 +140,11 @@ const recordGoogleAccount = Effect.fn("auth.account.recordGoogle")(function* (
     }),
   };
   const stored = yield* (yield* DatabaseReader)
-    .table("googleAccounts")
+    .table(googleAccountsTable)
     .index("by_subject", (query) => query.eq("subject", profile.id))
     .first()
     .pipe(Effect.orDie);
-  const writer = (yield* DatabaseWriter).table("googleAccounts");
+  const writer = (yield* DatabaseWriter).table(googleAccountsTable);
   if (Option.isNone(stored)) {
     yield* writer.insert(row).pipe(Effect.orDie);
     return true;
@@ -175,7 +177,7 @@ export const admitGoogleSignIn = Effect.fn("auth.account.signInGoogle")(
     readonly userId: Id<"users">;
   }) {
     const account = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(Effect.option);
     if (Option.isNone(account) || account.value.deletedAt !== undefined) {

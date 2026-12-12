@@ -2,7 +2,7 @@ import { RegisteredFunction } from "@confect/server";
 import { saveMessages } from "@convex-dev/agent";
 import { describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { readSaid } from "@repo/backend/confect/nina/memory/said";
 import { createNinaTest } from "@repo/backend/test/nina";
 import {
@@ -21,7 +21,7 @@ describe("the learner's words of a turn", () => {
       f.t.action((ctx) =>
         Effect.runPromise(
           readSaid({ promptMessageId, userId: f.identity.userId }).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+            Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
           )
         )
       );
@@ -52,7 +52,7 @@ describe("the learner's words of a turn", () => {
       f.t.action((ctx) =>
         Effect.runPromise(
           readSaid(read).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+            Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
           )
         )
       );
@@ -76,7 +76,7 @@ describe("the learner's words of a turn", () => {
         readSaid({ promptMessageId: "gone", userId: f.identity.userId }).pipe(
           Effect.flip,
           Effect.map(({ _tag, operation }) => ({ _tag, operation })),
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
         )
       )
     );

@@ -1,5 +1,8 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaSummariesTable from "@repo/backend/confect/_generated/tables/ninaSummaries";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { openSummary } from "@repo/backend/confect/nina/summaries/text";
 import { SUMMARY_FOLD_LIMIT } from "@repo/backend/confect/nina/summaries.spec";
 import { Array as Arr, Effect } from "effect";
@@ -9,7 +12,7 @@ export const findSummary = Effect.fn("nina.summaries.find")(function* (
   chatId: Docs["chats"]["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaSummaries")
+    .table(ninaSummariesTable)
     .get("by_chatId", chatId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -22,7 +25,7 @@ export const findChat = Effect.fn("nina.summaries.chat")(function* (
   chatId: Docs["chats"]["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("chats")
+    .table(chatsTable)
     .get(chatId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -71,7 +74,7 @@ export const listUncovered = Effect.fn("nina.summaries.uncovered.list")(
     readonly through: number | null;
   }) {
     const turns = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index(
         "by_chatId_and_state_status_and_order",
         (index) =>

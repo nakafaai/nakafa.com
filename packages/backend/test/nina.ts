@@ -2,7 +2,8 @@ import { RegisteredConvexFunction } from "@confect/server";
 import { createThread, listUIMessages, saveMessage } from "@convex-dev/agent";
 import { components } from "@repo/backend/confect/_generated/components";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { openNinaLearningSession } from "@repo/backend/confect/nina/contract/pack";
 import { reserveCredits } from "@repo/backend/confect/nina/credits/ledger";
@@ -45,7 +46,9 @@ async function queueTurn(
   }
   const reservation = await Effect.runPromise(
     reserveCredits(decodeUser(user)).pipe(
-      Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+      )
     )
   );
   const prompt = await saveMessage(ctx, components.nina, {

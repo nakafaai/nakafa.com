@@ -1,10 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantCohortMembersDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -37,7 +40,6 @@ const view = (
  * at most PERSON_PLACEMENT_LIMIT placements in all.
  */
 const place = FunctionImpl.make(
-  databaseSchema,
   spec,
   "place",
   Effect.fn("tenancy.placements.place")(function* ({ personId }) {
@@ -52,7 +54,7 @@ const place = FunctionImpl.make(
       return yield* new PersonAlreadyPlaced();
     }
     const held = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_personId", (query) => query.eq("personId", person._id))
       .take(PERSON_PLACEMENT_LIMIT)
       .pipe(Effect.orDie);
@@ -66,7 +68,7 @@ const place = FunctionImpl.make(
       tenantId: cohort.tenantId,
     };
     yield* (yield* DatabaseWriter)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .insert(placement)
       .pipe(Effect.orDie);
     yield* personAuthority.record(personActor(actor), person, {
@@ -85,7 +87,6 @@ const place = FunctionImpl.make(
  * cohort no one can change. A Person already in the target stays put.
  */
 const move = FunctionImpl.make(
-  databaseSchema,
   spec,
   "move",
   Effect.fn("tenancy.placements.move")(function* ({ personId }) {
@@ -105,7 +106,7 @@ const move = FunctionImpl.make(
     }
     yield* cohortAuthority.authorize("cohort.view", from);
     yield* (yield* DatabaseWriter)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .replace(
         placement.value._id,
         Struct.assign(Struct.omit(placement.value, ["_creationTime", "_id"]), {
@@ -122,7 +123,7 @@ const move = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(place),
   Layer.provide(move),
   Layer.provide(session),

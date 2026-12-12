@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   cleanupDeletedUserAnalytics,
   cleanupDeletedUserBilling,
@@ -7,10 +9,9 @@ import {
 } from "@repo/backend/confect/auth/deletion/cleanup";
 import spec from "@repo/backend/confect/auth/deletion/cleanup.spec";
 import { Layer } from "effect";
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(
     FunctionImpl.make(
-      databaseSchema,
       spec,
       "cleanupDeletedUserAnalytics",
       cleanupDeletedUserAnalytics
@@ -18,19 +19,13 @@ export default GroupImpl.make(databaseSchema, spec).pipe(
   ),
   Layer.provide(
     FunctionImpl.make(
-      databaseSchema,
       spec,
       "cleanupDeletedUserBilling",
       cleanupDeletedUserBilling
     )
   ),
   Layer.provide(
-    FunctionImpl.make(
-      databaseSchema,
-      spec,
-      "cleanupDeletedUserData",
-      cleanupDeletedUserData
-    )
+    FunctionImpl.make(spec, "cleanupDeletedUserData", cleanupDeletedUserData)
   ),
   GroupImpl.finalize
 );

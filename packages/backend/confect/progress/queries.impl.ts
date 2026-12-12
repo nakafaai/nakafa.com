@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import progressAwardsTable from "@repo/backend/confect/_generated/tables/progressAwards";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { claimsOf } from "@repo/backend/confect/progress/claims";
@@ -25,7 +28,6 @@ import { Effect, Layer, Option } from "effect";
 
 /** The signed-in learner's lifetime Stars and tally, none before their first grant. */
 const growth = FunctionImpl.make(
-  databaseSchema,
   spec,
   "growth",
   Effect.fn("progress.queries.growth")(function* () {
@@ -46,7 +48,6 @@ const growth = FunctionImpl.make(
  * first grant.
  */
 const week = FunctionImpl.make(
-  databaseSchema,
   spec,
   "week",
   Effect.fn("progress.queries.week")(function* () {
@@ -63,7 +64,7 @@ const week = FunctionImpl.make(
     const database = yield* DatabaseReader;
     const days = yield* Effect.forEach(weekOf(today), (day) =>
       database
-        .table("progressAwards")
+        .table(progressAwardsTable)
         .index("by_userId_and_day", (query) =>
           query.eq("userId", record.userId).eq("day", day)
         )
@@ -83,7 +84,6 @@ const week = FunctionImpl.make(
 
 /** The global leaderboard, the viewer's own row marked when they are on it. */
 const leaders = FunctionImpl.make(
-  databaseSchema,
   spec,
   "leaders",
   Effect.fn("progress.queries.leaders")(function* () {
@@ -100,7 +100,6 @@ const leaders = FunctionImpl.make(
  * its pane shows beside what the set gives. None for a visitor.
  */
 const claims = FunctionImpl.make(
-  databaseSchema,
   spec,
   "claims",
   Effect.fn("progress.queries.claims")(function* (keys) {
@@ -119,7 +118,6 @@ const claims = FunctionImpl.make(
  * open both answer nothing. A learner with no progress yet has counted nothing.
  */
 const medals = FunctionImpl.make(
-  databaseSchema,
   spec,
   "medals",
   Effect.fn("progress.queries.medals")(function* ({ username }) {
@@ -142,7 +140,7 @@ const medals = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(claims),
   Layer.provide(growth),
   Layer.provide(medals),

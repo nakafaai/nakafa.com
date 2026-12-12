@@ -4,7 +4,7 @@ import {
   canonicalizeRollbackRecord,
   RollbackSnapshotEntrySchema,
 } from "@nakafa/aksara-contracts/release/rollback/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { rollbackRecord } from "@repo/backend/confect/contentRelease/rollback/state";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import type { QueryCtx } from "@repo/backend/convex/_generated/server";
@@ -127,7 +127,9 @@ describe("immutable rollback transition reconstruction", () => {
       t.query(async (ctx) =>
         Effect.runPromise(
           rollbackRecord(await item(ctx)).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -158,7 +160,9 @@ describe("immutable rollback transition reconstruction", () => {
       const rows = await ctx.db.query("contentItems").collect();
       const written = await Effect.runPromise(
         Effect.forEach(rows, (row) => rollbackRecord(row)).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       return Arr.map(written, ({ record, text }) => ({
@@ -199,7 +203,7 @@ describe("immutable rollback transition reconstruction", () => {
               await Effect.runPromise(
                 rollbackRecord(await item(ctx)).pipe(
                   Effect.provide(
-                    ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                   )
                 )
               )

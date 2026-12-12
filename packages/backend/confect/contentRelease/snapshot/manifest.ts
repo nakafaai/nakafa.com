@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentSnapshotsTable from "@repo/backend/confect/_generated/tables/contentSnapshots";
 import { ensureDocumentSize } from "@repo/backend/confect/contentRelease/document";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadStaged } from "@repo/backend/confect/contentRelease/model";
@@ -25,7 +26,7 @@ export const loadSnapshot = Effect.fn("contentRelease.loadSnapshot")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("contentSnapshots")
+    .table(contentSnapshotsTable)
     .get("by_family_and_snapshotId", family, snapshotId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -104,7 +105,7 @@ export const stageManifest = Effect.fn("contentRelease.stageSnapshot")(
       `Content snapshot ${snapshot.family}/${snapshotId}`,
       row
     );
-    yield* writer.table("contentSnapshots").insert(row).pipe(Effect.orDie);
+    yield* writer.table(contentSnapshotsTable).insert(row).pipe(Effect.orDie);
     return {
       created: 1,
       family: snapshot.family,

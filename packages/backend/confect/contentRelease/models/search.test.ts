@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { SEARCH_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/document";
 import { reconcileSearchModel } from "@repo/backend/confect/contentRelease/models/search";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -50,7 +51,10 @@ async function setup() {
               }),
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       ),

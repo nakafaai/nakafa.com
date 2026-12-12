@@ -3,6 +3,7 @@ import {
   DatabaseWriter,
   MutationRunner,
 } from "@repo/backend/confect/_generated/services";
+import contentCompactionTable from "@repo/backend/confect/_generated/tables/contentCompaction";
 import type { CompactionCycle } from "@repo/backend/confect/contentRelease/compact/cycle";
 import { compactRows } from "@repo/backend/confect/contentRelease/compact/rows";
 import { ensureCompaction } from "@repo/backend/confect/contentRelease/compact/state";
@@ -43,7 +44,7 @@ const advancePhase = Effect.fn("contentRelease.advanceCompaction")(function* (
   const writer = yield* DatabaseWriter;
   const phase = nextPhase(cycle.phase);
   if (phase) {
-    yield* writer.table("contentCompaction").patch(cycle.compaction._id, {
+    yield* writer.table(contentCompactionTable).patch(cycle.compaction._id, {
       compactCursor: undefined,
       compactPhase: phase,
     });
@@ -52,7 +53,7 @@ const advancePhase = Effect.fn("contentRelease.advanceCompaction")(function* (
       phase,
     };
   }
-  yield* writer.table("contentCompaction").patch(cycle.compaction._id, {
+  yield* writer.table(contentCompactionTable).patch(cycle.compaction._id, {
     compactCursor: undefined,
     compactFloor: undefined,
     compactFrom: undefined,
@@ -98,7 +99,7 @@ export const compactProgram = Effect.fn("contentRelease.compactPage")(
     );
     if (!result.done) {
       yield* writer
-        .table("contentCompaction")
+        .table(contentCompactionTable)
         .patch(cycle.compaction._id, {
           compactCursor: result.cursor ?? undefined,
         })

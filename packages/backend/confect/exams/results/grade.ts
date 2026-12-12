@@ -6,6 +6,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
 import { gradeVerdict } from "@repo/backend/confect/assessment/verdict";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
 import { resultAuthority } from "@repo/backend/confect/exams/results/authority";
@@ -35,7 +38,7 @@ export const grade = Effect.fn("exams.results.grade")(function* (args: {
   const member = yield* Member;
   const reader = yield* DatabaseReader;
   const attempt = yield* reader
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .get(args.attemptId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   if (Option.isNone(attempt) || attempt.value.sitting !== sitting._id) {
@@ -53,7 +56,7 @@ export const grade = Effect.fn("exams.results.grade")(function* (args: {
   }
   // The exam takes changes while it runs (ADR 0031), so a result can outlive its question.
   const question = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(args.questionId)
     .pipe(
       Effect.catchTags({
@@ -65,7 +68,7 @@ export const grade = Effect.fn("exams.results.grade")(function* (args: {
     return yield* new PointsAboveWeight();
   }
   yield* (yield* DatabaseWriter)
-    .table("examResults")
+    .table(examResultsTable)
     .patch(row.value._id, {
       points: args.points,
       verdict: gradeVerdict(args.points, question.points),

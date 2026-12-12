@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import practiceAnswersTable from "@repo/backend/confect/_generated/tables/practiceAnswers";
+import practiceQuestionsTable from "@repo/backend/confect/_generated/tables/practiceQuestions";
+import practiceSessionsTable from "@repo/backend/confect/_generated/tables/practiceSessions";
 import type {
   PracticeSetTarget,
   PracticeTarget,
@@ -26,7 +29,7 @@ const missing = () =>
 export const findPracticeSession = Effect.fn("practice.session.find")(
   function* (userId: Id<"users">, target: PracticeTarget) {
     return yield* (yield* DatabaseReader)
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .get(
         "by_userId_and_set_and_sectionKey",
         userId,
@@ -48,7 +51,7 @@ export const findPracticeSession = Effect.fn("practice.session.find")(
 export const requirePracticeSession = Effect.fn("practice.session.require")(
   function* (userId: Id<"users">, sessionId: Id<"practiceSessions">) {
     const session = yield* (yield* DatabaseReader)
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .get(sessionId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -65,7 +68,7 @@ export const requirePracticeSession = Effect.fn("practice.session.require")(
 export const readPracticeQuestions = Effect.fn("practice.session.questions")(
   function* (session: Docs["practiceSessions"]) {
     return yield* (yield* DatabaseReader)
-      .table("practiceQuestions")
+      .table(practiceQuestionsTable)
       .index("by_practiceSessionId_and_questionOrder", (query) =>
         query.eq("practiceSessionId", session._id)
       )
@@ -78,7 +81,7 @@ export const readPracticeQuestions = Effect.fn("practice.session.questions")(
 export const readPracticeAnswers = Effect.fn("practice.session.answers")(
   function* (session: Docs["practiceSessions"]) {
     return yield* (yield* DatabaseReader)
-      .table("practiceAnswers")
+      .table(practiceAnswersTable)
       .index("by_practiceSessionId_and_checkedAt", (query) =>
         query.eq("practiceSessionId", session._id)
       )
@@ -94,7 +97,7 @@ const PRACTICE_SET_SECTIONS_MAX = 32;
 export const readPracticeSetSummary = Effect.fn("practice.session.summary")(
   function* (userId: Id<"users">, target: PracticeSetTarget) {
     const sessions = yield* (yield* DatabaseReader)
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .index("by_userId_and_set_and_sectionKey", (query) =>
         query
           .eq("userId", userId)
@@ -178,7 +181,7 @@ const writeQuestions = Effect.fn("practice.session.writeQuestions")(function* (
     places,
     (place) =>
       writer
-        .table("practiceQuestions")
+        .table(practiceQuestionsTable)
         .insert({
           ...Struct.omit(place, ["sectionKey"]),
           practiceSessionId: sessionId,
@@ -210,7 +213,7 @@ export const openPracticeSession = Effect.fn("practice.session.open")(
       Effect.catchTag("TryoutRuntimeError", Effect.die)
     );
     const sessionId = yield* (yield* DatabaseWriter)
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .insert({
         appLocale: target.locale,
         assessmentSnapshotId: frozen.active.snapshotId,
@@ -250,13 +253,16 @@ export const restartPracticeSession = Effect.fn("practice.session.restart")(
     yield* Effect.forEach(
       answers,
       (answer) =>
-        writer.table("practiceAnswers").delete(answer._id).pipe(Effect.orDie),
+        writer
+          .table(practiceAnswersTable)
+          .delete(answer._id)
+          .pipe(Effect.orDie),
       { concurrency: "unbounded", discard: true }
     );
     const active = yield* loadActiveAssessment();
     if (active.releaseId === session.releaseId) {
       yield* writer
-        .table("practiceSessions")
+        .table(practiceSessionsTable)
         .patch(session._id, {
           checkedCount: 0,
           lastActivityAt: now,
@@ -270,7 +276,7 @@ export const restartPracticeSession = Effect.fn("practice.session.restart")(
       questions,
       (question) =>
         writer
-          .table("practiceQuestions")
+          .table(practiceQuestionsTable)
           .delete(question._id)
           .pipe(Effect.orDie),
       { concurrency: "unbounded", discard: true }
@@ -299,7 +305,7 @@ export const restartPracticeSession = Effect.fn("practice.session.restart")(
           Effect.catchTag("TryoutRuntimeError", Effect.die)
         );
     yield* writer
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .patch(session._id, {
         assessmentSnapshotId: frozen.active.snapshotId,
         checkedCount: 0,

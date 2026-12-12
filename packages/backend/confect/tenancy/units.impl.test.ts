@@ -2,6 +2,7 @@ import type { GenericId, Ref } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   journal,
   slugOf,
@@ -301,8 +302,8 @@ describe("tenancy/units access", () => {
       const stored = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
           Effect.all({
-            sd: reader.table("tenantUnits").get(fixture.units.sd),
-            smp: reader.table("tenantUnits").get(fixture.units.smp),
+            sd: reader.table(tenantUnitsTable).get(fixture.units.sd),
+            smp: reader.table(tenantUnitsTable).get(fixture.units.smp),
           })
         )
       );

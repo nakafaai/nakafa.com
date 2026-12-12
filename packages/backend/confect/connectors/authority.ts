@@ -1,7 +1,6 @@
 import type { GenericId } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Authority } from "@repo/backend/confect/access/policy";
 import type { SchoolConnectionDoc } from "@repo/backend/confect/connectors/access";
 import {
@@ -44,7 +43,6 @@ const connectionAuthority = Authority.make(connection, loadSchoolConnection, {
  * connection whose ID the named argument holds, and provides that connection.
  */
 export const connectionAccess = MiddlewareImpl.make(
-  databaseSchema,
   ConnectionAccess,
   connectionAuthority.middleware(SchoolConnection)
 );

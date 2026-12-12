@@ -1,5 +1,7 @@
 import { assert, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   getSectionScoreResult,
   loadAttemptScoreResult,
@@ -15,11 +17,11 @@ const readScores = (world: TryoutWorld, attemptId: Id<"tryoutAttempts">) =>
     Effect.gen(function* () {
       const database = yield* DatabaseReader;
       const attempt = yield* database
-        .table("tryoutAttempts")
+        .table(tryoutAttemptsTable)
         .get(attemptId)
         .pipe(Effect.orDie);
       const section = yield* database
-        .table("tryoutSectionAttempts")
+        .table(tryoutSectionAttemptsTable)
         .get("by_tryoutAttemptId_and_sectionKey", attemptId, "section-a")
         .pipe(Effect.orDie);
       const codeOf = <A, E extends { readonly code: string }, R>(

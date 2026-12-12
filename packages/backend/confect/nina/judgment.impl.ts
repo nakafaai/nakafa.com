@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { GatewayLive } from "@repo/backend/confect/gateway/live";
 import { judgments } from "@repo/backend/confect/nina/judgment/catalog";
 import { measureTexts } from "@repo/backend/confect/nina/judgment/measure";
@@ -16,7 +18,6 @@ const failed = (failure: Failed["failure"]) =>
 
 /** Measures the named judgments on some texts, and names the entries of the catalog it measured them with. */
 const measure = FunctionImpl.make(
-  schema,
   spec,
   "measure",
   Effect.fn("nina.judgment.measure")(function* ({ names, texts }) {
@@ -38,7 +39,7 @@ const measure = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(measure),
   GroupImpl.finalize
 );

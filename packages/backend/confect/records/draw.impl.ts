@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import recordsInternal from "@repo/backend/confect/_generated/refs/records.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   MutationRunner,
   QueryRunner,
@@ -23,7 +25,6 @@ const storePdf = (bytes: Uint8Array) =>
 
 /** Draws an approved report's PDF, stores it, and locks the report with it. */
 const report = FunctionImpl.make(
-  databaseSchema,
   spec,
   "report",
   Effect.fn("records.draw.report")(function* ({ reportId }) {
@@ -41,7 +42,6 @@ const report = FunctionImpl.make(
 
 /** Draws an issued SKL's PDF, stores it, and locks the letter with it. */
 const letter = FunctionImpl.make(
-  databaseSchema,
   spec,
   "letter",
   Effect.fn("records.draw.letter")(function* ({ letterId }) {
@@ -58,7 +58,7 @@ const letter = FunctionImpl.make(
 );
 
 /** The drawing of a school's records. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(report),
   Layer.provide(letter),
   GroupImpl.finalize

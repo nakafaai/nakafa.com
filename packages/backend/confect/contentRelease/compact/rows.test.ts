@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { compactRows } from "@repo/backend/confect/contentRelease/compact/rows";
 import { CONTENT_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/document";
 import {
@@ -37,7 +38,12 @@ function compactPage(
   cursor: null | string = null
 ) {
   return compactRows(phase, from, floor, cursor, 0).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 

@@ -1,5 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   faceOf,
   ninaFace,
@@ -20,7 +22,7 @@ const claimedPerson = Effect.fn("test.forum.faces.claimed")(function* (
   picture: "animal" | "photo"
 ) {
   const writer = yield* DatabaseWriter;
-  const userId = yield* writer.table("users").insert({
+  const userId = yield* writer.table(usersTable).insert({
     credits: 0,
     creditsResetAt: 0,
     email: `${name}@example.com`,
@@ -30,7 +32,7 @@ const claimedPerson = Effect.fn("test.forum.faces.claimed")(function* (
     picture,
     plan: "free",
   });
-  return yield* writer.table("tenantPeople").insert({
+  return yield* writer.table(tenantPeopleTable).insert({
     account: {
       claimedAt: TENANCY_NOW,
       method: "invite",
@@ -65,7 +67,9 @@ describe("classroom/forum faces", () => {
               yield* Schema.decodeEffect(Email)("tamu@example.com")
             );
             const gone = yield* claimedPerson(tenantId, "Gone", "animal");
-            yield* (yield* DatabaseWriter).table("tenantPeople").delete(gone);
+            yield* (yield* DatabaseWriter)
+              .table(tenantPeopleTable)
+              .delete(gone);
             const found = yield* readFaces([
               photo,
               animal,

@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import {
   activeOwners,
   assignRole,
@@ -37,7 +41,7 @@ const setStatus = Effect.fn("operators.tenants.status")(function* (
   status: typeof TenantStatus.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenants")
+    .table(tenantsTable)
     .replace(
       tenant._id,
       Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), { status })
@@ -52,13 +56,12 @@ const ownersOf = Effect.fn("operators.tenants.owners")(function* (
 ) {
   const reader = yield* DatabaseReader;
   return yield* Effect.forEach(yield* activeOwners(tenant._id), (grant) =>
-    reader.table("tenantPeople").get(grant.personId).pipe(Effect.orDie)
+    reader.table(tenantPeopleTable).get(grant.personId).pipe(Effect.orDie)
   );
 });
 
 /** Opens an organisation from the console. The journal names the operator who opened it. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("operators.tenants.open")(function* (args) {
@@ -71,7 +74,6 @@ const open = FunctionImpl.make(
  * that is already suspended is returned as it is.
  */
 const suspend = FunctionImpl.make(
-  databaseSchema,
   spec,
   "suspend",
   Effect.fn("operators.tenants.suspend")(function* ({ tenantId }) {
@@ -90,7 +92,6 @@ const suspend = FunctionImpl.make(
 
 /** Reactivates a suspended school. A school that is already active is returned as it is. */
 const reactivate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reactivate",
   Effect.fn("operators.tenants.reactivate")(function* ({ tenantId }) {
@@ -113,7 +114,6 @@ const reactivate = FunctionImpl.make(
  * refusals come before any write, so a refused request changes nothing.
  */
 const replaceOwner = FunctionImpl.make(
-  databaseSchema,
   spec,
   "replaceOwner",
   Effect.fn("operators.tenants.replaceOwner")(function* ({
@@ -146,7 +146,7 @@ const replaceOwner = FunctionImpl.make(
       { discard: true }
     );
     const ownerId = yield* (yield* DatabaseWriter)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .insert({
         account: { state: "unclaimed" },
         kind: "member",
@@ -156,7 +156,7 @@ const replaceOwner = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const person = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(ownerId)
       .pipe(Effect.orDie);
     yield* personAuthority.record(by, person, { type: "person.created" });
@@ -171,13 +171,12 @@ const replaceOwner = FunctionImpl.make(
 
 /** Lists every school of this deployment, newest first, a page at a time, with the operator's open visit to each. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("operators.tenants.list")(function* ({ paginationOpts }) {
     const operator = yield* callingOperator();
     const page = yield* (yield* DatabaseReader)
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_creation_time", "desc")
       .paginate(paginationOpts)
       .pipe(Effect.orDie);
@@ -190,7 +189,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(open),
   Layer.provide(suspend),
   Layer.provide(reactivate),

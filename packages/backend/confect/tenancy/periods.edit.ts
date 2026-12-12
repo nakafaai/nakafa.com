@@ -1,13 +1,14 @@
-import { FunctionImpl } from "@confect/server";
 import type {
   TenantPeriodsDoc,
   TenantUnitsDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { Period } from "@repo/backend/confect/tenancy/access";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
@@ -45,7 +46,7 @@ export const checkPeriodDates = Effect.fn("tenancy.periods.checkDates")(
     // The two periods that start last on or before `end` hold the only one that can overlap, once the edited period
     // is left out: periods of one school never overlap, so an earlier one ends before this one starts.
     const before = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index(
         "by_unitId_and_start",
         (query) => query.eq("unitId", unit._id).lte("start", end),
@@ -70,7 +71,6 @@ export const checkPeriodDates = Effect.fn("tenancy.periods.checkDates")(
  * period refuses the edit, as it refuses every other write.
  */
 export const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("tenancy.periods.edit")(function* ({ end, name, start }) {
@@ -80,7 +80,7 @@ export const edit = FunctionImpl.make(
     const rescheduled = period.start !== start || period.end !== end;
     if (rescheduled) {
       const unit = yield* (yield* DatabaseReader)
-        .table("tenantUnits")
+        .table(tenantUnitsTable)
         .get(period.unitId)
         .pipe(Effect.orDie);
       yield* checkPeriodDates(unit, start, end, Option.some(period._id));
@@ -90,7 +90,7 @@ export const edit = FunctionImpl.make(
     }
     const edited = Struct.assign(period, { end, name, start });
     yield* (yield* DatabaseWriter)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .replace(period._id, Struct.omit(edited, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     if (renamed) {

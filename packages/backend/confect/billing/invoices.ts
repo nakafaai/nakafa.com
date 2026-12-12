@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
 import { nextInvoiceNumber } from "@repo/backend/confect/billing/numbering";
 import { billingInvoiceValidator } from "@repo/backend/confect/billing/schema";
 import { BillingRowMissing } from "@repo/backend/confect/billing/spec";
@@ -29,7 +31,7 @@ export const issueInvoice = Effect.fn("billing.invoices.issue")(function* (
   input: InvoiceInput
 ) {
   const account = yield* (yield* DatabaseReader)
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .get(input.accountId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -43,7 +45,7 @@ export const issueInvoice = Effect.fn("billing.invoices.issue")(function* (
   }
   const number = yield* nextInvoiceNumber();
   const invoiceId = yield* (yield* DatabaseWriter)
-    .table("billingInvoices")
+    .table(billingInvoicesTable)
     .insert({
       accountId: input.accountId,
       number,

@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
 import { GatewayConfigurationError } from "@repo/backend/confect/gateway/failure";
 import { foldSpend } from "@repo/backend/confect/spend/ledger";
 import { languageCost } from "@repo/backend/confect/spend/rates";
@@ -79,7 +80,7 @@ const storedFile = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("bucketFiles").get(fileId)
+      reader.table(bucketFilesTable).get(fileId)
     ).pipe(Effect.option, Effect.map(Option.isSome))
   );
 
@@ -217,7 +218,7 @@ describe("exams/reads read", () => {
         const gone = yield* examFile(bucket, fixture, exam.id, PNG);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("bucketFiles").delete(gone)
+            writer.table(bucketFilesTable).delete(gone)
           ).pipe(Effect.orDie)
         );
         const pages = [pdf, huge, missing.fileId, gone];

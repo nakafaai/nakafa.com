@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/notifications/consume.spec";
 import {
   consumeInboxPage,
@@ -9,7 +11,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("notifications.consume.run")(function* ({ tenantId }) {
@@ -19,7 +20,6 @@ const run = FunctionImpl.make(
 );
 
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("notifications.consume.sweep")(function* () {
@@ -28,7 +28,7 @@ const sweep = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   Layer.provide(sweep),
   GroupImpl.finalize

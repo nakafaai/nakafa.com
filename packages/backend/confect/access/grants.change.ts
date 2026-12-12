@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Grant } from "@repo/backend/confect/access/access";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import {
@@ -19,7 +19,6 @@ import { Effect } from "effect";
  * ended is refused as a missing object.
  */
 export const change = FunctionImpl.make(
-  databaseSchema,
   spec,
   "change",
   Effect.fn("access.grants.change")(function* ({ role }) {
@@ -33,7 +32,7 @@ export const change = FunctionImpl.make(
     yield* authorizeAssign(grant.scope, role);
     const actor = { id: (yield* Member).person._id, kind: "person" } as const;
     const holder = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(grant.personId)
       .pipe(Effect.orDie);
     yield* revokeGrant(actor, grant, holder);

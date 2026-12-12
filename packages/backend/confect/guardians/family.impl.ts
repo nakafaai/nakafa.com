@@ -1,6 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
 import { GuardianLink } from "@repo/backend/confect/guardians/access";
 import {
   guardianLinkAccess,
@@ -48,7 +52,6 @@ const NARRATIVE_PAGE = 30;
  * withdrawal reads as done.
  */
 const children = FunctionImpl.make(
-  databaseSchema,
   spec,
   "children",
   Effect.fn("guardians.family.children")(function* () {
@@ -72,7 +75,6 @@ const children = FunctionImpl.make(
  * wrong code, and only a mismatch is counted for staff to see.
  */
 const confirm = FunctionImpl.make(
-  databaseSchema,
   spec,
   "confirm",
   Effect.fn("guardians.family.confirm")(function* ({ nisn }) {
@@ -117,7 +119,6 @@ const confirm = FunctionImpl.make(
  * link ends without a ledger row, because no consent stood.
  */
 const withdraw = FunctionImpl.make(
-  databaseSchema,
   spec,
   "withdraw",
   Effect.fn("guardians.family.withdraw")(function* () {
@@ -138,7 +139,6 @@ const withdraw = FunctionImpl.make(
  * named.
  */
 const grades = FunctionImpl.make(
-  databaseSchema,
   spec,
   "grades",
   Effect.fn("guardians.family.grades")(function* () {
@@ -152,14 +152,13 @@ const grades = FunctionImpl.make(
  * has not shared, or took back, stays closed.
  */
 const narratives = FunctionImpl.make(
-  databaseSchema,
   spec,
   "narratives",
   Effect.fn("guardians.family.narratives")(function* () {
     const link = yield* GuardianLink;
     const reader = yield* DatabaseReader;
     const rows = yield* reader
-      .table("insightNarratives")
+      .table(insightNarrativesTable)
       .index("by_personId", (query) =>
         query.eq("personId", link.studentPersonId)
       )
@@ -170,7 +169,7 @@ const narratives = FunctionImpl.make(
       Arr.filter(rows, (row) => row.sharedAt !== undefined),
       (row) =>
         Effect.gen(function* () {
-          const klass = yield* reader.table("classes").get(row.classId);
+          const klass = yield* reader.table(classesTable).get(row.classId);
           return {
             className: klass.name,
             id: row._id,
@@ -181,7 +180,7 @@ const narratives = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(narratives),
   Layer.provide(children),
   Layer.provide(confirm),

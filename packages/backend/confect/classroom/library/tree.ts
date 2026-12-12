@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
 import { FOLDER_LIMIT } from "@repo/backend/confect/classroom/library/folder";
 import { Array as Arr, Effect, HashSet, Option, Result } from "effect";
 
@@ -7,7 +8,7 @@ import { Array as Arr, Effect, HashSet, Option, Result } from "effect";
 export const classFolders = Effect.fn("classroom.library.classFolders")(
   function* (classId: GenericId.GenericId<"classes">) {
     return yield* (yield* DatabaseReader)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .index("by_classId", (query) => query.eq("classId", classId))
       .take(FOLDER_LIMIT)
       .pipe(Effect.orDie);

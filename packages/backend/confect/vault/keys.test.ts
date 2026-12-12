@@ -4,6 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorKeysTable from "@repo/backend/confect/_generated/tables/connectorKeys";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import {
   createTenantKey,
   ensureConnectorKeys,
@@ -35,7 +39,7 @@ const schoolRows = Effect.fn("test.vault.schoolRows")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantKeys")
+    .table(tenantKeysTable)
     .index("by_tenantId_and_generation", (query) =>
       query.eq("tenantId", tenantId)
     )
@@ -47,7 +51,7 @@ const learnerRow = Effect.fn("test.vault.learnerRow")(function* (
   userId: GenericId.GenericId<"users">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .get("by_userId", userId)
     .pipe(Effect.orDie);
 });
@@ -74,7 +78,7 @@ describe("vault learner keys", () => {
           );
           expect(new Uint8Array(again)).toEqual(new Uint8Array(sealed));
           const rows = yield* (yield* DatabaseReader)
-            .table("vaultKeys")
+            .table(vaultKeysTable)
             .index("by_userId", (query) => query.eq("userId", userId))
             .collect();
           expect(rows).toMatchObject([{ root: "test", userId }]);
@@ -156,9 +160,9 @@ describe("vault learner keys", () => {
       Effect.gen(function* () {
         const writer = yield* DatabaseWriter;
         const deleted = yield* learner("deleted");
-        yield* writer.table("users").patch(deleted, { deletedAt: 1 });
+        yield* writer.table(usersTable).patch(deleted, { deletedAt: 1 });
         const gone = yield* learner("gone");
-        yield* writer.table("users").delete(gone);
+        yield* writer.table(usersTable).delete(gone);
         for (const userId of [deleted, gone]) {
           expect((yield* Effect.flip(ensureLearnerKeys(userId))).reason).toBe(
             "key"
@@ -166,7 +170,7 @@ describe("vault learner keys", () => {
         }
         expect(
           yield* (yield* DatabaseReader)
-            .table("vaultKeys")
+            .table(vaultKeysTable)
             .index("by_creation_time")
             .collect()
         ).toEqual([]);
@@ -283,7 +287,7 @@ describe("vault school keys", () => {
           );
           // A newer row whose wrapped key belongs to generation 1 cannot open
           // under its own binding, so the reader must fail rather than use gen 1.
-          yield* (yield* DatabaseWriter).table("tenantKeys").insert({
+          yield* (yield* DatabaseWriter).table(tenantKeysTable).insert({
             createdAt: 2,
             generation: 2,
             root: first.root,
@@ -306,7 +310,7 @@ describe("vault school keys", () => {
           const userId = yield* learner("pindah");
           yield* ensureLearnerKeys(userId);
           const tenantId = yield* school("pindahsekolah");
-          yield* writer.table("tenantKeys").insert({
+          yield* writer.table(tenantKeysTable).insert({
             createdAt: 1,
             generation: 1,
             root: "test",
@@ -320,7 +324,7 @@ describe("vault school keys", () => {
           const other = yield* school("sekolahlain");
           yield* createTenantKey(other);
           const otherLearner = yield* learner("lainnya");
-          yield* writer.table("vaultKeys").insert({
+          yield* writer.table(vaultKeysTable).insert({
             createdAt: 1,
             root: "test",
             userId: otherLearner,
@@ -353,7 +357,7 @@ describe("vault connector key", () => {
             "google-subject"
           );
           const rows = yield* (yield* DatabaseReader)
-            .table("connectorKeys")
+            .table(connectorKeysTable)
             .index("by_key", (query) => query.eq("key", "primary"))
             .collect();
           expect(second).toBe(first);

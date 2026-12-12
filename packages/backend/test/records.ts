@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Npsn } from "@repo/backend/confect/tenancy/schema";
 import { nf } from "@repo/backend/test/classroom";
 import { NISN } from "@repo/backend/test/guardians";
@@ -103,7 +104,7 @@ export const complete = Effect.fn("test.records.complete")(function* (
 ) {
   yield* fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("tenantUnits").patch(fixture.units.smp, {
+      writer.table(tenantUnitsTable).patch(fixture.units.smp, {
         npsn: Schema.decodeSync(Npsn)("20212345"),
       })
     ).pipe(Effect.orDie)

@@ -1,6 +1,9 @@
 import type { GenericId } from "@confect/core";
 import type { ReportCardsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
 import { gradeView } from "@repo/backend/confect/records/grade";
 import type {
   ReportSubject,
@@ -29,7 +32,7 @@ export const reportOf = Effect.fn("records.card.of")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("reportCards")
+    .table(reportCardsTable)
     .get("by_cohortId_and_personId", cohortId, personId)
     .pipe(
       Effect.asSome,
@@ -48,7 +51,7 @@ export const releasedSubjects = Effect.fn("records.card.subjects")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const grades = yield* reader
-    .table("classGrades")
+    .table(classGradesTable)
     .index("by_personId_and_periodId", (query) =>
       query.eq("personId", report.personId).eq("periodId", report.periodId)
     )
@@ -59,7 +62,7 @@ export const releasedSubjects = Effect.fn("records.card.subjects")(function* (
     (grade) =>
       Effect.gen(function* () {
         const cls = yield* reader
-          .table("classes")
+          .table(classesTable)
           .get(grade.classId)
           .pipe(Effect.orDie);
         if (cls.cohortId !== report.cohortId) {

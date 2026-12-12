@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   ACCOUNT_TIME_ZONE,
   quietHoursEnd,
@@ -52,7 +54,7 @@ export const runningAttempt = Effect.fn("tryouts.reminders.running")(function* (
   job: Pick<typeof ReminderJob.Type, "attemptId" | "expiresAt">
 ) {
   const attempt = yield* (yield* DatabaseReader)
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(job.attemptId)
     .pipe(Effect.option);
   return Option.filter(
@@ -66,7 +68,7 @@ export const runningAttempt = Effect.fn("tryouts.reminders.running")(function* (
 export const lastActivityOf = Effect.fn("tryouts.reminders.lastActivity")(
   function* (attempt: Docs["tryoutAttempts"]) {
     const sections = yield* (yield* DatabaseReader)
-      .table("tryoutSectionAttempts")
+      .table(tryoutSectionAttemptsTable)
       .index("by_tryoutAttemptId_and_sectionOrder", (query) =>
         query.eq("tryoutAttemptId", attempt._id)
       )

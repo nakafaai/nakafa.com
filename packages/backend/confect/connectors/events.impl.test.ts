@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { TENANCY_NOW, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
 
@@ -23,14 +25,14 @@ describe("connectors/events", () => {
         const { connectionId, userId } = yield* fixture.run(
           Effect.gen(function* () {
             const person = yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.student.personId);
             if (person.account.state !== "claimed") {
               return yield* Effect.die("The student holds an account.");
             }
             const owner = person.account.userId;
             const id = yield* (yield* DatabaseWriter)
-              .table("connectorConnections")
+              .table(connectorConnectionsTable)
               .insert({
                 connector: "calendar",
                 googleAccountKey: null,

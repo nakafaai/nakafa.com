@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   PRUNE_BATCH_SIZE,
   PRUNE_SOURCES_PER_PAGE,
@@ -98,7 +99,10 @@ function against(t: ReturnType<typeof createConvexTestWithAuth>) {
       Effect.runPromise(
         pruneSections({ cursor, releaseId }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -109,7 +113,10 @@ function against(t: ReturnType<typeof createConvexTestWithAuth>) {
         Effect.flip,
         Effect.map(({ _tag, code }) => ({ _tag, code })),
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         ),
         Effect.runPromise
       )
@@ -191,7 +198,10 @@ describe("section prune", () => {
       Effect.runPromise(
         storingLeavingOut(removed).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

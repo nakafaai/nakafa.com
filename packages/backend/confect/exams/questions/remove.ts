@@ -6,6 +6,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { dropDocument } from "@repo/backend/confect/editor/deletion";
 import { ExamEmpty } from "@repo/backend/confect/exams/errors";
 import { Array as Arr, Effect, Option } from "effect";
@@ -18,7 +20,7 @@ export const dropReading = Effect.fn("exams.question.drop.reading")(function* (
     return;
   }
   const holder = yield* (yield* DatabaseReader)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .index("by_reading", (query) => query.eq("reading", reading))
     .first()
     .pipe(Effect.orDie);
@@ -41,7 +43,7 @@ export const dropQuestion = Effect.fn("exams.question.drop")(function* (
   >
 ) {
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .delete(question._id)
     .pipe(Effect.orDie);
   yield* dropReading(question.reading);
@@ -67,7 +69,7 @@ export const removeQuestion = Effect.fn("exams.question.remove")(function* (
   yield* dropQuestion(question);
   const questions = Arr.filter(exam.questions, (id) => id !== question._id);
   yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .patch(exam._id, { questions })
     .pipe(Effect.orDie);
   return { questions };

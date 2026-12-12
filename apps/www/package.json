@@ -24,8 +24,8 @@
   },
   "dependencies": {
     "@confect/core": "catalog:",
-    "@confect/js": "10.6.0",
-    "@confect/react": "10.6.0",
+    "@confect/js": "11.1.0",
+    "@confect/react": "11.1.0",
     "@convex-dev/agent": "catalog:",
     "@convex-dev/auth": "2.1.0",
     "@fontsource-variable/noto-naskh-arabic": "5.3.1",

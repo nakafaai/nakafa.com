@@ -1,6 +1,5 @@
-import { MiddlewareImpl } from "@confect/server";
 import authInternal from "@repo/backend/confect/_generated/refs/auth.server";
-import schema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import {
   MutationCtx,
   QueryCtx,
@@ -25,7 +24,7 @@ const authReadFailure = () =>
  * at once.
  * https://docs.convex.dev/auth/convex-auth/best-practices
  */
-export default MiddlewareImpl.makeByFunctionType(schema, SessionMiddleware, {
+export default MiddlewareImpl.makeByFunctionType(SessionMiddleware, {
   query: Effect.fn("auth.querySession")(function* (effect) {
     const caller = yield* readCaller(yield* QueryCtx);
     return yield* effect.pipe(Effect.provideService(Session, caller));

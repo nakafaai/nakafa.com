@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import spec from "@repo/backend/confect/classroom/forum/people.spec";
@@ -11,7 +13,6 @@ import { Array as Arr, Effect, Layer, Order } from "effect";
 
 /** The members a writer may mention, by name in the order of the language-neutral comparison, the writer left out. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.forum.people.list")(function* () {
@@ -29,7 +30,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(session),
   Layer.provide(member),

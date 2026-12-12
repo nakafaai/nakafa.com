@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { releaseTenantPeople } from "@repo/backend/confect/auth/deletion/release";
 import { purgeInbox } from "@repo/backend/confect/notifications/purge";
 import type { Fixture } from "@repo/backend/test/inbox";
@@ -59,7 +62,7 @@ const claimedInvitee = (fixture: Fixture) =>
 const invitee = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantPeople").get(fixture.invited).pipe(Effect.orDie)
+      reader.table(tenantPeopleTable).get(fixture.invited).pipe(Effect.orDie)
     )
   );
 
@@ -89,7 +92,7 @@ describe("notifications/purge", () => {
         expect(yield* storedRows(fixture)).toHaveLength(1);
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("users").get(userId).pipe(Effect.orDie)
+            reader.table(usersTable).get(userId).pipe(Effect.orDie)
           )
         );
         yield* fixture.run(releaseTenantPeople(user, NOW + 1));
@@ -138,7 +141,7 @@ describe("notifications/purge", () => {
             Effect.forEach(
               Arr.makeBy(51, (index) => index),
               (index) =>
-                writer.table("notifications").insert({
+                writer.table(notificationsTable).insert({
                   changeType: "person.invited",
                   createdAt: NOW + index,
                   inviteId: made.id,

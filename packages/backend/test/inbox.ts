@@ -4,6 +4,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { noteInvite } from "@repo/backend/confect/notifications/inbox";
 import {
   AccountChange,
@@ -39,7 +45,7 @@ export const addPerson = Effect.fn("test.inbox.addPerson")(
   (fixture: Fixture, tenantId: TenantId, name: string) =>
     fixture.run(
       Effect.flatMap(DatabaseWriter, (writer) =>
-        writer.table("tenantPeople").insert({
+        writer.table(tenantPeopleTable).insert({
           account: { state: "unclaimed" },
           kind: "member",
           name,
@@ -55,7 +61,7 @@ const addSchool = Effect.fn("test.inbox.addSchool")(
   (fixture: Fixture, index: number) =>
     fixture.run(
       Effect.flatMap(DatabaseWriter, (writer) =>
-        writer.table("tenants").insert({
+        writer.table(tenantsTable).insert({
           country: "ID",
           currency: "IDR",
           kind: "school",
@@ -95,7 +101,7 @@ export const claim = Effect.fn("test.inbox.claim")(
         const reader = yield* DatabaseReader;
         const writer = yield* DatabaseWriter;
         const pending = yield* reader
-          .table("tenantInvites")
+          .table(tenantInvitesTable)
           .index("by_personId_and_state_status", (query) =>
             query.eq("personId", personId).eq("state.status", "pending")
           )
@@ -104,11 +110,11 @@ export const claim = Effect.fn("test.inbox.claim")(
         yield* Option.match(pending, {
           onNone: () => Effect.void,
           onSome: (invite) =>
-            writer.table("tenantInvites").patch(invite._id, {
+            writer.table(tenantInvitesTable).patch(invite._id, {
               state: { at: NOW, status: "accepted", userId },
             }),
         });
-        return yield* writer.table("tenantPeople").patch(personId, {
+        return yield* writer.table(tenantPeopleTable).patch(personId, {
           account: {
             claimedAt: NOW,
             method: "invite",
@@ -161,7 +167,7 @@ export const storedRows = Effect.fn("test.inbox.storedRows")(
   (fixture: Fixture) =>
     fixture.run(
       Effect.flatMap(DatabaseReader, (reader) =>
-        reader.table("notifications").index("by_creation_time").take(200)
+        reader.table(notificationsTable).index("by_creation_time").take(200)
       ).pipe(Effect.map(Arr.filter(isSchoolRow)))
     )
 );
@@ -184,7 +190,7 @@ export const schoolViews = <Row extends { readonly changeType: string }>(
 export const cursors = Effect.fn("test.inbox.cursors")((fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("journalCursors").index("by_creation_time").take(50)
+      reader.table(journalCursorsTable).index("by_creation_time").take(50)
     )
   )
 );
@@ -216,12 +222,14 @@ export const invitedEntry = Effect.fn("test.inbox.invitedEntry")(
           fixture.tenants.nf,
           mail
         );
-        return yield* (yield* DatabaseWriter).table("journalEntries").insert({
-          actor: { kind: "system" },
-          change: { invite: inviteId, type: "person.invited" },
-          owner: { kind: "tenant", tenantId: fixture.tenants.nf },
-          subject: { id: personId, kind: "person" },
-        });
+        return yield* (yield* DatabaseWriter)
+          .table(journalEntriesTable)
+          .insert({
+            actor: { kind: "system" },
+            change: { invite: inviteId, type: "person.invited" },
+            owner: { kind: "tenant", tenantId: fixture.tenants.nf },
+            subject: { id: personId, kind: "person" },
+          });
       })
     )
 );
@@ -270,7 +278,7 @@ export const insertRows = Effect.fn("test.inbox.insertRows")(function* (
       Effect.forEach(
         Arr.makeBy(count, (index) => index),
         (index) =>
-          writer.table("notifications").insert({
+          writer.table(notificationsTable).insert({
             changeType: "person.invited",
             createdAt: NOW - index,
             inviteId: made.id,

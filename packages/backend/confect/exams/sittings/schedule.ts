@@ -7,6 +7,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import type { ScheduleGap } from "@repo/backend/confect/exams/parts";
 import { promptEmpty, questionGap } from "@repo/backend/confect/exams/parts";
@@ -63,7 +67,7 @@ const placeOf = Effect.fn("exams.sittings.schedule.place")(function* (
     return { cohortId: null, unitId: group.unitId };
   }
   const found = yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(group.cohortId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   const cohort = Option.filter(found, (row) => row.tenantId === tenantId);
@@ -75,7 +79,7 @@ const placeOf = Effect.fn("exams.sittings.schedule.place")(function* (
     unitId: cohort.value.unitId,
   });
   const period = yield* (yield* DatabaseReader)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(cohort.value.periodId)
     .pipe(Effect.orDie);
   if (cohort.value.status !== "active" || period.status !== "active") {
@@ -113,7 +117,7 @@ const questionsReady = Effect.fn("exams.sittings.schedule.ready")(function* (
   const reader = yield* DatabaseReader;
   const gaps = yield* Effect.forEach(questions, (id, index) =>
     reader
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .get(id)
       .pipe(
         Effect.orDie,
@@ -180,7 +184,7 @@ export const createSitting = Effect.fn("exams.sittings.create")(
     // The placeholders are replaced below, in the same transaction, once the row has the
     // ID that the token is bound to.
     const id = yield* (yield* DatabaseWriter)
-      .table("examSittings")
+      .table(examSittingsTable)
       .insert({
         closesAt: args.closesAt,
         cohortId: args.place.cohortId,
@@ -208,7 +212,7 @@ export const createSitting = Effect.fn("exams.sittings.create")(
       unitId: args.place.unitId,
     });
     yield* (yield* DatabaseWriter)
-      .table("examSittings")
+      .table(examSittingsTable)
       .patch(id, {
         jobs,
         tokenHash: hash,
@@ -216,7 +220,7 @@ export const createSitting = Effect.fn("exams.sittings.create")(
       })
       .pipe(Effect.orDie);
     const row = yield* (yield* DatabaseReader)
-      .table("examSittings")
+      .table(examSittingsTable)
       .get(id)
       .pipe(Effect.orDie);
     yield* sittingAuthority.record(

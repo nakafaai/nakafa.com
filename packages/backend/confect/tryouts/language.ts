@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import learningPreferencesTable from "@repo/backend/confect/_generated/tables/learningPreferences";
 import {
   toTryoutRuntimeError,
   tryoutRuntimeError,
@@ -23,7 +24,7 @@ const readPreference = Effect.fn("tryouts.language.readPreference")(function* (
   userId: Id<"users">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("learningPreferences")
+    .table(learningPreferencesTable)
     .get("by_userId", userId)
     .pipe(
       Effect.asSome,
@@ -68,7 +69,7 @@ export const rememberWorkingLanguage = Effect.fn(
   const preference = yield* readPreference(input.userId);
   if (Option.isNone(preference)) {
     yield* writer
-      .table("learningPreferences")
+      .table(learningPreferencesTable)
       .insert({
         questionLanguages: [entry],
         updatedAt: input.now,
@@ -83,7 +84,7 @@ export const rememberWorkingLanguage = Effect.fn(
     return;
   }
   yield* writer
-    .table("learningPreferences")
+    .table(learningPreferencesTable)
     .patch(preference.value._id, {
       questionLanguages: [
         ...Arr.filter(remembered, (other) => !isExam(input.exam)(other)),

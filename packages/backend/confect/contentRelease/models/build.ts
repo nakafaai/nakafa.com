@@ -6,6 +6,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import contentModelBuildsTable from "@repo/backend/confect/_generated/tables/contentModelBuilds";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import {
   loadRelease,
@@ -26,7 +27,7 @@ type State = Docs["contentState"];
 export const loadModelBuild = Effect.fn("contentRelease.loadModelBuild")(
   function* () {
     return yield* (yield* DatabaseReader)
-      .table("contentModelBuilds")
+      .table(contentModelBuildsTable)
       .get("by_key", "primary")
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -199,7 +200,7 @@ export const ensureModelBuild = Effect.fn("contentRelease.ensureModelBuild")(
           );
     const updatedAt = yield* Clock.currentTimeMillis;
     const id = yield* writer
-      .table("contentModelBuilds")
+      .table(contentModelBuildsTable)
       .insert({
         base,
         generation,
@@ -219,7 +220,7 @@ export const ensureModelBuild = Effect.fn("contentRelease.ensureModelBuild")(
       })
       .pipe(Effect.orDie);
     return yield* database
-      .table("contentModelBuilds")
+      .table(contentModelBuildsTable)
       .get(id)
       .pipe(Effect.orDie);
   }
@@ -231,7 +232,7 @@ export const deleteModelBuild = Effect.fn("contentRelease.deleteModelBuild")(
     const writer = yield* DatabaseWriter;
     const build = yield* loadModelBuild();
     if (build?.releaseId === releaseId) {
-      yield* writer.table("contentModelBuilds").delete(build._id);
+      yield* writer.table(contentModelBuildsTable).delete(build._id);
     }
   }
 );

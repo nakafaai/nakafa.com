@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import builds from "@repo/backend/confect/_generated/tables/contentModelBuilds";
+import contentModelBuildsTable from "@repo/backend/confect/_generated/tables/contentModelBuilds";
 import { validateMaterialModel } from "@repo/backend/confect/contentRelease/material/validation";
 import { reconcileMaterialModel } from "@repo/backend/confect/contentRelease/models/material";
 import { MODEL_BUILD_PAGE_ROWS } from "@repo/backend/confect/contentRelease/models/spec";
@@ -30,7 +31,7 @@ describe("inactive material validation pages", () => {
                 makeMaterialProjection("en", index + 1)
               )
             );
-            const id = yield* writer.table("contentModelBuilds").insert({
+            const id = yield* writer.table(contentModelBuildsTable).insert({
               base: { kind: "release", ...MATERIAL_IDENTITY },
               generation: 1,
               itemIndex: -1,
@@ -49,7 +50,7 @@ describe("inactive material validation pages", () => {
                 searchTargetSlot: "green",
               },
             });
-            return yield* reader.table("contentModelBuilds").get(id);
+            return yield* reader.table(contentModelBuildsTable).get(id);
           }),
           builds.Doc
         );

@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import tryoutsInternal from "@repo/backend/confect/_generated/refs/tryouts.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   ActionRunner,
   DatabaseReader,
@@ -9,6 +11,7 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import {
   readMailBudget,
@@ -52,7 +55,6 @@ import {
  * before the end runs this job again then, so the row and the push arrive together.
  */
 const hour = FunctionImpl.make(
-  databaseSchema,
   spec,
   "hour",
   Effect.fn("tryouts.reminders.hour")(function* (job) {
@@ -98,7 +100,6 @@ const hour = FunctionImpl.make(
  * quiet hours hold it until 07:00 when that still leaves an hour before the end, and skip it otherwise.
  */
 const readEmail = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readEmail",
   Effect.fn("tryouts.reminders.readEmail")(function* (job) {
@@ -111,7 +112,7 @@ const readEmail = FunctionImpl.make(
     const locale = attempt.value.appLocale;
     const { userId } = attempt.value;
     const user = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(Effect.option);
     if (
@@ -174,7 +175,6 @@ const readEmail = FunctionImpl.make(
  * and counts it there. The attempt and its end name the message, so a retried job sends it once.
  */
 const enqueueEmail = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enqueueEmail",
   Effect.fn("tryouts.reminders.enqueueEmail")(function* ({
@@ -192,7 +192,7 @@ const enqueueEmail = FunctionImpl.make(
     }
     const { userId } = attempt.value;
     const user = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(Effect.orDie);
     yield* sendMail(
@@ -227,7 +227,6 @@ const enqueueEmail = FunctionImpl.make(
 
 /** Sends the email six hours before the end: it reads what to say, renders it in the Node runtime, and hands it over. */
 const email = FunctionImpl.make(
-  databaseSchema,
   spec,
   "email",
   Effect.fn("tryouts.reminders.email")(function* (job) {
@@ -265,7 +264,7 @@ const email = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(hour),
   Layer.provide(readEmail),
   Layer.provide(enqueueEmail),

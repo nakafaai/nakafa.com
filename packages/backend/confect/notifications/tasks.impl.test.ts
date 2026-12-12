@@ -5,6 +5,15 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { partsOf } from "@repo/backend/confect/notifications/detail";
 import { moveTaskNotices } from "@repo/backend/confect/notifications/tasks";
 import {
@@ -60,7 +69,7 @@ const published = Effect.fn("test.notifications.tasks")(function* (
 const taskRow = (fixture: Fixture, taskId: TaskId) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("classroomTasks").get(taskId).pipe(Effect.orDie)
+      reader.table(classroomTasksTable).get(taskId).pipe(Effect.orDie)
     )
   );
 
@@ -70,13 +79,13 @@ const noticesOf = (fixture: Fixture, personId: PersonId) =>
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const rows = yield* reader
-        .table("notifications")
+        .table(notificationsTable)
         .index("by_recipientPersonId_and_createdAt", (query) =>
           query.eq("recipientPersonId", personId)
         )
         .take(10);
       const mails = yield* reader
-        .table("noticeMails")
+        .table(noticeMailsTable)
         .index("by_recipientPersonId_and_dueAt", (query) =>
           query.eq("recipientPersonId", personId)
         )
@@ -94,7 +103,7 @@ const guardianOf = (
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const guardianPersonId = yield* writer.table("tenantPeople").insert({
+      const guardianPersonId = yield* writer.table(tenantPeopleTable).insert({
         account:
           account === "claimed"
             ? {
@@ -109,7 +118,7 @@ const guardianOf = (
         status,
         tenantId: fixture.tenants.nf,
       });
-      yield* writer.table("guardianLinks").insert({
+      yield* writer.table(guardianLinksTable).insert({
         email: IBU,
         expiresAt: TENANCY_NOW + 1,
         guardianPersonId,
@@ -176,7 +185,7 @@ describe("notifications/tasks schedule", () => {
         expect((yield* taskRow(fixture, close.taskId)).jobs).toHaveLength(2);
         yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomTasks").get(close.taskId)
+            reader.table(classroomTasksTable).get(close.taskId)
           ).pipe(
             Effect.flatMap((task) =>
               moveTaskNotices(
@@ -193,7 +202,7 @@ describe("notifications/tasks schedule", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomTasks").get(close.taskId)
+            reader.table(classroomTasksTable).get(close.taskId)
           ).pipe(
             Effect.flatMap((task) =>
               moveTaskNotices(
@@ -217,7 +226,7 @@ describe("notifications/tasks run", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("classroomTasks")
+            .table(classroomTasksTable)
             .patch(made.taskId, { targets: [fixture.people.admin.personId] })
         ).pipe(Effect.orDie)
       );
@@ -315,9 +324,9 @@ describe("notifications/tasks run", () => {
         const parts = yield* fixture.run(
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
-            const person = yield* reader.table("tenantPeople").get(claimed);
+            const person = yield* reader.table(tenantPeopleTable).get(claimed);
             const tenant = yield* reader
-              .table("tenants")
+              .table(tenantsTable)
               .get(fixture.tenants.nf);
             const seen = yield* partsOf(
               Arr.getUnsafe(schoolViews(told.rows), 0),
@@ -325,7 +334,7 @@ describe("notifications/tasks run", () => {
               tenant
             );
             yield* (yield* DatabaseWriter)
-              .table("classroomTasks")
+              .table(classroomTasksTable)
               .delete(made.taskId);
             const gone = yield* partsOf(
               Arr.getUnsafe(schoolViews(told.rows), 0),
@@ -368,7 +377,7 @@ describe("notifications/tasks run", () => {
           });
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantUnits").patch(fixture.units.smp, {
+            writer.table(tenantUnitsTable).patch(fixture.units.smp, {
               status: "archived",
             })
           ).pipe(Effect.orDie)
@@ -378,10 +387,10 @@ describe("notifications/tasks run", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             Effect.all([
-              writer.table("tenantUnits").patch(fixture.units.smp, {
+              writer.table(tenantUnitsTable).patch(fixture.units.smp, {
                 status: "active",
               }),
-              writer.table("tenantPeople").patch(student, {
+              writer.table(tenantPeopleTable).patch(student, {
                 status: "removed",
               }),
             ])
@@ -391,7 +400,7 @@ describe("notifications/tasks run", () => {
         expect(yield* count()).toBe(before);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("classroomTasks").delete(made.taskId)
+            writer.table(classroomTasksTable).delete(made.taskId)
           ).pipe(Effect.orDie)
         );
         yield* write(made.taskId);
@@ -406,7 +415,7 @@ describe("notifications/tasks run", () => {
       const task = yield* taskRow(fixture, made.taskId);
       const klass = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("classes").get(task.classId)
+          reader.table(classesTable).get(task.classId)
         ).pipe(Effect.orDie)
       );
       yield* fixture.run(
@@ -415,7 +424,7 @@ describe("notifications/tasks run", () => {
             Arr.range(1, 100),
             () =>
               writer
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .insert({
                   account: { state: "unclaimed" },
                   kind: "member",
@@ -425,7 +434,7 @@ describe("notifications/tasks run", () => {
                 })
                 .pipe(
                   Effect.flatMap((personId) =>
-                    writer.table("tenantCohortMembers").insert({
+                    writer.table(tenantCohortMembersTable).insert({
                       cohortId: klass.cohortId,
                       periodId: klass.periodId,
                       personId,

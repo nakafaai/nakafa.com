@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   getOptionalAppUserForRead,
   requireAuth,
@@ -22,7 +24,6 @@ import { Clock, Effect, Layer } from "effect";
 
 /** Opens the caller's practice of one section, or the one they hold. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("practice.sessions.open")(function* (args) {
@@ -38,7 +39,6 @@ const open = FunctionImpl.make(
 
 /** Starts the caller's practice again. */
 const restart = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restart",
   Effect.fn("practice.sessions.restart")(function* (args) {
@@ -54,7 +54,6 @@ const restart = FunctionImpl.make(
 
 /** Checks one question of the caller's practice. */
 const check = FunctionImpl.make(
-  databaseSchema,
   spec,
   "check",
   Effect.fn("practice.sessions.check")(function* (args) {
@@ -70,7 +69,6 @@ const check = FunctionImpl.make(
 
 /** The caller's practice of one section, or none for a visitor or before they open it. */
 const state = FunctionImpl.make(
-  databaseSchema,
   spec,
   "state",
   Effect.fn("practice.sessions.state")(function* (args) {
@@ -84,7 +82,6 @@ const state = FunctionImpl.make(
 
 /** The bodies of the caller's session's questions. */
 const content = FunctionImpl.make(
-  databaseSchema,
   spec,
   "content",
   Effect.fn("practice.sessions.content")(function* (args) {
@@ -95,7 +92,6 @@ const content = FunctionImpl.make(
 
 /** A checked question's key and explanation, for a reader who may read them. */
 const explain = FunctionImpl.make(
-  databaseSchema,
   spec,
   "explain",
   Effect.fn("practice.sessions.explain")(function* (args) {
@@ -113,7 +109,6 @@ const explain = FunctionImpl.make(
 
 /** Compact practice progress of each practised section in one set, empty for a visitor. */
 const summary = FunctionImpl.make(
-  databaseSchema,
   spec,
   "summary",
   Effect.fn("practice.sessions.summary")(function* (args) {
@@ -125,7 +120,7 @@ const summary = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(open),
   Layer.provide(restart),
   Layer.provide(check),

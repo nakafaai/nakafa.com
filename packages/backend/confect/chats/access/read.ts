@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
 import { ChatAccessError } from "@repo/backend/confect/chats/access/spec";
 import { matchesShare } from "@repo/backend/confect/chats/share";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
@@ -16,7 +17,7 @@ export const readChat = Effect.fn("chats.access.read")(function* (
   shareToken?: string
 ) {
   const chat = yield* (yield* DatabaseReader)
-    .table("chats")
+    .table(chatsTable)
     .get(chatId)
     .pipe(
       Effect.catchTags({

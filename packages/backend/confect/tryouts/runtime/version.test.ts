@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { ContentLanguageSchema } from "@nakafa/aksara-contracts/locale";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
 import { placeVersion } from "@repo/backend/confect/tryouts/runtime/version";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { tryoutWorld } from "@repo/backend/test/tryout/world";
@@ -22,7 +23,7 @@ const textOf = (document: unknown) =>
 const readPlace = (attemptId: Id<"tryoutAttempts">, sectionKey: string) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("tryoutAttemptPlacements")
+      .table(tryoutAttemptPlacementsTable)
       .index("by_tryoutAttemptId_and_sectionKey_and_questionOrder", (query) =>
         query.eq("tryoutAttemptId", attemptId).eq("sectionKey", sectionKey)
       )

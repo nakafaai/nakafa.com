@@ -6,6 +6,10 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { ensureAccount } from "@repo/backend/confect/billing/accounts";
 import { scheduleSchoolProjection } from "@repo/backend/confect/billing/grants";
 import { issueInvoice } from "@repo/backend/confect/billing/invoices";
@@ -79,7 +83,7 @@ export const ensureSchoolAccount = Effect.fn("billing.school.ensureAccount")(
 export const runningSchoolGrants = Effect.fn("billing.school.runningGrants")(
   function* (tenantId: GenericId.GenericId<"tenants">, now: number) {
     const grants = yield* (yield* DatabaseReader)
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .index(
         "by_tenantId_and_validTo",
         (query) => query.eq("tenantId", tenantId).gt("validTo", now),
@@ -111,7 +115,7 @@ export const runningPlan = Effect.fn("billing.school.runningPlan")(function* (
     ),
     ({ grant, invoiceId }) =>
       reader
-        .table("billingInvoices")
+        .table(billingInvoicesTable)
         .get(invoiceId)
         .pipe(
           Effect.orDie,
@@ -143,7 +147,7 @@ export const runningPlan = Effect.fn("billing.school.runningPlan")(function* (
 const runningOpenInvoice = Effect.fn("billing.school.runningOpenInvoice")(
   function* (accountId: Docs["billingAccounts"]["_id"], now: number) {
     const open = yield* (yield* DatabaseReader)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .index("by_accountId_and_status", (query) =>
         query.eq("accountId", accountId).eq("status", "open")
       )
@@ -182,7 +186,7 @@ export const issueSchoolInvoice = Effect.fn("billing.school.issueInvoice")(
       return { invoiceId: open.value._id, number: open.value.number };
     }
     const account = yield* (yield* DatabaseReader)
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(accountId)
       .pipe(Effect.orDie);
     const running = yield* runningPlan(
@@ -270,14 +274,14 @@ export const applyInvoicePaid = Effect.fn("billing.school.applyInvoicePaid")(
     const writer = yield* DatabaseWriter;
     // The invoice is named by its own payment, so reading it back always finds the row.
     const invoice = yield* reader
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .get(invoiceId)
       .pipe(Effect.orDie);
     if (invoice.status !== "open") {
       return "duplicate" as const;
     }
     const account = yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(invoice.accountId)
       .pipe(Effect.orDie);
     if (account.owner.kind !== "tenant") {
@@ -287,11 +291,11 @@ export const applyInvoicePaid = Effect.fn("billing.school.applyInvoicePaid")(
       });
     }
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(account.owner.tenantId)
       .pipe(Effect.orDie);
     yield* writer
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .patch(invoiceId, { status: "paid" })
       .pipe(Effect.orDie);
     yield* recordPayment({
@@ -309,7 +313,7 @@ export const applyInvoicePaid = Effect.fn("billing.school.applyInvoicePaid")(
     });
     const seats = invoiceAccounts(invoice);
     yield* writer
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .insert({
         product: "school",
         tenantId: tenant._id,

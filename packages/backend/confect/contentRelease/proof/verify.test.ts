@@ -1,6 +1,6 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { actionLayer } from "@confect/server/RegisteredFunction";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { getUnknownErrorMessage } from "@repo/backend/confect/failure";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import {
@@ -13,6 +13,7 @@ import {
 import { describe, expect, it } from "@effect/vitest";
 import { ReleaseVerificationEvidenceSchema } from "@nakafa/aksara-contracts/release";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   recomputeProgram,
   verifyArtifactBatchProgram,
@@ -47,7 +48,7 @@ describe("contentRelease/proof/verify", () => {
       await t.mutation((ctx) =>
         Effect.runPromise(
           insertRelease(ctx, signedRelease).pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       );
@@ -55,7 +56,7 @@ describe("contentRelease/proof/verify", () => {
       await t.mutation((ctx) =>
         Effect.runPromise(
           driftStoredRenderer(ctx).pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       );
@@ -67,7 +68,7 @@ describe("contentRelease/proof/verify", () => {
                 ContentVerificationKeyResolver,
                 TEST_KEY_RESOLVER
               ),
-              Effect.provide(actionLayer(confectSchema, ctx))
+              Effect.provide(actionLayer<typeof confectSchema>(ctx))
             )
           )
         )
@@ -107,7 +108,9 @@ describe("contentRelease/proof/verify", () => {
           await t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               insertRelease(ctx, signedRelease).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           );
@@ -141,7 +144,7 @@ describe("contentRelease/proof/verify", () => {
                     ContentVerificationKeyResolver,
                     TEST_KEY_RESOLVER
                   ),
-                  Effect.provide(actionLayer(confectSchema, ctx))
+                  Effect.provide(actionLayer<typeof confectSchema>(ctx))
                 )
               );
             })
@@ -159,7 +162,7 @@ describe("contentRelease/proof/verify", () => {
       await t.mutation((ctx) =>
         Effect.runPromise(
           insertRelease(ctx, signedRelease).pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       );
@@ -172,7 +175,7 @@ describe("contentRelease/proof/verify", () => {
                 ContentVerificationKeyResolver,
                 TEST_KEY_RESOLVER
               ),
-              Effect.provide(actionLayer(confectSchema, ctx))
+              Effect.provide(actionLayer<typeof confectSchema>(ctx))
             )
           )
         )
@@ -233,7 +236,9 @@ describe("contentRelease/proof/verify", () => {
           t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               insertRelease(ctx, signedRelease).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -270,7 +275,9 @@ describe("contentRelease/proof/verify", () => {
           t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               insertRelease(ctx, signedRelease).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -309,7 +316,7 @@ describe("contentRelease/proof/verify", () => {
                   ContentVerificationKeyResolver,
                   TEST_KEY_RESOLVER
                 ),
-                Effect.provide(actionLayer(confectSchema, ctx))
+                Effect.provide(actionLayer<typeof confectSchema>(ctx))
               )
             )
           )
@@ -333,7 +340,9 @@ describe("contentRelease/proof/verify", () => {
             Effect.runPromiseWith(runtimeServices)(
               stagePagedRelease(129, releaseId).pipe(
                 Effect.orDie,
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -364,7 +373,9 @@ describe("contentRelease/proof/verify", () => {
           rendererDrift.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               insertRelease(ctx, signedRelease).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -373,7 +384,9 @@ describe("contentRelease/proof/verify", () => {
           rendererDrift.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               driftStoredRenderer(ctx).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -390,7 +403,9 @@ describe("contentRelease/proof/verify", () => {
           counters.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               insertRelease(ctx, signedRelease).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -399,7 +414,9 @@ describe("contentRelease/proof/verify", () => {
           counters.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               driftDurableCounters(ctx).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -435,7 +452,9 @@ describe("contentRelease/proof/verify", () => {
           t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               tamperStoredArtifact(ctx).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -20,7 +22,6 @@ import { Effect, Layer } from "effect";
 
 /** Sets a student's NISN. The change is journaled as `roster.set` with no value (ADR 0016). */
 const set = FunctionImpl.make(
-  databaseSchema,
   spec,
   "set",
   Effect.fn("roster.entries.set")(function* ({ nisn }) {
@@ -36,7 +37,6 @@ const set = FunctionImpl.make(
 
 /** Reads a student's roster row as staff see it: never the NISN itself. */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("roster.entries.get")(function* () {
@@ -45,7 +45,7 @@ const get = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(set),
   Layer.provide(get),
   Layer.provide(session),

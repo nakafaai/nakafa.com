@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/material.spec";
 import { materialLayer } from "@repo/backend/content/material/confect";
 import {
@@ -18,7 +20,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const lesson = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lesson",
   Effect.fn("contentRelease.material.lesson")(function* ({
@@ -31,7 +32,6 @@ const lesson = FunctionImpl.make(
   })
 );
 const navigation = FunctionImpl.make(
-  databaseSchema,
   spec,
   "navigation",
   Effect.fn("contentRelease.material.navigation")(function* ({
@@ -47,7 +47,6 @@ const navigation = FunctionImpl.make(
   })
 );
 const bucket = FunctionImpl.make(
-  databaseSchema,
   spec,
   "bucket",
   Effect.fn("contentRelease.material.bucket")(function* ({
@@ -60,7 +59,6 @@ const bucket = FunctionImpl.make(
   })
 );
 const latest = FunctionImpl.make(
-  databaseSchema,
   spec,
   "latest",
   Effect.fn("contentRelease.material.latest")(function* ({ appLocale, limit }) {
@@ -70,7 +68,6 @@ const latest = FunctionImpl.make(
   })
 );
 const publication = FunctionImpl.make(
-  databaseSchema,
   spec,
   "publication",
   Effect.fn("contentRelease.material.publication")(function* ({
@@ -86,7 +83,6 @@ const publication = FunctionImpl.make(
   })
 );
 const sitemapBuckets = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapBuckets",
   Effect.fn("contentRelease.material.sitemapBuckets")(function* ({
@@ -98,7 +94,6 @@ const sitemapBuckets = FunctionImpl.make(
   })
 );
 const sitemapPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapPage",
   Effect.fn("contentRelease.material.sitemapPage")(function* ({
@@ -110,7 +105,7 @@ const sitemapPage = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(lesson),
   Layer.provide(navigation),
   Layer.provide(bucket),

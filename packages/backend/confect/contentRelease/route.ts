@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentPathsTable from "@repo/backend/confect/_generated/tables/contentPaths";
 import {
   ensureDocumentSize,
   READ_MODEL_DOCUMENT_LIMIT,
@@ -22,7 +24,7 @@ const ensureContentPath = Effect.fn("contentRelease.ensureContentPath")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const existing = yield* database
-      .table("contentPaths")
+      .table(contentPathsTable)
       .get(
         "by_appLocale_and_publicPath",
         route.change.appLocale,
@@ -32,7 +34,7 @@ const ensureContentPath = Effect.fn("contentRelease.ensureContentPath")(
     if (existing) {
       return;
     }
-    yield* writer.table("contentPaths").insert({
+    yield* writer.table(contentPathsTable).insert({
       appLocale: route.change.appLocale,
       createdSequence: sequence,
       publicPath: route.change.publicPath,
@@ -96,14 +98,14 @@ export const stageRouteVersion = Effect.fn("contentRelease.stageRouteVersion")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const atIndex = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .get("by_releaseId_and_index", route.releaseId, route.index)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
         Effect.orDie
       );
     const atPath = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .get(
         "by_releaseId_and_appLocale_and_publicPath",
         route.releaseId,
@@ -173,6 +175,6 @@ export const stageRouteVersion = Effect.fn("contentRelease.stageRouteVersion")(
       row,
       READ_MODEL_DOCUMENT_LIMIT
     );
-    yield* writer.table("contentBindings").insert(row).pipe(Effect.orDie);
+    yield* writer.table(contentBindingsTable).insert(row).pipe(Effect.orDie);
   }
 );

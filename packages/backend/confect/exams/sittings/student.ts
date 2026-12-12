@@ -1,5 +1,6 @@
 import type { ExamSittingsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import {
   attemptOf,
   heldView,
@@ -34,7 +35,7 @@ export const studentSitting = Effect.fn("exams.sittings.student")(function* (
     }
   }
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(sitting.examId)
     .pipe(Effect.orDie);
   return {

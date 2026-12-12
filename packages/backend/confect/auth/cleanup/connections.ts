@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import { destroySecret } from "@repo/backend/confect/connectors/connection";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
@@ -22,7 +23,7 @@ export const cleanupUserConnections = Effect.fn(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const connections = yield* reader
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index("by_userId_and_status", (query) =>
         query.eq("owner.userId", userId)
       )
@@ -31,7 +32,7 @@ export const cleanupUserConnections = Effect.fn(
     for (const connection of connections) {
       yield* destroySecret(connection._id);
       yield* writer
-        .table("connectorConnections")
+        .table(connectorConnectionsTable)
         .delete(connection._id)
         .pipe(Effect.orDie);
     }

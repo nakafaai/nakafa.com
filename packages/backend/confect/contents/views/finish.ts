@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import learningViewsTable from "@repo/backend/confect/_generated/tables/learningViews";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import type { FinishLessonArgs } from "@repo/backend/confect/contents/views/lesson";
 import { Unread } from "@repo/backend/confect/contents/views/lesson";
@@ -32,7 +33,7 @@ export const finishLesson = Effect.fn("contents.views.finishLesson")(function* (
   }
   const database = yield* DatabaseReader;
   const views = yield* database
-    .table("learningViews")
+    .table(learningViewsTable)
     .index("by_userId_and_content_id_and_contextKey", (query) =>
       query.eq("userId", appUser._id).eq("content_id", target.content_id)
     )

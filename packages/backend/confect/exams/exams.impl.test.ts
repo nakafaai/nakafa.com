@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import type { GrantScope } from "@repo/backend/confect/access/schema";
 import { denied, nf, otherSchoolTeacher } from "@repo/backend/test/editor";
 import { archiveUnit, examRows } from "@repo/backend/test/exams";
@@ -349,7 +351,7 @@ describe("exams/exams cohorts", () => {
         const ids = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -357,7 +359,7 @@ describe("exams/exams cohorts", () => {
               tenantId: fixture.tenants.nf,
               unitId,
             });
-            const active = yield* writer.table("tenantCohorts").insert({
+            const active = yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10A",
               nameKey: "10a",
@@ -366,7 +368,7 @@ describe("exams/exams cohorts", () => {
               tenantId: fixture.tenants.nf,
               unitId,
             });
-            yield* writer.table("tenantCohorts").insert({
+            yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10B",
               nameKey: "10b",

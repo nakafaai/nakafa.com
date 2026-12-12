@@ -27,7 +27,7 @@
   },
   "dependencies": {
     "@confect/core": "catalog:",
-    "@confect/server": "10.6.0",
+    "@confect/server": "11.1.0",
     "@convex-dev/agent": "catalog:",
     "@convex-dev/aggregate": "0.4.1",
     "@convex-dev/ai-sdk-provider": "catalog:",
@@ -84,8 +84,8 @@
     "write-excel-file": "4.1.13"
   },
   "devDependencies": {
-    "@confect/cli": "10.6.0",
-    "@confect/test": "10.6.0",
+    "@confect/cli": "11.1.0",
+    "@confect/test": "11.1.0",
     "@edge-runtime/vm": "^5.0.0",
     "@effect/vitest": "catalog:",
     "@repo/testing": "workspace:*",

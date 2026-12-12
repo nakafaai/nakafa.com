@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import spec from "@repo/backend/confect/auth/queries.spec";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -9,7 +12,6 @@ import { Effect, Layer, Struct } from "effect";
 
 /** The signed-in account, which holds the whole profile, so no component is read. */
 const getCurrentUser = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCurrentUser",
   Effect.fn("auth.queries.getCurrentUser")(function* () {
@@ -17,13 +19,12 @@ const getCurrentUser = FunctionImpl.make(
   })
 );
 const getUserById = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getUserById",
   Effect.fn("auth.queries.getUserById")(function* (args) {
     const database = yield* DatabaseReader;
     const user = yield* database
-      .table("users")
+      .table(usersTable)
       .get(args.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -42,7 +43,7 @@ const getUserById = FunctionImpl.make(
     };
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getCurrentUser),
   Layer.provide(getUserById),
   Layer.provide(session),

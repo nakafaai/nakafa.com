@@ -1,4 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { classNameKey } from "@repo/backend/confect/classroom/class";
 import { gradeView, ReleasedGrade } from "@repo/backend/confect/records/grade";
 import { schemeOf } from "@repo/backend/confect/records/version";
@@ -33,7 +36,7 @@ export const releasedGradesOf = Effect.fn("records.grades.released")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const rows = yield* reader
-    .table("classGrades")
+    .table(classGradesTable)
     .index("by_personId_and_periodId", (query) =>
       query.eq("personId", personId)
     )
@@ -44,11 +47,11 @@ export const releasedGradesOf = Effect.fn("records.grades.released")(function* (
     (row) =>
       Effect.gen(function* () {
         const cls = yield* reader
-          .table("classes")
+          .table(classesTable)
           .get(row.classId)
           .pipe(Effect.orDie);
         const period = yield* reader
-          .table("tenantPeriods")
+          .table(tenantPeriodsTable)
           .get(row.periodId)
           .pipe(Effect.orDie);
         const view = gradeView(row, yield* schemeOf(row.schemeId));

@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import {
   choiceAnswers,
   essayAnswers,
@@ -175,7 +176,7 @@ describe("exams/questions/template", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("exams")
+              .table(examsTable)
               .patch(exam.id, { frozenAt: TENANCY_NOW })
               .pipe(Effect.orDie)
           )

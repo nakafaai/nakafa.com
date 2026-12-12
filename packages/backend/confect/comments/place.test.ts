@@ -2,7 +2,8 @@ import { Ref } from "@confect/core";
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   createConvexTestWithAuth,
   seedAuthenticatedUser,
@@ -22,7 +23,7 @@ const place = Ref.getFunctionReference(
 const activate = (appLocales: readonly ("en" | "id")[], ctx: MutationCtx) =>
   activateMaterialCatalog(
     Arr.map(appLocales, (appLocale) => makeMaterialProjection(appLocale, 1))
-  ).pipe(Effect.provide(mutationLayer(confectSchema, ctx)));
+  ).pipe(Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx)));
 
 /** A deployment with one account, whose comment stands on `slug`, and a lesson in `appLocales`. */
 async function commentOn(

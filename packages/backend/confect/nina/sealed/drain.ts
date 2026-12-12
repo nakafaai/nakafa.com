@@ -6,6 +6,7 @@ import {
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import type { NinaSealHold } from "@repo/backend/confect/nina/turns.spec";
 import {
   Array as Arr,
@@ -70,7 +71,7 @@ export const recordSealFailure = Effect.fn("nina.sealed.drain.record")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const turn = yield* reader
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .get(turnId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -86,7 +87,7 @@ export const recordSealFailure = Effect.fn("nina.sealed.drain.record")(
     const attempts = (turn.sealAttempts ?? 0) + 1;
     const held = attempts >= SEAL_TRIES;
     yield* writer
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .replace(turn._id, {
         ...turn,
         sealAttempts: attempts,

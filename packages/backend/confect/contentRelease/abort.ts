@@ -2,6 +2,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
+import snapshotBatchesTable from "@repo/backend/confect/_generated/tables/snapshotBatches";
 import {
   abortRowCount,
   deleteAbortRows,
@@ -59,28 +65,28 @@ export const validateAbortedRelease = Effect.fn(
     loadModelBuild(),
     Effect.all([
       database
-        .table("contentHeads")
+        .table(contentHeadsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
         .first()
         .pipe(Effect.map(Option.getOrNull), Effect.orDie),
       database
-        .table("snapshotBatches")
+        .table(snapshotBatchesTable)
         .index("by_releaseId_and_family_and_batchIndex", (query) =>
           query.eq("releaseId", releaseId)
         )
         .first()
         .pipe(Effect.map(Option.getOrNull), Effect.orDie),
       database
-        .table("contentBindings")
+        .table(contentBindingsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
         .first()
         .pipe(Effect.map(Option.getOrNull), Effect.orDie),
       database
-        .table("contentItems")
+        .table(contentItemsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
@@ -175,7 +181,7 @@ export const abortProgram = Effect.fn("contentRelease.abort")(function* (
   }
   const now = yield* Clock.currentTimeMillis;
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       abortedAt: complete ? now : undefined,
       abortedRows: processed,
@@ -208,7 +214,7 @@ export const abortProgram = Effect.fn("contentRelease.abort")(function* (
           recoverySequence: undefined,
         };
   yield* writer
-    .table("contentState")
+    .table(contentStateTable)
     .patch(state._id, {
       ...slot,
       updatedAt: now,

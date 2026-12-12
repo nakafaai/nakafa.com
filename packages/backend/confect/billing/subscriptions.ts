@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import type {
   billingProviderValidator,
   billingSubscriptionValidator,
@@ -33,7 +34,7 @@ const findByProvider = Effect.fn("billing.subscriptions.findByProvider")(
     const reader = yield* DatabaseReader;
     if (provider.kind === "polar") {
       return yield* reader
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .index("by_polar_subscriptionId", (query) =>
           query.eq("provider.subscriptionId", provider.subscriptionId)
         )
@@ -46,7 +47,7 @@ const findByProvider = Effect.fn("billing.subscriptions.findByProvider")(
       return Option.none();
     }
     return yield* reader
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .index("by_xendit_planId", (query) => query.eq("provider.planId", planId))
       .first()
       .pipe(Effect.orDie);
@@ -65,7 +66,7 @@ export const applySubscriptionState = Effect.fn(
   const writer = yield* DatabaseWriter;
   if (Option.isNone(existing)) {
     const subscriptionId = yield* writer
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .insert(state)
       .pipe(Effect.orDie);
     return { kind: "applied", subscriptionId } satisfies SubscriptionApplied;
@@ -75,7 +76,7 @@ export const applySubscriptionState = Effect.fn(
     return { kind: "stale", subscriptionId } satisfies SubscriptionApplied;
   }
   yield* writer
-    .table("billingSubscriptions")
+    .table(billingSubscriptionsTable)
     .patch(subscriptionId, state)
     .pipe(Effect.orDie);
   return { kind: "applied", subscriptionId } satisfies SubscriptionApplied;
@@ -86,7 +87,7 @@ export const readSubscription = Effect.fn("billing.subscriptions.read")(
   function* (subscriptionId: BillingSubscriptionId) {
     const reader = yield* DatabaseReader;
     return yield* reader
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .get(subscriptionId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -101,7 +102,7 @@ export const readSubscriptionByXenditPlan = Effect.fn(
 )(function* (planId: string) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("billingSubscriptions")
+    .table(billingSubscriptionsTable)
     .index("by_xendit_planId", (query) => query.eq("provider.planId", planId))
     .first()
     .pipe(Effect.orDie);

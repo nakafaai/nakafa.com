@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import {
   blindGoogleAccount,
   countActiveGrants,
@@ -31,7 +32,7 @@ const driveOf = (googleSubject: string) => ({
 /** One stored connection, read inside the fixture. */
 const stored = (connectionId: GenericId.GenericId<"connectorConnections">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("connectorConnections").get(connectionId).pipe(Effect.orDie)
+    reader.table(connectorConnectionsTable).get(connectionId).pipe(Effect.orDie)
   );
 
 describe("connectors/account", () => {
@@ -139,7 +140,7 @@ describe("connectors/account", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("connectorConnections")
+              .table(connectorConnectionsTable)
               .patch(otherConnection, { status: "reconnect" })
           )
         );

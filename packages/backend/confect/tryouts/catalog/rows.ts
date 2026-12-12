@@ -2,6 +2,7 @@ import type { CatalogRow } from "@nakafa/aksara-contracts/assessment/catalog";
 import type { AppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentRowsTable from "@repo/backend/confect/_generated/tables/assessmentRows";
 import { decodeAs } from "@repo/backend/confect/tryouts/rows";
 import { Array as Arr, Effect, Option, Schema } from "effect";
 
@@ -72,7 +73,7 @@ export const readCatalogEntries = Effect.fn(
   "tryouts.catalog.readCatalogEntries"
 )(function* (snapshotId: string, appLocale: AppLocaleCode) {
   const stored = yield* (yield* DatabaseReader)
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_appLocale_and_publicPath", (index) =>
       index.eq("snapshotId", snapshotId).eq("appLocale", appLocale)
     )
@@ -85,7 +86,7 @@ export const readCatalogEntries = Effect.fn(
 export const readCatalogEntry = Effect.fn("tryouts.catalog.readCatalogEntry")(
   function* (snapshotId: string, appLocale: AppLocaleCode, publicPath: string) {
     const stored = yield* (yield* DatabaseReader)
-      .table("assessmentRows")
+      .table(assessmentRowsTable)
       .index("by_snapshotId_and_appLocale_and_publicPath", (index) =>
         index
           .eq("snapshotId", snapshotId)
@@ -121,7 +122,7 @@ export const readCatalogNode = Effect.fn("tryouts.catalog.readCatalogNode")(
     keys: CatalogNodeKeys & { readonly kind: K }
   ) {
     const stored = yield* (yield* DatabaseReader)
-      .table("assessmentRows")
+      .table(assessmentRowsTable)
       .index("by_snapshotId_and_kind_and_identity", (index) =>
         index
           .eq("snapshotId", snapshotId)
@@ -147,7 +148,7 @@ export const readCatalogByAsset = Effect.fn(
   "tryouts.catalog.readCatalogByAsset"
 )(function* (snapshotId: string, appLocale: AppLocaleCode, assetId: string) {
   const stored = yield* (yield* DatabaseReader)
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_appLocale_and_assetId", (index) =>
       index
         .eq("snapshotId", snapshotId)
@@ -171,7 +172,7 @@ export const readCatalogSet = Effect.fn("tryouts.catalog.readCatalogSet")(
     appLocale: AppLocaleCode
   ) {
     const stored = yield* (yield* DatabaseReader)
-      .table("assessmentRows")
+      .table(assessmentRowsTable)
       .index("by_snapshotId_and_setIdentity_and_appLocale_and_order", (index) =>
         index
           .eq("snapshotId", snapshotId)

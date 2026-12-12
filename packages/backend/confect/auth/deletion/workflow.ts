@@ -3,6 +3,7 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { UserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import {
   toUserCleanupError,
@@ -88,7 +89,7 @@ export const launchDeletedUserCleanupProgram = Effect.fn(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const user = yield* database
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -106,7 +107,7 @@ export const launchDeletedUserCleanupProgram = Effect.fn(
     yield* starters.startBilling(user._id);
     yield* starters.startData(user._id);
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user._id, {
         deletionCleanupStartedAt: cleanupStartedAt,
       })

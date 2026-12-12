@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { sweepOverdue } from "@repo/backend/confect/assessment/gate/deadline";
 import { SUBMIT_DELAY_MS } from "@repo/backend/confect/exams/sittings/timers";
 import { Duration, Effect } from "effect";
@@ -20,7 +22,7 @@ const attemptsDue = Effect.fn("exams.sittings.sweep.attempts")(function* (
   upTo: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .index("by_state_and_deadline", (query) =>
       query.eq("state", state).lte("deadline", upTo)
     )
@@ -33,7 +35,7 @@ const unopened = (upTo: number) =>
   Effect.gen(function* () {
     const scheduler = yield* Scheduler;
     const rooms = yield* (yield* DatabaseReader)
-      .table("examSittings")
+      .table(examSittingsTable)
       .index("by_state_and_opensAt", (query) =>
         query.eq("state", "scheduled").lte("opensAt", upTo)
       )
@@ -54,7 +56,7 @@ const unclosed = (upTo: number) =>
   Effect.gen(function* () {
     const scheduler = yield* Scheduler;
     const rooms = yield* (yield* DatabaseReader)
-      .table("examSittings")
+      .table(examSittingsTable)
       .index("by_state_and_closesAt", (query) =>
         query.eq("state", "open").lte("closesAt", upTo)
       )

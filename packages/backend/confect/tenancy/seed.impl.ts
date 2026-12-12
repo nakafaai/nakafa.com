@@ -1,9 +1,17 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { requireAcceptanceSeed } from "@repo/backend/confect/acceptance/seed";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -24,14 +32,13 @@ import { Array as Arr, Effect, Layer, Option } from "effect";
  * invite. The journal names the system, as it does for `open`.
  */
 const teacher = FunctionImpl.make(
-  databaseSchema,
   spec,
   "teacher",
   Effect.fn("tenancy.seed.teacher")(function* ({ email, locale, name, slug }) {
     yield* requireAcceptanceSeed();
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -39,7 +46,7 @@ const teacher = FunctionImpl.make(
       return yield* new TenantNotFound();
     }
     const personId = yield* (yield* DatabaseWriter)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .insert({
         account: { state: "unclaimed" },
         kind: "member",
@@ -49,7 +56,7 @@ const teacher = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const person = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(personId)
       .pipe(Effect.orDie);
     yield* personAuthority.record(systemActor, person, {
@@ -70,14 +77,13 @@ const teacher = FunctionImpl.make(
  * when it signs in, and a missing account or member ends the seed with a defect that names it.
  */
 const student = FunctionImpl.make(
-  databaseSchema,
   spec,
   "student",
   Effect.fn("tenancy.seed.student")(function* ({ email, slug }) {
     yield* requireAcceptanceSeed();
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -85,7 +91,7 @@ const student = FunctionImpl.make(
       return yield* new TenantNotFound();
     }
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant.value._id).eq("status", "active")
       )
@@ -95,7 +101,7 @@ const student = FunctionImpl.make(
       return yield* Effect.die("The school has no active unit.");
     }
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .index("by_email", (query) => query.eq("email", email))
       .first()
       .pipe(Effect.orDie);
@@ -103,7 +109,7 @@ const student = FunctionImpl.make(
       return yield* Effect.die("No account holds this address.");
     }
     const learner = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_account_userId", (query) =>
         query
           .eq("tenantId", tenant.value._id)
@@ -129,14 +135,13 @@ const student = FunctionImpl.make(
  * with a defect that names it.
  */
 const expired = FunctionImpl.make(
-  databaseSchema,
   spec,
   "expired",
   Effect.fn("tenancy.seed.expired")(function* ({ email, slug }) {
     yield* requireAcceptanceSeed();
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -144,7 +149,7 @@ const expired = FunctionImpl.make(
       return yield* new TenantNotFound();
     }
     const invites = yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_tenantId_and_channel_email", (query) =>
         query.eq("tenantId", tenant.value._id).eq("channel.email", email)
       )
@@ -160,7 +165,7 @@ const expired = FunctionImpl.make(
       );
     }
     const person = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(pending.value.personId)
       .pipe(Effect.orDie);
     yield* expireInvite(pending.value, person);
@@ -173,13 +178,12 @@ const expired = FunctionImpl.make(
  * index, so an acceptance invite waits for exactly the row its invite writes.
  */
 const invitation = FunctionImpl.make(
-  databaseSchema,
   spec,
   "invitation",
   Effect.fn("tenancy.seed.invitation")(function* ({ invite, person }) {
     yield* requireAcceptanceSeed();
     const row = yield* (yield* DatabaseReader)
-      .table("notifications")
+      .table(notificationsTable)
       .index("by_recipientPersonId_and_inviteId", (query) =>
         query.eq("recipientPersonId", person).eq("inviteId", invite)
       )
@@ -189,7 +193,7 @@ const invitation = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(teacher),
   Layer.provide(student),
   Layer.provide(expired),

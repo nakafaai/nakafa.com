@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import contentReleases from "@repo/backend/confect/_generated/tables/contentReleases";
 import {
   syncArticles,
@@ -76,7 +77,10 @@ describe("article inactive-buffer synchronization", () => {
             Effect.runPromiseWith(runtimeServices)(
               syncArticles(staged.build, staged.release, signed).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -100,7 +104,10 @@ describe("article inactive-buffer synchronization", () => {
                 phase: "articleVerify",
               }).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -126,7 +133,10 @@ describe("article inactive-buffer synchronization", () => {
             Effect.runPromiseWith(runtimeServices)(
               syncArticles(staged.build, staged.release, signed).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -152,7 +162,10 @@ describe("article inactive-buffer synchronization", () => {
             Effect.runPromiseWith(runtimeServices)(
               syncArticles(staged.build, staged.release, signed).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

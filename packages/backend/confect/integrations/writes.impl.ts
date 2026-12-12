@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import integrationRequestsTable from "@repo/backend/confect/_generated/tables/integrationRequests";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import {
   clientRead,
@@ -32,7 +36,6 @@ const SWEEP_LIMIT = 200;
  * with another request is refused. The client's list and scope are decided before any row.
  */
 const importRoster = FunctionImpl.make(
-  databaseSchema,
   spec,
   "importRoster",
   Effect.fn("integrations.writes.importRoster")(function* ({
@@ -44,7 +47,7 @@ const importRoster = FunctionImpl.make(
   }) {
     const read = yield* clientRead(clientId);
     const repeat = yield* (yield* DatabaseReader)
-      .table("integrationRequests")
+      .table(integrationRequestsTable)
       .index("by_clientId_and_key", (query) =>
         query.eq("clientId", clientId).eq("key", key)
       )
@@ -81,7 +84,7 @@ const importRoster = FunctionImpl.make(
     });
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("integrationRequests")
+      .table(integrationRequestsTable)
       .insert({
         clientId,
         digest,
@@ -96,13 +99,12 @@ const importRoster = FunctionImpl.make(
 
 /** Deletes the records past their term. */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("integrations.writes.sweep")(function* () {
     const now = yield* Clock.currentTimeMillis;
     const expired = yield* (yield* DatabaseReader)
-      .table("integrationRequests")
+      .table(integrationRequestsTable)
       .index("by_expiresAt", (query) => query.lte("expiresAt", now))
       .take(SWEEP_LIMIT)
       .pipe(Effect.orDie);
@@ -110,7 +112,10 @@ const sweep = FunctionImpl.make(
     yield* Effect.forEach(
       expired,
       (row) =>
-        writer.table("integrationRequests").delete(row._id).pipe(Effect.orDie),
+        writer
+          .table(integrationRequestsTable)
+          .delete(row._id)
+          .pipe(Effect.orDie),
       { discard: true }
     );
     return null;
@@ -123,7 +128,6 @@ const sweep = FunctionImpl.make(
  * A class the client's list or scope does not open answers forbidden, whether or not it exists.
  */
 const enterGrade = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enterGrade",
   Effect.fn("integrations.writes.enterGrade")(function* ({
@@ -144,7 +148,7 @@ const enterGrade = FunctionImpl.make(
       return FORBIDDEN;
     }
     const row = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .get(klass.value)
       .pipe(Effect.option);
     if (
@@ -166,7 +170,7 @@ const enterGrade = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(enterGrade),
   Layer.provide(importRoster),
   Layer.provide(sweep),

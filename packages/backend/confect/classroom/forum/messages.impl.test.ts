@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
 import {
   denied,
   firstPage,
@@ -19,7 +20,7 @@ const { edit, hide, page, send } = refs.public.classroom.forum.messages;
 /** The stored row of a message. */
 const messageRow = (messageId: GenericId.GenericId<"classroomMessages">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("classroomMessages").get(messageId).pipe(Effect.orDie)
+    reader.table(classroomMessagesTable).get(messageId).pipe(Effect.orDie)
   );
 
 describe("classroom/forum messages", () => {

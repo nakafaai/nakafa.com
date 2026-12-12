@@ -3,7 +3,7 @@ import { RegisteredFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { getNakafaContent } from "@repo/backend/agent/content";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import ninaTurns from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { readNinaLearningPage } from "@repo/backend/confect/nina/contract/turn";
 import { readInstructions } from "@repo/backend/confect/nina/instructions";
@@ -50,7 +50,7 @@ async function instructionsFor(
         Effect.catchTag("NinaGenerationError", (error) =>
           Effect.succeed({ failure: error.reason })
         ),
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     )
   );

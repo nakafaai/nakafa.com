@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomStarsTable from "@repo/backend/confect/_generated/tables/classroomStars";
 import { FOLDER_LIMIT } from "@repo/backend/confect/classroom/library/folder";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
@@ -32,7 +35,7 @@ const libraryClass = Effect.fn("test.folders.class")(function* () {
 
 /** Every folder the server stored, so a test reads the sealed rows. */
 const folderRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("classroomFolders").index("by_creation_time").take(100)
+  reader.table(classroomFoldersTable).index("by_creation_time").take(100)
 );
 
 /** The fetch that R2 answers, stubbed once for the file. */
@@ -150,7 +153,7 @@ describe("classroom/folders", () => {
               (number) =>
                 first === undefined
                   ? Effect.void
-                  : writer.table("classroomFolders").insert({
+                  : writer.table(classroomFoldersTable).insert({
                       ...Struct.omit(first, ["_creationTime", "_id"]),
                       clientKey: `folder-${number}`,
                     }),
@@ -358,10 +361,13 @@ describe("classroom/folders", () => {
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all([
               reader
-                .table("classroomLibrary")
+                .table(classroomLibraryTable)
                 .index("by_creation_time")
                 .take(10),
-              reader.table("classroomStars").index("by_creation_time").take(10),
+              reader
+                .table(classroomStarsTable)
+                .index("by_creation_time")
+                .take(10),
             ])
           )
         );
@@ -394,14 +400,14 @@ describe("classroom/folders", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
-            const row = yield* reader.table("classroomLibrary").get(link.id);
+            const row = yield* reader.table(classroomLibraryTable).get(link.id);
             if (row.kind !== "link") {
               return yield* Effect.die("The fixture row is a link.");
             }
             yield* Effect.forEach(
               Arr.range(1, 70),
               (number) =>
-                writer.table("classroomLibrary").insert({
+                writer.table(classroomLibraryTable).insert({
                   ...Struct.omit(row, ["_creationTime", "_id"]),
                   clientKey: `tautan-${number}`,
                 }),
@@ -419,7 +425,7 @@ describe("classroom/folders", () => {
           yield* fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
               reader
-                .table("classroomLibrary")
+                .table(classroomLibraryTable)
                 .index("by_creation_time")
                 .take(10)
             )

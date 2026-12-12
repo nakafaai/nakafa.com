@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import ninaInternal from "@repo/backend/confect/_generated/refs/nina.server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { QueryRunner } from "@repo/backend/confect/_generated/services";
 import { GatewayLive } from "@repo/backend/confect/gateway/live";
 import { answerTurn } from "@repo/backend/confect/nina/answer";
@@ -12,10 +14,9 @@ import { createUsageHandler } from "@repo/backend/confect/nina/usage";
 import { meterOf } from "@repo/backend/confect/spend/meter";
 import { Effect, Exit, Layer } from "effect";
 
-const run = FunctionImpl.make(schema, spec, "run", answerTurn);
+const run = FunctionImpl.make(spec, "run", answerTurn);
 
 const present = FunctionImpl.make(
-  schema,
   spec,
   "present",
   Effect.fn("nina.response.present")(function* (args) {
@@ -60,7 +61,7 @@ const present = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   Layer.provide(present),
   GroupImpl.finalize

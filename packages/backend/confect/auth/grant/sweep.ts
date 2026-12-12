@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import agentClientsTable from "@repo/backend/confect/_generated/tables/agentClients";
+import agentCodesTable from "@repo/backend/confect/_generated/tables/agentCodes";
+import agentGrantsTable from "@repo/backend/confect/_generated/tables/agentGrants";
 import { GRANT_LIFETIME } from "@repo/backend/confect/auth/grant/token";
 import { Clock, Duration, Effect, Option } from "effect";
 
@@ -26,27 +29,27 @@ export const sweepAgents = Effect.fn("auth.grant.sweep")(function* () {
   const writer = yield* DatabaseWriter;
   const now = yield* Clock.currentTimeMillis;
   const codes = yield* reader
-    .table("agentCodes")
+    .table(agentCodesTable)
     .index("by_expiresAt", (query) => query.lt("expiresAt", now))
     .take(SWEEP_LIMIT);
   yield* Effect.forEach(
     codes,
-    (code) => writer.table("agentCodes").delete(code._id),
+    (code) => writer.table(agentCodesTable).delete(code._id),
     { discard: true }
   );
   const grants = yield* reader
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .index("by_refreshedAt", (query) =>
       query.lt("refreshedAt", now - Duration.toMillis(GRANT_LIFETIME))
     )
     .take(SWEEP_LIMIT);
   yield* Effect.forEach(
     grants,
-    (grant) => writer.table("agentGrants").delete(grant._id),
+    (grant) => writer.table(agentGrantsTable).delete(grant._id),
     { discard: true }
   );
   const clients = yield* reader
-    .table("agentClients")
+    .table(agentClientsTable)
     .index("by_creation_time", (query) =>
       query.lt("_creationTime", now - Duration.toMillis(IDLE_CLIENT_LIFETIME))
     )
@@ -56,11 +59,11 @@ export const sweepAgents = Effect.fn("auth.grant.sweep")(function* () {
     (client) =>
       Effect.gen(function* () {
         const held = yield* reader
-          .table("agentGrants")
+          .table(agentGrantsTable)
           .index("by_clientId", (query) => query.eq("clientId", client._id))
           .first();
         if (Option.isNone(held)) {
-          yield* writer.table("agentClients").delete(client._id);
+          yield* writer.table(agentClientsTable).delete(client._id);
         }
       }),
     { discard: true }

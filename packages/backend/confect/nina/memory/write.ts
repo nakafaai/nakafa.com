@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { endOfDay } from "@repo/backend/confect/nina/memory/day";
 import { syncKeys } from "@repo/backend/confect/nina/memory/keys";
 import { sameWords } from "@repo/backend/confect/nina/memory/match";
@@ -81,7 +83,7 @@ const confirmMemory = Effect.fn("nina.memory.write.confirm")(function* ({
   );
   const gains = Arr.length(linked) > Arr.length(memory.topics ?? []);
   yield* (yield* DatabaseWriter)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .patch(memory._id, {
       confirmedAt: now,
       ...(rewrites
@@ -119,7 +121,7 @@ const createMemory = Effect.fn("nina.memory.write.create")(function* ({
   readonly validUntil: Option.Option<number>;
 }) {
   const id = yield* (yield* DatabaseWriter)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .insert({
       author: "nina",
       confirmedAt: now,
@@ -236,7 +238,7 @@ export const writeMemories = Effect.fn("nina.memory.write")(function* (args: {
   readonly userId: UserId;
 }) {
   const turn = yield* (yield* DatabaseReader)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .get(args.turnId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -266,7 +268,7 @@ export const writeMemories = Effect.fn("nina.memory.write")(function* (args: {
   const remembered = HashSet.size(HashSet.fromIterable(written));
   if (remembered > 0) {
     yield* (yield* DatabaseWriter)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .patch(turn._id, { remembered })
       .pipe(Effect.orDie);
     yield* requestPortrait({ paused, reset: false, userId: args.userId });

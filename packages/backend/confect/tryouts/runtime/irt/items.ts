@@ -1,6 +1,7 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import irtCalibrationRunsTable from "@repo/backend/confect/_generated/tables/irtCalibrationRuns";
 import irtScaleItemsTable from "@repo/backend/confect/_generated/tables/irtScaleItems";
 import irtScaleVersionsTable from "@repo/backend/confect/_generated/tables/irtScaleVersions";
 import { TryoutResponseIntegrityError } from "@repo/backend/confect/tryouts/response/spec";
@@ -64,7 +65,7 @@ export const loadSectionIrtSource = Effect.fn(
   const database = yield* DatabaseReader;
   const scale = yield* loadAttemptScale(args.attempt);
   const runs = yield* database
-    .table("irtCalibrationRuns")
+    .table(irtCalibrationRunsTable)
     .index("by_scaleVersionId_and_sectionKey_and_startedAt", (query) =>
       query.eq("scaleVersionId", scale._id).eq("sectionKey", args.sectionKey)
     )
@@ -84,7 +85,7 @@ export const loadSectionIrtSource = Effect.fn(
     );
   }
   const items = yield* database
-    .table("irtScaleItems")
+    .table(irtScaleItemsTable)
     .index("by_calibrationRunId", (query) =>
       query.eq("calibrationRunId", run._id)
     )
@@ -114,7 +115,7 @@ const requireIrtScaleVersion = Effect.fn(
     );
   }
   const scale = yield* database
-    .table("irtScaleVersions")
+    .table(irtScaleVersionsTable)
     .get(scaleVersionId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -163,7 +164,7 @@ const loadAttemptScaleItems = Effect.fn(
 ) {
   const database = yield* DatabaseReader;
   const items = yield* database
-    .table("irtScaleItems")
+    .table(irtScaleItemsTable)
     .index("by_scaleVersionId_and_family", (query) =>
       query.eq("scaleVersionId", scale._id)
     )

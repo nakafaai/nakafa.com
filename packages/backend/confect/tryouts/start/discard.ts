@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSetProgressTable from "@repo/backend/confect/_generated/tables/tryoutSetProgress";
 import { TryoutAttemptStateError } from "@repo/backend/confect/tryouts/attempt";
 import { writeTryoutSetProgress } from "@repo/backend/confect/tryouts/progress/write";
 import { loadAttemptSections } from "@repo/backend/confect/tryouts/runtime/attempt/sections";
@@ -19,7 +22,7 @@ const restoreSetProgress = Effect.fn("tryouts.start.restoreSetProgress")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const progress = yield* reader
-      .table("tryoutSetProgress")
+      .table(tryoutSetProgressTable)
       .get(
         "by_userId_and_set",
         attempt.userId,
@@ -36,11 +39,11 @@ const restoreSetProgress = Effect.fn("tryouts.start.restoreSetProgress")(
       return;
     }
     yield* writer
-      .table("tryoutSetProgress")
+      .table(tryoutSetProgressTable)
       .delete(progress._id)
       .pipe(Effect.mapError(toTryoutRuntimeError));
     const prior = yield* reader
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .index(
         "by_userId_and_set_and_attemptNumber",
         (index) =>
@@ -108,13 +111,13 @@ export const discardUnstartedAttempt = Effect.fn(
     placements,
     (placement) =>
       writer
-        .table("tryoutAttemptPlacements")
+        .table(tryoutAttemptPlacementsTable)
         .delete(placement._id)
         .pipe(Effect.mapError(toTryoutRuntimeError)),
     { concurrency: "unbounded", discard: true }
   );
   yield* writer
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .delete(attempt._id)
     .pipe(Effect.mapError(toTryoutRuntimeError));
   yield* restoreSetProgress(attempt, input.now);

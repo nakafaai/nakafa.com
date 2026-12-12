@@ -10,7 +10,7 @@ import {
 } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import {
   countTextTokens,
   NINA_BUDGET,
@@ -68,7 +68,7 @@ async function ask(
   const answer = await f.t.action((ctx) =>
     Effect.runPromise(
       runMemory({ query, userId }).pipe(
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     )
   );
@@ -88,7 +88,7 @@ function refusal(f: Awaited<ReturnType<typeof createNinaTest>>, query: string) {
         Effect.flip,
         // Only plain data leaves an action.
         Effect.map(({ _tag, reason }) => ({ _tag, reason })),
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     )
   );

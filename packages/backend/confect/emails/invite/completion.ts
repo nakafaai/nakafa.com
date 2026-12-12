@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
 import { vWorkflowId } from "@convex-dev/workflow";
 import { vResultValidator } from "@convex-dev/workpool";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { internalMutation } from "@repo/backend/confect/functions";
 import { workflow } from "@repo/backend/confect/workflow";
 import { v } from "convex/values";
@@ -35,7 +36,10 @@ export const finishInviteEmail = internalMutation({
       return null;
     }).pipe(
       Effect.provide(
-        RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+        RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+          tableNames,
+          ctx
+        )
       ),
       RegisteredFunction.runHandlerPromise(undefined, {
         scheduler: new EffectScheduler.MixedScheduler("sync"),

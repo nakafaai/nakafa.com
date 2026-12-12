@@ -6,6 +6,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import { loadSearchOwner } from "@repo/backend/confect/contentRelease/search/owner";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { insertRuntimeArticles } from "@repo/backend/test/content/runtime";
@@ -42,13 +43,13 @@ describe("active search publication ownership", () => {
               { searchSequence: TEST_RUNTIME_RELEASE.sequence - 1 },
             ];
             const state = yield* reader
-              .table("contentState")
+              .table(contentStateTable)
               .index("by_key", (q) => q.eq("key", "primary"))
               .first();
             assert(Option.isSome(state));
             for (const patch of patches) {
               yield* writer
-                .table("contentState")
+                .table(contentStateTable)
                 .patch(state.value._id, { ...identity, ...patch });
               expect(yield* loadSearchOwner().pipe(Effect.flip)).toMatchObject({
                 _tag: "ReleaseError",
@@ -57,7 +58,7 @@ describe("active search publication ownership", () => {
               });
             }
             yield* writer
-              .table("contentState")
+              .table(contentStateTable)
               .patch(state.value._id, identity);
             expect(yield* loadSearchOwner()).toMatchObject({
               families: ContentFamilySchema.literals,

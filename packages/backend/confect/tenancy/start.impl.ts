@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantDraftsTable from "@repo/backend/confect/_generated/tables/tenantDrafts";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import session from "@repo/backend/confect/middleware/session.impl";
 import { readAddress } from "@repo/backend/confect/tenancy/address";
@@ -16,7 +19,7 @@ import { Clock, Effect, Layer, Option, Struct } from "effect";
 const draftRow = Effect.fn("tenancy.start.row")(function* () {
   const { appUser } = yield* requireAuth();
   const row = yield* (yield* DatabaseReader)
-    .table("tenantDrafts")
+    .table(tenantDraftsTable)
     .index("by_userId", (query) => query.eq("userId", appUser._id))
     .first()
     .pipe(Effect.orDie);
@@ -25,7 +28,6 @@ const draftRow = Effect.fn("tenancy.start.row")(function* () {
 
 /** The answers the account saved, or null before its first answer. */
 const draft = FunctionImpl.make(
-  databaseSchema,
   spec,
   "draft",
   Effect.fn("tenancy.start.draft")(function* () {
@@ -42,7 +44,6 @@ const draft = FunctionImpl.make(
  * the first question left. The name answer carries its address with it.
  */
 const save = FunctionImpl.make(
-  databaseSchema,
   spec,
   "save",
   Effect.fn("tenancy.start.save")(function* ({ answer }) {
@@ -61,12 +62,12 @@ const save = FunctionImpl.make(
     yield* Option.match(row, {
       onNone: () =>
         writer
-          .table("tenantDrafts")
+          .table(tenantDraftsTable)
           .insert({ ...next, userId: appUser._id })
           .pipe(Effect.orDie, Effect.asVoid),
       onSome: (found) =>
         writer
-          .table("tenantDrafts")
+          .table(tenantDraftsTable)
           .replace(found._id, { ...next, userId: appUser._id })
           .pipe(Effect.orDie),
     });
@@ -76,7 +77,6 @@ const save = FunctionImpl.make(
 
 /** Whether an address can name a new school, checked while the founder types. */
 const address = FunctionImpl.make(
-  databaseSchema,
   spec,
   "address",
   Effect.fn("tenancy.start.address")(function* ({ slug }) {
@@ -87,7 +87,6 @@ const address = FunctionImpl.make(
 
 /** Opens the school the account founds, and names the address it opens at. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("tenancy.start.open")(function* (args) {
@@ -96,7 +95,7 @@ const open = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(draft),
   Layer.provide(save),
   Layer.provide(address),

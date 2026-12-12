@@ -1,7 +1,10 @@
 import type { GenericId } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Authority } from "@repo/backend/confect/access/policy";
 import {
   classMemberOf,
@@ -26,7 +29,7 @@ const readClass = Effect.fnUntraced(function* (
   classId: GenericId.GenericId<"classes">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classes")
+    .table(classesTable)
     .get(classId)
     .pipe(Effect.orDie);
 });
@@ -60,7 +63,6 @@ export const gradeAuthority = Authority.make(
 
 /** Checks a grade action on the grade its access spec names, and provides the loaded grade to the function. */
 export const gradeAccess = MiddlewareImpl.make(
-  databaseSchema,
   GradeAccess,
   gradeAuthority.middleware(Grade)
 );
@@ -71,12 +73,12 @@ const placeCohort = Effect.fnUntraced(function* (
 ) {
   const reader = yield* DatabaseReader;
   const cohortRow = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(cohortId)
     .pipe(Effect.orDie);
   const [periodRow, unitRow] = yield* Effect.all([
-    reader.table("tenantPeriods").get(cohortRow.periodId).pipe(Effect.orDie),
-    reader.table("tenantUnits").get(cohortRow.unitId).pipe(Effect.orDie),
+    reader.table(tenantPeriodsTable).get(cohortRow.periodId).pipe(Effect.orDie),
+    reader.table(tenantUnitsTable).get(cohortRow.unitId).pipe(Effect.orDie),
   ]);
   return {
     locked: cohortLocked(cohortRow, periodRow, unitRow),
@@ -110,7 +112,6 @@ export const reportAuthority = Authority.make(
 
 /** Checks a report action on the report card its access spec names, and provides the loaded report to the function. */
 export const reportAccess = MiddlewareImpl.make(
-  databaseSchema,
   ReportAccess,
   reportAuthority.middleware(Report)
 );

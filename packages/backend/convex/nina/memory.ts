@@ -13,4 +13,3 @@ export const pause = registeredFunctions.pause;
 export const paused = registeredFunctions.paused;
 export const remove = registeredFunctions.remove;
 export const state = registeredFunctions.state;
-export const experimental_reuseContext = true;

@@ -1,7 +1,7 @@
-import { FunctionImpl } from "@confect/server";
 import type { ClassroomLibraryDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { objectAddress } from "@repo/backend/confect/bucket/sign";
 import { spendOperations } from "@repo/backend/confect/bucket/use";
@@ -40,13 +40,12 @@ const SEARCH_RESULTS = 50;
 
 /** One page of a folder of the class library, or of the items at its top, outside the trash, newest first. */
 export const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.library.list")(function* ({ folderId, paginationOpts }) {
     const row = yield* Class;
     const found = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index(
         "by_classId_and_folderId_and_trashedAt",
         (query) =>
@@ -64,13 +63,12 @@ export const list = FunctionImpl.make(
 
 /** One page of the items in the trash, the last one trashed first. A folder's own row shows its contents. */
 export const trashed = FunctionImpl.make(
-  databaseSchema,
   spec,
   "trashed",
   Effect.fn("classroom.library.trashed")(function* ({ paginationOpts }) {
     const row = yield* Class;
     const found = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index(
         "by_classId_and_trashedAt",
         (query) => query.eq("classId", row._id).gt("trashedAt", 0),
@@ -93,7 +91,6 @@ const visibleItems = Effect.fn("classroom.library.visible")(function* () {
 
 /** The items the reader starred, outside the trash, newest first. */
 export const starred = FunctionImpl.make(
-  databaseSchema,
   spec,
   "starred",
   Effect.fn("classroom.library.starred")(function* () {
@@ -107,7 +104,7 @@ export const starred = FunctionImpl.make(
           star.kind === "item" ? Result.succeed(star.itemId) : Result.failVoid
         ),
         (itemId) =>
-          reader.table("classroomLibrary").get(itemId).pipe(Effect.option),
+          reader.table(classroomLibraryTable).get(itemId).pipe(Effect.option),
         { concurrency: "unbounded" }
       )
     );
@@ -128,14 +125,13 @@ export const starred = FunctionImpl.make(
 
 /** The items whose title holds the text, without case, among the newest items outside the trash. */
 export const search = FunctionImpl.make(
-  databaseSchema,
   spec,
   "search",
   Effect.fn("classroom.library.search")(function* ({ text }) {
     const row = yield* Class;
     const keys = yield* schoolKeys(row.tenantId);
     const rows = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index("by_classId", (query) => query.eq("classId", row._id), "desc")
       .take(SEARCH_SCAN)
       .pipe(Effect.orDie);
@@ -166,7 +162,6 @@ const EXTENSIONS = {
  * the day's free operations.
  */
 export const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("classroom.library.open")(function* ({ download, itemId }) {

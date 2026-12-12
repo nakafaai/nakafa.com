@@ -1,9 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { Cohort } from "@repo/backend/confect/tenancy/access";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
@@ -24,7 +24,6 @@ import { Effect, Option, Struct } from "effect";
  * Each value that changes is recorded on its own, and values already stored write and record nothing.
  */
 export const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("tenancy.cohorts.edit")(function* ({ grade, name }) {
@@ -38,7 +37,7 @@ export const edit = FunctionImpl.make(
     }
     const nameKey = cohortNameKey(name);
     const sameName = yield* (yield* DatabaseReader)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_nameKey", (query) =>
         query.eq("periodId", cohort.periodId).eq("nameKey", nameKey)
       )
@@ -49,7 +48,7 @@ export const edit = FunctionImpl.make(
     }
     const edited = Struct.assign(cohort, { grade, name, nameKey });
     yield* (yield* DatabaseWriter)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .replace(cohort._id, Struct.omit(edited, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     if (cohort.name !== name) {

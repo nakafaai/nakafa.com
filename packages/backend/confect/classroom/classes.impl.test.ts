@@ -1,6 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import {
   classOf,
   cohort,
@@ -297,7 +300,7 @@ describe("classroom/classes of an archived period or unit", () => {
         const classId = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Smk",
               start: "2026-07-13",
@@ -305,7 +308,7 @@ describe("classroom/classes of an archived period or unit", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smk,
             });
-            const cohortId = yield* writer.table("tenantCohorts").insert({
+            const cohortId = yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10A",
               nameKey: "10a",
@@ -314,7 +317,7 @@ describe("classroom/classes of an archived period or unit", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smk,
             });
-            return yield* writer.table("classes").insert({
+            return yield* writer.table(classesTable).insert({
               cohortId,
               createdAt: 0,
               name: "Fisika 10A",
@@ -415,7 +418,7 @@ describe("classroom/classes members", () => {
         const foreign = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Asing",
               start: "2026-07-13",
@@ -423,7 +426,7 @@ describe("classroom/classes members", () => {
               tenantId: fixture.tenants.other,
               unitId: fixture.units.sd,
             });
-            const cohortId = yield* writer.table("tenantCohorts").insert({
+            const cohortId = yield* writer.table(tenantCohortsTable).insert({
               grade: 1,
               name: "1A",
               nameKey: "1a",
@@ -432,7 +435,7 @@ describe("classroom/classes members", () => {
               tenantId: fixture.tenants.other,
               unitId: fixture.units.sd,
             });
-            const classId = yield* writer.table("classes").insert({
+            const classId = yield* writer.table(classesTable).insert({
               cohortId,
               createdAt: 0,
               name: "Asing 1A",

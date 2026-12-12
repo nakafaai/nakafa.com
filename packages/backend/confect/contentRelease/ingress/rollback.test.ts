@@ -7,7 +7,8 @@ import {
 import { RoutePageSchema } from "@nakafa/aksara-contracts/release/route/page";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
 import { PublicationRequestSchema } from "@nakafa/aksara-contracts/transport/request";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { stageEnvelopeValidator } from "@repo/backend/confect/contentRelease/envelope.spec";
 import { readRollback } from "@repo/backend/confect/contentRelease/ingress/rollback";
 import {
@@ -94,7 +95,9 @@ const runRollback = Effect.fn("test.contentRelease.runRollback")(function* (
             ContentVerificationKeyResolver,
             TEST_KEY_RESOLVER
           ),
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       )
     )
@@ -125,7 +128,9 @@ const readRollbackPages = Effect.fn("test.contentRelease.readRollbackPages")(
               ContentVerificationKeyResolver,
               TEST_KEY_RESOLVER
             ),
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         );
       })
@@ -215,7 +220,10 @@ describe("content publication rollback reads", () => {
             Effect.runPromiseWith(runtimeServices)(
               insertRollbackItems(ctx, itemCount).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -248,7 +256,10 @@ describe("content publication rollback reads", () => {
             Effect.runPromiseWith(runtimeServices)(
               insertRollbackRoutes(ctx, routeCount).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -363,7 +374,10 @@ describe("content publication rollback reads", () => {
           Effect.runPromiseWith(runtimeServices)(
             insertRollbackItems(ctx, 1).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -408,7 +422,10 @@ describe("content publication rollback reads", () => {
             Effect.runPromiseWith(runtimeServices)(
               insertRollbackItems(ctx, itemCount).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

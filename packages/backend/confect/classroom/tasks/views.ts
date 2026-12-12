@@ -1,5 +1,7 @@
 import type { ClassroomTasksDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomSubmissionsTable from "@repo/backend/confect/_generated/tables/classroomSubmissions";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { isArchived } from "@repo/backend/confect/classroom/archive";
@@ -21,7 +23,7 @@ export const classTask = Effect.fn("classroom.tasks.lookup")(function* (
 ) {
   const row = yield* Class;
   const task = yield* (yield* DatabaseReader)
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .index("by_classId_and_slug", (query) =>
       query.eq("classId", row._id).eq("slug", slug)
     )
@@ -72,7 +74,7 @@ export const ownSubmission = Effect.fn("classroom.tasks.own")(function* (
 ) {
   const { person } = yield* Member;
   return yield* (yield* DatabaseReader)
-    .table("classroomSubmissions")
+    .table(classroomSubmissionsTable)
     .index("by_taskId_and_personId", (query) =>
       query.eq("taskId", task._id).eq("personId", person._id)
     )

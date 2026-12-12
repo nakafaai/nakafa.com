@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
   classOf,
@@ -114,7 +117,7 @@ const reportRow = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("reportCards").get(reportId).pipe(Effect.orDie)
+      reader.table(reportCardsTable).get(reportId).pipe(Effect.orDie)
     )
   );
 
@@ -303,7 +306,7 @@ describe("records/reports", () => {
           .mutation(grades.release, { gradeId: grade.id, slug: nf });
         const { periodId } = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantCohorts").get(cohortId).pipe(Effect.orDie)
+            reader.table(tenantCohortsTable).get(cohortId).pipe(Effect.orDie)
           )
         );
         const x2 = yield* cohort(fixture, periodId, "X-2");
@@ -312,11 +315,11 @@ describe("records/reports", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const released = yield* (yield* DatabaseReader)
-              .table("classGrades")
+              .table(classGradesTable)
               .get(grade.id)
               .pipe(Effect.orDie);
             yield* (yield* DatabaseWriter)
-              .table("classGrades")
+              .table(classGradesTable)
               .insert(
                 Struct.assign(Struct.omit(released, ["_creationTime", "_id"]), {
                   classId: kimia.id,
@@ -442,7 +445,7 @@ describe("records/reports", () => {
         yield* fixture.as("admin").mutation(refs.public.tenancy.periods.open, {
           periodId: (yield* fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
-              reader.table("tenantCohorts").get(cohortId).pipe(Effect.orDie)
+              reader.table(tenantCohortsTable).get(cohortId).pipe(Effect.orDie)
             )
           )).periodId,
           slug: nf,

@@ -3,7 +3,8 @@ import {
   LearningProgramKeySchema,
   LearningProgramSchema,
 } from "@nakafa/aksara-contracts/program/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   createConvexTestWithAuth,
   seedAuthenticatedUser,
@@ -65,7 +66,10 @@ export const activateOnboardingPrograms = Effect.fn(
       Effect.runPromiseWith(runtimeServices)(
         activateProgramSnapshot(data).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

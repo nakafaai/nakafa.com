@@ -11,4 +11,3 @@ export const restore = registeredFunctions.restore;
 export const score = registeredFunctions.score;
 export const submissions = registeredFunctions.submissions;
 export const submit = registeredFunctions.submit;
-export const experimental_reuseContext = true;

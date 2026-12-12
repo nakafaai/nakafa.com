@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { operatorAccount } from "@repo/backend/test/operators";
 import {
   actedAt,
@@ -77,7 +78,7 @@ describe("operators/staff grant", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("users").delete(account.userId)
+          writer.table(usersTable).delete(account.userId)
         )
       );
       const denial = yield* fixture.internal
@@ -183,7 +184,7 @@ describe("operators/staff revoke", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").patch(learner.userId, { role: "teacher" })
+            writer.table(usersTable).patch(learner.userId, { role: "teacher" })
           )
         );
         const denial = yield* learner.client

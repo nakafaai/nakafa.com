@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentFlagsTable from "@repo/backend/confect/_generated/tables/assessmentFlags";
 import { setAssessmentFlag } from "@repo/backend/confect/assessment/flags";
 import { tenancyFixture } from "@repo/backend/test/tenancy";
 import { Effect } from "effect";
@@ -9,7 +10,7 @@ const rows = (fixture: Effect.Success<typeof tenancyFixture>) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("assessmentFlags")
+        .table(assessmentFlagsTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)

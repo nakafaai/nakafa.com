@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import materialBucketsTable from "@repo/backend/confect/_generated/tables/materialBuckets";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
 import { reconcileModel } from "@repo/backend/confect/contentRelease/models/reconcile";
 import { Effect } from "effect";
 
@@ -14,7 +16,7 @@ export const reconcileMaterialModel = Effect.fn(
   const sourceSlot = build.slots.materialBaseSlot;
   const targetSlot = build.slots.materialTargetSlot;
   if (build.phase === "materialCatalog") {
-    const query = (yield* DatabaseReader).table("materialCatalog");
+    const query = (yield* DatabaseReader).table(materialCatalogTable);
     return yield* reconcileModel({
       build,
       source: query.stream("by_slot_and_contentKey_and_appLocale", (index) =>
@@ -28,7 +30,7 @@ export const reconcileMaterialModel = Effect.fn(
       position: (row) => [row.contentKey, row.appLocale],
       insert: ({ _creationTime, _id, ...fields }) =>
         writer
-          .table("materialCatalog")
+          .table(materialCatalogTable)
           .insert({
             ...fields,
             slot: targetSlot,
@@ -36,16 +38,16 @@ export const reconcileMaterialModel = Effect.fn(
           .pipe(Effect.orDie, Effect.asVoid),
       replace: (target, { _creationTime, _id, ...fields }) =>
         writer
-          .table("materialCatalog")
+          .table(materialCatalogTable)
           .replace(target._id, {
             ...fields,
             slot: targetSlot,
           })
           .pipe(Effect.orDie),
-      remove: (target) => writer.table("materialCatalog").delete(target._id),
+      remove: (target) => writer.table(materialCatalogTable).delete(target._id),
     });
   }
-  const query = (yield* DatabaseReader).table("materialBuckets");
+  const query = (yield* DatabaseReader).table(materialBucketsTable);
   return yield* reconcileModel({
     build,
     source: query.stream("by_slot_and_appLocale_and_bucket", (index) =>
@@ -59,7 +61,7 @@ export const reconcileMaterialModel = Effect.fn(
     position: (row) => [row.appLocale, row.bucket],
     insert: ({ _creationTime, _id, ...fields }) =>
       writer
-        .table("materialBuckets")
+        .table(materialBucketsTable)
         .insert({
           ...fields,
           slot: targetSlot,
@@ -67,12 +69,12 @@ export const reconcileMaterialModel = Effect.fn(
         .pipe(Effect.orDie, Effect.asVoid),
     replace: (target, { _creationTime, _id, ...fields }) =>
       writer
-        .table("materialBuckets")
+        .table(materialBucketsTable)
         .replace(target._id, {
           ...fields,
           slot: targetSlot,
         })
         .pipe(Effect.orDie),
-    remove: (target) => writer.table("materialBuckets").delete(target._id),
+    remove: (target) => writer.table(materialBucketsTable).delete(target._id),
   });
 });

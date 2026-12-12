@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { anonymousStartAccess } from "@repo/backend/confect/tryouts/queries/access";
@@ -13,7 +15,6 @@ import { Effect, Layer } from "effect";
  * opens every answer by the same plan, so the start promises a Pro learner what the review shows.
  */
 const getStartAccess = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getStartAccess",
   Effect.fn("tryouts.queries.access.getStartAccess")(function* () {
@@ -26,7 +27,7 @@ const getStartAccess = FunctionImpl.make(
     } satisfies TryoutStartAccess;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getStartAccess),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

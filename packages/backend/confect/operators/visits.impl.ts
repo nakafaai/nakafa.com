@@ -1,12 +1,15 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import operatorsInternal from "@repo/backend/confect/_generated/refs/operators.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { assignTemporaryRole } from "@repo/backend/confect/access/temporary";
@@ -63,7 +66,7 @@ const loadVisit = Effect.fnUntraced(function* (
   action: string
 ) {
   const stored = yield* (yield* DatabaseReader)
-    .table("tenantVisits")
+    .table(tenantVisitsTable)
     .get(visitId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   if (Option.isNone(stored) || stored.value.tenantId !== tenantId) {
@@ -77,7 +80,6 @@ const loadVisit = Effect.fnUntraced(function* (
  * active, and the operator holds at most one open visit to it.
  */
 const request = FunctionImpl.make(
-  databaseSchema,
   spec,
   "request",
   Effect.fn("operators.visits.request")(function* ({
@@ -96,7 +98,7 @@ const request = FunctionImpl.make(
     }
     const requestedAt = yield* Clock.currentTimeMillis;
     const visitId = yield* (yield* DatabaseWriter)
-      .table("tenantVisits")
+      .table(tenantVisitsTable)
       .insert({
         minutes,
         note,
@@ -108,7 +110,7 @@ const request = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const visit = yield* (yield* DatabaseReader)
-      .table("tenantVisits")
+      .table(tenantVisitsTable)
       .get(visitId)
       .pipe(Effect.orDie);
     yield* visitAuthority.record(operatorActor(operator), visit, {
@@ -122,13 +124,12 @@ const request = FunctionImpl.make(
 
 /** The school's requests it has not answered yet, a page at a time. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("operators.visits.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const page = yield* (yield* DatabaseReader)
-      .table("tenantVisits")
+      .table(tenantVisitsTable)
       .index("by_tenantId_and_state_status", (query) =>
         query.eq("tenantId", tenant._id).eq("state.status", "pending")
       )
@@ -145,7 +146,6 @@ const list = FunctionImpl.make(
  * being deleted, is refused.
  */
 const approve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "approve",
   Effect.fn("operators.visits.approve")(function* ({ visitId }) {
@@ -191,7 +191,6 @@ const approve = FunctionImpl.make(
 
 /** Declines a requested visit. The request ends, and the operator may ask again later. */
 const decline = FunctionImpl.make(
-  databaseSchema,
   spec,
   "decline",
   Effect.fn("operators.visits.decline")(function* ({ visitId }) {
@@ -220,7 +219,6 @@ const decline = FunctionImpl.make(
  * `NotMember` by the member middleware, before this check runs (ADR 0012).
  */
 const end = FunctionImpl.make(
-  databaseSchema,
   spec,
   "end",
   Effect.fn("operators.visits.end")(function* () {
@@ -239,7 +237,7 @@ const end = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(request),
   Layer.provide(list),
   Layer.provide(approve),

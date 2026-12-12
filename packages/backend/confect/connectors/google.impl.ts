@@ -1,13 +1,18 @@
 import type { GenericId, Ref } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import connectorsInternal from "@repo/backend/confect/_generated/refs/connectors.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorStatesTable from "@repo/backend/confect/_generated/tables/connectorStates";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { blindGoogleAccount } from "@repo/backend/confect/connectors/account";
@@ -97,19 +102,19 @@ const begin = Effect.fn("connectors.google.begin")(function* (start: {
   yield* checkCallback(start.redirectUri);
   const writer = yield* DatabaseWriter;
   const earlier = yield* (yield* DatabaseReader)
-    .table("connectorStates")
+    .table(connectorStatesTable)
     .index("by_userId", (query) => query.eq("userId", start.userId))
     .take(STATE_SWEEP)
     .pipe(Effect.orDie);
   yield* Effect.forEach(
     earlier,
-    (row) => writer.table("connectorStates").delete(row._id),
+    (row) => writer.table(connectorStatesTable).delete(row._id),
     { discard: true }
   ).pipe(Effect.orDie);
   const { challenge, verifier } = yield* pkcePair().pipe(Effect.orDie);
   const state = yield* newState().pipe(Effect.orDie);
   yield* writer
-    .table("connectorStates")
+    .table(connectorStatesTable)
     .insert({
       ...start,
       createdAt: yield* Clock.currentTimeMillis,
@@ -130,7 +135,6 @@ const begin = Effect.fn("connectors.google.begin")(function* (start: {
 
 /** The Google connectors this deployment offers. */
 const offered = FunctionImpl.make(
-  databaseSchema,
   spec,
   "offered",
   Effect.fn("connectors.google.offered")(function* () {
@@ -140,7 +144,6 @@ const offered = FunctionImpl.make(
 
 /** Starts a personal connection of the signed-in account to Drive or Calendar. */
 const startPersonal = FunctionImpl.make(
-  databaseSchema,
   spec,
   "startPersonal",
   Effect.fn("connectors.google.startPersonal")(function* ({
@@ -165,7 +168,6 @@ const startPersonal = FunctionImpl.make(
 
 /** Starts a school connection to Classroom, for a teacher or an Admin of the school. */
 const startSchool = FunctionImpl.make(
-  databaseSchema,
   spec,
   "startSchool",
   Effect.fn("connectors.google.startSchool")(function* ({
@@ -197,13 +199,12 @@ const startSchool = FunctionImpl.make(
  * never leaves the site.
  */
 const claim = FunctionImpl.make(
-  databaseSchema,
   spec,
   "claim",
   Effect.fn("connectors.google.claim")(function* ({ state, userId }) {
     const reader = yield* DatabaseReader;
     const found = yield* reader
-      .table("connectorStates")
+      .table(connectorStatesTable)
       .index("by_state", (query) => query.eq("state", state))
       .first()
       .pipe(Effect.orDie);
@@ -212,7 +213,7 @@ const claim = FunctionImpl.make(
     }
     const row = found.value;
     yield* (yield* DatabaseWriter)
-      .table("connectorStates")
+      .table(connectorStatesTable)
       .delete(row._id)
       .pipe(Effect.orDie);
     const now = yield* Clock.currentTimeMillis;
@@ -227,7 +228,7 @@ const claim = FunctionImpl.make(
       personal: () => Effect.succeed(site.href),
       tenant: ({ tenantId }) =>
         reader
-          .table("tenants")
+          .table(tenantsTable)
           .get(tenantId)
           .pipe(
             Effect.flatMap((tenant) => schoolAddress(site, tenant.slug)),
@@ -286,7 +287,6 @@ const connectClaimed = Effect.fn("connectors.google.connectClaimed")(function* (
  * return to, so the user always lands back on the page they started from.
  */
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("connectors.google.finish")(function* ({ code, state }) {
@@ -332,7 +332,6 @@ const finish = FunctionImpl.make(
  * school member for a school connection and the account for a personal one.
  */
 const store = FunctionImpl.make(
-  databaseSchema,
   spec,
   "store",
   Effect.fn("connectors.google.store")(function* (args) {
@@ -346,7 +345,7 @@ const store = FunctionImpl.make(
       ["active", "reconnect"] as const,
       (status) =>
         reader
-          .table("connectorConnections")
+          .table(connectorConnectionsTable)
           .index("by_googleAccountKey_and_status", (query) =>
             query.eq("googleAccountKey", key).eq("status", status)
           )
@@ -370,7 +369,7 @@ const store = FunctionImpl.make(
     if (GOOGLE_MANIFEST[args.connector].syncs) {
       const now = yield* Clock.currentTimeMillis;
       yield* (yield* DatabaseWriter)
-        .table("connectorConnections")
+        .table(connectorConnectionsTable)
         .patch(connectionId, { nextSyncAt: now })
         .pipe(Effect.orDie);
       yield* (yield* Scheduler)
@@ -383,7 +382,7 @@ const store = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(offered),
   Layer.provide(startPersonal),
   Layer.provide(startSchool),

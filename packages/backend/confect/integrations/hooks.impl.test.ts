@@ -1,6 +1,10 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import integrationDeliveriesTable from "@repo/backend/confect/_generated/tables/integrationDeliveries";
+import integrationWebhooksTable from "@repo/backend/confect/_generated/tables/integrationWebhooks";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
 import { DELIVERY_RETENTION } from "@repo/backend/confect/integrations/hook";
 import {
   attempts,
@@ -143,7 +147,7 @@ describe("integrations/hooks sweep", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("journalCursors")
+            .table(journalCursorsTable)
             .delete(Option.getOrThrow(Option.fromNullOr(cursor))._id)
             .pipe(Effect.orDie)
         )
@@ -166,7 +170,7 @@ describe("integrations/hooks sweep", () => {
             Arr.range(1, 100),
             () =>
               writer
-                .table("integrationWebhooks")
+                .table(integrationWebhooksTable)
                 .insert({
                   changes: ["unit.created"],
                   clientId,
@@ -234,7 +238,7 @@ describe("integrations/hooks prepare", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("integrationClients")
+              .table(integrationClientsTable)
               .patch(clientId, { actions: ["person.view"] })
               .pipe(Effect.orDie)
           )
@@ -377,7 +381,7 @@ describe("integrations/hooks settle", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("integrationDeliveries")
+            .table(integrationDeliveriesTable)
             .patch(deliveryId, { attempt: 8 })
             .pipe(Effect.orDie)
         )
@@ -425,7 +429,7 @@ describe("integrations/hooks prune", () => {
             Arr.range(1, 500),
             () =>
               writer
-                .table("integrationDeliveries")
+                .table(integrationDeliveriesTable)
                 .insert({
                   attempt: 1,
                   change: "unit.created",

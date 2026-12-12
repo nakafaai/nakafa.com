@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { stageItemProgram } from "@repo/backend/confect/contentRelease/items";
 import spec from "@repo/backend/confect/contentRelease/items.spec";
 import { stageProjectionProgram } from "@repo/backend/confect/contentRelease/projection";
@@ -7,7 +9,6 @@ import { Effect, Layer } from "effect";
 
 /** Decodes one bounded item batch through the shared wire contract. */
 const stageItemBatch = FunctionImpl.make(
-  databaseSchema,
   spec,
   "stageItemBatch",
   Effect.fn("contentRelease.items.stageItemBatch")(function* (args) {
@@ -19,7 +20,6 @@ const stageItemBatch = FunctionImpl.make(
   })
 );
 const stageProjectionBatch = FunctionImpl.make(
-  databaseSchema,
   spec,
   "stageProjectionBatch",
   Effect.fn("contentRelease.items.stageProjectionBatch")(function* (args) {
@@ -30,7 +30,7 @@ const stageProjectionBatch = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(stageItemBatch),
   Layer.provide(stageProjectionBatch),
   GroupImpl.finalize

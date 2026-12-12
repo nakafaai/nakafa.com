@@ -1,6 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { ObjectRef } from "@repo/backend/confect/access/catalog";
 import spec from "@repo/backend/confect/journal/audit.spec";
@@ -30,14 +34,13 @@ const ACTOR_LIMIT = 200;
  * entry's actor is a Person or scheduled work; an account there is a defect.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("journal.audit.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const entries = yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index(
         "by_owner_tenantId",
         (query) => query.eq("owner.tenantId", tenant._id),
@@ -72,7 +75,7 @@ const list = FunctionImpl.make(
           people,
           (id) =>
             reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(id)
               .pipe(
                 Effect.orDie,
@@ -132,13 +135,12 @@ const list = FunctionImpl.make(
  * so a school with more members than that is listed only in part.
  */
 const actors = FunctionImpl.make(
-  databaseSchema,
   spec,
   "actors",
   Effect.fn("journal.audit.actors")(function* () {
     const { tenant } = yield* Member;
     const people = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_kind", (query) =>
         query.eq("tenantId", tenant._id).eq("kind", "member")
       )
@@ -148,7 +150,7 @@ const actors = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(actors),
   Layer.provide(session),

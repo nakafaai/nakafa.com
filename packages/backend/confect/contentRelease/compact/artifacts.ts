@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentArtifactFactsTable from "@repo/backend/confect/_generated/tables/contentArtifactFacts";
 import { deleteStoredArtifact } from "@repo/backend/confect/contentRelease/artifact/facts";
 import { isArtifactReferenced } from "@repo/backend/confect/contentRelease/retention";
 import {
@@ -18,7 +19,7 @@ export const compactArtifacts = Effect.fn("contentRelease.compactArtifacts")(
   function* (cursor: null | string, cutoff: number) {
     const database = yield* DatabaseReader;
     const page = yield* database
-      .table("contentArtifactFacts")
+      .table(contentArtifactFactsTable)
       .index("by_retainUntil_and_artifactHash", (query) =>
         query.lte("retainUntil", cutoff)
       )

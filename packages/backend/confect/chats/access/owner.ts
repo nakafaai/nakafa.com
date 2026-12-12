@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
 import { ChatAccessError } from "@repo/backend/confect/chats/access/spec";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Effect } from "effect";
@@ -11,7 +12,7 @@ export const requireChatOwner = Effect.fn("chats.requireOwner")(function* (
 ) {
   const database = yield* DatabaseReader;
   const chat = yield* database
-    .table("chats")
+    .table(chatsTable)
     .get(chatId)
     .pipe(
       Effect.catchTag("DocumentDecodeError", Effect.die),

@@ -5,6 +5,14 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { storedDocument } from "@repo/backend/confect/editor/document";
 import { snapshotOf } from "@repo/backend/confect/editor/store";
 import { choiceAnswers, textLabel } from "@repo/backend/confect/exams/blank";
@@ -122,9 +130,11 @@ export const writePrompt = Effect.fn("test.sittings.writePrompt")(function* (
   documentId: GenericId.GenericId<"editorDocuments">
 ) {
   const snapshot = yield* snapshotOf(documentId);
-  yield* (yield* DatabaseWriter).table("editorSnapshots").patch(snapshot._id, {
-    content: yield* storedDocument(paragraphText("Soal")).pipe(Effect.orDie),
-  });
+  yield* (yield* DatabaseWriter)
+    .table(editorSnapshotsTable)
+    .patch(snapshot._id, {
+      content: yield* storedDocument(paragraphText("Soal")).pipe(Effect.orDie),
+    });
 });
 
 /**
@@ -163,7 +173,7 @@ export const keyedExam = Effect.fn("test.sittings.keyedExam")(function* (
           ]);
           const writer = yield* DatabaseWriter;
           yield* writer
-            .table("examQuestions")
+            .table(examQuestionsTable)
             .patch(question.id, { answers, key });
           yield* writePrompt(question.prompt);
         })
@@ -243,7 +253,7 @@ export const sittingRow = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("examSittings").get(sittingId).pipe(Effect.orDie)
+      reader.table(examSittingsTable).get(sittingId).pipe(Effect.orDie)
     )
   );
 
@@ -254,7 +264,7 @@ export const attemptRow = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("examAttempts").get(attemptId).pipe(Effect.orDie)
+      reader.table(examAttemptsTable).get(attemptId).pipe(Effect.orDie)
     )
   );
 
@@ -269,7 +279,7 @@ export const seedPlacement = Effect.fn("test.sittings.placement")(function* (
   return yield* fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const periodId = yield* writer.table("tenantPeriods").insert({
+      const periodId = yield* writer.table(tenantPeriodsTable).insert({
         end: "2026-12-19",
         name: "Ganjil",
         start: "2026-07-13",
@@ -277,7 +287,7 @@ export const seedPlacement = Effect.fn("test.sittings.placement")(function* (
         tenantId: fixture.tenants.nf,
         unitId: fixture.units.smp,
       });
-      const cohortId = yield* writer.table("tenantCohorts").insert({
+      const cohortId = yield* writer.table(tenantCohortsTable).insert({
         grade: 10,
         name: "10A",
         nameKey: "10a",
@@ -286,7 +296,7 @@ export const seedPlacement = Effect.fn("test.sittings.placement")(function* (
         tenantId: fixture.tenants.nf,
         unitId: fixture.units.smp,
       });
-      yield* writer.table("tenantCohortMembers").insert({
+      yield* writer.table(tenantCohortMembersTable).insert({
         cohortId,
         periodId,
         personId,
@@ -313,7 +323,7 @@ export const seedAttempt = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("examAttempts").insert({
+      writer.table(examAttemptsTable).insert({
         deadline: args.deadline,
         deviceId: args.deviceId,
         person: args.person,
@@ -337,7 +347,7 @@ export const seedSignal = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("examSignals").insert({
+      writer.table(examSignalsTable).insert({
         at: args.at,
         attempt: args.attemptId,
         kind: args.kind,

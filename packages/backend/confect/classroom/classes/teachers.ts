@@ -1,6 +1,7 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { CLASS_TEACHER_READ_LIMIT } from "@repo/backend/confect/classroom/class";
 import spec from "@repo/backend/confect/classroom/classes.spec";
 import { Period } from "@repo/backend/confect/tenancy/access";
@@ -12,7 +13,6 @@ import { Array as Arr, Effect } from "effect";
  * range for each class and one Person for each teacher, and the table asks once for all its rows.
  */
 export const teachers = FunctionImpl.make(
-  databaseSchema,
   spec,
   "teachers",
   Effect.fn("classroom.classes.teachers")(function* ({ classIds }) {
@@ -24,7 +24,7 @@ export const teachers = FunctionImpl.make(
       (classId) =>
         Effect.gen(function* () {
           const rows = yield* reader
-            .table("classTeachers")
+            .table(classTeachersTable)
             .index("by_classId_and_personId", (query) =>
               query.eq("classId", classId)
             )
@@ -33,7 +33,10 @@ export const teachers = FunctionImpl.make(
           const people = yield* Effect.forEach(
             Arr.filter(rows, (row) => row.periodId === period._id),
             (row) =>
-              reader.table("tenantPeople").get(row.personId).pipe(Effect.orDie),
+              reader
+                .table(tenantPeopleTable)
+                .get(row.personId)
+                .pipe(Effect.orDie),
             { concurrency: "unbounded" }
           );
           return { classId, names: Arr.map(people, (person) => person.name) };

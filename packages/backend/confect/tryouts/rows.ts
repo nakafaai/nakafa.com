@@ -3,6 +3,7 @@ import { AssessmentRowSchema } from "@nakafa/aksara-contracts/assessment/snapsho
 import type { AppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentRowsTable from "@repo/backend/confect/_generated/tables/assessmentRows";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import {
   loadRelease,
@@ -70,7 +71,7 @@ const readByHash = Effect.fn("tryouts.rows.readByHash")(function* <
   K extends "item" | "key" | "stimulus",
 >(snapshotId: string, kind: K, versionHash: string) {
   const stored = yield* (yield* DatabaseReader)
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_kind_and_versionHash", (index) =>
       index
         .eq("snapshotId", snapshotId)
@@ -127,7 +128,7 @@ const findExplanationInSnapshot = Effect.fn(
   "tryouts.rows.findExplanationInSnapshot"
 )(function* (snapshotId: string, versionHash: string, language: AppLocaleCode) {
   const stored = yield* (yield* DatabaseReader)
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_kind_and_identity", (index) =>
       index
         .eq("snapshotId", snapshotId)
@@ -187,7 +188,7 @@ const readByIdentity = Effect.fn("tryouts.rows.readByIdentity")(function* <
   K extends AssessmentRowKind,
 >(snapshotId: string, kind: K, identity: string) {
   const stored = yield* (yield* DatabaseReader)
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_kind_and_identity", (index) =>
       index
         .eq("snapshotId", snapshotId)

@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { nf } from "@repo/backend/test/editor";
 import {
   CLOSES_AT as CLOSES,
@@ -114,7 +117,7 @@ describe("exams/sittings dashboard", () => {
               Arr.makeBy(101, () => fixture.invited),
               (person) =>
                 Effect.flatMap(DatabaseWriter, (writer) =>
-                  writer.table("examAttempts").insert({
+                  writer.table(examAttemptsTable).insert({
                     deadline: CLOSES,
                     deviceId: null,
                     person,
@@ -227,7 +230,7 @@ describe("exams/sittings dashboard", () => {
         const made = yield* openedSitting(fixture, "PTS");
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examSittings").delete(made.id).pipe(Effect.orDie)
+            writer.table(examSittingsTable).delete(made.id).pipe(Effect.orDie)
           )
         );
         const failure = yield* dashboardOf(fixture, made.id).pipe(Effect.flip);
@@ -267,7 +270,7 @@ describe("exams/sittings dashboard", () => {
         expect(yield* lastActive).toBe(OPENS + 1000);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examAnswers").insert({
+            writer.table(examAnswersTable).insert({
               answeredAt: OPENS + 5000,
               attempt: entered.attempt,
               question: questions[0].id,
@@ -312,7 +315,7 @@ describe("exams/sittings dashboard", () => {
         const answer = (answeredAt: number) =>
           fixture.run(
             Effect.flatMap(DatabaseWriter, (writer) =>
-              writer.table("examAnswers").insert({
+              writer.table(examAnswersTable).insert({
                 answeredAt,
                 attempt: entered.attempt,
                 question: questions[0].id,

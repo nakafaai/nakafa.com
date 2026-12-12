@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import type { Position } from "@repo/backend/confect/journal/cursor";
 import { JOURNAL_COMMIT_LAG } from "@repo/backend/confect/journal/cursor";
 import type {
@@ -18,7 +20,7 @@ export const cursorOf = Effect.fn("journal.cursor.of")(function* (
   changeType: typeof ConsumedChangeType.Type | null
 ) {
   return yield* (yield* DatabaseReader)
-    .table("journalCursors")
+    .table(journalCursorsTable)
     .get(
       "by_consumer_and_tenantId_and_changeType",
       consumer,
@@ -55,11 +57,11 @@ export const markPending = Effect.fn("journal.cursor.markPending")(function* (
   const cursor = yield* cursorOf(consumer, tenantId, changeType);
   if (Option.isNone(cursor)) {
     const entry = yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .get(entryId)
       .pipe(Effect.orDie);
     yield* writer
-      .table("journalCursors")
+      .table(journalCursorsTable)
       .insert({
         changeType,
         consumer,
@@ -75,7 +77,7 @@ export const markPending = Effect.fn("journal.cursor.markPending")(function* (
     return true;
   }
   yield* writer
-    .table("journalCursors")
+    .table(journalCursorsTable)
     .patch(cursor.value._id, { pending: true })
     .pipe(Effect.orDie);
   return false;
@@ -94,7 +96,7 @@ export const readAfter = Effect.fn("journal.cursor.readAfter")(function* (
   numItems: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("journalEntries")
+    .table(journalEntriesTable)
     .index("by_owner_tenantId_and_change_type", (query) =>
       query
         .eq("owner.tenantId", tenantId)
@@ -116,7 +118,7 @@ export const readTenantAfter = Effect.fn("journal.cursor.readTenantAfter")(
     numItems: number
   ) {
     return yield* (yield* DatabaseReader)
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index("by_owner_tenantId", (query) =>
         query
           .eq("owner.tenantId", tenantId)
@@ -134,7 +136,7 @@ export const advance = Effect.fn("journal.cursor.advance")(function* (
   pending: boolean
 ) {
   yield* (yield* DatabaseWriter)
-    .table("journalCursors")
+    .table(journalCursorsTable)
     .patch(cursorId, {
       handled: position.handled,
       pending,
@@ -149,7 +151,7 @@ export const pendingOf = Effect.fn("journal.cursor.pending")(function* (
   numItems: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("journalCursors")
+    .table(journalCursorsTable)
     .index("by_consumer_and_pending", (query) =>
       query.eq("consumer", consumer).eq("pending", true)
     )

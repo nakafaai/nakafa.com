@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import type { ExamSittingsDoc } from "@repo/backend/confect/_generated/docs";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import { nf } from "@repo/backend/test/editor";
 import { examFile, PNG } from "@repo/backend/test/exams";
@@ -24,7 +25,7 @@ const examOf = (fixture: SittingFixture, sittingId: ExamSittingsDoc["_id"]) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examSittings")
+        .table(examSittingsTable)
         .get(sittingId)
         .pipe(
           Effect.map((sitting) => sitting.examId),

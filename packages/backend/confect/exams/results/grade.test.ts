@@ -5,6 +5,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { essayAnswers } from "@repo/backend/confect/exams/blank";
 import { encodeAnswers } from "@repo/backend/confect/exams/question";
 import { nf } from "@repo/backend/test/editor";
@@ -43,12 +47,12 @@ const submittedEssay = Effect.fn("test.grade.essay")(function* (
   const questionId = yield* fixture.run(
     Effect.gen(function* () {
       const exam = yield* (yield* DatabaseReader)
-        .table("exams")
+        .table(examsTable)
         .get(sitting.examId)
         .pipe(Effect.orDie);
       const question = yield* Effect.fromOption(Arr.head(exam.questions));
       yield* (yield* DatabaseWriter)
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .patch(question, {
           answers: yield* encodeAnswers(essayAnswers()),
           key: null,
@@ -86,7 +90,7 @@ const scoredRows = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examResults")
+        .table(examResultsTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)
@@ -190,7 +194,7 @@ describe("exams/results grade", () => {
         ]);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examAttempts").delete(essay.attemptId)
+            writer.table(examAttemptsTable).delete(essay.attemptId)
           ).pipe(Effect.orDie)
         );
         const gone = yield* gradeAs(fixture, "teacher", {
@@ -208,7 +212,7 @@ describe("exams/results grade", () => {
         const essay = yield* submittedEssay(fixture);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examQuestions").delete(essay.questionId)
+            writer.table(examQuestionsTable).delete(essay.questionId)
           ).pipe(Effect.orDie)
         );
         const gone = yield* gradeAs(fixture, "teacher", {

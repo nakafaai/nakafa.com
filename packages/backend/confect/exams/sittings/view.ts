@@ -3,6 +3,8 @@ import type {
   ExamsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Array as Arr, Effect, HashMap } from "effect";
 
 /**
@@ -30,7 +32,7 @@ export const sittingView = Effect.fn("exams.sittings.view")(function* (
   exam: Pick<ExamsDoc, "title">
 ) {
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(row.unitId)
     .pipe(Effect.orDie);
   return { ...ownFields(row), examTitle: exam.title, timeZone: unit.timeZone };
@@ -47,10 +49,10 @@ export const sittingViews = Effect.fn("exams.sittings.views")(function* (
   const examIds = Arr.dedupe(Arr.map(rows, (row) => row.examId));
   const unitIds = Arr.dedupe(Arr.map(rows, (row) => row.unitId));
   const exams = yield* Effect.forEach(examIds, (id) =>
-    reader.table("exams").get(id).pipe(Effect.orDie)
+    reader.table(examsTable).get(id).pipe(Effect.orDie)
   );
   const units = yield* Effect.forEach(unitIds, (id) =>
-    reader.table("tenantUnits").get(id).pipe(Effect.orDie)
+    reader.table(tenantUnitsTable).get(id).pipe(Effect.orDie)
   );
   const titles = HashMap.fromIterable(
     Arr.zip(

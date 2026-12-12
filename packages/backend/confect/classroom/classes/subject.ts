@@ -1,9 +1,10 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import {
@@ -30,7 +31,6 @@ import { Clock, Effect, Option, Struct } from "effect";
  * the class keeps its students, teachers and tasks.
  */
 export const changeSubject = FunctionImpl.make(
-  databaseSchema,
   spec,
   "changeSubject",
   Effect.fn("classroom.classes.changeSubject")(function* ({ subject }) {
@@ -44,12 +44,12 @@ export const changeSubject = FunctionImpl.make(
     }
     const reader = yield* DatabaseReader;
     const cohort = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(row.cohortId)
       .pipe(Effect.orDie);
     const subjectKey = classSubjectKey(subject);
     const sameSubject = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_subjectKey", (query) =>
         query
           .eq("cohortId", row.cohortId)
@@ -65,7 +65,7 @@ export const changeSubject = FunctionImpl.make(
     const name = followsSubject ? classNameOf(cohort.name, subject) : row.name;
     const nameKey = classNameKey(name);
     const sameName = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_nameKey", (query) =>
         query
           .eq("cohortId", row.cohortId)
@@ -85,7 +85,7 @@ export const changeSubject = FunctionImpl.make(
       updatedAt: yield* Clock.currentTimeMillis,
     });
     yield* (yield* DatabaseWriter)
-      .table("classes")
+      .table(classesTable)
       .replace(row._id, Struct.omit(changed, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), row, {

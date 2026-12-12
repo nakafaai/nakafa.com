@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/runtime/active.spec";
 import { readSnapshotDates } from "@repo/backend/confect/contentRelease/snapshot/dates";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
@@ -15,7 +17,6 @@ import { Effect, Layer } from "effect";
 
 /** Returns the exact active release identity after full integrity validation. */
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("contentRelease.runtime.active.read")(function* () {
@@ -25,7 +26,6 @@ const read = FunctionImpl.make(
 
 /** Returns the signed release document and renderer manifest of the active release. */
 const frame = FunctionImpl.make(
-  databaseSchema,
   spec,
   "frame",
   Effect.fn("contentRelease.runtime.active.frame")(function* () {
@@ -35,7 +35,6 @@ const frame = FunctionImpl.make(
 
 /** Returns the head of one active public route without its artifact. */
 const head = FunctionImpl.make(
-  databaseSchema,
   spec,
   "head",
   Effect.fn("contentRelease.runtime.active.head")(function* (args) {
@@ -47,7 +46,6 @@ const head = FunctionImpl.make(
 
 /** Returns one routed public body's signed artifact while the route's active head names its hash. */
 const artifact = FunctionImpl.make(
-  databaseSchema,
   spec,
   "artifact",
   Effect.fn("contentRelease.runtime.active.artifact")(function* (args) {
@@ -62,14 +60,13 @@ const artifact = FunctionImpl.make(
 
 /** Returns the day each snapshot family of the active release last changed. */
 const dates = FunctionImpl.make(
-  databaseSchema,
   spec,
   "dates",
   Effect.fn("contentRelease.runtime.active.dates")(function* () {
     return yield* readSnapshotDates();
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(read),
   Layer.provide(frame),
   Layer.provide(head),

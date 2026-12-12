@@ -1,10 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import tenancyInternal from "@repo/backend/confect/_generated/refs/tenancy.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   CLAIM_PAGE_SIZE,
   scheduleRun,
@@ -20,12 +23,11 @@ import { Duration, Effect, Layer } from "effect";
  * account.
  */
 const schedule = FunctionImpl.make(
-  databaseSchema,
   spec,
   "schedule",
   Effect.fn("tenancy.holders.schedule")(function* ({ cursor, email }) {
     const page = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .index("by_email", (query) => query.eq("email", email))
       .paginate({ cursor, numItems: CLAIM_PAGE_SIZE })
       .pipe(Effect.orDie);
@@ -43,7 +45,7 @@ const schedule = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(schedule),
   GroupImpl.finalize
 );

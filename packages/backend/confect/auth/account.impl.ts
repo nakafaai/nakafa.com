@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   admitGoogleSignIn,
   createGoogleAccount,
@@ -8,15 +10,9 @@ import {
 import spec from "@repo/backend/confect/auth/account.spec";
 import { Layer } from "effect";
 
-export default GroupImpl.make(schema, spec).pipe(
-  Layer.provide(
-    FunctionImpl.make(schema, spec, "createGoogle", createGoogleAccount)
-  ),
-  Layer.provide(
-    FunctionImpl.make(schema, spec, "signInGoogle", admitGoogleSignIn)
-  ),
-  Layer.provide(
-    FunctionImpl.make(schema, spec, "createSchool", refuseSchoolSignUp)
-  ),
+export default GroupImpl.make(spec).pipe(
+  Layer.provide(FunctionImpl.make(spec, "createGoogle", createGoogleAccount)),
+  Layer.provide(FunctionImpl.make(spec, "signInGoogle", admitGoogleSignIn)),
+  Layer.provide(FunctionImpl.make(spec, "createSchool", refuseSchoolSignUp)),
   GroupImpl.finalize
 );

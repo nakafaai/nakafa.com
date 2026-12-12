@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import noticePreferencesTable from "@repo/backend/confect/_generated/tables/noticePreferences";
 import type {
   noticePreferenceValidator,
   PreferenceChannel,
@@ -18,7 +19,7 @@ export const switchedOff = Effect.fn("notifications.switched.off")(function* (
   channel: typeof PreferenceChannel.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("noticePreferences")
+    .table(noticePreferencesTable)
     .index("by_personId_and_kind_and_channel", (query) =>
       query.eq("personId", personId).eq("kind", kind).eq("channel", channel)
     )
@@ -35,7 +36,7 @@ export const accountSwitchedOff = Effect.fn(
   channel: typeof PreferenceChannel.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("noticePreferences")
+    .table(noticePreferencesTable)
     .index("by_userId_and_kind_and_channel", (query) =>
       query.eq("userId", userId).eq("kind", kind).eq("channel", channel)
     )
@@ -52,11 +53,11 @@ export const moveSwitch = Effect.fn("notifications.switched.move")(function* (
   const writer = yield* DatabaseWriter;
   if (on && Option.isSome(found)) {
     yield* writer
-      .table("noticePreferences")
+      .table(noticePreferencesTable)
       .delete(found.value._id)
       .pipe(Effect.orDie);
   }
   if (!(on || Option.isSome(found))) {
-    yield* writer.table("noticePreferences").insert(row).pipe(Effect.orDie);
+    yield* writer.table(noticePreferencesTable).insert(row).pipe(Effect.orDie);
   }
 });

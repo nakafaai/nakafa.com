@@ -1,3 +1,15 @@
-import unnamed from "../../tables/tenantPeople";
+import tenantPeopleTable from "../../tables/tenantPeople";
 
-export default unnamed("tenantPeople");
+/**
+ * Table handle for `tenantPeople`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default tenantPeopleTable("tenantPeople");

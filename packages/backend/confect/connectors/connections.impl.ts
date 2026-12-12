@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { SchoolConnection } from "@repo/backend/confect/connectors/access";
@@ -40,7 +43,6 @@ const boundedPage = <Options extends { readonly numItems: number }>(
  * page.
  */
 const listSchool = FunctionImpl.make(
-  databaseSchema,
   spec,
   "listSchool",
   Effect.fn("connectors.connections.listSchool")(function* ({
@@ -48,7 +50,7 @@ const listSchool = FunctionImpl.make(
   }) {
     const { tenant } = yield* Member;
     const page = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index(
         "by_tenantId_and_status",
         (query) => query.eq("owner.tenantId", tenant._id),
@@ -66,13 +68,12 @@ const listSchool = FunctionImpl.make(
  * connections are never read.
  */
 const listOwn = FunctionImpl.make(
-  databaseSchema,
   spec,
   "listOwn",
   Effect.fn("connectors.connections.listOwn")(function* ({ paginationOpts }) {
     const { appUser } = yield* requireAuth();
     const page = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index(
         "by_userId_and_status",
         (query) => query.eq("owner.userId", appUser._id),
@@ -89,7 +90,6 @@ const listOwn = FunctionImpl.make(
  * decided on its row first, so another school's connection is refused as missing.
  */
 const disconnectSchool = FunctionImpl.make(
-  databaseSchema,
   spec,
   "disconnectSchool",
   Effect.fn("connectors.connections.disconnectSchool")(function* () {
@@ -105,7 +105,6 @@ const disconnectSchool = FunctionImpl.make(
  * of a school or of another account is refused as missing.
  */
 const disconnectOwn = FunctionImpl.make(
-  databaseSchema,
   spec,
   "disconnectOwn",
   Effect.fn("connectors.connections.disconnectOwn")(function* ({
@@ -122,7 +121,7 @@ const disconnectOwn = FunctionImpl.make(
  * Implements the connections group of `connections.spec.ts`: two lists, and two
  * disconnects, one for a school and one for an account.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(listSchool),
   Layer.provide(listOwn),
   Layer.provide(disconnectSchool),

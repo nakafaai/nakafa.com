@@ -1,7 +1,8 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { describe, expect, it } from "@effect/vitest";
 import { MAX_SIGNED_ARTIFACT_BYTES } from "@nakafa/aksara-contracts/limits";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { compactProgram } from "@repo/backend/confect/contentRelease/compact";
 import { compactArtifacts } from "@repo/backend/confect/contentRelease/compact/artifacts";
 import {
@@ -63,7 +64,7 @@ describe("contentRelease/compact/artifacts", () => {
       t.mutation((ctx) =>
         Effect.runPromise(
           compactProgram().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       )
@@ -76,7 +77,7 @@ describe("contentRelease/compact/artifacts", () => {
       t.mutation((ctx) =>
         Effect.runPromise(
           compactProgram().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       )
@@ -89,7 +90,7 @@ describe("contentRelease/compact/artifacts", () => {
       t.mutation((ctx) =>
         Effect.runPromise(
           compactProgram().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       )
@@ -138,7 +139,7 @@ describe("contentRelease/compact/artifacts", () => {
       t.mutation((ctx) =>
         Effect.runPromise(
           compactProgram().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       )
@@ -151,7 +152,7 @@ describe("contentRelease/compact/artifacts", () => {
       t.mutation((ctx) =>
         Effect.runPromise(
           compactProgram().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       )
@@ -188,7 +189,7 @@ describe("contentRelease/compact/artifacts", () => {
       const { bytesRead, result } = await t.mutation(async (ctx) => ({
         result: await Effect.runPromise(
           compactArtifacts(null, 0).pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         ),
         bytesRead: await transactionBytes(ctx),

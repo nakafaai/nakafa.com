@@ -10,6 +10,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { requireAuth } from "@repo/backend/confect/auth/session";
@@ -80,7 +85,7 @@ const candidateRooms = Effect.fn("exams.sittings.join.candidates")(function* (
     return Option.toArray(yield* readSitting(sittingId.value, tenantId));
   }
   return yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .index("by_tenantId_and_state_and_opensAt", (query) =>
       query.eq("tenantId", tenantId).eq("state", "open")
     )
@@ -156,11 +161,11 @@ const placeInCohort = Effect.fn("exams.sittings.join.place")(function* (
   cohortId: GenericId.GenericId<"tenantCohorts">
 ) {
   const cohort = yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(cohortId)
     .pipe(Effect.orDie);
   yield* (yield* DatabaseWriter)
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .insert({
       cohortId,
       periodId: cohort.periodId,
@@ -212,7 +217,7 @@ const refusesMember = Effect.fn("exams.sittings.join.refuses")(function* (
     return false;
   }
   const cohort = yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(sitting.cohortId)
     .pipe(Effect.orDie);
   // A student placed in another class of the period stays in it.
@@ -281,7 +286,7 @@ export const joinRoom = Effect.fn("exams.sittings.join")(function* (args: {
 }) {
   const account = yield* requireAuth();
   const tenant = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", args.slug))
     .first()
     .pipe(Effect.orDie);
@@ -307,7 +312,7 @@ export const joinRoom = Effect.fn("exams.sittings.join")(function* (args: {
     return refused("SittingNotOpen");
   }
   const held = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get("by_tenantId_and_account_userId", tenantId, userId)
     .pipe(
       Effect.asSome,

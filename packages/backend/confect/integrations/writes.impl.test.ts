@@ -2,6 +2,8 @@ import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import integrationRequestsTable from "@repo/backend/confect/_generated/tables/integrationRequests";
 import { Nisn } from "@repo/backend/confect/roster/schema";
 import type { Fixture } from "@repo/backend/test/api";
 import { createClient } from "@repo/backend/test/api";
@@ -81,7 +83,7 @@ describe("integrations/writes enterGrade", () => {
         const rows = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("classGrades")
+              .table(classGradesTable)
               .index("by_creation_time")
               .take(5)
               .pipe(Effect.orDie)
@@ -107,7 +109,7 @@ describe("integrations/writes enterGrade", () => {
       const draft = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
           reader
-            .table("classGrades")
+            .table(classGradesTable)
             .index("by_creation_time")
             .first()
             .pipe(Effect.map(Option.getOrThrow), Effect.orDie)
@@ -253,7 +255,7 @@ describe("integrations/writes sweep", () => {
       const records = fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
           reader
-            .table("integrationRequests")
+            .table(integrationRequestsTable)
             .index("by_creation_time")
             .take(10)
             .pipe(Effect.orDie)

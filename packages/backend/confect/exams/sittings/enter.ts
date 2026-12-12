@@ -4,6 +4,7 @@ import type {
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
 import type { Entrance } from "@repo/backend/confect/assessment/gate/enter";
 import { makeEntry } from "@repo/backend/confect/assessment/gate/enter";
 import {
@@ -115,7 +116,7 @@ const startAttempt = Effect.fn("exams.sittings.gate.start")(function* (
   now: number
 ) {
   const id = yield* (yield* DatabaseWriter)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .insert({
       deadline: sitting.closesAt,
       deviceId: device,
@@ -140,7 +141,7 @@ const bindAttempt = Effect.fn("exams.sittings.gate.bind")(function* (
   now: number
 ) {
   yield* (yield* DatabaseWriter)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .patch(held._id, { deviceId: device })
     .pipe(Effect.orDie);
   return admitted(held, now);

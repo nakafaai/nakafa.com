@@ -6,6 +6,8 @@ import {
   MutationCtx,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import googleAccountsTable from "@repo/backend/confect/_generated/tables/googleAccounts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import { ACCOUNT_DELETION_TRANSACTION_BATCH_SIZE } from "@repo/backend/confect/auth/deletion/constants";
 import { releaseTenantPeople } from "@repo/backend/confect/auth/deletion/release";
@@ -19,11 +21,11 @@ import { Duration, Effect, flow, Option } from "effect";
 const deleteGoogleAccounts = Effect.fn("auth.deletion.deleteGoogleAccounts")(
   function* (userId: Id<"users">) {
     const accounts = yield* (yield* DatabaseReader)
-      .table("googleAccounts")
+      .table(googleAccountsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .collect()
       .pipe(Effect.orDie);
-    const writer = (yield* DatabaseWriter).table("googleAccounts");
+    const writer = (yield* DatabaseWriter).table(googleAccountsTable);
     yield* Effect.forEach(
       accounts,
       (account) => writer.delete(account._id).pipe(Effect.orDie),
@@ -47,7 +49,7 @@ export const finalizeAccountDeletion = Effect.fn(
   function* (userId: Id<"users">) {
     const scheduler = yield* Scheduler;
     const user = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(Effect.option);
     if (
@@ -80,7 +82,7 @@ export const finalizeAccountDeletion = Effect.fn(
     );
     yield* deleteGoogleAccounts(userId);
     yield* (yield* DatabaseWriter)
-      .table("users")
+      .table(usersTable)
       .patch(userId, createDeletedUserTombstone(userId, deletedAt))
       .pipe(Effect.orDie);
     yield* scheduler.runAfter(

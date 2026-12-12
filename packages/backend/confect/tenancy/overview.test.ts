@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import schoolLoginsTable from "@repo/backend/confect/_generated/tables/schoolLogins";
 import { classOf, openPeriod, period } from "@repo/backend/test/classroom";
 import { cohortOf } from "@repo/backend/test/records";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -89,7 +90,7 @@ describe("tenancy/cohorts overview", () => {
         expect((yield* placed).page).toMatchObject([{ login: null }]);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("schoolLogins").insert({
+            writer.table(schoolLoginsTable).insert({
               name: "siswa-7a",
               personId: fixture.people.student.personId,
               tenantId: fixture.tenants.nf,

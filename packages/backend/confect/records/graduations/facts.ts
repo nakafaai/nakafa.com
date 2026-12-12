@@ -7,6 +7,10 @@ import type {
   TenantUnitsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import graduationsTable from "@repo/backend/confect/_generated/tables/graduations";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import { reportOf } from "@repo/backend/confect/records/card";
 import { GraduationNotFinal } from "@repo/backend/confect/records/errors";
@@ -28,7 +32,7 @@ export const unitOf = Effect.fn("records.graduations.unitOf")(function* (
   cohort: TenantCohortsDoc
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(cohort.unitId)
     .pipe(Effect.orDie);
 });
@@ -56,7 +60,7 @@ export const graduationOf = Effect.fn("records.graduations.of")(function* (
   periodId: GenericId.GenericId<"tenantPeriods">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("graduations")
+    .table(graduationsTable)
     .get("by_periodId", periodId)
     .pipe(
       Effect.asSome,
@@ -77,7 +81,7 @@ const letterOf = Effect.fn("records.graduations.letterOf")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("graduationLetters")
+    .table(graduationLettersTable)
     .get("by_cohortId_and_personId", cohortId, personId)
     .pipe(
       Effect.asSome,
@@ -143,7 +147,7 @@ export const lineOf = Effect.fn("records.graduations.line")(function* (
 ) {
   const [person, entry, report, letter] = yield* Effect.all([
     (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(personId)
       .pipe(Effect.orDie),
     rosterEntryOf(personId),

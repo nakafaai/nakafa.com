@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import welcomeEmailIntentsTable from "@repo/backend/confect/_generated/tables/welcomeEmailIntents";
 import {
   toUserCleanupError,
   tryUserCleanup,
@@ -35,7 +36,7 @@ export function tryWelcomeIntent<A>(operation: () => Promise<A>) {
 const readWelcomeIntentByUserId = Effect.fn("emails.welcome.readIntent")(
   function* (userId: Id<"users">) {
     return yield* (yield* DatabaseReader)
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .get("by_userId", userId)
       .pipe(Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)));
   }
@@ -52,7 +53,7 @@ export const declareWelcomeIntent = Effect.fn("emails.welcome.declareIntent")(
       return existing._id;
     }
     return yield* writer
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .insert({
         phase: "awaiting-onboarding",
         userId,
@@ -89,7 +90,7 @@ export const activateWelcomeIntent = Effect.fn("emails.welcome.activateIntent")(
       )
     );
     yield* writer
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .replace(intent._id, {
         locale,
         phase: "scheduled",
@@ -141,7 +142,7 @@ export const removeWelcomeIntent = Effect.fn("emails.welcome.removeIntent")(
         );
       }
     }
-    yield* writer.table("welcomeEmailIntents").delete(intent._id);
+    yield* writer.table(welcomeEmailIntentsTable).delete(intent._id);
   },
   Effect.catchDefect(flow(toUserCleanupError, Effect.fail))
 );

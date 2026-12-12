@@ -4,6 +4,9 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import {
   issueContractInvoice,
   recordInvoiceTransfer,
@@ -103,7 +106,7 @@ describe("billing/contracts", () => {
       yield* t.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          yield* writer.table("tenants").insert({
+          yield* writer.table(tenantsTable).insert({
             country: "ID",
             currency: "IDR",
             kind: "school",
@@ -164,7 +167,7 @@ describe("billing/contracts", () => {
         yield* t.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const tenantId = yield* writer.table("tenants").insert({
+            const tenantId = yield* writer.table(tenantsTable).insert({
               country: "ID",
               currency: "IDR",
               kind: "school",
@@ -177,14 +180,14 @@ describe("billing/contracts", () => {
               slug: yield* Schema.decodeEffect(TenantSlug)("quran-as-salaam"),
               status: "active",
             });
-            const accountId = yield* writer.table("billingAccounts").insert({
+            const accountId = yield* writer.table(billingAccountsTable).insert({
               owner: { kind: "tenant", tenantId },
               rail: "xendit",
               country: "ID",
               currency: "IDR",
               providerCustomerId: null,
             });
-            yield* writer.table("billingInvoices").insert({
+            yield* writer.table(billingInvoicesTable).insert({
               accountId,
               number: "NKF-2026-000042",
               status: "open",
@@ -366,7 +369,7 @@ describe("billing/contracts", () => {
         yield* t.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            yield* writer.table("tenants").insert({
+            yield* writer.table(tenantsTable).insert({
               country: "ID",
               currency: "IDR",
               kind: "school",
@@ -398,7 +401,7 @@ describe("billing/contracts", () => {
         yield* t.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            yield* writer.table("tenants").insert({
+            yield* writer.table(tenantsTable).insert({
               country: "DE",
               currency: "EUR",
               kind: "school",

@@ -10,6 +10,9 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { startInviteEmail } from "@repo/backend/confect/emails/invite/workflow";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { noteInvite } from "@repo/backend/confect/notifications/inbox";
@@ -46,7 +49,7 @@ export const replaceInviteState = Effect.fn("tenancy.invite.state")(function* (
   state: typeof InviteState.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .replace(
       invite._id,
       Struct.assign(Struct.omit(invite, ["_creationTime", "_id"]), { state })
@@ -95,7 +98,7 @@ export const expireDueInvites = Effect.fn("tenancy.invite.expireDue")(
     const reader = yield* DatabaseReader;
     const now = yield* Clock.currentTimeMillis;
     const due = yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_state_status_and_expiresAt", (query) =>
         query.eq("state.status", "pending").lte("expiresAt", now)
       )
@@ -105,7 +108,7 @@ export const expireDueInvites = Effect.fn("tenancy.invite.expireDue")(
       due,
       (invite) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(invite.personId)
           .pipe(
             Effect.orDie,
@@ -124,7 +127,7 @@ export const retireExpiredInvites = Effect.fn("tenancy.invite.retire")(
   function* (personId: GenericId.GenericId<"tenantPeople">) {
     const at = yield* Clock.currentTimeMillis;
     const expired = yield* (yield* DatabaseReader)
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_personId_and_state_status", (query) =>
         query.eq("personId", personId).eq("state.status", "expired")
       )
@@ -190,7 +193,7 @@ export const writeInvite = Effect.fn("tenancy.invite.write")(function* (
   const requestedAt = yield* Clock.currentTimeMillis;
   const expiresAt = requestedAt + Duration.toMillis(INVITE_TERM);
   const inviteId = yield* (yield* DatabaseWriter)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .insert({
       channel: { email, kind: "email" },
       expiresAt,
@@ -200,7 +203,7 @@ export const writeInvite = Effect.fn("tenancy.invite.write")(function* (
     })
     .pipe(Effect.orDie);
   const invite = yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .get(inviteId)
     .pipe(Effect.orDie);
   yield* (yield* Scheduler).runAt(
@@ -232,7 +235,7 @@ export const inviteToSchool = Effect.fn("tenancy.invite.toSchool")(function* (
   args: typeof InviteRequest.Type
 ) {
   const school = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", args.slug))
     .first()
     .pipe(Effect.orDie);
@@ -258,7 +261,7 @@ export const addressInvited = Effect.fn("tenancy.invite.address")(function* (
 ) {
   const now = yield* Clock.currentTimeMillis;
   const pending = yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_channel_email_and_state_status", (query) =>
       query.eq("channel.email", email).eq("state.status", "pending")
     )
@@ -281,7 +284,7 @@ export const addressJoined = Effect.fn("tenancy.invite.joined")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const earlier = yield* reader
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_tenantId_and_channel_email", (query) =>
       query.eq("tenantId", tenantId).eq("channel.email", email)
     )
@@ -290,7 +293,7 @@ export const addressJoined = Effect.fn("tenancy.invite.joined")(function* (
   const people = yield* Effect.forEach(
     earlier,
     (invite) =>
-      reader.table("tenantPeople").get(invite.personId).pipe(Effect.orDie),
+      reader.table(tenantPeopleTable).get(invite.personId).pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   return Arr.some(
@@ -304,7 +307,7 @@ export const pendingInviteOf = Effect.fn("tenancy.invite.pendingOf")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_personId_and_state_status", (query) =>
       query.eq("personId", personId).eq("state.status", "pending")
     )
@@ -340,7 +343,7 @@ export const earlierInvitee = Effect.fn("tenancy.invite.earlierInvitee")(
   ) {
     const reader = yield* DatabaseReader;
     const earlier = yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_tenantId_and_channel_email", (query) =>
         query.eq("tenantId", tenantId).eq("channel.email", email)
       )
@@ -349,7 +352,7 @@ export const earlierInvitee = Effect.fn("tenancy.invite.earlierInvitee")(
     const people = yield* Effect.forEach(
       earlier,
       (invite) =>
-        reader.table("tenantPeople").get(invite.personId).pipe(Effect.orDie),
+        reader.table(tenantPeopleTable).get(invite.personId).pipe(Effect.orDie),
       { concurrency: "unbounded" }
     );
     return Arr.head(yield* Effect.filter(people, takesInvite));

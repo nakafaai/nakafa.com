@@ -1,6 +1,7 @@
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
 import type { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import { Array as Arr, Effect, Option } from "effect";
@@ -18,7 +19,7 @@ export const addressesOf = Effect.fn("exams.addresses")(function* (
   const reader = yield* DatabaseReader;
   const rows = yield* Effect.forEach(assets, (id) =>
     reader
-      .table("examAssets")
+      .table(examAssetsTable)
       .get(id)
       .pipe(
         Effect.asSome,

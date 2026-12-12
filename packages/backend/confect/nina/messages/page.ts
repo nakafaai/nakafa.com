@@ -1,7 +1,6 @@
-import { FunctionImpl } from "@confect/server";
 import { toUIMessages } from "@convex-dev/agent";
 import { NINA_MESSAGES_PAGE_SIZE } from "@repo/backend/client/nina/presentation";
-import schema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { QueryCtx } from "@repo/backend/confect/_generated/services";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { readChat } from "@repo/backend/confect/chats/access/read";
@@ -18,7 +17,6 @@ import { Array as Arr, Effect, Number as Num, Struct } from "effect";
 
 /** One page of a chat's messages, with the streams a caller asks for. */
 export const page = FunctionImpl.make(
-  schema,
   spec,
   "page",
   Effect.fn("nina.messages.page")(function* (args) {

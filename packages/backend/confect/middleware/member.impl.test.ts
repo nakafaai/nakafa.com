@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { Session } from "@repo/backend/confect/auth/session";
 import { member } from "@repo/backend/confect/middleware/member.impl";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -16,16 +17,18 @@ describe("middleware/member", () => {
       const confect = yield* Confect;
       const defect = yield* confect.run(
         Effect.gen(function* () {
-          const userId = yield* (yield* DatabaseWriter).table("users").insert({
-            credits: 0,
-            creditsResetAt: 0,
-            email: "member-wiring@example.com",
-            mascot: MASCOT,
-            name: "Member Wiring",
-            plan: "free",
-          });
+          const userId = yield* (yield* DatabaseWriter)
+            .table(usersTable)
+            .insert({
+              credits: 0,
+              creditsResetAt: 0,
+              email: "member-wiring@example.com",
+              mascot: MASCOT,
+              name: "Member Wiring",
+              plan: "free",
+            });
           const appUser = yield* (yield* DatabaseReader)
-            .table("users")
+            .table(usersTable)
             .get(userId);
           const exit = yield* member(Effect.die("the handler ran"), {
             invocation: {

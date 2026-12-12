@@ -1,4 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import articleBucketsTable from "@repo/backend/confect/_generated/tables/articleBuckets";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
+import articleCategoriesTable from "@repo/backend/confect/_generated/tables/articleCategories";
 import {
   paginateArticles,
   readOrderedArticles,
@@ -23,7 +26,7 @@ export const articleLayer = Layer.merge(
         article: Effect.fn("article.database.identity")(
           function* (slot, contentKey, appLocale) {
             return yield* database
-              .table("articleCatalog")
+              .table(articleCatalogTable)
               .get(
                 "by_slot_and_contentKey_and_appLocale",
                 slot,
@@ -42,7 +45,7 @@ export const articleLayer = Layer.merge(
         byPublicPath: Effect.fn("article.database.byPublicPath")(
           function* (slot, appLocale, publicPath) {
             return yield* database
-              .table("articleCatalog")
+              .table(articleCatalogTable)
               .index("by_slot_and_appLocale_and_publicPath", (index) =>
                 index
                   .eq("slot", slot)
@@ -56,7 +59,7 @@ export const articleLayer = Layer.merge(
         byAssetId: Effect.fn("article.database.byAssetId")(
           function* (slot, appLocale, assetId) {
             return yield* database
-              .table("articleCatalog")
+              .table(articleCatalogTable)
               .index("by_slot_and_appLocale_and_assetId", (index) =>
                 index
                   .eq("slot", slot)
@@ -86,7 +89,7 @@ export const articleLayer = Layer.merge(
               !isCategoryPosition(options.cursor)
             ) {
               return yield* database
-                .table("articleCategories")
+                .table(articleCategoriesTable)
                 .index("by_slot_and_appLocale_and_category", (index) =>
                   index.eq("slot", slot).eq("appLocale", appLocale)
                 )
@@ -99,7 +102,7 @@ export const articleLayer = Layer.merge(
               appLocale
             );
             const stored = yield* database
-              .table("articleCategories")
+              .table(articleCategoriesTable)
               .index("by_slot_and_appLocale_and_category", (index) => {
                 const scoped = index
                   .eq("slot", slot)
@@ -135,7 +138,7 @@ export const articleLayer = Layer.merge(
           function* (slot, appLocale, bucket, limit) {
             const [count, articles, categories] = yield* Effect.all([
               database
-                .table("articleBuckets")
+                .table(articleBucketsTable)
                 .get(
                   "by_slot_and_appLocale_and_bucket",
                   slot,
@@ -149,7 +152,7 @@ export const articleLayer = Layer.merge(
                   Effect.orDie
                 ),
               database
-                .table("articleCatalog")
+                .table(articleCatalogTable)
                 .index(
                   "by_slot_and_appLocale_and_bucket_and_publicPath",
                   (index) =>
@@ -161,7 +164,7 @@ export const articleLayer = Layer.merge(
                 .take(limit)
                 .pipe(Effect.orDie),
               database
-                .table("articleCategories")
+                .table(articleCategoriesTable)
                 .index(
                   "by_slot_and_appLocale_and_bucket_and_category",
                   (index) =>
@@ -183,7 +186,7 @@ export const articleLayer = Layer.merge(
         buckets: Effect.fn("article.database.buckets")(
           function* (slot, appLocale, limit) {
             return yield* database
-              .table("articleBuckets")
+              .table(articleBucketsTable)
               .index("by_slot_and_appLocale_and_bucket", (index) =>
                 index.eq("slot", slot).eq("appLocale", appLocale)
               )

@@ -1,13 +1,21 @@
 import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
-import databaseSchema from "../../schema";
+import tableNames from "../../tableNames";
 import groupLayer from "../../../contentRelease/tryout.impl";
 
 const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../../contentRelease/tryout.spec")["default"]>(databaseSchema, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../../contentRelease/tryout.spec")["default"]>(tableNames, groupLayer);
 
+/**
+ * Registration tree consumed by the generated Convex entry point. Implement
+ * handlers with `FunctionImpl.make` from `confect/_generated/server`. To invoke
+ * a function, pass a leaf from `confect/_generated/refs` to a client or runner
+ * rather than importing this tree.
+ *
+ * @internal
+ */
 export default {
 ["sitemapCount"]: RegisteredConvexFunction.register({ ...definitions["sitemapCount"], handler: forward(definitions["sitemapCount"].handler) }),
 ["sitemapPage"]: RegisteredConvexFunction.register({ ...definitions["sitemapPage"], handler: forward(definitions["sitemapPage"].handler) }),
 ["taxonomy"]: RegisteredConvexFunction.register({ ...definitions["taxonomy"], handler: forward(definitions["taxonomy"].handler) }),
-} as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../../contentRelease/tryout.spec")["default"]>;
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../../contentRelease/tryout.spec")["default"]>;

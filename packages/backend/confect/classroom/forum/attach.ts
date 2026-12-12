@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomTalliesTable from "@repo/backend/confect/_generated/tables/classroomTallies";
+import classroomUploadsTable from "@repo/backend/confect/_generated/tables/classroomUploads";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { UploadGone } from "@repo/backend/confect/classroom/forum/errors";
@@ -36,7 +38,7 @@ export const takeUploads = Effect.fn("classroom.forum.attach.take")(function* (
   return yield* Effect.forEach(Arr.dedupe(uploadIds), (uploadId) =>
     Effect.gen(function* () {
       const upload = yield* reader
-        .table("classroomUploads")
+        .table(classroomUploadsTable)
         .get(uploadId)
         .pipe(Effect.option);
       if (
@@ -47,7 +49,7 @@ export const takeUploads = Effect.fn("classroom.forum.attach.take")(function* (
         return yield* new UploadGone();
       }
       yield* writer
-        .table("classroomUploads")
+        .table(classroomUploadsTable)
         .delete(uploadId)
         .pipe(Effect.orDie);
       return Struct.omit(upload.value, [
@@ -100,13 +102,13 @@ export const dropCarried = Effect.fn("classroom.forum.attach.drop")(function* (
     deleteFile
   );
   const tally = yield* (yield* DatabaseReader)
-    .table("classroomTallies")
+    .table(classroomTalliesTable)
     .index("by_messageId", (query) => query.eq("messageId", message._id))
     .first()
     .pipe(Effect.orDie);
   if (Option.isSome(tally)) {
     yield* (yield* DatabaseWriter)
-      .table("classroomTallies")
+      .table(classroomTalliesTable)
       .delete(tally.value._id)
       .pipe(Effect.orDie);
   }

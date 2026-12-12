@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -31,13 +34,12 @@ import { Effect, Layer, Option, Struct } from "effect";
 
 /** Lists one school's periods, newest first. The roles that read the plan of a school read them. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.periods.list")(function* ({ paginationOpts, unitId }) {
     yield* unitAuthority.authorize("period.view", unitId);
     const page = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index(
         "by_unitId_and_start",
         (query) => query.eq("unitId", unitId),
@@ -64,7 +66,6 @@ const list = FunctionImpl.make(
  * another period of the school.
  */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("tenancy.periods.create")(function* ({ end, name, start, unitId }) {
@@ -73,7 +74,7 @@ const create = FunctionImpl.make(
     yield* checkPeriodDates(unit, start, end, Option.none());
     const reader = yield* DatabaseReader;
     const periodId = yield* (yield* DatabaseWriter)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .insert({
         end,
         name,
@@ -84,7 +85,7 @@ const create = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const period = yield* reader
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .get(periodId)
       .pipe(Effect.orDie);
     yield* periodAuthority.record(personActor(person), period, {
@@ -99,7 +100,6 @@ const create = FunctionImpl.make(
  * active period is already open, so opening it changes nothing.
  */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("tenancy.periods.open")(function* () {
@@ -109,7 +109,7 @@ const open = FunctionImpl.make(
       return periodView(period);
     }
     const active = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index("by_unitId_and_status", (query) =>
         query.eq("unitId", period.unitId).eq("status", "active")
       )
@@ -120,7 +120,7 @@ const open = FunctionImpl.make(
     }
     const status: typeof PeriodStatus.Type = "active";
     yield* (yield* DatabaseWriter)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .replace(
         period._id,
         Struct.assign(Struct.omit(period, ["_creationTime", "_id"]), { status })
@@ -135,7 +135,6 @@ const open = FunctionImpl.make(
 
 /** Archives an active period, which then stays readable and refuses writes. Only an active period can be archived. */
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("tenancy.periods.archive")(function* () {
@@ -145,7 +144,7 @@ const archive = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(create),
   Layer.provide(open),

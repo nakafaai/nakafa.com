@@ -1,16 +1,12 @@
-import {
-  DatabaseReader,
-  DatabaseWriter,
-  MiddlewareImpl,
-} from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import { DatabaseReader, DatabaseWriter } from "@confect/server";
+import type schema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { MutationCtx } from "@repo/backend/confect/_generated/services";
 import { triggers } from "@repo/backend/confect/functions";
 import Atomic from "@repo/backend/confect/middleware/atomic.spec";
 import { Effect, Layer } from "effect";
 
 export default MiddlewareImpl.make(
-  schema,
   Atomic,
   Effect.fn("database.atomic")(function* (effect) {
     const ctx = triggers.wrapDB(yield* MutationCtx);
@@ -18,8 +14,8 @@ export default MiddlewareImpl.make(
       Effect.provide(
         Layer.mergeAll(
           Layer.succeed(MutationCtx, ctx),
-          DatabaseReader.layer(schema, ctx.db),
-          DatabaseWriter.layer(schema, ctx.db)
+          DatabaseReader.layer<typeof schema>(ctx.db),
+          DatabaseWriter.layer<typeof schema>(ctx.db)
         )
       )
     );

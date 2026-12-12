@@ -1,5 +1,4 @@
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Authority } from "@repo/backend/confect/access/policy";
 import { Exam, ExamAccess } from "@repo/backend/confect/exams/access";
 import { examKind } from "@repo/backend/confect/exams/kinds";
@@ -22,7 +21,6 @@ export const examAuthority = Authority.make(
 
 /** Checks an exam action on the exam its access spec names, and provides the loaded exam to the function. */
 export const examAccess = MiddlewareImpl.make(
-  databaseSchema,
   ExamAccess,
   examAuthority.middleware(Exam)
 );

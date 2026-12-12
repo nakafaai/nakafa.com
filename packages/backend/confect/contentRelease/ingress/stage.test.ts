@@ -1,5 +1,5 @@
 import { RegisteredConvexFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { generateKeyPairSync, sign as signBytes } from "node:crypto";
@@ -22,6 +22,7 @@ import type {
 } from "@nakafa/aksara-contracts/release/snapshot/data";
 import { RendererManifestEnvelopeSchema } from "@nakafa/aksara-contracts/renderer/contract";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { stagePublication } from "@repo/backend/confect/contentRelease/ingress/stage";
 import { encodeArtifactJson } from "@repo/backend/confect/contentRelease/wire";
 import { getUnknownErrorMessage } from "@repo/backend/confect/failure";
@@ -281,7 +282,9 @@ describe("content release staging ingress", () => {
               Effect.runPromiseWith(runtimeServices)(
                 storeIngressRelease(ctx, role).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

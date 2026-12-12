@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import {
   NINA_FILE_COUNT,
@@ -10,7 +9,10 @@ import {
 import { components } from "@repo/backend/confect/_generated/components";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import ninaInternal from "@repo/backend/confect/_generated/refs/nina.server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -18,6 +20,7 @@ import {
   MutationRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaUploadsTable from "@repo/backend/confect/_generated/tables/ninaUploads";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
 import { storeFile } from "@repo/backend/confect/bucket/stored";
@@ -53,7 +56,7 @@ const readUpload = Effect.fn("nina.uploads.read")(function* (
   uploadId: Docs["ninaUploads"]["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaUploads")
+    .table(ninaUploadsTable)
     .get(uploadId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -66,7 +69,7 @@ const dropUpload = Effect.fn("nina.uploads.drop")(function* (
   upload: Docs["ninaUploads"]
 ) {
   yield* (yield* DatabaseWriter)
-    .table("ninaUploads")
+    .table(ninaUploadsTable)
     .delete(upload._id)
     .pipe(Effect.orDie);
   if (upload.state.status === "ready") {
@@ -75,7 +78,6 @@ const dropUpload = Effect.fn("nina.uploads.drop")(function* (
 });
 
 const save = FunctionImpl.make(
-  schema,
   spec,
   "save",
   Effect.fn("nina.uploads.save")(
@@ -129,14 +131,13 @@ const save = FunctionImpl.make(
 );
 
 const reserve = FunctionImpl.make(
-  schema,
   spec,
   "reserve",
   Effect.fn("nina.uploads.reserve")(function* (args) {
     const { appUser } = yield* requireAuth();
     const now = yield* Clock.currentTimeMillis;
     const pending = yield* (yield* DatabaseReader)
-      .table("ninaUploads")
+      .table(ninaUploadsTable)
       .index("by_userId_and_expiresAt", (q) =>
         q.eq("userId", appUser._id).gt("expiresAt", now)
       )
@@ -162,7 +163,7 @@ const reserve = FunctionImpl.make(
     const keys = yield* ensureLearnerKeys(appUser._id).pipe(Effect.orDie);
     const name = yield* sealFileName(keys, args.filename).pipe(Effect.orDie);
     const uploadId = yield* (yield* DatabaseWriter)
-      .table("ninaUploads")
+      .table(ninaUploadsTable)
       .insert({
         userId: appUser._id,
         expiresAt: now + Duration.toMillis(NINA_UPLOAD_LIFETIME),
@@ -180,7 +181,6 @@ const reserve = FunctionImpl.make(
 );
 
 const complete = FunctionImpl.make(
-  schema,
   spec,
   "complete",
   Effect.fn("nina.uploads.complete")(function* (args) {
@@ -199,7 +199,7 @@ const complete = FunctionImpl.make(
       });
     }
     yield* (yield* DatabaseWriter)
-      .table("ninaUploads")
+      .table(ninaUploadsTable)
       .patch(upload._id, {
         state: { status: "ready", fileId: args.fileId },
       })
@@ -209,7 +209,6 @@ const complete = FunctionImpl.make(
 );
 
 const discard = FunctionImpl.make(
-  schema,
   spec,
   "discard",
   Effect.fn("nina.uploads.discard")(function* (args) {
@@ -229,7 +228,6 @@ const discard = FunctionImpl.make(
  * unsent upload holds is deleted with it, as `discard` deletes it.
  */
 const release = FunctionImpl.make(
-  schema,
   spec,
   "release",
   Effect.fn("nina.uploads.release")(function* (args) {
@@ -246,7 +244,7 @@ const release = FunctionImpl.make(
   }, Effect.catchDefect(uploadDefect))
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(save),
   Layer.provide(release),
   Layer.provide(reserve),

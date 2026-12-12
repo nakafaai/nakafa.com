@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
   denied,
@@ -24,7 +25,7 @@ const bucket = makeBucket();
 
 /** Every row of the class libraries, so a test reads what the server stored. */
 const libraryRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("classroomLibrary").index("by_creation_time").take(100)
+  reader.table(classroomLibraryTable).index("by_creation_time").take(100)
 );
 
 /** A class taught by the fixture's teacher with the fixture's student placed in it. */

@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { getNakafaContent } from "@repo/backend/agent/content";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { internal } from "@repo/backend/convex/_generated/api";
 import { makeMaterialProjection } from "@repo/backend/test/content/material";
@@ -41,7 +42,9 @@ describe("agent/content", () => {
       const error = await Effect.runPromise(
         getNakafaContent(`https://nakafa.com/en/${article.publicPath}`).pipe(
           Effect.flip,
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
       expect(error).toMatchObject({
@@ -58,7 +61,9 @@ describe("agent/content", () => {
         await Effect.runPromise(
           getNakafaContent("unrecognized reference").pipe(
             Effect.orDie,
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       ).toEqual(Option.none());
@@ -74,7 +79,9 @@ describe("agent/content", () => {
             "https://nakafa.com/en/articles/politics/missing"
           ).pipe(
             Effect.orDie,
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       )
@@ -107,7 +114,9 @@ describe("agent/content", () => {
         getNakafaContent("https://nakafa.com/en/quran/1").pipe(
           Effect.flip,
           Effect.orDie,
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
       expect(failure).toMatchObject({
@@ -138,7 +147,9 @@ describe("agent/content", () => {
         await Effect.runPromise(
           getNakafaContent(`https://nakafa.com/en/${article.publicPath}`).pipe(
             Effect.orDie,
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       ).toEqual(Option.none());
@@ -174,7 +185,9 @@ describe("agent/content", () => {
         getNakafaContent(`https://nakafa.com/en/${first.publicPath}`).pipe(
           Effect.flip,
           Effect.orDie,
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
       expect(failure).toMatchObject({
@@ -203,7 +216,10 @@ describe("agent/content", () => {
       Effect.runPromise(
         activateMaterialCatalog([material], ["en"]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -223,7 +239,9 @@ describe("agent/content", () => {
         getNakafaContent(`https://nakafa.com/en/${article.publicPath}`).pipe(
           Effect.flip,
           Effect.orDie,
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
       expect(failure).toMatchObject({

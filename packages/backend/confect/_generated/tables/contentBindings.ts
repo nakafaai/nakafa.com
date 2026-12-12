@@ -1,3 +1,15 @@
-import unnamed from "../../tables/contentBindings";
+import contentBindingsTable from "../../tables/contentBindings";
 
-export default unnamed("contentBindings");
+/**
+ * Table handle for `contentBindings`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default contentBindingsTable("contentBindings");

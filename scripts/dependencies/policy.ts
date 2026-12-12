@@ -135,10 +135,10 @@ const TIPTAP_DECLARATIONS: readonly (readonly [string, readonly string[]])[] = [
   ],
 ];
 /**
- * Confect moves with the Effect cohort: 10.6.0 admits only effect ~4.1.0. The
- * catalog holds `@confect/core`, and each manifest pins the rest exactly.
+ * Confect moves with the Effect cohort: 11.1.0 peers effect ~4.2.0. The catalog
+ * holds `@confect/core`, and each manifest pins the rest exactly.
  */
-const CONFECT_COHORT_VERSION = "10.6.0";
+const CONFECT_COHORT_VERSION = "11.1.0";
 /**
  * UI SDK is the design system's one primitive layer (ADR 0049). It is in beta, so its core and its React parts move
  * together on one exact release: a beta may change a part between releases, and the two share one copy of the core,

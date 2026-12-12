@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { choiceAnswers, textLabel } from "@repo/backend/confect/exams/blank";
 import { encodeAnswers } from "@repo/backend/confect/exams/question";
 import { nf } from "@repo/backend/test/editor";
@@ -82,7 +84,7 @@ describe("exams/sittings paper", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const exam = yield* (yield* DatabaseReader)
-              .table("exams")
+              .table(examsTable)
               .get(sitting.examId)
               .pipe(Effect.orDie);
             const answers = yield* encodeAnswers(
@@ -94,7 +96,7 @@ describe("exams/sittings paper", () => {
               ])
             );
             yield* (yield* DatabaseWriter)
-              .table("examQuestions")
+              .table(examQuestionsTable)
               .patch(exam.questions[0], { answers });
           })
         );
@@ -126,7 +128,7 @@ describe("exams/sittings paper", () => {
         const examId = yield* keyedExam(fixture, "PTS");
         const exam = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("exams").get(examId).pipe(Effect.orDie)
+            reader.table(examsTable).get(examId).pipe(Effect.orDie)
           )
         );
         yield* fixture.run(fillExam(examId, exam.questions[0], 2));

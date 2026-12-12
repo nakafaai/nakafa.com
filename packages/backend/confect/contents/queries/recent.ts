@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import userLearningRecentsTable from "@repo/backend/confect/_generated/tables/userLearningRecents";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { toLearningContextQuery } from "@repo/backend/confect/contents/context";
 import {
@@ -47,7 +48,7 @@ export const listRecentLearning = Effect.fn(
     // The stream reads a row only when the page still needs one, so a learner
     // whose latest rows resolve costs `limit` rows, not the whole candidate cap.
     return yield* database
-      .table("userLearningRecents")
+      .table(userLearningRecentsTable)
       .index(
         "by_userId_and_locale_and_section_and_lastViewedAt",
         (q) =>

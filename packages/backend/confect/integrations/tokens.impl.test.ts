@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import integrationTokensTable from "@repo/backend/confect/_generated/tables/integrationTokens";
 import { TOKEN_SECONDS } from "@repo/backend/confect/integrations/api";
 import { createClient, issue } from "@repo/backend/test/api";
 import { nf } from "@repo/backend/test/classroom";
@@ -23,7 +25,7 @@ beforeEach(() => {
 
 /** The stored access tokens, oldest first. */
 const tokenRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("integrationTokens").index("by_creation_time").take(20)
+  reader.table(integrationTokensTable).index("by_creation_time").take(20)
 );
 
 describe("integrations/tokens issue", () => {
@@ -154,7 +156,7 @@ describe("integrations/tokens check", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("integrationClients")
+              .table(integrationClientsTable)
               .patch(client.id, {
                 revokedAt: TENANCY_NOW,
                 secretHash: null,
@@ -188,7 +190,7 @@ describe("integrations/tokens check", () => {
       const token = issued.outcome === "issued" ? issued.token : "";
       yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("integrationClients").get(client.id)
+          reader.table(integrationClientsTable).get(client.id)
         ).pipe(Effect.asVoid)
       );
       yield* fixture

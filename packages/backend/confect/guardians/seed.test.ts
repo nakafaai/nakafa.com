@@ -2,6 +2,7 @@ import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { nf } from "@repo/backend/test/classroom";
 import {
   asStaffSchool,
@@ -49,7 +50,7 @@ describe("guardians/seed", () => {
         ).toMatchObject({ hasNisn: true });
         const guardian = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(link.guardian.id)
+            reader.table(tenantPeopleTable).get(link.guardian.id)
           )
         );
         expect(guardian.account).toMatchObject({

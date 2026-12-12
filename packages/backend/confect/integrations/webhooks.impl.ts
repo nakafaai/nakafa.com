@@ -1,11 +1,16 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import integrationsInternal from "@repo/backend/confect/_generated/refs/integrations.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import integrationDeliveriesTable from "@repo/backend/confect/_generated/tables/integrationDeliveries";
+import integrationWebhooksTable from "@repo/backend/confect/_generated/tables/integrationWebhooks";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Integration } from "@repo/backend/confect/integrations/access";
@@ -44,14 +49,13 @@ const clampPage = <P extends { readonly numItems: number }>(page: P) =>
 
 /** The webhooks of the member's school, newest first, a page at a time, each with its client's name. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("integrations.webhooks.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id), "desc")
       .paginate(clampPage(paginationOpts))
       .pipe(Effect.orDie);
@@ -59,7 +63,7 @@ const list = FunctionImpl.make(
       page.page,
       (webhook) =>
         reader
-          .table("integrationClients")
+          .table(integrationClientsTable)
           .get(webhook.clientId)
           .pipe(
             Effect.orDie,
@@ -83,7 +87,6 @@ const list = FunctionImpl.make(
 
 /** The attempts of one webhook, newest first, a page at a time. */
 const deliveries = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deliveries",
   Effect.fn("integrations.webhooks.deliveries")(function* ({
@@ -92,7 +95,7 @@ const deliveries = FunctionImpl.make(
   }) {
     const webhook = yield* webhookOf(yield* Integration, webhookId);
     const page = yield* (yield* DatabaseReader)
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .index(
         "by_webhookId",
         (query) => query.eq("webhookId", webhook._id),
@@ -116,7 +119,6 @@ const deliveries = FunctionImpl.make(
 
 /** Creates a webhook of an active client. The client's action list must open every change it carries. */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("integrations.webhooks.create")(function* ({ changes, url }) {
@@ -130,7 +132,6 @@ const create = FunctionImpl.make(
 
 /** Changes where an active webhook posts and what it carries. */
 const change = FunctionImpl.make(
-  databaseSchema,
   spec,
   "change",
   Effect.fn("integrations.webhooks.change")(function* ({
@@ -151,7 +152,6 @@ const change = FunctionImpl.make(
 
 /** Draws a new secret for an active webhook, shown once. */
 const rotate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rotate",
   Effect.fn("integrations.webhooks.rotate")(function* ({ webhookId }) {
@@ -167,7 +167,6 @@ const rotate = FunctionImpl.make(
 
 /** Ends a webhook. One already ended stays ended, so a retried request succeeds. */
 const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("integrations.webhooks.revoke")(function* ({ webhookId }) {
@@ -188,7 +187,6 @@ const revoke = FunctionImpl.make(
  * tell. An attempt of another webhook is refused like one that does not exist.
  */
 const resend = FunctionImpl.make(
-  databaseSchema,
   spec,
   "resend",
   Effect.fn("integrations.webhooks.resend")(function* ({
@@ -197,7 +195,7 @@ const resend = FunctionImpl.make(
   }) {
     const webhook = yield* webhookOf(yield* Integration, webhookId);
     const delivery = yield* (yield* DatabaseReader)
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .get(deliveryId)
       .pipe(Effect.option);
     if (
@@ -212,7 +210,7 @@ const resend = FunctionImpl.make(
     }
     const at = yield* Clock.currentTimeMillis;
     const resent = yield* (yield* DatabaseWriter)
-      .table("integrationDeliveries")
+      .table(integrationDeliveriesTable)
       .insert({
         attempt: delivery.value.attempt + 1,
         change: delivery.value.change,
@@ -233,7 +231,7 @@ const resend = FunctionImpl.make(
 );
 
 /** Implements the webhooks group of `webhooks.spec.ts`. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(deliveries),
   Layer.provide(create),

@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { PaginationOptions } from "convex/server";
 import { Effect, Option, Struct } from "effect";
 
@@ -14,7 +16,7 @@ export const cohortMembers = Effect.fn("tenancy.members.cohort")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const placements = yield* reader
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_cohortId_and_personId", (query) =>
       query.eq("cohortId", cohortId)
     )
@@ -23,7 +25,10 @@ export const cohortMembers = Effect.fn("tenancy.members.cohort")(function* (
   const people = yield* Effect.forEach(
     placements.page,
     (placement) =>
-      reader.table("tenantPeople").get(placement.personId).pipe(Effect.orDie),
+      reader
+        .table(tenantPeopleTable)
+        .get(placement.personId)
+        .pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   return Struct.assign(placements, { page: people });
@@ -37,7 +42,7 @@ export const cohortMembers = Effect.fn("tenancy.members.cohort")(function* (
 export const belongsToSchool = Effect.fn("tenancy.members.belongs")(function* (
   userId: GenericId.GenericId<"users">
 ) {
-  const people = (yield* DatabaseReader).table("tenantPeople");
+  const people = (yield* DatabaseReader).table(tenantPeopleTable);
   const [active, suspended] = yield* Effect.all(
     [
       people

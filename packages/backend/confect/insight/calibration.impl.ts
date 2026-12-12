@@ -1,11 +1,15 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import insightInternal from "@repo/backend/confect/_generated/refs/insight.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import insightCalibrationsTable from "@repo/backend/confect/_generated/tables/insightCalibrations";
+import insightScoresTable from "@repo/backend/confect/_generated/tables/insightScores";
 import { verdictOf } from "@repo/backend/confect/insight/calibration";
 import spec from "@repo/backend/confect/insight/calibration.spec";
 import {
@@ -27,7 +31,6 @@ const monthOf = (day: DateTime.Utc) =>
 
 /** Counts one page of the scores before this month, and writes the month's verdict after the last. */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("insight.calibration.run")(function* ({
@@ -38,14 +41,14 @@ const run = FunctionImpl.make(
   }) {
     const start = DateTime.startOf(yield* DateTime.now, "month");
     const page = yield* (yield* DatabaseReader)
-      .table("insightScores")
+      .table(insightScoresTable)
       .index("by_at", (query) => query.lt("at", DateTime.toEpochMillis(start)))
       .paginate({ cursor, numItems: SCORE_BATCH })
       .pipe(Effect.orDie);
     const writer = yield* DatabaseWriter;
     yield* Effect.forEach(
       page.page,
-      (score) => writer.table("insightScores").delete(score._id),
+      (score) => writer.table(insightScoresTable).delete(score._id),
       { discard: true }
     ).pipe(Effect.orDie);
     const totals = {
@@ -66,7 +69,7 @@ const run = FunctionImpl.make(
       return null;
     }
     yield* writer
-      .table("insightCalibrations")
+      .table(insightCalibrationsTable)
       .insert({
         ...verdictOf(totals),
         month: start.pipe(DateTime.subtract({ days: 1 }), monthOf),
@@ -76,7 +79,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import type { QueryRunner } from "@repo/backend/confect/_generated/services";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { requestFingerprint } from "@repo/backend/confect/nina/fingerprint";
 import {
   openFileName,
@@ -40,7 +41,9 @@ export function savePromptIn(t: Deployment, owner: Owner, prompt: Prompt) {
     Effect.runPromise(
       ensureLearnerKeys(owner).pipe(
         Effect.flatMap((keys) => savePrompt(ctx, keys, prompt)),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -58,7 +61,9 @@ export function savePromptFailureIn(
         Effect.flatMap((keys) => savePrompt(ctx, keys, prompt)),
         Effect.flip,
         Effect.map((failure) => failure._tag),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -73,7 +78,9 @@ export function sealedFileNameIn(t: Deployment, owner: Owner, name: string) {
     Effect.runPromise(
       ensureLearnerKeys(owner).pipe(
         Effect.flatMap((keys) => sealFileName(keys, name)),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -85,7 +92,9 @@ export function learnerWithKeyIn(t: Deployment, suffix: string) {
     const { userId } = await seedAuthenticatedUser(ctx, { now: NOW, suffix });
     await Effect.runPromise(
       ensureLearnerKeys(userId).pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     );
     return userId;
@@ -97,7 +106,9 @@ export function readThreadIn(t: Deployment, read: ThreadRead) {
   return t.mutation((ctx) =>
     Effect.runPromise(
       readThread(ctx, read).pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -110,7 +121,9 @@ export function threadFailureIn(t: Deployment, read: ThreadRead) {
       readThread(ctx, read).pipe(
         Effect.flip,
         Effect.map((failure) => failure._tag),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -121,7 +134,9 @@ export function readMessageIn(t: Deployment, owner: Owner, messageId: string) {
   return t.mutation((ctx) =>
     Effect.runPromise(
       readMessage(ctx, owner, messageId).pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -138,7 +153,9 @@ export function messageFailureIn(
       readMessage(ctx, owner, messageId).pipe(
         Effect.flip,
         Effect.map((failure) => failure._tag),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -156,7 +173,9 @@ export function openedNameIn(t: Deployment, owner: Owner, sealed: string) {
           }),
           onSuccess: (name) => ({ name }),
         }),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -169,7 +188,9 @@ export function inAction<A, E>(
 ) {
   return t.action((ctx) =>
     Effect.runPromise(
-      body.pipe(Effect.provide(RegisteredFunction.actionLayer(schema, ctx)))
+      body.pipe(
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
+      )
     )
   );
 }
@@ -208,7 +229,9 @@ export function fingerprintsIn(
             unkeyed: unkeyedFingerprint(null, input),
           })
         ),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );

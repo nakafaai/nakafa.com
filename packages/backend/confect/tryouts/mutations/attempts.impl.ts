@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
@@ -10,7 +12,6 @@ import { Clock, Effect, Layer } from "effect";
 
 /** Starts one bounded try-out attempt from synced section and question rows. */
 const startAttempt = FunctionImpl.make(
-  databaseSchema,
   spec,
   "startAttempt",
   Effect.fn("tryouts.mutations.attempts.startAttempt")(function* (args) {
@@ -26,7 +27,6 @@ const startAttempt = FunctionImpl.make(
 
 /** Discards an active try-out attempt before any section has started. */
 const discardAttempt = FunctionImpl.make(
-  databaseSchema,
   spec,
   "discardAttempt",
   Effect.fn("tryouts.mutations.attempts.discardAttempt")(function* (args) {
@@ -40,7 +40,7 @@ const discardAttempt = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(startAttempt),
   Layer.provide(discardAttempt),
   Layer.provide(atomic),

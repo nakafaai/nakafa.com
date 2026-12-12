@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import {
   denied,
@@ -319,7 +322,7 @@ describe("connectors/classroom", () => {
         yield* fixture.internal.action(sync.run, { connectionId });
         const quiet = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("connectorConnections").get(connectionId)
+            reader.table(connectorConnectionsTable).get(connectionId)
           ).pipe(Effect.orDie)
         );
         expect(quiet.nextSyncAt).toBe(actedAt() + 3 * 3_600_000);
@@ -386,7 +389,7 @@ describe("connectors/classroom", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("classes")
+              .table(classesTable)
               .patch(foreign, { tenantId: fixture.tenants.other })
           ).pipe(Effect.orDie)
         );
@@ -419,7 +422,7 @@ describe("connectors/classroom", () => {
         ).toMatchObject({ reason: "revoked" });
         const row = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("connectorConnections").get(connectionId)
+            reader.table(connectorConnectionsTable).get(connectionId)
           ).pipe(Effect.orDie)
         );
         expect(row.status).toBe("reconnect");
@@ -439,14 +442,14 @@ describe("connectors/classroom", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const secret = yield* (yield* DatabaseReader)
-              .table("connectorSecrets")
+              .table(connectorSecretsTable)
               .index("by_connectionId", (query) =>
                 query.eq("connectionId", fresh)
               )
               .first();
             if (secret._tag === "Some") {
               yield* (yield* DatabaseWriter)
-                .table("connectorSecrets")
+                .table(connectorSecretsTable)
                 .delete(secret.value._id);
             }
           }).pipe(Effect.orDie)

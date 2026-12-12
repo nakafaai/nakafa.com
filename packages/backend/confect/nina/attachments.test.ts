@@ -2,7 +2,8 @@ import { RegisteredConvexFunction } from "@confect/server";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { NINA_DOCUMENT_SIZE } from "@repo/backend/client/nina/uploads";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   consumeAttachments,
   requireStoredDocumentLimit,
@@ -115,7 +116,9 @@ function checkStored(
           onFailure: (error) => error.code,
           onSuccess: () => "accepted" as const,
         }),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );
@@ -137,7 +140,12 @@ describe("Nina attachment document limit", () => {
       Effect.runPromise(
         consumeAttachments(userId, uploadIds, "Read these.").pipe(
           Effect.map((consumed) => consumed.fileIds),
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );
@@ -158,7 +166,12 @@ describe("Nina attachment document limit", () => {
         consumeAttachments(userId, uploadIds, "Read these.").pipe(
           Effect.flip,
           Effect.map((error) => ({ tag: error._tag, code: error.code })),
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );
@@ -186,7 +199,12 @@ describe("Nina attachment document limit", () => {
           Effect.map((consumed) =>
             Arr.map(consumed.parts, (part) => part.type)
           ),
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );
@@ -208,7 +226,12 @@ describe("Nina attachment document limit", () => {
         consumeAttachments(userId, uploadIds, "a".repeat(80_000)).pipe(
           Effect.flip,
           Effect.map((error) => ({ tag: error._tag, code: error.code })),
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       )
     );
@@ -267,7 +290,9 @@ function sendIn(
           onFailure: (error) => error.code,
           onSuccess: (names) => names,
         }),
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );

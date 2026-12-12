@@ -1,7 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "@repo/backend/confect/_generated/components";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { MutationCtx } from "@repo/backend/confect/_generated/services";
 import { getUnknownErrorMessage } from "@repo/backend/confect/failure";
 import {
@@ -45,7 +47,6 @@ function quotaUnavailable(cause: unknown) {
   });
 }
 const consume = FunctionImpl.make(
-  schema,
   spec,
   "consume",
   Effect.fn("agent.consumeQuota")(function* ({ key }) {
@@ -63,7 +64,7 @@ const consume = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(consume),
   GroupImpl.finalize
 );

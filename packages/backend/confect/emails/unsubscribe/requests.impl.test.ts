@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import emailSuppressionsTable from "@repo/backend/confect/_generated/tables/emailSuppressions";
+import noticePreferencesTable from "@repo/backend/confect/_generated/tables/noticePreferences";
 import type { Recipient } from "@repo/backend/confect/emails/unsubscribe/schema";
 import { tokenOf } from "@repo/backend/confect/emails/unsubscribe/token";
 import { TENANCY_NOW, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -10,12 +12,12 @@ const { confirm } = refs.public.emails.unsubscribe.requests;
 
 /** The email switches a fixture holds, each as the kind it holds off. */
 const emailSwitches = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("noticePreferences").index("by_creation_time").collect()
+  reader.table(noticePreferencesTable).index("by_creation_time").collect()
 ).pipe(Effect.orDie);
 
 /** The suppressed addresses a fixture holds. */
 const suppressions = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("emailSuppressions").index("by_creation_time").collect()
+  reader.table(emailSuppressionsTable).index("by_creation_time").collect()
 ).pipe(Effect.orDie);
 
 /** Posts a mail client's one-click unsubscribe with a token, as RFC 8058 sends it. */

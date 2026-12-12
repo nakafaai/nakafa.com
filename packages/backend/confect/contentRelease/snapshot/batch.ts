@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import snapshotBatchesTable from "@repo/backend/confect/_generated/tables/snapshotBatches";
 import { validateStoredBatch } from "@repo/backend/confect/contentRelease/batch";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadStaged } from "@repo/backend/confect/contentRelease/model";
@@ -42,7 +44,7 @@ const loadBatch = Effect.fn("contentRelease.loadSnapshotBatch")(function* (
   batchIndex: number
 ) {
   const rows = yield* (yield* DatabaseReader)
-    .table("snapshotBatches")
+    .table(snapshotBatchesTable)
     .index("by_releaseId_and_family_and_batchIndex", (q) =>
       q
         .eq("releaseId", releaseId)
@@ -152,7 +154,7 @@ export const stageBatch = Effect.fn("contentRelease.stageSnapshotBatch")(
     ).length;
     const now = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("snapshotBatches")
+      .table(snapshotBatchesTable)
       .insert({
         batchHash,
         batchIndex,
@@ -166,7 +168,7 @@ export const stageBatch = Effect.fn("contentRelease.stageSnapshotBatch")(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         stagedSnapshotBatches: release.stagedSnapshotBatches + 1,
         stagedSnapshotRows: release.stagedSnapshotRows + rows.length,

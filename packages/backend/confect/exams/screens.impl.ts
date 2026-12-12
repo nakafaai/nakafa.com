@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/exams/screens.spec";
 import { sittingAccess } from "@repo/backend/confect/exams/sittings/authority";
 import {
@@ -14,7 +16,6 @@ import { Effect, Layer } from "effect";
 
 /** Records the question a student's screen shows now. */
 const lookFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "look",
   Effect.fn("exams.screens.look.function")(function* (args) {
@@ -24,7 +25,6 @@ const lookFunction = FunctionImpl.make(
 
 /** One student's screen, for a proctor who may view the sitting. */
 const screenFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "screen",
   Effect.fn("exams.screens.screen.function")(function* (args) {
@@ -34,7 +34,6 @@ const screenFunction = FunctionImpl.make(
 
 /** Keeps a student's attempt present in its room. */
 const beatFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "beat",
   Effect.fn("exams.screens.beat.function")(function* (args) {
@@ -44,7 +43,6 @@ const beatFunction = FunctionImpl.make(
 
 /** The students of a room who went silent, for a proctor who may view the sitting. */
 const offlineFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "offline",
   Effect.fn("exams.screens.offline.function")(function* () {
@@ -54,7 +52,6 @@ const offlineFunction = FunctionImpl.make(
 
 /** How one room's seats stand, for the exam's rooms. */
 const seatsFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "seats",
   Effect.fn("exams.screens.seats.function")(function* () {
@@ -63,7 +60,7 @@ const seatsFunction = FunctionImpl.make(
 );
 
 /** Implements the screens group of `screens.spec.ts`: a student's look and beat, and what a proctor reads of them. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(lookFunction),
   Layer.provide(screenFunction),
   Layer.provide(beatFunction),

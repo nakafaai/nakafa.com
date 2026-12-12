@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import type {
   Transcript,
   TranscriptLine,
@@ -78,7 +80,7 @@ export const transcriptOf = Effect.fn("records.transcript.of")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const reports = yield* reader
-    .table("reportCards")
+    .table(reportCardsTable)
     .index("by_personId_and_state", (query) =>
       query.eq("personId", personId).eq("state", "locked")
     )
@@ -86,7 +88,7 @@ export const transcriptOf = Effect.fn("records.transcript.of")(function* (
     .pipe(Effect.orDie);
   const inUnit = yield* Effect.filter(reports, (report) =>
     reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(report.cohortId)
       .pipe(
         Effect.orDie,

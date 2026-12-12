@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { journal, slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Schema } from "effect";
 
@@ -131,7 +132,7 @@ describe("tenancy/periods remove", () => {
         const fixture = yield* tenancyFixture;
         const foreign = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeriods").insert({
+            writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil lain",
               start: "2026-07-13",

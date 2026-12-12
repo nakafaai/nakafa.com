@@ -1,6 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { CLASS_LIMIT } from "@repo/backend/confect/classroom/class";
 import { Period } from "@repo/backend/confect/tenancy/access";
 import { activeHomeroomOf } from "@repo/backend/confect/tenancy/authority";
@@ -20,14 +23,13 @@ const COHORT_COUNT_LIMIT = 300;
  * classes. Only the settings tables ask for it, one query for the whole table.
  */
 export const overview = FunctionImpl.make(
-  databaseSchema,
   spec,
   "overview",
   Effect.fn("tenancy.cohorts.overview")(function* () {
     const period = yield* Period;
     const reader = yield* DatabaseReader;
     const cohorts = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_grade_and_nameKey", (query) =>
         query.eq("periodId", period._id)
       )
@@ -39,14 +41,14 @@ export const overview = FunctionImpl.make(
       (cohort) =>
         Effect.gen(function* () {
           const placed = yield* reader
-            .table("tenantCohortMembers")
+            .table(tenantCohortMembersTable)
             .index("by_cohortId_and_personId", (query) =>
               query.eq("cohortId", cohort._id)
             )
             .take(COHORT_COUNT_LIMIT)
             .pipe(Effect.orDie);
           const classes = yield* reader
-            .table("classes")
+            .table(classesTable)
             .index("by_cohortId_and_status_and_nameKey", (query) =>
               query.eq("cohortId", cohort._id)
             )
@@ -56,7 +58,7 @@ export const overview = FunctionImpl.make(
           const assignment = yield* activeHomeroomOf(cohort._id);
           const homeroom = Option.isSome(assignment)
             ? yield* reader
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .get(assignment.value.personId)
                 .pipe(Effect.orDie)
             : null;

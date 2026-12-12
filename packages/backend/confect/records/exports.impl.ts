@@ -1,6 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import member from "@repo/backend/confect/middleware/member.impl";
 import session from "@repo/backend/confect/middleware/session.impl";
 import { reportOf } from "@repo/backend/confect/records/card";
@@ -21,7 +25,6 @@ import { Effect, Layer, Option, Struct } from "effect";
  * their locked report card holds. A report card that is not locked yet gives none.
  */
 const ledger = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ledger",
   Effect.fn("records.exports.ledger")(function* ({ paginationOpts }) {
@@ -29,7 +32,7 @@ const ledger = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const keys = yield* schoolKeys(row.tenantId);
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row._id)
       )
@@ -41,7 +44,7 @@ const ledger = FunctionImpl.make(
         Effect.gen(function* () {
           const [person, entry, report] = yield* Effect.all([
             reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(placement.personId)
               .pipe(Effect.orDie),
             rosterEntryOf(placement.personId),
@@ -71,7 +74,7 @@ const ledger = FunctionImpl.make(
 );
 
 /** The Dapodik export of a class group's report data. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(ledger),
   Layer.provide(session),
   Layer.provide(member),

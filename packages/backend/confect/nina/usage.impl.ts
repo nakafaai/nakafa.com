@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import spec from "@repo/backend/confect/nina/usage.spec";
 import { Array as Arr, Effect, Layer, Option } from "effect";
 
@@ -22,12 +25,11 @@ function addCost(total: number | undefined, amount: number | undefined) {
  * more.
  */
 const record = FunctionImpl.make(
-  schema,
   spec,
   "record",
   Effect.fn("nina.usage.record")(function* ({ turnId, usage }) {
     const turn = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .get(turnId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -65,7 +67,7 @@ const record = FunctionImpl.make(
     const input = Arr.reduce(totals, 0, (total, row) => total + row.input);
     const output = Arr.reduce(totals, 0, (total, row) => total + row.output);
     yield* (yield* DatabaseWriter)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .replace(turnId, {
         ...turn,
         usage: totals,
@@ -78,7 +80,7 @@ const record = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(record),
   GroupImpl.finalize
 );

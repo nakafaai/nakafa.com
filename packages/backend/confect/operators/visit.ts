@@ -8,6 +8,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import operatorsTable from "@repo/backend/confect/_generated/tables/operators";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
 import { endGrant } from "@repo/backend/confect/access/grant";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { visitAuthority } from "@repo/backend/confect/operators/authority";
@@ -49,7 +53,7 @@ const visitIn = Effect.fn("operators.visit.in")(function* (
   status: "pending" | "approved"
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantVisits")
+    .table(tenantVisitsTable)
     .index("by_tenantId_and_operatorId_and_state_status", (query) =>
       query
         .eq("tenantId", tenantId)
@@ -81,7 +85,7 @@ export const replaceVisitState = Effect.fn("operators.visit.state")(function* (
   state: typeof VisitState.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantVisits")
+    .table(tenantVisitsTable)
     .replace(
       visit._id,
       Struct.assign(Struct.omit(visit, ["_creationTime", "_id"]), { state })
@@ -97,7 +101,7 @@ const suspendPerson = Effect.fn("operators.visit.suspend")(function* (
 ) {
   const status: typeof PersonStatus.Type = "suspended";
   yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .replace(
       person._id,
       Struct.assign(Struct.omit(person, ["_creationTime", "_id"]), { status })
@@ -121,11 +125,11 @@ export const endVisit = Effect.fn("operators.visit.end")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const grant = yield* reader
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .get(approved.grantId)
     .pipe(Effect.orDie);
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(approved.personId)
     .pipe(Effect.orDie);
   if (grant.status === "active") {
@@ -173,7 +177,7 @@ export const endReleasedVisit = Effect.fn("operators.visit.released")(
       return;
     }
     const operator = yield* (yield* DatabaseReader)
-      .table("operators")
+      .table(operatorsTable)
       .get("by_userId", userId)
       .pipe(Effect.orDie);
     const open = yield* openVisitOf(person.tenantId, operator._id);
@@ -198,7 +202,7 @@ export const admitOperator = Effect.fn("operators.visit.admit")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const held = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .index("by_tenantId_and_account_userId", (query) =>
       query.eq("tenantId", tenantId).eq("account.userId", operator.userId)
     )
@@ -206,7 +210,7 @@ export const admitOperator = Effect.fn("operators.visit.admit")(function* (
     .pipe(Effect.orDie);
   if (Option.isNone(held)) {
     const personId = yield* writer
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .insert({
         account: {
           claimedAt: at,
@@ -221,7 +225,7 @@ export const admitOperator = Effect.fn("operators.visit.admit")(function* (
       })
       .pipe(Effect.orDie);
     const person = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(personId)
       .pipe(Effect.orDie);
     yield* personAuthority.record(actor, person, { type: "person.created" });
@@ -236,7 +240,7 @@ export const admitOperator = Effect.fn("operators.visit.admit")(function* (
   }
   const status: typeof PersonStatus.Type = "active";
   yield* writer
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .replace(
       held.value._id,
       Struct.assign(Struct.omit(held.value, ["_creationTime", "_id"]), {

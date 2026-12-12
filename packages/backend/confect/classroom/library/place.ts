@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { Effect, Option } from "effect";
@@ -9,7 +10,7 @@ export const classFolder = Effect.fn("classroom.library.classFolder")(
   function* (folderId: GenericId.GenericId<"classroomFolders">) {
     const row = yield* Class;
     const folder = yield* (yield* DatabaseReader)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .get(folderId)
       .pipe(Effect.option);
     if (Option.isNone(folder) || folder.value.classId !== row._id) {
@@ -34,7 +35,7 @@ export const itemPlace = Effect.fn("classroom.library.place")(function* (
     return {};
   }
   const folder = yield* (yield* DatabaseReader)
-    .table("classroomFolders")
+    .table(classroomFoldersTable)
     .get(folderId)
     .pipe(Effect.option);
   return Option.exists(folder, (found) => found.classId === classId)

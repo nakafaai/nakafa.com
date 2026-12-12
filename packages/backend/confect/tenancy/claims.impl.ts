@@ -1,16 +1,23 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   TenantInvitesDoc,
   UsersDoc,
 } from "@repo/backend/confect/_generated/docs";
 import tenancyInternal from "@repo/backend/confect/_generated/refs/tenancy.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import googleAccountsTable from "@repo/backend/confect/_generated/tables/googleAccounts";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { isLoginAddress } from "@repo/backend/confect/identity/address";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -58,15 +65,15 @@ const claim = Effect.fn("tenancy.claims.claim")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(invite.personId)
     .pipe(Effect.orDie);
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(invite.tenantId)
     .pipe(Effect.orDie);
   const held = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get("by_tenantId_and_account_userId", invite.tenantId, userId)
     .pipe(
       Effect.asSome,
@@ -94,7 +101,7 @@ const claim = Effect.fn("tenancy.claims.claim")(function* (
   const state: typeof InviteState.Type = { at, status: "accepted", userId };
   yield* bindPerson(person, account);
   yield* writer
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .replace(
       invite._id,
       Struct.assign(Struct.omit(invite, ["_creationTime", "_id"]), { state })
@@ -114,13 +121,12 @@ const claim = Effect.fn("tenancy.claims.claim")(function* (
  * identities are read once: a person holds one row for each identity.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("tenancy.claims.run")(function* ({ cursor, userId }) {
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(
         Effect.asSome,
@@ -135,7 +141,7 @@ const run = FunctionImpl.make(
       return null;
     }
     const googleAccounts = yield* reader
-      .table("googleAccounts")
+      .table(googleAccountsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .collect()
       .pipe(Effect.orDie);
@@ -143,7 +149,7 @@ const run = FunctionImpl.make(
       Option.fromUndefinedOr(account.hostedDomain)
     );
     const page = yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_channel_email_and_state_status", (query) =>
         query.eq("channel.email", email.value).eq("state.status", "pending")
       )
@@ -165,7 +171,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

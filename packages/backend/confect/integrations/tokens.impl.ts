@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   checkAccessToken,
   issueAccessToken,
@@ -8,13 +10,9 @@ import {
 import spec from "@repo/backend/confect/integrations/tokens.spec";
 import { Layer } from "effect";
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
-  Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "issue", issueAccessToken)
-  ),
-  Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "check", checkAccessToken)
-  ),
-  Layer.provide(FunctionImpl.make(databaseSchema, spec, "sweep", sweepTokens)),
+export default GroupImpl.make(spec).pipe(
+  Layer.provide(FunctionImpl.make(spec, "issue", issueAccessToken)),
+  Layer.provide(FunctionImpl.make(spec, "check", checkAccessToken)),
+  Layer.provide(FunctionImpl.make(spec, "sweep", sweepTokens)),
   GroupImpl.finalize
 );

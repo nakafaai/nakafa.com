@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import agentClientsTable from "@repo/backend/confect/_generated/tables/agentClients";
 import { AgentRefused } from "@repo/backend/confect/auth/grant/schema";
 import { Array as Arr, Effect } from "effect";
 
@@ -72,7 +73,7 @@ export const registerAgent = Effect.fn("auth.grant.register")(function* (args: {
     });
   }
   const clientId = yield* (yield* DatabaseWriter)
-    .table("agentClients")
+    .table(agentClientsTable)
     .insert({ name, redirectUris })
     .pipe(Effect.orDie);
   return { clientId };

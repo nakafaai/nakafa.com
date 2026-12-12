@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import type { Opened } from "@repo/backend/confect/nina/memory/seal";
 import { openMemories } from "@repo/backend/confect/nina/memory/seal";
@@ -42,7 +42,6 @@ function toView(memory: Opened) {
  * browser holds belong to that range.
  */
 export const list = FunctionImpl.make(
-  schema,
   spec,
   "list",
   Effect.fn("nina.memory.list")(function* ({ paginationOpts }) {
@@ -53,7 +52,7 @@ export const list = FunctionImpl.make(
     const userId = user.appUser._id;
     const { clearedAt } = yield* readMemoryState(userId);
     const result = yield* (yield* DatabaseReader)
-      .table("ninaMemories")
+      .table(ninaMemoriesTable)
       .index(
         "by_userId_and_confirmedAt",
         (query) => query.eq("userId", userId),
@@ -78,7 +77,6 @@ export const list = FunctionImpl.make(
 
 /** Whether memory is paused, for the learner. A visitor has no memory to pause. */
 export const state = FunctionImpl.make(
-  schema,
   spec,
   "state",
   Effect.fn("nina.memory.state")(function* () {

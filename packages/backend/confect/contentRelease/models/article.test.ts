@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { reconcileArticleModel } from "@repo/backend/confect/contentRelease/models/article";
 import type { ModelSlot } from "@repo/backend/confect/contentRelease/models/slot";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -39,7 +40,10 @@ async function reconcile(
                 }),
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         ),

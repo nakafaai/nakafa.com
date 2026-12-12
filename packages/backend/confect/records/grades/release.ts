@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { noticeGradeReleased } from "@repo/backend/confect/notifications/grades";
 import { Grade } from "@repo/backend/confect/records/access";
@@ -19,7 +19,6 @@ import { Clock, Effect, Struct } from "effect";
  * stands, and journals and notifies nothing.
  */
 export const release = FunctionImpl.make(
-  databaseSchema,
   spec,
   "release",
   Effect.fn("records.grades.release")(function* () {
@@ -37,7 +36,7 @@ export const release = FunctionImpl.make(
       updatedAt: now,
     });
     yield* (yield* DatabaseWriter)
-      .table("classGrades")
+      .table(classGradesTable)
       .replace(row._id, Struct.omit(released, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* gradeAuthority.record(personActor(actor), row, {

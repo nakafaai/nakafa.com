@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -66,7 +69,7 @@ export const openTenant = Effect.fn("tenancy.provision.tenant")(function* (
     });
   }
   const tenantId = yield* writer
-    .table("tenants")
+    .table(tenantsTable)
     .insert({
       country: args.country,
       currency: args.currency,
@@ -82,7 +85,7 @@ export const openTenant = Effect.fn("tenancy.provision.tenant")(function* (
   yield* createTenantKey(tenantId).pipe(Effect.orDie);
   yield* tenantAuthority.record(
     actor,
-    yield* reader.table("tenants").get(tenantId).pipe(Effect.orDie),
+    yield* reader.table(tenantsTable).get(tenantId).pipe(Effect.orDie),
     { contract: args.contract, type: "tenant.provisioned" }
   );
   const units = yield* Effect.forEach(args.units, (draft) =>
@@ -104,7 +107,6 @@ export const openTenant = Effect.fn("tenancy.provision.tenant")(function* (
 
 /** The acceptance command's invite, as the system, so the journal names no staff member. */
 const invite = FunctionImpl.make(
-  databaseSchema,
   spec,
   "invite",
   Effect.fn("tenancy.provision.invite")(function* (args) {
@@ -114,7 +116,6 @@ const invite = FunctionImpl.make(
 
 /** Nakafa staff's command: opens an organisation as the system, so the journal names no staff member. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("tenancy.provision.open")(function* (args) {
@@ -122,7 +123,7 @@ const open = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(open),
   Layer.provide(invite),
   GroupImpl.finalize

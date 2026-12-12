@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import spec from "@repo/backend/confect/tryouts/queries/ranks.spec";
@@ -9,7 +11,6 @@ import { Effect, Layer, Option } from "effect";
 
 /** One set's board, for anyone; a signed-in viewer also reads their own place on it. */
 const bySet = FunctionImpl.make(
-  databaseSchema,
   spec,
   "bySet",
   Effect.fn("tryouts.queries.ranks.bySet")(function* ({ attemptId, ...keys }) {
@@ -23,7 +24,7 @@ const bySet = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(bySet),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

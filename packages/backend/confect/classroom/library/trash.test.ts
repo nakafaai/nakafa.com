@@ -4,6 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomLibraryUploadsTable from "@repo/backend/confect/_generated/tables/classroomLibraryUploads";
+import classroomStarsTable from "@repo/backend/confect/_generated/tables/classroomStars";
 import {
   refundBucket,
   spendOperations,
@@ -27,12 +31,15 @@ const internal = refs.internal.classroom.library;
 const counts = Effect.flatMap(DatabaseReader, (reader) =>
   Effect.all({
     folders: reader
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .index("by_creation_time")
       .take(200),
-    items: reader.table("classroomLibrary").index("by_creation_time").take(200),
+    items: reader
+      .table(classroomLibraryTable)
+      .index("by_creation_time")
+      .take(200),
     uploads: reader
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .index("by_creation_time")
       .take(200),
   }).pipe(
@@ -178,7 +185,7 @@ describe("classroom/library trash", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const row = yield* (yield* DatabaseReader)
-              .table("classroomLibrary")
+              .table(classroomLibraryTable)
               .get(link.id);
             if (row.kind !== "link") {
               return yield* Effect.die("The fixture row is a link.");
@@ -187,7 +194,7 @@ describe("classroom/library trash", () => {
             yield* Effect.forEach(
               Arr.range(1, 70),
               (number) =>
-                writer.table("classroomLibrary").insert({
+                writer.table(classroomLibraryTable).insert({
                   ...Struct.omit(row, ["_creationTime", "_id"]),
                   clientKey: `tautan-${number}`,
                 }),
@@ -231,7 +238,7 @@ describe("classroom/library trash", () => {
             Effect.forEach(
               Arr.range(1, STAR_LIMIT),
               () =>
-                writer.table("classroomStars").insert({
+                writer.table(classroomStarsTable).insert({
                   classId,
                   itemId: link.id,
                   kind: "item",
@@ -256,7 +263,10 @@ describe("classroom/library trash", () => {
         });
         const stars = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomStars").index("by_creation_time").take(300)
+            reader
+              .table(classroomStarsTable)
+              .index("by_creation_time")
+              .take(300)
           )
         );
         expect(stars).toHaveLength(STAR_LIMIT);

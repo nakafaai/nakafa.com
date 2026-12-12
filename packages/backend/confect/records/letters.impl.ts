@@ -1,10 +1,18 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import graduationsTable from "@repo/backend/confect/_generated/tables/graduations";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { PrintableLetter } from "@repo/backend/confect/records/letter";
 import spec from "@repo/backend/confect/records/letters.spec";
 import {
@@ -22,7 +30,7 @@ const issuedLetter = Effect.fn("records.letters.issued")(function* (
   letterId: GenericId.GenericId<"graduationLetters">
 ) {
   const letter = yield* (yield* DatabaseReader)
-    .table("graduationLetters")
+    .table(graduationLettersTable)
     .get(letterId)
     .pipe(Effect.orDie);
   if (letter.state !== "issued") {
@@ -39,7 +47,6 @@ const issuedLetter = Effect.fn("records.letters.issued")(function* (
  * defect.
  */
 const printable = FunctionImpl.make(
-  databaseSchema,
   spec,
   "printable",
   Effect.fn("records.letters.printable")(function* ({ letterId }) {
@@ -47,11 +54,20 @@ const printable = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const [graduation, cohort, period, unit, person, entry, keys] =
       yield* Effect.all([
-        reader.table("graduations").get(letter.graduationId).pipe(Effect.orDie),
-        reader.table("tenantCohorts").get(letter.cohortId).pipe(Effect.orDie),
-        reader.table("tenantPeriods").get(letter.periodId).pipe(Effect.orDie),
-        reader.table("tenantUnits").get(letter.unitId).pipe(Effect.orDie),
-        reader.table("tenantPeople").get(letter.personId).pipe(Effect.orDie),
+        reader
+          .table(graduationsTable)
+          .get(letter.graduationId)
+          .pipe(Effect.orDie),
+        reader
+          .table(tenantCohortsTable)
+          .get(letter.cohortId)
+          .pipe(Effect.orDie),
+        reader
+          .table(tenantPeriodsTable)
+          .get(letter.periodId)
+          .pipe(Effect.orDie),
+        reader.table(tenantUnitsTable).get(letter.unitId).pipe(Effect.orDie),
+        reader.table(tenantPeopleTable).get(letter.personId).pipe(Effect.orDie),
         rosterEntryOf(letter.personId).pipe(
           Effect.flatMap(Effect.fromOption),
           Effect.orDie
@@ -87,14 +103,13 @@ const printable = FunctionImpl.make(
  * letter's ID and hash, as the principal who issued it (ADR 0033, S6).
  */
 const lock = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lock",
   Effect.fn("records.letters.lock")(function* ({ fileId, letterId }) {
     const letter = yield* issuedLetter(letterId);
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("graduationLetters")
+      .table(graduationLettersTable)
       .replace(letterId, {
         ...Struct.omit(letter, ["_creationTime", "_id"]),
         fileId,
@@ -104,8 +119,8 @@ const lock = FunctionImpl.make(
       .pipe(Effect.orDie);
     const reader = yield* DatabaseReader;
     const [cohort, issuer] = yield* Effect.all([
-      reader.table("tenantCohorts").get(letter.cohortId).pipe(Effect.orDie),
-      reader.table("tenantPeople").get(letter.issuedBy).pipe(Effect.orDie),
+      reader.table(tenantCohortsTable).get(letter.cohortId).pipe(Effect.orDie),
+      reader.table(tenantPeopleTable).get(letter.issuedBy).pipe(Effect.orDie),
     ]);
     yield* cohortAuthority.record(personActor(issuer), cohort, {
       hash: letter.hash,
@@ -117,7 +132,7 @@ const lock = FunctionImpl.make(
 );
 
 /** The printable copy of issued SKLs and their lock. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(printable),
   Layer.provide(lock),
   GroupImpl.finalize

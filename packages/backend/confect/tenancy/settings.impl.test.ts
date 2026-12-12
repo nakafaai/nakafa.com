@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { EMAIL_DOMAIN_LIMIT } from "@repo/backend/confect/tenancy/policy";
 import {
   journal,
@@ -355,7 +356,7 @@ describe("tenancy/settings access", () => {
         .pipe(Effect.flip);
       const stored = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("tenants").get(fixture.tenants.other)
+          reader.table(tenantsTable).get(fixture.tenants.other)
         )
       );
       expect(foreign).toMatchObject(notMember);
@@ -475,7 +476,7 @@ describe("tenancy/settings setName", () => {
         const fixture = yield* tenancyFixture;
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenants").patch(fixture.tenants.nf, { name: "AB" })
+            writer.table(tenantsTable).patch(fixture.tenants.nf, { name: "AB" })
           )
         );
         const view = yield* fixture.as("owner").query(viewer, { slug: nf });

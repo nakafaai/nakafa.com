@@ -1,11 +1,20 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import recordsInternal from "@repo/backend/confect/_generated/refs/records.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   firstActiveUnit,
   required,
@@ -63,7 +72,6 @@ const seedSubjects = (cohort: string): (typeof ReportSubject.Type)[] => [
  * the SKL through the pages.
  */
 const graduation = FunctionImpl.make(
-  databaseSchema,
   spec,
   "graduation",
   Effect.fn("records.seed.graduation")(function* ({ email, slug }) {
@@ -74,7 +82,7 @@ const graduation = FunctionImpl.make(
     const unit = yield* firstActiveUnit(tenant._id);
     const period = yield* required(
       yield* reader
-        .table("tenantPeriods")
+        .table(tenantPeriodsTable)
         .index("by_unitId_and_status", (query) =>
           query.eq("unitId", unit._id).eq("status", "active")
         )
@@ -88,7 +96,7 @@ const graduation = FunctionImpl.make(
     );
     const user = yield* required(
       yield* reader
-        .table("users")
+        .table(usersTable)
         .index("by_email", (query) => query.eq("email", email))
         .first()
         .pipe(Effect.orDie),
@@ -96,7 +104,7 @@ const graduation = FunctionImpl.make(
     );
     const learner = yield* required(
       yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .index("by_tenantId_and_account_userId", (query) =>
           query.eq("tenantId", tenant._id).eq("account.userId", user._id)
         )
@@ -114,7 +122,7 @@ const graduation = FunctionImpl.make(
     }).pipe(Effect.orDie);
     if (unit.npsn === undefined) {
       yield* writer
-        .table("tenantUnits")
+        .table(tenantUnitsTable)
         .replace(unit._id, {
           ...Struct.omit(unit, ["_creationTime", "_id"]),
           npsn: SEED_NPSN,
@@ -124,7 +132,7 @@ const graduation = FunctionImpl.make(
     yield* writeRosterEntry(yield* schoolKeys(tenant._id), learner, SEED_NISN);
     const name = `${grade}-Lulus`;
     const cohortId = yield* writer
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .insert({
         grade,
         name,
@@ -136,7 +144,7 @@ const graduation = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .insert({
         cohortId,
         periodId: period._id,
@@ -147,7 +155,7 @@ const graduation = FunctionImpl.make(
     const now = yield* Clock.currentTimeMillis;
     const subjects = seedSubjects(name);
     const reportId = yield* writer
-      .table("reportCards")
+      .table(reportCardsTable)
       .insert({
         cohortId,
         createdAt: now,
@@ -167,7 +175,7 @@ const graduation = FunctionImpl.make(
       subjects,
     });
     yield* writer
-      .table("reportCards")
+      .table(reportCardsTable)
       .replace(reportId, {
         approvedAt: now,
         approvedBy: owner.personId,
@@ -192,7 +200,7 @@ const graduation = FunctionImpl.make(
 );
 
 /** Implements the acceptance seed of `seed.spec.ts`. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(graduation),
   GroupImpl.finalize
 );

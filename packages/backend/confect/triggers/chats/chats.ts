@@ -5,6 +5,7 @@ import {
   MutationCtx,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { stopSharing } from "@repo/backend/confect/chats/share";
 import { abandonTurn } from "@repo/backend/confect/nina/abandon";
 import { settleTurn } from "@repo/backend/confect/nina/settlement";
@@ -37,7 +38,7 @@ export const chatsHandler = Effect.fn("triggers.chats.chats.chatsHandler")(
     yield* stopSharing(change.id);
     if (change.oldDoc.activeTurnId) {
       const turn = yield* (yield* DatabaseReader)
-        .table("ninaTurns")
+        .table(ninaTurnsTable)
         .get(change.oldDoc.activeTurnId)
         .pipe(
           Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

@@ -1,9 +1,11 @@
+import { Table } from "@confect/server";
 import contentReleaseInternal from "@repo/backend/confect/_generated/refs/contentRelease.server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import contentModelBuildsTable from "@repo/backend/confect/_generated/tables/contentModelBuilds";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadState } from "@repo/backend/confect/contentRelease/model";
 import {
@@ -56,7 +58,7 @@ export const readModelStatus = Effect.fn("contentRelease.readModelStatus")(
       );
     }
     const job = yield* (yield* DatabaseReader)
-      .table("_scheduled_functions")
+      .table(Table._scheduled_functions)
       .get(syncJobId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -106,7 +108,7 @@ export const resumeModelBuild = Effect.fn("contentRelease.resumeModelBuild")(
           );
     const updatedAt = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("contentModelBuilds")
+      .table(contentModelBuildsTable)
       .patch(build._id, {
         cursor: progress.done ? undefined : cursor,
         itemIndex: itemIndex ?? (resetItems ? -1 : build.itemIndex),
@@ -137,7 +139,7 @@ export const restartModelBuild = Effect.fn("contentRelease.restartModelBuild")(
       } satisfies ModelBuildRestartResult;
     }
     const job = yield* (yield* DatabaseReader)
-      .table("_scheduled_functions")
+      .table(Table._scheduled_functions)
       .get(args.expectedJobId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -159,7 +161,7 @@ export const restartModelBuild = Effect.fn("contentRelease.restartModelBuild")(
     );
     const updatedAt = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("contentModelBuilds")
+      .table(contentModelBuildsTable)
       .patch(build._id, {
         generation: syncGeneration,
         syncJobId,

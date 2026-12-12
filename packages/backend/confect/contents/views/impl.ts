@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import learningViewsTable from "@repo/backend/confect/_generated/tables/learningViews";
 import { getOptionalActiveAppUser } from "@repo/backend/confect/auth/session";
 import type { LearningContextStorage } from "@repo/backend/confect/contents/context";
 import { resolveLearningContext } from "@repo/backend/confect/contents/views/context";
@@ -40,7 +41,7 @@ const insertNewView = Effect.fn("contents.views.insertNewView")(
     const { viewer } = input;
     const writer = yield* DatabaseWriter;
     yield* writer
-      .table("learningViews")
+      .table(learningViewsTable)
       .insert({
         alignmentId: route.alignmentId,
         assetId: route.assetId,
@@ -73,13 +74,13 @@ const updateExistingView = Effect.fn("contents.views.updateExistingView")(
   ) {
     const writer = yield* DatabaseWriter;
     if (input.viewer.kind === "account" && !view.userId) {
-      yield* writer.table("learningViews").patch(view._id, {
+      yield* writer.table(learningViewsTable).patch(view._id, {
         lastViewedAt: input.now,
         userId: input.viewer.userId,
       });
       return;
     }
-    yield* writer.table("learningViews").patch(view._id, {
+    yield* writer.table(learningViewsTable).patch(view._id, {
       lastViewedAt: input.now,
     });
   },

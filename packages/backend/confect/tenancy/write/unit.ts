@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { unitAuthority } from "@repo/backend/confect/tenancy/authority";
 import { UnitLimit } from "@repo/backend/confect/tenancy/errors";
@@ -17,11 +18,11 @@ export const createUnit = Effect.fn("tenancy.write.unit.create")(function* (
   draft: typeof UnitDraft.Type
 ) {
   const unitId = yield* (yield* DatabaseWriter)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .insert({ ...draft, status: "active", tenantId })
     .pipe(Effect.orDie);
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(unitId)
     .pipe(Effect.orDie);
   yield* unitAuthority.record(actor, unit, { type: "unit.created" });
@@ -38,7 +39,7 @@ export const addUnit = Effect.fn("tenancy.write.unit.add")(function* (
   draft: typeof UnitDraft.Type
 ) {
   const units = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .index("by_tenantId_and_status", (query) => query.eq("tenantId", tenantId))
     .take(UNIT_LIMIT)
     .pipe(Effect.orDie);

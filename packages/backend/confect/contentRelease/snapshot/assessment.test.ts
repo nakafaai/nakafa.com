@@ -3,7 +3,8 @@ import { assert, describe, expect, it } from "@effect/vitest";
 import { assessmentRowIdentity } from "@nakafa/aksara-contracts/assessment/snapshot";
 import { Sha256HashSchema } from "@nakafa/aksara-contracts/ids";
 import { canonicalizeContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
 import { makeAssessmentTestSnapshot } from "@repo/backend/test/snapshot/assessment";
@@ -31,7 +32,9 @@ describe("contentRelease/snapshot/assessment", () => {
               Effect.runPromiseWith(runtimeServices)(
                 stageTestRow(snapshotId, index, row, rowJson).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

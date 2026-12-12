@@ -1,8 +1,11 @@
 import type { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import tryoutAttemptPlacements from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
 import tryoutAttempts from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import tryoutResponses from "@repo/backend/confect/_generated/tables/tryoutResponses";
+import tryoutResponsesTable from "@repo/backend/confect/_generated/tables/tryoutResponses";
 import tryoutSectionAttempts from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import { setAssessmentFlag } from "@repo/backend/confect/assessment/flags";
 import { make } from "@repo/backend/confect/assessment/gate/admit";
@@ -86,7 +89,7 @@ const loadAttempt = Effect.fn("tryouts.gate.loadAttempt")(function* (
 ) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(attemptId)
     .pipe(
       Effect.asSome,
@@ -115,7 +118,7 @@ const loadResponses = Effect.fn("tryouts.gate.loadResponses")(function* (
 ) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("tryoutResponses")
+    .table(tryoutResponsesTable)
     .index("by_placementId", (query) => query.eq("placementId", placementId))
     .take(2)
     .pipe(Effect.orDie);
@@ -178,7 +181,7 @@ const loadPlacement = Effect.fn("tryouts.gate.loadPlacement")(function* <
 ) {
   const reader = yield* DatabaseReader;
   const placement = yield* reader
-    .table("tryoutAttemptPlacements")
+    .table(tryoutAttemptPlacementsTable)
     .get(placementId)
     .pipe(
       Effect.asSome,

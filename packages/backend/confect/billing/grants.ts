@@ -6,6 +6,10 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import type { BillingOfferKey } from "@repo/backend/confect/billing/catalog";
 import { billingOffer } from "@repo/backend/confect/billing/catalog";
@@ -56,7 +60,7 @@ const readAccount = Effect.fn("billing.grants.readAccount")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const account = yield* reader
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .get(accountId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -174,7 +178,7 @@ export const syncSubscriptionGrant = Effect.fn(
       (subscription.cancelAtPeriodEnd ? 0 : RENEWAL_GRACE_MS),
   });
   const existing = yield* reader
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .index("by_source_subscriptionId", (query) =>
       query.eq("source.subscriptionId", subscriptionId)
     )
@@ -184,12 +188,12 @@ export const syncSubscriptionGrant = Effect.fn(
   if (Option.isSome(existing)) {
     grantId = existing.value._id;
     yield* writer
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .replace(grantId, grant)
       .pipe(Effect.orDie);
   } else {
     grantId = yield* writer
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .insert(grant)
       .pipe(Effect.orDie);
   }
@@ -202,7 +206,7 @@ export const latestPersonalGrant = Effect.fn("billing.grants.latestPersonal")(
   function* (userId: Docs["users"]["_id"], now: number) {
     const reader = yield* DatabaseReader;
     return yield* reader
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .index(
         "by_userId_and_validTo",
         (query) => query.eq("userId", userId).gt("validTo", now),
@@ -220,7 +224,7 @@ const latestSchoolGrant = Effect.fn("billing.grants.latestSchool")(function* (
 ) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .index(
       "by_tenantId_and_validTo",
       (query) => query.eq("tenantId", tenantId).gt("validTo", now),
@@ -238,7 +242,7 @@ const latestMembershipGrant = Effect.fn("billing.grants.latestMembership")(
   function* (userId: Docs["users"]["_id"], now: number) {
     const reader = yield* DatabaseReader;
     const memberships = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_account_userId_and_kind_and_status", (query) =>
         query
           .eq("account.userId", userId)
@@ -291,7 +295,7 @@ export const projectUserPlan = Effect.fn("billing.grants.projectUserPlan")(
   function* (userId: Docs["users"]["_id"], now: number) {
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -336,7 +340,7 @@ export const projectSchoolPage = Effect.fn("billing.grants.projectSchoolPage")(
   ) {
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenantId).eq("status", "active")
       )

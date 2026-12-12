@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import {
   denied,
   firstPage,
@@ -134,7 +135,7 @@ describe("classroom/forum threads", () => {
         ).toEqual([2, 1]);
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomThreads").get(first.id)
+            reader.table(classroomThreadsTable).get(first.id)
           )
         );
         expect(encodeJsonText(stored.sealedTitle)).not.toContain("gesek");
@@ -448,7 +449,7 @@ describe("classroom/forum threads", () => {
         const stored = yield* fixture.run(
           Effect.gen(function* () {
             return yield* (yield* DatabaseReader)
-              .table("classroomThreads")
+              .table(classroomThreadsTable)
               .index("by_classId_and_number", (query) =>
                 query.eq("classId", forum.classId).eq("number", 1)
               )

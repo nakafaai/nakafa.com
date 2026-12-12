@@ -8,6 +8,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import practiceAnswersTable from "@repo/backend/confect/_generated/tables/practiceAnswers";
+import practiceQuestionsTable from "@repo/backend/confect/_generated/tables/practiceQuestions";
+import practiceSessionsTable from "@repo/backend/confect/_generated/tables/practiceSessions";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { QuestionResponse } from "@repo/backend/confect/assessment/parts";
 import { verdictOf } from "@repo/backend/confect/assessment/verdict";
 import {
@@ -33,7 +37,7 @@ import { Array as Arr, Effect, HashMap, Option } from "effect";
 const requirePracticeQuestion = Effect.fn("practice.answer.question")(
   function* (userId: Id<"users">, questionId: Id<"practiceQuestions">) {
     const question = yield* (yield* DatabaseReader)
-      .table("practiceQuestions")
+      .table(practiceQuestionsTable)
       .get(questionId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -58,7 +62,7 @@ const findAnswer = Effect.fn("practice.answer.find")(function* (
   questionId: Id<"practiceQuestions">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("practiceAnswers")
+    .table(practiceAnswersTable)
     .get("by_practiceQuestionId", questionId)
     .pipe(
       Effect.asSome,
@@ -94,7 +98,7 @@ export const checkPracticeAnswer = Effect.fn("practice.answer.check")(
     );
     const writer = yield* DatabaseWriter;
     yield* writer
-      .table("practiceAnswers")
+      .table(practiceAnswersTable)
       .insert({
         checkedAt: now,
         grade: graded.grade,
@@ -104,7 +108,7 @@ export const checkPracticeAnswer = Effect.fn("practice.answer.check")(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .patch(session._id, {
         checkedCount: session.checkedCount + 1,
         lastActivityAt: now,
@@ -213,7 +217,7 @@ export const readPracticeExplanation = Effect.fn("practice.answer.explain")(
       return null;
     }
     const user = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(userId)
       .pipe(Effect.orDie);
     if (

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   seedAccountProfile,
   seedPasswordAccount,
@@ -8,12 +10,8 @@ import spec from "@repo/backend/confect/acceptance/accounts.spec";
 import { Layer } from "effect";
 
 /** Implements the acceptance seed of `accounts.spec.ts`. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
-  Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "create", seedPasswordAccount)
-  ),
-  Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "profile", seedAccountProfile)
-  ),
+export default GroupImpl.make(spec).pipe(
+  Layer.provide(FunctionImpl.make(spec, "create", seedPasswordAccount)),
+  Layer.provide(FunctionImpl.make(spec, "profile", seedAccountProfile)),
   GroupImpl.finalize
 );

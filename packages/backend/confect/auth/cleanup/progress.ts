@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import progressTable from "@repo/backend/confect/_generated/tables/progress";
+import progressAwardsTable from "@repo/backend/confect/_generated/tables/progressAwards";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Effect, flow } from "effect";
@@ -20,23 +22,23 @@ export const cleanupUserProgress = Effect.fn(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const grants = yield* database
-      .table("progressAwards")
+      .table(progressAwardsTable)
       .index("by_userId_and_key", (query) => query.eq("userId", userId))
       .take(GRANT_BATCH_SIZE)
       .pipe(Effect.orDie);
     for (const grant of grants) {
-      yield* writer.table("progressAwards").delete(grant._id);
+      yield* writer.table(progressAwardsTable).delete(grant._id);
     }
     if (grants.length > 0) {
       return true;
     }
     const records = yield* database
-      .table("progress")
+      .table(progressTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(1)
       .pipe(Effect.orDie);
     for (const record of records) {
-      yield* writer.table("progress").delete(record._id);
+      yield* writer.table(progressTable).delete(record._id);
     }
     return records.length > 0;
   },

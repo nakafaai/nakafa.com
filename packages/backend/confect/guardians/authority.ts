@@ -1,7 +1,7 @@
 import type { GenericId } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Authority, activeGrants } from "@repo/backend/confect/access/policy";
 import { GrantScope } from "@repo/backend/confect/access/schema";
 import {
@@ -47,7 +47,6 @@ export const guardianLinkAuthority = Authority.make(
 
 /** Checks a guardian link action on the link its access spec names, and provides the loaded link. */
 export const guardianLinkAccess = MiddlewareImpl.make(
-  databaseSchema,
   GuardianLinkAccess,
   guardianLinkAuthority.middleware(GuardianLink)
 );
@@ -57,7 +56,7 @@ export const readLinkedPerson = Effect.fnUntraced(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
 });

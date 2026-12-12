@@ -7,4 +7,3 @@ export const purge = registeredFunctions.purge;
 export const rename = registeredFunctions.rename;
 export const restore = registeredFunctions.restore;
 export const trash = registeredFunctions.trash;
-export const experimental_reuseContext = true;

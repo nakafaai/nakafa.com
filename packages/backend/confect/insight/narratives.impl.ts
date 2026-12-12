@@ -1,10 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   classAccess,
@@ -28,7 +32,7 @@ const narrativeOf = Effect.fn("insight.narratives.of")(function* (
 ) {
   const row = yield* Class;
   return yield* (yield* DatabaseReader)
-    .table("insightNarratives")
+    .table(insightNarrativesTable)
     .index("by_classId_and_personId", (query) =>
       query.eq("classId", row._id).eq("personId", personId)
     )
@@ -38,7 +42,6 @@ const narrativeOf = Effect.fn("insight.narratives.of")(function* (
 
 /** Writes or rewrites a student's narrative, sealed with the school key. */
 const write = FunctionImpl.make(
-  databaseSchema,
   spec,
   "write",
   Effect.fn("insight.narratives.write")(function* ({ personId, text }) {
@@ -56,7 +59,7 @@ const write = FunctionImpl.make(
     const writer = yield* DatabaseWriter;
     yield* Option.match(found, {
       onNone: () =>
-        writer.table("insightNarratives").insert({
+        writer.table(insightNarrativesTable).insert({
           ...fields,
           authorId: person._id,
           periodId: row.periodId,
@@ -65,14 +68,14 @@ const write = FunctionImpl.make(
           updatedAt,
         }),
       onSome: (narrative) =>
-        writer.table("insightNarratives").patch(narrative._id, {
+        writer.table(insightNarrativesTable).patch(narrative._id, {
           authorId: person._id,
           sealedText,
           updatedAt,
         }),
     }).pipe(Effect.orDie);
     const draft = yield* (yield* DatabaseReader)
-      .table("insightDrafts")
+      .table(insightDraftsTable)
       .index("by_classId_and_personId", (query) =>
         query.eq("classId", row._id).eq("personId", personId)
       )
@@ -80,7 +83,7 @@ const write = FunctionImpl.make(
       .pipe(Effect.orDie);
     if (Option.isSome(draft) && draft.value.sealedText !== undefined) {
       yield* writer
-        .table("insightDrafts")
+        .table(insightDraftsTable)
         .delete(draft.value._id)
         .pipe(Effect.orDie);
     }
@@ -90,7 +93,6 @@ const write = FunctionImpl.make(
 
 /** Lets the student's guardians read the narrative, and journals it. */
 const share = FunctionImpl.make(
-  databaseSchema,
   spec,
   "share",
   Effect.fn("insight.narratives.share")(function* ({ personId }) {
@@ -100,7 +102,7 @@ const share = FunctionImpl.make(
       return yield* new NarrativeMissing();
     }
     yield* (yield* DatabaseWriter)
-      .table("insightNarratives")
+      .table(insightNarrativesTable)
       .patch(found.value._id, { sharedAt: yield* Clock.currentTimeMillis })
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), yield* Class, {
@@ -112,7 +114,6 @@ const share = FunctionImpl.make(
 
 /** Takes the narrative back from the guardians, and journals it. */
 const withdraw = FunctionImpl.make(
-  databaseSchema,
   spec,
   "withdraw",
   Effect.fn("insight.narratives.withdraw")(function* ({ personId }) {
@@ -122,7 +123,7 @@ const withdraw = FunctionImpl.make(
       return yield* new NarrativeMissing();
     }
     yield* (yield* DatabaseWriter)
-      .table("insightNarratives")
+      .table(insightNarrativesTable)
       .replace(
         found.value._id,
         Struct.omit(found.value, ["_creationTime", "_id", "sharedAt"])
@@ -135,7 +136,7 @@ const withdraw = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(write),
   Layer.provide(share),
   Layer.provide(withdraw),

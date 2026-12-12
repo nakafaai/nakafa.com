@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { COHORT_LIMIT } from "@repo/backend/confect/tenancy/cohort";
 import {
   foreignCohort,
@@ -105,7 +107,7 @@ describe("tenancy/cohorts create and list", () => {
           Effect.forEach(
             Arr.makeBy(COHORT_LIMIT, (index) => index),
             (index) =>
-              writer.table("tenantCohorts").insert({
+              writer.table(tenantCohortsTable).insert({
                 grade: 10,
                 name: `Kelas ${index}`,
                 nameKey: `kelas ${index}`,
@@ -340,7 +342,7 @@ describe("tenancy/cohorts cross-tenant", () => {
       const fixture = yield* tenancyFixture;
       const foreign = yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantPeriods").insert({
+          writer.table(tenantPeriodsTable).insert({
             end: "2026-12-19",
             name: "Asing",
             start: "2026-07-13",

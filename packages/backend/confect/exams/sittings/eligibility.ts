@@ -1,5 +1,9 @@
 import type { ExamSittingsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { covers } from "@repo/backend/confect/access/decision";
 import type { Member } from "@repo/backend/confect/middleware/member.spec";
 import {
@@ -26,7 +30,7 @@ export const mayEnter = Effect.fn("exams.sittings.mayEnter")(function* (
     );
   }
   const cohort = yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(sitting.cohortId)
     .pipe(Effect.orDie);
   const placement = yield* placementOf(cohort.periodId, member.person._id);
@@ -47,15 +51,15 @@ export const cohortSittingLocked = Effect.fn("exams.sittings.cohortLocked")(
     }
     const reader = yield* DatabaseReader;
     const cohort = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(row.cohortId)
       .pipe(Effect.orDie);
     const period = yield* reader
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .get(cohort.periodId)
       .pipe(Effect.orDie);
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(cohort.unitId)
       .pipe(Effect.orDie);
     return cohortLocked(cohort, period, unit);
@@ -72,7 +76,7 @@ export const sittingLocked = Effect.fn("exams.sittings.locked")(function* (
   sitting: Pick<ExamSittingsDoc, "cohortId" | "tenantId" | "unitId">
 ) {
   const tenant = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .get(sitting.tenantId)
     .pipe(Effect.orDie);
   if (tenant.status === "suspended") {

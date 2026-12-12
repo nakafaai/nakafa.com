@@ -1,7 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { NinaTurnsDoc } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { readChat } from "@repo/backend/confect/chats/access/read";
 import { openChat } from "@repo/backend/confect/chats/title";
@@ -35,7 +38,6 @@ function shownTurn(turn: NinaTurnsDoc) {
 }
 
 const get = FunctionImpl.make(
-  schema,
   spec,
   "get",
   Effect.fn("nina.conversation.get")(function* ({ chatId, shareToken }) {
@@ -43,7 +45,7 @@ const get = FunctionImpl.make(
     const viewerId = viewer?.appUser._id ?? null;
     const chat = yield* readChat(chatId, viewerId, shareToken);
     const turn = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index("by_chatId_and_order", (q) => q.eq("chatId", chatId), "desc")
       .first()
       .pipe(Effect.orDie);
@@ -63,7 +65,7 @@ const get = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(get),
   Layer.provide(turns),
   Layer.provide(session),

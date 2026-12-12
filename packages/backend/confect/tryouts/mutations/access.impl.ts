@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
@@ -8,7 +10,6 @@ import { Clock, Effect, Layer } from "effect";
 
 /** Records one authenticated view of the try-out upgrade dialog. */
 const trackPaywallView = FunctionImpl.make(
-  databaseSchema,
   spec,
   "trackPaywallView",
   Effect.fn("tryouts.mutations.access.trackPaywallView")(function* (args) {
@@ -26,7 +27,7 @@ const trackPaywallView = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(trackPaywallView),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

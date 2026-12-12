@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorKeysTable from "@repo/backend/confect/_generated/tables/connectorKeys";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import { seal } from "@repo/backend/confect/vault/cipher";
 import {
   connectorWrapBinding,
@@ -45,13 +48,13 @@ const rewrapLearnerPage = Effect.fn("vault.rewrap.learnerPage")(function* (
   const writer = yield* DatabaseWriter;
   for (const retired of ring.retired) {
     const rows = yield* reader
-      .table("vaultKeys")
+      .table(vaultKeysTable)
       .index("by_root", (query) => query.eq("root", retired))
       .take(limit)
       .pipe(Effect.orDie);
     for (const row of rows) {
       yield* writer
-        .table("vaultKeys")
+        .table(vaultKeysTable)
         .patch(
           row._id,
           yield* rewrapping(
@@ -83,13 +86,13 @@ const rewrapSchoolPage = Effect.fn("vault.rewrap.schoolPage")(function* (
   const writer = yield* DatabaseWriter;
   for (const retired of ring.retired) {
     const rows = yield* reader
-      .table("tenantKeys")
+      .table(tenantKeysTable)
       .index("by_root", (query) => query.eq("root", retired))
       .take(limit)
       .pipe(Effect.orDie);
     for (const row of rows) {
       yield* writer
-        .table("tenantKeys")
+        .table(tenantKeysTable)
         .patch(
           row._id,
           yield* rewrapping(
@@ -120,13 +123,13 @@ const rewrapConnectorKey = Effect.fn("vault.rewrap.connectorKey")(function* (
   const writer = yield* DatabaseWriter;
   for (const retired of ring.retired) {
     const rows = yield* reader
-      .table("connectorKeys")
+      .table(connectorKeysTable)
       .index("by_root", (query) => query.eq("root", retired))
       .take(1)
       .pipe(Effect.orDie);
     for (const row of rows) {
       yield* writer
-        .table("connectorKeys")
+        .table(connectorKeysTable)
         .patch(
           row._id,
           yield* rewrapping(ring, row.root, row.wrapped, connectorWrapBinding())
@@ -158,27 +161,27 @@ const refuseUnknownRoots = Effect.fn("vault.rewrap.unknownRoots")(function* (
     connectorsAbove,
   ] = yield* Effect.all([
     reader
-      .table("vaultKeys")
+      .table(vaultKeysTable)
       .index("by_root", (query) => query.lt("root", current))
       .first(),
     reader
-      .table("vaultKeys")
+      .table(vaultKeysTable)
       .index("by_root", (query) => query.gt("root", current))
       .first(),
     reader
-      .table("tenantKeys")
+      .table(tenantKeysTable)
       .index("by_root", (query) => query.lt("root", current))
       .first(),
     reader
-      .table("tenantKeys")
+      .table(tenantKeysTable)
       .index("by_root", (query) => query.gt("root", current))
       .first(),
     reader
-      .table("connectorKeys")
+      .table(connectorKeysTable)
       .index("by_root", (query) => query.lt("root", current))
       .first(),
     reader
-      .table("connectorKeys")
+      .table(connectorKeysTable)
       .index("by_root", (query) => query.gt("root", current))
       .first(),
   ]).pipe(Effect.orDie);

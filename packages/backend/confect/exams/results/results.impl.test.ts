@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { nf } from "@repo/backend/test/editor";
 import { teacherExam } from "@repo/backend/test/exams";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -38,7 +40,7 @@ const firstQuestion = Effect.fn("test.results.question")(function* (
   const sitting = yield* sittingRow(fixture, sittingId);
   const exam = yield* fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("exams").get(sitting.examId).pipe(Effect.orDie)
+      reader.table(examsTable).get(sitting.examId).pipe(Effect.orDie)
     )
   );
   return yield* Effect.fromOption(Arr.head(exam.questions));
@@ -49,7 +51,7 @@ const scoredRows = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examResults")
+        .table(examResultsTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)

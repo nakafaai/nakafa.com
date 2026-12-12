@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
 import {
@@ -40,7 +42,7 @@ const statesOf = (
     Effect.flatMap(DatabaseReader, (reader) =>
       Effect.map(
         reader
-          .table("examAttempts")
+          .table(examAttemptsTable)
           .index("by_sittingId", (query) => query.eq("sitting", sittingId))
           .take(200)
           .pipe(Effect.orDie),
@@ -89,7 +91,7 @@ describe("exams/sittings closing", () => {
         // A finished sitting fixes the paper its students sat (ADR 0031).
         const exam = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("exams").get(closed.examId).pipe(Effect.orDie)
+            reader.table(examsTable).get(closed.examId).pipe(Effect.orDie)
           )
         );
         expect(exam.frozenAt).toBe(actedAt(0, OPENS_AT));

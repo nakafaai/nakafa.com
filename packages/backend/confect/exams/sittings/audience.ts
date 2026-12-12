@@ -1,5 +1,7 @@
 import type { TenantUnitsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { authorizeScope } from "@repo/backend/confect/tenancy/authority";
 import { COHORT_LIMIT } from "@repo/backend/confect/tenancy/cohort";
 import { Array as Arr, Effect, Option, Result } from "effect";
@@ -14,7 +16,7 @@ export const scheduleCohortsOf = Effect.fn("exams.sittings.audience")(
     yield* authorizeScope("exam.edit", { kind: "unit", unitId });
     const reader = yield* DatabaseReader;
     const period = yield* reader
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index("by_unitId_and_status", (query) =>
         query.eq("unitId", unitId).eq("status", "active")
       )
@@ -24,7 +26,7 @@ export const scheduleCohortsOf = Effect.fn("exams.sittings.audience")(
       return [];
     }
     const cohorts = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_grade_and_nameKey", (query) =>
         query.eq("periodId", period.value._id)
       )

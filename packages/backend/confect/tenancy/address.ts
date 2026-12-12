@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { SiteConfigError } from "@repo/backend/confect/site/spec";
 import { NewTenantSlug, TenantSlug } from "@repo/backend/confect/tenancy/slug";
 import type { AddressState } from "@repo/backend/confect/tenancy/start";
@@ -20,7 +21,7 @@ export const readAddress = Effect.fn("tenancy.address.read")(function* (
     return "reserved" satisfies typeof AddressState.Type;
   }
   const holder = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", label))
     .first()
     .pipe(Effect.orDie);

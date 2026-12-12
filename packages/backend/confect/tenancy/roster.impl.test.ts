@@ -1,6 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import loginCardsTable from "@repo/backend/confect/_generated/tables/loginCards";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import {
   invitePerson,
@@ -131,7 +136,7 @@ describe("tenancy/roster invite and members", () => {
       const fixture = yield* tenancyFixture;
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenants").patch(fixture.tenants.nf, {
+          writer.table(tenantsTable).patch(fixture.tenants.nf, {
             policies: {
               emailDomains: ["harapan.example.test"],
               nina: false,
@@ -234,7 +239,7 @@ describe("tenancy/roster invite and members", () => {
               guruBaru.email
             );
             yield* (yield* DatabaseWriter)
-              .table("tenantInvites")
+              .table(tenantInvitesTable)
               .patch(seeded.inviteId, { expiresAt: 0 });
             return seeded;
           })
@@ -343,7 +348,7 @@ describe("tenancy/roster invite and members", () => {
               { invite: { at: TENANCY_NOW, status: "revoked" } }
             );
             const now = yield* Clock.currentTimeMillis;
-            yield* (yield* DatabaseWriter).table("tenantInvites").insert({
+            yield* (yield* DatabaseWriter).table(tenantInvitesTable).insert({
               channel: { email: outsideAddress, kind: "email" },
               expiresAt: now + Duration.toMillis(Duration.days(1)),
               personId: seeded.personId,
@@ -388,21 +393,21 @@ describe("tenancy/roster invite and members", () => {
             const writer = yield* DatabaseWriter;
             const now = yield* Clock.currentTimeMillis;
             const issuedBy = fixture.people.admin.personId;
-            const lapsed = yield* writer.table("tenantPeople").insert({
+            const lapsed = yield* writer.table(tenantPeopleTable).insert({
               account: { state: "unclaimed" },
               kind: "member",
               name: "Kartu Lewat",
               status: "active",
               tenantId: fixture.tenants.nf,
             });
-            const current = yield* writer.table("tenantPeople").insert({
+            const current = yield* writer.table(tenantPeopleTable).insert({
               account: { state: "unclaimed" },
               kind: "member",
               name: "Kartu Berlaku",
               status: "active",
               tenantId: fixture.tenants.nf,
             });
-            yield* writer.table("loginCards").insert({
+            yield* writer.table(loginCardsTable).insert({
               codeHash: "lapsed",
               expiresAt: 0,
               issuedAt: 0,
@@ -410,7 +415,7 @@ describe("tenancy/roster invite and members", () => {
               personId: lapsed,
               tenantId: fixture.tenants.nf,
             });
-            yield* writer.table("loginCards").insert({
+            yield* writer.table(loginCardsTable).insert({
               codeHash: "current",
               expiresAt: now + Duration.toMillis(Duration.days(1)),
               issuedAt: now,
@@ -482,7 +487,7 @@ describe("tenancy/roster invite and members", () => {
         const { teacher } = fixture.people;
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").delete(fixture.users.teacher.userId)
+            writer.table(usersTable).delete(fixture.users.teacher.userId)
           )
         );
         const listed = yield* fixture

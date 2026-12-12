@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import articleCategoriesTable from "@repo/backend/confect/_generated/tables/articleCategories";
 import { ARTICLE_AGENT_TAXONOMY_LIMIT } from "@repo/backend/confect/contentRelease/article/limits";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { articleLayer } from "@repo/backend/content/article/confect";
@@ -21,7 +22,7 @@ export const readAgentArticleTaxonomy = Effect.fn(
     };
   }
   const rows = yield* database
-    .table("articleCategories")
+    .table(articleCategoriesTable)
     .index("by_slot_and_appLocale_and_category", (index) =>
       index.eq("slot", owner.slot).eq("appLocale", appLocale)
     )

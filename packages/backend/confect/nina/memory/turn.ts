@@ -1,6 +1,5 @@
-import { FunctionImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { readLearningPreferenceByUserId } from "@repo/backend/confect/learningPreferences/impl";
 import { readLearnerProfile } from "@repo/backend/confect/nina/memory/profile";
 import { recallMemories } from "@repo/backend/confect/nina/memory/recall";
@@ -63,7 +62,6 @@ export const recallLearner = Effect.fn("nina.memory.learner")(function* ({
  * the authority, for a learner who pauses while the models read.
  */
 export const paused = FunctionImpl.make(
-  schema,
   spec,
   "paused",
   Effect.fn("nina.memory.paused")(function* ({ userId }) {
@@ -78,7 +76,6 @@ export const paused = FunctionImpl.make(
  * answer says so, and a memory that "Delete all" took is never read.
  */
 export const lookup = FunctionImpl.make(
-  schema,
   spec,
   "lookup",
   Effect.fn("nina.memory.lookup")(function* ({ now, query, userId }) {
@@ -110,7 +107,6 @@ export const lookup = FunctionImpl.make(
  * it calls this, so the answer carries no pause flag.
  */
 export const known = FunctionImpl.make(
-  schema,
   spec,
   "known",
   Effect.fn("nina.memory.known")(function* ({ message, now, topics, userId }) {

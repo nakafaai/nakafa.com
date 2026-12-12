@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import noticeMailBudgetTable from "@repo/backend/confect/_generated/tables/noticeMailBudget";
 import { DateTime, Effect, Option } from "effect";
 
 /**
@@ -17,7 +18,7 @@ export const readMailBudget = Effect.fn("emails.budget.read")(function* (
 ) {
   const day = DateTime.formatIsoDateUtc(DateTime.makeUnsafe(now));
   const row = yield* (yield* DatabaseReader)
-    .table("noticeMailBudget")
+    .table(noticeMailBudgetTable)
     .index("by_creation_time")
     .first()
     .pipe(Effect.orDie);
@@ -36,7 +37,7 @@ export const spendMailBudget = Effect.fn("emails.budget.spend")(function* (
   const writer = yield* DatabaseWriter;
   const spent = { day: budget.day, sent: budget.sent + count };
   yield* Option.match(budget.row, {
-    onNone: () => writer.table("noticeMailBudget").insert(spent),
-    onSome: (row) => writer.table("noticeMailBudget").patch(row._id, spent),
+    onNone: () => writer.table(noticeMailBudgetTable).insert(spent),
+    onSome: (row) => writer.table(noticeMailBudgetTable).patch(row._id, spent),
   }).pipe(Effect.orDie);
 });

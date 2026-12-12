@@ -7,6 +7,7 @@ import {
   MutationRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingEventsTable from "@repo/backend/confect/_generated/tables/billingEvents";
 import { resolvePolarCustomer } from "@repo/backend/confect/billing/polar/resolve";
 import { processPolarEvent } from "@repo/backend/confect/billing/polar/webhook";
 import type { BillingEventDelivery } from "@repo/backend/confect/billing/schema";
@@ -58,7 +59,7 @@ export const recordEvent = Effect.fn("billing.events.record")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const existing = yield* reader
-    .table("billingEvents")
+    .table(billingEventsTable)
     .index("by_rail_and_key", (query) =>
       query.eq("rail", input.rail).eq("key", input.key)
     )
@@ -69,7 +70,7 @@ export const recordEvent = Effect.fn("billing.events.record")(function* (
     recorded = { kind: "duplicate", eventId: existing.value._id };
   } else {
     const eventId = yield* writer
-      .table("billingEvents")
+      .table(billingEventsTable)
       .insert({ ...input, receivedAt: now, processedAt: null })
       .pipe(Effect.orDie);
     recorded = { kind: "accepted", eventId };
@@ -97,7 +98,7 @@ const recordOutcome = Effect.fn("billing.events.recordOutcome")(function* (
 ) {
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("billingEvents")
+    .table(billingEventsTable)
     .patch(eventId, { processedAt: now })
     .pipe(Effect.orDie);
   if (Arr.contains(UNAPPLIED_OUTCOMES, detail.outcome)) {
@@ -120,7 +121,7 @@ export const applyEvent = Effect.fn("billing.events.apply")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const event = yield* reader
-    .table("billingEvents")
+    .table(billingEventsTable)
     .get(eventId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -206,7 +207,7 @@ export const cleanupEvents = Effect.fn("billing.events.cleanup")(function* (
   const writer = yield* DatabaseWriter;
   const cutoff = now - BILLING_EVENT_RETENTION_MS;
   const processed = yield* reader
-    .table("billingEvents")
+    .table(billingEventsTable)
     .index("by_processedAt", (query) =>
       query.gte("processedAt", 0).lt("processedAt", cutoff)
     )
@@ -215,11 +216,11 @@ export const cleanupEvents = Effect.fn("billing.events.cleanup")(function* (
   yield* Effect.forEach(
     processed,
     (event) =>
-      writer.table("billingEvents").delete(event._id).pipe(Effect.orDie),
+      writer.table(billingEventsTable).delete(event._id).pipe(Effect.orDie),
     { discard: true }
   );
   const received = yield* reader
-    .table("billingEvents")
+    .table(billingEventsTable)
     .index("by_receivedAt", (query) => query.lt("receivedAt", cutoff))
     .take(BILLING_EVENT_CLEANUP_BATCH)
     .pipe(Effect.orDie);

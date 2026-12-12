@@ -1,5 +1,6 @@
 import type { ExamAttemptsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
 import { Sitting } from "@repo/backend/confect/exams/sittings/access";
 import { attemptIn } from "@repo/backend/confect/exams/sittings/attempt";
 import type { PaginationOptions } from "convex/server";
@@ -20,7 +21,7 @@ export const signals = Effect.fn("exams.sittings.signals")(function* (args: {
   const sitting = yield* Sitting;
   const attempt = yield* attemptIn(sitting, args.attemptId, "sitting.view");
   const page = yield* (yield* DatabaseReader)
-    .table("examSignals")
+    .table(examSignalsTable)
     .index(
       "by_attemptId_and_at",
       (query) => query.eq("attempt", attempt._id),

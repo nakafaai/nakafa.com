@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   markAccountRead,
   markPersonRead,
@@ -8,7 +10,6 @@ import spec from "@repo/backend/confect/notifications/read.spec";
 import { Effect, Layer } from "effect";
 
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("notifications.read.run")(function* ({ cursor, personId, readAt }) {
@@ -18,7 +19,6 @@ const run = FunctionImpl.make(
 );
 
 const runAccount = FunctionImpl.make(
-  databaseSchema,
   spec,
   "runAccount",
   Effect.fn("notifications.read.runAccount")(function* ({
@@ -31,7 +31,7 @@ const runAccount = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   Layer.provide(runAccount),
   GroupImpl.finalize

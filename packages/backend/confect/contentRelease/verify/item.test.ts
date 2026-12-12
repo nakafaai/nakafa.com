@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { RollbackSnapshotEntrySchema } from "@nakafa/aksara-contracts/release/rollback/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { checkItem } from "@repo/backend/confect/contentRelease/verify/item";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { internal } from "@repo/backend/convex/_generated/api";
@@ -41,7 +42,12 @@ function verifyOnly(ctx: MutationCtx) {
       return yield* Effect.die(new Error("Expected verification item."));
     }
     return yield* checkItem(row).pipe(
-      Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+          tableNames,
+          ctx
+        )
+      )
     );
   });
 }

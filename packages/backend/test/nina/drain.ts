@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import { saveMessages } from "@convex-dev/agent";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { drainSeals } from "@repo/backend/confect/nina/sealed/drain";
 import type { createNinaTest } from "@repo/backend/test/nina";
 import { Array as Arr, Effect, Logger, MutableRef, Order } from "effect";
@@ -69,7 +69,7 @@ export function drainIn(f: Deployment, budget: number) {
     Effect.runPromise(
       drainSeals(budget).pipe(
         Effect.provide([
-          RegisteredFunction.actionLayer(schema, ctx),
+          RegisteredFunction.actionLayer<typeof schema>(ctx),
           Logger.layer([
             Logger.formatStructured.pipe(
               Logger.map(({ message }) =>

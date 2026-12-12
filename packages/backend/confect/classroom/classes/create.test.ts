@@ -1,6 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { CLASS_LIMIT } from "@repo/backend/confect/classroom/class";
 import {
   classOf,
@@ -260,7 +263,7 @@ describe("classroom/classes create", () => {
             Effect.forEach(
               Arr.makeBy(CLASS_LIMIT, (index) => index),
               (index) =>
-                writer.table("classes").insert({
+                writer.table(classesTable).insert({
                   cohortId: x1.id,
                   createdAt: 0,
                   name: `Kelas ${index} X-1`,
@@ -337,7 +340,7 @@ describe("classroom/classes create", () => {
       const cohortId = yield* fixture.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          const periodId = yield* writer.table("tenantPeriods").insert({
+          const periodId = yield* writer.table(tenantPeriodsTable).insert({
             end: "2026-12-19",
             name: "Smk",
             start: "2026-07-13",
@@ -345,7 +348,7 @@ describe("classroom/classes create", () => {
             tenantId: fixture.tenants.nf,
             unitId: fixture.units.smk,
           });
-          return yield* writer.table("tenantCohorts").insert({
+          return yield* writer.table(tenantCohortsTable).insert({
             grade: 10,
             name: "10A",
             nameKey: "10a",

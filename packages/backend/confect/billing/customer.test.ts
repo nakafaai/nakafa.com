@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { ensureProviderCustomer } from "@repo/backend/confect/billing/customer";
 import { polarGateway } from "@repo/backend/confect/billing/polar/live";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -22,7 +23,7 @@ const seedUser = Effect.fn("billing.customer.test.seedUser")(function* (
   deleting: boolean
 ) {
   const writer = yield* DatabaseWriter;
-  return yield* writer.table("users").insert({
+  return yield* writer.table(usersTable).insert({
     credits: 0,
     creditsResetAt: NOW,
     ...(deleting ? { deletedAt: NOW } : {}),

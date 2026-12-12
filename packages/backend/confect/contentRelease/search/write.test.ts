@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { ContentProjectionSchema } from "@nakafa/aksara-contracts/projection/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { SEARCH_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/document";
 import {
   deleteSearchEntry,
@@ -72,7 +73,12 @@ function write(
   plainText = "Search body"
 ) {
   return writeSearchEntry("blue", head, projection, plainText).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 describe("contentRelease/search/write", () => {
@@ -209,14 +215,20 @@ describe("contentRelease/search/write", () => {
       await Effect.runPromise(
         deleteSearchEntry("blue", head.contentKey, head.artifactLocale).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
       await Effect.runPromise(
         deleteSearchEntry("blue", head.contentKey, head.artifactLocale).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );

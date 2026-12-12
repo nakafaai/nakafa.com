@@ -6,6 +6,8 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import creditTransactionsTable from "@repo/backend/confect/_generated/tables/creditTransactions";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { MAX_CREDITS_PER_RESPONSE } from "@repo/backend/confect/credits/constants";
 import {
@@ -95,7 +97,7 @@ const reservePool = Effect.fn("nina.credits.reservePool")(function* (
   yield* admitTurn(user);
   yield* movePool(draw, user._id, credits);
   const transactionId = yield* (yield* DatabaseWriter)
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .insert({
       userId: user._id,
       amount: -credits,
@@ -154,7 +156,7 @@ export const reserveCredits = Effect.fn("nina.credits.reserve")(
     const resetGrant = getCreditResetGrantTransaction(user, state);
     if (resetGrant) {
       yield* database
-        .table("creditTransactions")
+        .table(creditTransactionsTable)
         .insert({
           userId: user._id,
           ...resetGrant,
@@ -165,7 +167,7 @@ export const reserveCredits = Effect.fn("nina.credits.reserve")(
     const draws = drawLots(lots, hold - fromAllowance);
     const balance = state.credits - fromAllowance;
     yield* database
-      .table("users")
+      .table(usersTable)
       .patch(user._id, {
         credits: balance,
         creditsResetAt: state.creditsResetAt,
@@ -175,7 +177,7 @@ export const reserveCredits = Effect.fn("nina.credits.reserve")(
       fromAllowance > 0
         ? [
             yield* database
-              .table("creditTransactions")
+              .table(creditTransactionsTable)
               .insert({
                 userId: user._id,
                 amount: -fromAllowance,
@@ -269,7 +271,7 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(turn.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -280,7 +282,7 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
       if (turn.source._tag === "pool") {
         yield* movePool(turn.source.draw, turn.userId, -refund);
         yield* writer
-          .table("creditTransactions")
+          .table(creditTransactionsTable)
           .insert({
             userId: user._id,
             amount: refund,
@@ -313,7 +315,7 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
       const resetGrant = getCreditResetGrantTransaction(user, state);
       if (resetGrant) {
         yield* writer
-          .table("creditTransactions")
+          .table(creditTransactionsTable)
           .insert({
             userId: user._id,
             ...resetGrant,
@@ -328,14 +330,14 @@ export const refundCredits = Effect.fn("nina.credits.refund")(
           : 0;
       const balance = state.credits + credits;
       yield* writer
-        .table("users")
+        .table(usersTable)
         .patch(user._id, {
           credits: balance,
           creditsResetAt: state.creditsResetAt,
         })
         .pipe(Effect.orDie);
       yield* writer
-        .table("creditTransactions")
+        .table(creditTransactionsTable)
         .insert({
           userId: user._id,
           amount: credits,

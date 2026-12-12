@@ -1,18 +1,22 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import triggersInternal from "@repo/backend/confect/_generated/refs/triggers.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaFilesTable from "@repo/backend/confect/_generated/tables/ninaFiles";
+import ninaSummariesTable from "@repo/backend/confect/_generated/tables/ninaSummaries";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import spec from "@repo/backend/confect/triggers/chats/cleanup.spec";
 import { Duration, Effect, Layer } from "effect";
 
 const cleanupDeletedChat = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanupDeletedChat",
   Effect.fn("triggers.chats.cleanup.cleanupDeletedChat")(function* (args) {
@@ -20,7 +24,7 @@ const cleanupDeletedChat = FunctionImpl.make(
     const writer = yield* DatabaseWriter;
     // The rolling summary holds conversation content, so it leaves with the chat.
     const summary = yield* reader
-      .table("ninaSummaries")
+      .table(ninaSummariesTable)
       .get("by_chatId", args.chatId)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -28,21 +32,21 @@ const cleanupDeletedChat = FunctionImpl.make(
       );
     if (summary) {
       yield* writer
-        .table("ninaSummaries")
+        .table(ninaSummariesTable)
         .delete(summary._id)
         .pipe(Effect.orDie);
     }
     const turns = yield* reader
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index("by_chatId_and_order", (index) => index.eq("chatId", args.chatId))
       .take(20)
       .pipe(Effect.orDie);
     for (const turn of turns) {
-      yield* writer.table("ninaTurns").delete(turn._id).pipe(Effect.orDie);
+      yield* writer.table(ninaTurnsTable).delete(turn._id).pipe(Effect.orDie);
     }
     // The files the learner sent leave the bucket with the chat (ADR 0028).
     const files = yield* reader
-      .table("ninaFiles")
+      .table(ninaFilesTable)
       .index("by_chatId", (index) => index.eq("chatId", args.chatId))
       .take(20)
       .pipe(Effect.orDie);
@@ -50,7 +54,7 @@ const cleanupDeletedChat = FunctionImpl.make(
       files,
       (file) =>
         Effect.andThen(
-          writer.table("ninaFiles").delete(file._id).pipe(Effect.orDie),
+          writer.table(ninaFilesTable).delete(file._id).pipe(Effect.orDie),
           deleteFile(file.fileId)
         ),
       { discard: true }
@@ -67,7 +71,7 @@ const cleanupDeletedChat = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cleanupDeletedChat),
   Layer.provide(atomic),
   GroupImpl.finalize

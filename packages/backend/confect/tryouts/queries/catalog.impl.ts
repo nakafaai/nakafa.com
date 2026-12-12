@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/tryouts/queries/catalog.spec";
 import {
   readTryoutLocalizedPath,
@@ -17,7 +19,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const getMetadata = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getMetadata",
   Effect.fn("tryouts.queries.catalog.getMetadata")(function* (args) {
@@ -25,7 +26,6 @@ const getMetadata = FunctionImpl.make(
   })
 );
 const getLocalizedPath = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getLocalizedPath",
   Effect.fn("tryouts.queries.catalog.getLocalizedPath")(function* (args) {
@@ -33,7 +33,6 @@ const getLocalizedPath = FunctionImpl.make(
   })
 );
 const getHubPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getHubPage",
   Effect.fn("tryouts.queries.catalog.getHubPage")(function* (args) {
@@ -41,7 +40,6 @@ const getHubPage = FunctionImpl.make(
   })
 );
 const getCountryPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCountryPage",
   Effect.fn("tryouts.queries.catalog.getCountryPage")(function* (args) {
@@ -49,7 +47,6 @@ const getCountryPage = FunctionImpl.make(
   })
 );
 const getExamPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getExamPage",
   Effect.fn("tryouts.queries.catalog.getExamPage")(function* (args) {
@@ -57,7 +54,6 @@ const getExamPage = FunctionImpl.make(
   })
 );
 const getGroupPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getGroupPage",
   Effect.fn("tryouts.queries.catalog.getGroupPage")(function* (args) {
@@ -65,7 +61,6 @@ const getGroupPage = FunctionImpl.make(
   })
 );
 const getTrackPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getTrackPage",
   Effect.fn("tryouts.queries.catalog.getTrackPage")(function* (args) {
@@ -73,7 +68,6 @@ const getTrackPage = FunctionImpl.make(
   })
 );
 const getSetPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getSetPage",
   Effect.fn("tryouts.queries.catalog.getSetPage")(function* (args) {
@@ -81,14 +75,13 @@ const getSetPage = FunctionImpl.make(
   })
 );
 const getSectionPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getSectionPage",
   Effect.fn("tryouts.queries.catalog.getSectionPage")(function* (args) {
     return yield* readTryoutSectionPage(args);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getMetadata),
   Layer.provide(getLocalizedPath),
   Layer.provide(getHubPage),

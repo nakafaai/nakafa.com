@@ -7,7 +7,8 @@ import {
   replaceContentSnapshot,
 } from "@nakafa/aksara-contracts/release/snapshot/spec";
 import { MAX_SNAPSHOT_BATCH_COUNT } from "@nakafa/aksara-contracts/transport/limits";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { encodeSnapshotJson } from "@repo/backend/confect/contentRelease/wire";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
@@ -91,7 +92,9 @@ describe("contentRelease/snapshot/batch", () => {
           t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               stageProgramSnapshot(data).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -259,7 +262,11 @@ describe("contentRelease/snapshot/batch", () => {
                 0,
                 first,
                 canonicalizeContentSnapshotRow(first)
-              ).pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+              ).pipe(
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
+              )
             )
           )
         );
@@ -267,7 +274,9 @@ describe("contentRelease/snapshot/batch", () => {
           t.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               stageProgramSnapshot(data).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )

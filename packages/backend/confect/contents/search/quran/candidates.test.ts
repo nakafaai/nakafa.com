@@ -1,6 +1,6 @@
 import { DatabaseReader as ConfectDatabaseReader } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import {
   QURAN_SEARCH_DOCUMENT_READ_LIMIT,
   QURAN_SEARCH_RESULT_LIMIT,
@@ -44,7 +44,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           QURAN_SEARCH_RESULT_LIMIT
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       ),
       metrics: await ctx.meta.getTransactionMetrics(),
@@ -75,7 +77,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           2
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -107,7 +111,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           2
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -140,7 +146,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           QURAN_SEARCH_RESULT_LIMIT
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -174,7 +182,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           QURAN_SEARCH_RESULT_LIMIT
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -212,7 +222,9 @@ describe("contents/search/quran/candidates", () => {
           0,
           QURAN_SEARCH_RESULT_LIMIT
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );

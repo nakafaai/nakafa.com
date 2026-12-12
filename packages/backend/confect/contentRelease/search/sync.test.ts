@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import contentReleases from "@repo/backend/confect/_generated/tables/contentReleases";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
 import { syncSearch } from "@repo/backend/confect/contentRelease/search/sync";
@@ -67,7 +68,10 @@ function synchronize(t: Awaited<ReturnType<typeof stageBuild>>) {
         );
       }).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     );

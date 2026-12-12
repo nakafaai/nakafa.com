@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   MutationRunner,
   QueryRunner,
@@ -22,7 +24,6 @@ import { Duration, Effect, Layer, Schedule } from "effect";
 const OPEN_RETRIES = 4;
 
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("billing.xendit.renewal.readQuery")(function* ({ subscriptionId }) {
@@ -31,7 +32,6 @@ const read = FunctionImpl.make(
 );
 
 const record = FunctionImpl.make(
-  databaseSchema,
   spec,
   "record",
   Effect.fn("billing.xendit.renewal.recordMutation")(function* ({
@@ -50,7 +50,6 @@ const record = FunctionImpl.make(
  * runs, and nothing renews it.
  */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("billing.xendit.renewal.open")(function* ({
@@ -99,7 +98,7 @@ const open = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(read),
   Layer.provide(record),
   Layer.provide(open),

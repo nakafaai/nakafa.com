@@ -1,10 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import { activeGrants } from "@repo/backend/confect/access/policy";
@@ -63,7 +67,7 @@ const linksOfStudent = Effect.fn("guardians.links.ofStudent")(function* (
   studentId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("guardianLinks")
+    .table(guardianLinksTable)
     .index(
       "by_studentPersonId_and_state_status",
       (query) => query.eq("studentPersonId", studentId),
@@ -81,7 +85,6 @@ const linksOfStudent = Effect.fn("guardians.links.ofStudent")(function* (
  * asks for a code at `/parents`, and only an address with a link gets one.
  */
 const start = FunctionImpl.make(
-  databaseSchema,
   spec,
   "start",
   Effect.fn("guardians.links.start")(function* ({ email, guardianName }) {
@@ -125,7 +128,7 @@ const start = FunctionImpl.make(
         createPerson(personActor(actor), student.tenantId, guardianName),
       onSome: (link) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(link.guardianPersonId)
           .pipe(Effect.orDie),
     });
@@ -133,7 +136,7 @@ const start = FunctionImpl.make(
       kind: "tenant",
     });
     const linkId = yield* (yield* DatabaseWriter)
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .insert({
         email,
         expiresAt: now + Duration.toMillis(LINK_TERM),
@@ -146,7 +149,7 @@ const start = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const link = yield* reader
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .get(linkId)
       .pipe(Effect.orDie);
     yield* guardianLinkAuthority.record(personActor(actor), link, {
@@ -161,7 +164,6 @@ const start = FunctionImpl.make(
 
 /** The links of the signed-in student, newest first, with each guardian's name. */
 const mine = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mine",
   Effect.fn("guardians.links.mine")(function* () {
@@ -185,7 +187,6 @@ const mine = FunctionImpl.make(
  * reaches every page.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("guardians.links.list")(function* ({ paginationOpts, search }) {
@@ -200,7 +201,7 @@ const list = FunctionImpl.make(
     const address = search?.toLowerCase();
     if (Schema.is(Email)(address)) {
       const addressed = yield* (yield* DatabaseReader)
-        .table("guardianLinks")
+        .table(guardianLinksTable)
         .index("by_tenantId_and_email", (query) =>
           query.eq("tenantId", tenant._id).eq("email", address)
         )
@@ -228,7 +229,7 @@ const list = FunctionImpl.make(
       return Struct.assign(people, { page: found });
     }
     const page = yield* (yield* DatabaseReader)
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id), "desc")
       .paginate(pageOptions)
       .pipe(Effect.orDie);
@@ -247,7 +248,6 @@ const list = FunctionImpl.make(
  * the checker (ADR 0034). Only a pending link inside its term can be checked.
  */
 const verify = FunctionImpl.make(
-  databaseSchema,
   spec,
   "verify",
   Effect.fn("guardians.links.verify")(function* () {
@@ -269,7 +269,6 @@ const verify = FunctionImpl.make(
 
 /** Staff correct the address of a pending link, which keeps its term (`readdressLink`). */
 const readdress = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readdress",
   Effect.fn("guardians.links.readdress")(function* ({ email }) {
@@ -285,7 +284,6 @@ const readdress = FunctionImpl.make(
  * more. An ended link answers as it stands and journals nothing.
  */
 const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("guardians.links.revoke")(function* () {
@@ -300,7 +298,7 @@ const revoke = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(start),
   Layer.provide(mine),
   Layer.provide(list),

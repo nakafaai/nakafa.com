@@ -9,4 +9,3 @@ export const rename = registeredFunctions.rename;
 export const resolve = registeredFunctions.resolve;
 export const restore = registeredFunctions.restore;
 export const teachers = registeredFunctions.teachers;
-export const experimental_reuseContext = true;

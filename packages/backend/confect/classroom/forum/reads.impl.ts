@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import {
@@ -34,7 +36,6 @@ const placeOf = Effect.fn("classroom.forum.reads.place")(function* (
 
 /** How far the viewer has read one place of the class's forum. */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("classroom.forum.reads.get")(function* ({ place }) {
@@ -56,7 +57,6 @@ const get = FunctionImpl.make(
  * back.
  */
 const mark = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mark",
   Effect.fn("classroom.forum.reads.mark")(function* ({ at, place }) {
@@ -74,7 +74,7 @@ const mark = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(get),
   Layer.provide(mark),
   Layer.provide(session),

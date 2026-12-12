@@ -1,5 +1,6 @@
 import type { ExamQuestionsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { ensureRowSize } from "@repo/backend/confect/editor/document";
 import {
   AnswersDoNotFit,
@@ -63,7 +64,7 @@ export const switchTemplate = Effect.fn("exams.question.template")(function* (
   };
   yield* ensureRowSize({ ...question, ...fields });
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, fields)
     .pipe(Effect.orDie);
 });

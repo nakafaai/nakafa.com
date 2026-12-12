@@ -1,12 +1,16 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Id } from "@repo/backend/confect/_generated/id";
 import triggersInternal from "@repo/backend/confect/_generated/refs/triggers.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import commentReportsTable from "@repo/backend/confect/_generated/tables/commentReports";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { removeCommentLikeBatch } from "@repo/backend/confect/comments/likes";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { purgeReply } from "@repo/backend/confect/notifications/reply";
@@ -35,13 +39,13 @@ const removeReportBatch = Effect.fn(
   "triggers.comments.cleanup.removeReportBatch"
 )(function* (commentId: Id<"comments">) {
   const reports = yield* (yield* DatabaseReader)
-    .table("commentReports")
+    .table(commentReportsTable)
     .index("by_commentId_and_userId", (q) => q.eq("commentId", commentId))
     .take(COMMENT_LIKE_CLEANUP_BATCH_SIZE)
     .pipe(Effect.orDie);
   const writer = yield* DatabaseWriter;
   yield* Effect.forEach(reports, (report) =>
-    writer.table("commentReports").delete(report._id)
+    writer.table(commentReportsTable).delete(report._id)
   );
   return reports.length;
 });
@@ -53,7 +57,6 @@ const removeReportBatch = Effect.fn(
  * and each of those takes its own. A batch that fills up schedules the next pass.
  */
 const cleanupDeletedComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanupDeletedComment",
   Effect.fn("triggers.comments.cleanup.cleanupDeletedComment")(
@@ -70,23 +73,23 @@ const cleanupDeletedComment = FunctionImpl.make(
         return yield* scheduleNextPass(args.commentId);
       }
       const members = yield* database
-        .table("comments")
+        .table(commentsTable)
         .index("by_threadId", (q) => q.eq("threadId", args.commentId))
         .take(COMMENT_REPLY_CLEANUP_BATCH_SIZE)
         .pipe(Effect.orDie);
       for (const member of members) {
-        yield* writer.table("comments").delete(member._id);
+        yield* writer.table(commentsTable).delete(member._id);
       }
       if (members.length === COMMENT_REPLY_CLEANUP_BATCH_SIZE) {
         return yield* scheduleNextPass(args.commentId);
       }
       const replies = yield* database
-        .table("comments")
+        .table(commentsTable)
         .index("by_parentId", (q) => q.eq("parentId", args.commentId))
         .take(COMMENT_REPLY_CLEANUP_BATCH_SIZE)
         .pipe(Effect.orDie);
       for (const reply of replies) {
-        yield* writer.table("comments").delete(reply._id);
+        yield* writer.table(commentsTable).delete(reply._id);
       }
       if (replies.length === COMMENT_REPLY_CLEANUP_BATCH_SIZE) {
         return yield* scheduleNextPass(args.commentId);
@@ -96,7 +99,7 @@ const cleanupDeletedComment = FunctionImpl.make(
   )
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cleanupDeletedComment),
   Layer.provide(atomic),
   GroupImpl.finalize

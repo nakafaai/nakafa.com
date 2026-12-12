@@ -1,350 +1,361 @@
-import { defineSchema as $defineSchema } from "convex/server";
-import { Table as $Table } from "@confect/server";
+import { defineSchema as defineSchema_ } from "convex/server";
+import { Table as Table_ } from "@confect/server";
 
-import agentClients from "./tables/agentClients";
-import agentCodes from "./tables/agentCodes";
-import agentGrants from "./tables/agentGrants";
-import articleBuckets from "./tables/articleBuckets";
-import articleCatalog from "./tables/articleCatalog";
-import articleCategories from "./tables/articleCategories";
-import assessmentFlags from "./tables/assessmentFlags";
-import assessmentRows from "./tables/assessmentRows";
-import billingAccounts from "./tables/billingAccounts";
-import billingCheckouts from "./tables/billingCheckouts";
-import billingCounters from "./tables/billingCounters";
-import billingEvents from "./tables/billingEvents";
-import billingGrants from "./tables/billingGrants";
-import billingInvoices from "./tables/billingInvoices";
-import billingPayments from "./tables/billingPayments";
-import billingSubscriptions from "./tables/billingSubscriptions";
-import bucketFiles from "./tables/bucketFiles";
-import bucketUse from "./tables/bucketUse";
-import chatShares from "./tables/chatShares";
-import chats from "./tables/chats";
-import classGrades from "./tables/classGrades";
-import classTeachers from "./tables/classTeachers";
-import classes from "./tables/classes";
-import classroomChannels from "./tables/classroomChannels";
-import classroomFileUse from "./tables/classroomFileUse";
-import classroomFolders from "./tables/classroomFolders";
-import classroomLibrary from "./tables/classroomLibrary";
-import classroomLibraryUploads from "./tables/classroomLibraryUploads";
-import classroomMessages from "./tables/classroomMessages";
-import classroomPassages from "./tables/classroomPassages";
-import classroomPostVotes from "./tables/classroomPostVotes";
-import classroomPosts from "./tables/classroomPosts";
-import classroomReads from "./tables/classroomReads";
-import classroomScheduled from "./tables/classroomScheduled";
-import classroomStars from "./tables/classroomStars";
-import classroomSubmissions from "./tables/classroomSubmissions";
-import classroomTallies from "./tables/classroomTallies";
-import classroomTasks from "./tables/classroomTasks";
-import classroomThreads from "./tables/classroomThreads";
-import classroomUploads from "./tables/classroomUploads";
-import commentCounts from "./tables/commentCounts";
-import commentLikes from "./tables/commentLikes";
-import commentReports from "./tables/commentReports";
-import commentUploads from "./tables/commentUploads";
-import comments from "./tables/comments";
-import connectorConnections from "./tables/connectorConnections";
-import connectorEvents from "./tables/connectorEvents";
-import connectorKeys from "./tables/connectorKeys";
-import connectorLinks from "./tables/connectorLinks";
-import connectorSecrets from "./tables/connectorSecrets";
-import connectorStates from "./tables/connectorStates";
-import contentArtifactFacts from "./tables/contentArtifactFacts";
-import contentArtifacts from "./tables/contentArtifacts";
-import contentBindings from "./tables/contentBindings";
-import contentCompaction from "./tables/contentCompaction";
-import contentHeads from "./tables/contentHeads";
-import contentIndex from "./tables/contentIndex";
-import contentItems from "./tables/contentItems";
-import contentKeys from "./tables/contentKeys";
-import contentModelBuilds from "./tables/contentModelBuilds";
-import contentPaths from "./tables/contentPaths";
-import contentReleases from "./tables/contentReleases";
-import contentSectionSources from "./tables/contentSectionSources";
-import contentSectionState from "./tables/contentSectionState";
-import contentSections from "./tables/contentSections";
-import contentSnapshots from "./tables/contentSnapshots";
-import contentState from "./tables/contentState";
-import creditLots from "./tables/creditLots";
-import creditPoolDays from "./tables/creditPoolDays";
-import creditPools from "./tables/creditPools";
-import creditResetPeriods from "./tables/creditResetPeriods";
-import creditTransactions from "./tables/creditTransactions";
-import curriculumRoutes from "./tables/curriculumRoutes";
-import editorClients from "./tables/editorClients";
-import editorDocuments from "./tables/editorDocuments";
-import editorSnapshots from "./tables/editorSnapshots";
-import editorSteps from "./tables/editorSteps";
-import emailSuppressions from "./tables/emailSuppressions";
-import examAnswers from "./tables/examAnswers";
-import examAssets from "./tables/examAssets";
-import examAttempts from "./tables/examAttempts";
-import examAudio from "./tables/examAudio";
-import examQuestions from "./tables/examQuestions";
-import examResults from "./tables/examResults";
-import examScreens from "./tables/examScreens";
-import examSignals from "./tables/examSignals";
-import examSittings from "./tables/examSittings";
-import exams from "./tables/exams";
-import googleAccounts from "./tables/googleAccounts";
-import gradingSchemes from "./tables/gradingSchemes";
-import graduationLetters from "./tables/graduationLetters";
-import graduations from "./tables/graduations";
-import guardianConsents from "./tables/guardianConsents";
-import guardianLinks from "./tables/guardianLinks";
-import guardianRequests from "./tables/guardianRequests";
-import insightCalibrations from "./tables/insightCalibrations";
-import insightDrafts from "./tables/insightDrafts";
-import insightMastery from "./tables/insightMastery";
-import insightNarratives from "./tables/insightNarratives";
-import insightScores from "./tables/insightScores";
-import insightShares from "./tables/insightShares";
-import insightTags from "./tables/insightTags";
-import integrationClients from "./tables/integrationClients";
-import integrationDeliveries from "./tables/integrationDeliveries";
-import integrationDevices from "./tables/integrationDevices";
-import integrationRequests from "./tables/integrationRequests";
-import integrationTokens from "./tables/integrationTokens";
-import integrationWebhooks from "./tables/integrationWebhooks";
-import irtCalibrationRuns from "./tables/irtCalibrationRuns";
-import irtScaleItems from "./tables/irtScaleItems";
-import irtScaleVersions from "./tables/irtScaleVersions";
-import journalCursors from "./tables/journalCursors";
-import journalEntries from "./tables/journalEntries";
-import learningPreferences from "./tables/learningPreferences";
-import learningViews from "./tables/learningViews";
-import loginCards from "./tables/loginCards";
-import materialBuckets from "./tables/materialBuckets";
-import materialCatalog from "./tables/materialCatalog";
-import ninaFiles from "./tables/ninaFiles";
-import ninaMemories from "./tables/ninaMemories";
-import ninaMemoryKeys from "./tables/ninaMemoryKeys";
-import ninaMemoryPortraits from "./tables/ninaMemoryPortraits";
-import ninaSummaries from "./tables/ninaSummaries";
-import ninaTurns from "./tables/ninaTurns";
-import ninaUploads from "./tables/ninaUploads";
-import noticeMailBudget from "./tables/noticeMailBudget";
-import noticeMails from "./tables/noticeMails";
-import noticePreferences from "./tables/noticePreferences";
-import notifications from "./tables/notifications";
-import onboardingProfiles from "./tables/onboardingProfiles";
-import operators from "./tables/operators";
-import postLikes from "./tables/postLikes";
-import posts from "./tables/posts";
-import practiceAnswers from "./tables/practiceAnswers";
-import practiceQuestions from "./tables/practiceQuestions";
-import practiceSessions from "./tables/practiceSessions";
-import programBuckets from "./tables/programBuckets";
-import programCatalog from "./tables/programCatalog";
-import progress from "./tables/progress";
-import progressAwards from "./tables/progressAwards";
-import pushSubscriptions from "./tables/pushSubscriptions";
-import quranRows from "./tables/quranRows";
-import quranSearch from "./tables/quranSearch";
-import reportCards from "./tables/reportCards";
-import rosterEntries from "./tables/rosterEntries";
-import schoolLogins from "./tables/schoolLogins";
-import snapshotBatches from "./tables/snapshotBatches";
-import tenantAssignments from "./tables/tenantAssignments";
-import tenantCohortMembers from "./tables/tenantCohortMembers";
-import tenantCohorts from "./tables/tenantCohorts";
-import tenantDrafts from "./tables/tenantDrafts";
-import tenantGrants from "./tables/tenantGrants";
-import tenantInvites from "./tables/tenantInvites";
-import tenantKeys from "./tables/tenantKeys";
-import tenantPeople from "./tables/tenantPeople";
-import tenantPeriods from "./tables/tenantPeriods";
-import tenantUnits from "./tables/tenantUnits";
-import tenantVisits from "./tables/tenantVisits";
-import tenants from "./tables/tenants";
-import tryoutAttemptPlacements from "./tables/tryoutAttemptPlacements";
-import tryoutAttempts from "./tables/tryoutAttempts";
-import tryoutResponses from "./tables/tryoutResponses";
-import tryoutScores from "./tables/tryoutScores";
-import tryoutSectionAttempts from "./tables/tryoutSectionAttempts";
-import tryoutSetBests from "./tables/tryoutSetBests";
-import tryoutSetProgress from "./tables/tryoutSetProgress";
-import userLearningRecents from "./tables/userLearningRecents";
-import users from "./tables/users";
-import vaultKeys from "./tables/vaultKeys";
-import vendorEscrows from "./tables/vendorEscrows";
-import vendorSpend from "./tables/vendorSpend";
-import welcomeEmailIntents from "./tables/welcomeEmailIntents";
+import agentClientsTable from "./tables/agentClients";
+import agentCodesTable from "./tables/agentCodes";
+import agentGrantsTable from "./tables/agentGrants";
+import articleBucketsTable from "./tables/articleBuckets";
+import articleCatalogTable from "./tables/articleCatalog";
+import articleCategoriesTable from "./tables/articleCategories";
+import assessmentFlagsTable from "./tables/assessmentFlags";
+import assessmentRowsTable from "./tables/assessmentRows";
+import billingAccountsTable from "./tables/billingAccounts";
+import billingCheckoutsTable from "./tables/billingCheckouts";
+import billingCountersTable from "./tables/billingCounters";
+import billingEventsTable from "./tables/billingEvents";
+import billingGrantsTable from "./tables/billingGrants";
+import billingInvoicesTable from "./tables/billingInvoices";
+import billingPaymentsTable from "./tables/billingPayments";
+import billingSubscriptionsTable from "./tables/billingSubscriptions";
+import bucketFilesTable from "./tables/bucketFiles";
+import bucketUseTable from "./tables/bucketUse";
+import chatSharesTable from "./tables/chatShares";
+import chatsTable from "./tables/chats";
+import classGradesTable from "./tables/classGrades";
+import classTeachersTable from "./tables/classTeachers";
+import classesTable from "./tables/classes";
+import classroomChannelsTable from "./tables/classroomChannels";
+import classroomFileUseTable from "./tables/classroomFileUse";
+import classroomFoldersTable from "./tables/classroomFolders";
+import classroomLibraryTable from "./tables/classroomLibrary";
+import classroomLibraryUploadsTable from "./tables/classroomLibraryUploads";
+import classroomMessagesTable from "./tables/classroomMessages";
+import classroomPassagesTable from "./tables/classroomPassages";
+import classroomPostVotesTable from "./tables/classroomPostVotes";
+import classroomPostsTable from "./tables/classroomPosts";
+import classroomReadsTable from "./tables/classroomReads";
+import classroomScheduledTable from "./tables/classroomScheduled";
+import classroomStarsTable from "./tables/classroomStars";
+import classroomSubmissionsTable from "./tables/classroomSubmissions";
+import classroomTalliesTable from "./tables/classroomTallies";
+import classroomTasksTable from "./tables/classroomTasks";
+import classroomThreadsTable from "./tables/classroomThreads";
+import classroomUploadsTable from "./tables/classroomUploads";
+import commentCountsTable from "./tables/commentCounts";
+import commentLikesTable from "./tables/commentLikes";
+import commentReportsTable from "./tables/commentReports";
+import commentUploadsTable from "./tables/commentUploads";
+import commentsTable from "./tables/comments";
+import connectorConnectionsTable from "./tables/connectorConnections";
+import connectorEventsTable from "./tables/connectorEvents";
+import connectorKeysTable from "./tables/connectorKeys";
+import connectorLinksTable from "./tables/connectorLinks";
+import connectorSecretsTable from "./tables/connectorSecrets";
+import connectorStatesTable from "./tables/connectorStates";
+import contentArtifactFactsTable from "./tables/contentArtifactFacts";
+import contentArtifactsTable from "./tables/contentArtifacts";
+import contentBindingsTable from "./tables/contentBindings";
+import contentCompactionTable from "./tables/contentCompaction";
+import contentHeadsTable from "./tables/contentHeads";
+import contentIndexTable from "./tables/contentIndex";
+import contentItemsTable from "./tables/contentItems";
+import contentKeysTable from "./tables/contentKeys";
+import contentModelBuildsTable from "./tables/contentModelBuilds";
+import contentPathsTable from "./tables/contentPaths";
+import contentReleasesTable from "./tables/contentReleases";
+import contentSectionSourcesTable from "./tables/contentSectionSources";
+import contentSectionStateTable from "./tables/contentSectionState";
+import contentSectionsTable from "./tables/contentSections";
+import contentSnapshotsTable from "./tables/contentSnapshots";
+import contentStateTable from "./tables/contentState";
+import creditLotsTable from "./tables/creditLots";
+import creditPoolDaysTable from "./tables/creditPoolDays";
+import creditPoolsTable from "./tables/creditPools";
+import creditResetPeriodsTable from "./tables/creditResetPeriods";
+import creditTransactionsTable from "./tables/creditTransactions";
+import curriculumRoutesTable from "./tables/curriculumRoutes";
+import editorClientsTable from "./tables/editorClients";
+import editorDocumentsTable from "./tables/editorDocuments";
+import editorSnapshotsTable from "./tables/editorSnapshots";
+import editorStepsTable from "./tables/editorSteps";
+import emailSuppressionsTable from "./tables/emailSuppressions";
+import examAnswersTable from "./tables/examAnswers";
+import examAssetsTable from "./tables/examAssets";
+import examAttemptsTable from "./tables/examAttempts";
+import examAudioTable from "./tables/examAudio";
+import examQuestionsTable from "./tables/examQuestions";
+import examResultsTable from "./tables/examResults";
+import examScreensTable from "./tables/examScreens";
+import examSignalsTable from "./tables/examSignals";
+import examSittingsTable from "./tables/examSittings";
+import examsTable from "./tables/exams";
+import googleAccountsTable from "./tables/googleAccounts";
+import gradingSchemesTable from "./tables/gradingSchemes";
+import graduationLettersTable from "./tables/graduationLetters";
+import graduationsTable from "./tables/graduations";
+import guardianConsentsTable from "./tables/guardianConsents";
+import guardianLinksTable from "./tables/guardianLinks";
+import guardianRequestsTable from "./tables/guardianRequests";
+import insightCalibrationsTable from "./tables/insightCalibrations";
+import insightDraftsTable from "./tables/insightDrafts";
+import insightMasteryTable from "./tables/insightMastery";
+import insightNarrativesTable from "./tables/insightNarratives";
+import insightScoresTable from "./tables/insightScores";
+import insightSharesTable from "./tables/insightShares";
+import insightTagsTable from "./tables/insightTags";
+import integrationClientsTable from "./tables/integrationClients";
+import integrationDeliveriesTable from "./tables/integrationDeliveries";
+import integrationDevicesTable from "./tables/integrationDevices";
+import integrationRequestsTable from "./tables/integrationRequests";
+import integrationTokensTable from "./tables/integrationTokens";
+import integrationWebhooksTable from "./tables/integrationWebhooks";
+import irtCalibrationRunsTable from "./tables/irtCalibrationRuns";
+import irtScaleItemsTable from "./tables/irtScaleItems";
+import irtScaleVersionsTable from "./tables/irtScaleVersions";
+import journalCursorsTable from "./tables/journalCursors";
+import journalEntriesTable from "./tables/journalEntries";
+import learningPreferencesTable from "./tables/learningPreferences";
+import learningViewsTable from "./tables/learningViews";
+import loginCardsTable from "./tables/loginCards";
+import materialBucketsTable from "./tables/materialBuckets";
+import materialCatalogTable from "./tables/materialCatalog";
+import ninaFilesTable from "./tables/ninaFiles";
+import ninaMemoriesTable from "./tables/ninaMemories";
+import ninaMemoryKeysTable from "./tables/ninaMemoryKeys";
+import ninaMemoryPortraitsTable from "./tables/ninaMemoryPortraits";
+import ninaSummariesTable from "./tables/ninaSummaries";
+import ninaTurnsTable from "./tables/ninaTurns";
+import ninaUploadsTable from "./tables/ninaUploads";
+import noticeMailBudgetTable from "./tables/noticeMailBudget";
+import noticeMailsTable from "./tables/noticeMails";
+import noticePreferencesTable from "./tables/noticePreferences";
+import notificationsTable from "./tables/notifications";
+import onboardingProfilesTable from "./tables/onboardingProfiles";
+import operatorsTable from "./tables/operators";
+import postLikesTable from "./tables/postLikes";
+import postsTable from "./tables/posts";
+import practiceAnswersTable from "./tables/practiceAnswers";
+import practiceQuestionsTable from "./tables/practiceQuestions";
+import practiceSessionsTable from "./tables/practiceSessions";
+import programBucketsTable from "./tables/programBuckets";
+import programCatalogTable from "./tables/programCatalog";
+import progressTable from "./tables/progress";
+import progressAwardsTable from "./tables/progressAwards";
+import pushSubscriptionsTable from "./tables/pushSubscriptions";
+import quranRowsTable from "./tables/quranRows";
+import quranSearchTable from "./tables/quranSearch";
+import reportCardsTable from "./tables/reportCards";
+import rosterEntriesTable from "./tables/rosterEntries";
+import schoolLoginsTable from "./tables/schoolLogins";
+import snapshotBatchesTable from "./tables/snapshotBatches";
+import tenantAssignmentsTable from "./tables/tenantAssignments";
+import tenantCohortMembersTable from "./tables/tenantCohortMembers";
+import tenantCohortsTable from "./tables/tenantCohorts";
+import tenantDraftsTable from "./tables/tenantDrafts";
+import tenantGrantsTable from "./tables/tenantGrants";
+import tenantInvitesTable from "./tables/tenantInvites";
+import tenantKeysTable from "./tables/tenantKeys";
+import tenantPeopleTable from "./tables/tenantPeople";
+import tenantPeriodsTable from "./tables/tenantPeriods";
+import tenantUnitsTable from "./tables/tenantUnits";
+import tenantVisitsTable from "./tables/tenantVisits";
+import tenantsTable from "./tables/tenants";
+import tryoutAttemptPlacementsTable from "./tables/tryoutAttemptPlacements";
+import tryoutAttemptsTable from "./tables/tryoutAttempts";
+import tryoutResponsesTable from "./tables/tryoutResponses";
+import tryoutScoresTable from "./tables/tryoutScores";
+import tryoutSectionAttemptsTable from "./tables/tryoutSectionAttempts";
+import tryoutSetBestsTable from "./tables/tryoutSetBests";
+import tryoutSetProgressTable from "./tables/tryoutSetProgress";
+import userLearningRecentsTable from "./tables/userLearningRecents";
+import usersTable from "./tables/users";
+import vaultKeysTable from "./tables/vaultKeys";
+import vendorEscrowsTable from "./tables/vendorEscrows";
+import vendorSpendTable from "./tables/vendorSpend";
+import welcomeEmailIntentsTable from "./tables/welcomeEmailIntents";
 
-export default $defineSchema({
-  agentClients: $Table.tableDefinition(agentClients),
-  agentCodes: $Table.tableDefinition(agentCodes),
-  agentGrants: $Table.tableDefinition(agentGrants),
-  articleBuckets: $Table.tableDefinition(articleBuckets),
-  articleCatalog: $Table.tableDefinition(articleCatalog),
-  articleCategories: $Table.tableDefinition(articleCategories),
-  assessmentFlags: $Table.tableDefinition(assessmentFlags),
-  assessmentRows: $Table.tableDefinition(assessmentRows),
-  billingAccounts: $Table.tableDefinition(billingAccounts),
-  billingCheckouts: $Table.tableDefinition(billingCheckouts),
-  billingCounters: $Table.tableDefinition(billingCounters),
-  billingEvents: $Table.tableDefinition(billingEvents),
-  billingGrants: $Table.tableDefinition(billingGrants),
-  billingInvoices: $Table.tableDefinition(billingInvoices),
-  billingPayments: $Table.tableDefinition(billingPayments),
-  billingSubscriptions: $Table.tableDefinition(billingSubscriptions),
-  bucketFiles: $Table.tableDefinition(bucketFiles),
-  bucketUse: $Table.tableDefinition(bucketUse),
-  chatShares: $Table.tableDefinition(chatShares),
-  chats: $Table.tableDefinition(chats),
-  classGrades: $Table.tableDefinition(classGrades),
-  classTeachers: $Table.tableDefinition(classTeachers),
-  classes: $Table.tableDefinition(classes),
-  classroomChannels: $Table.tableDefinition(classroomChannels),
-  classroomFileUse: $Table.tableDefinition(classroomFileUse),
-  classroomFolders: $Table.tableDefinition(classroomFolders),
-  classroomLibrary: $Table.tableDefinition(classroomLibrary),
-  classroomLibraryUploads: $Table.tableDefinition(classroomLibraryUploads),
-  classroomMessages: $Table.tableDefinition(classroomMessages),
-  classroomPassages: $Table.tableDefinition(classroomPassages),
-  classroomPostVotes: $Table.tableDefinition(classroomPostVotes),
-  classroomPosts: $Table.tableDefinition(classroomPosts),
-  classroomReads: $Table.tableDefinition(classroomReads),
-  classroomScheduled: $Table.tableDefinition(classroomScheduled),
-  classroomStars: $Table.tableDefinition(classroomStars),
-  classroomSubmissions: $Table.tableDefinition(classroomSubmissions),
-  classroomTallies: $Table.tableDefinition(classroomTallies),
-  classroomTasks: $Table.tableDefinition(classroomTasks),
-  classroomThreads: $Table.tableDefinition(classroomThreads),
-  classroomUploads: $Table.tableDefinition(classroomUploads),
-  commentCounts: $Table.tableDefinition(commentCounts),
-  commentLikes: $Table.tableDefinition(commentLikes),
-  commentReports: $Table.tableDefinition(commentReports),
-  commentUploads: $Table.tableDefinition(commentUploads),
-  comments: $Table.tableDefinition(comments),
-  connectorConnections: $Table.tableDefinition(connectorConnections),
-  connectorEvents: $Table.tableDefinition(connectorEvents),
-  connectorKeys: $Table.tableDefinition(connectorKeys),
-  connectorLinks: $Table.tableDefinition(connectorLinks),
-  connectorSecrets: $Table.tableDefinition(connectorSecrets),
-  connectorStates: $Table.tableDefinition(connectorStates),
-  contentArtifactFacts: $Table.tableDefinition(contentArtifactFacts),
-  contentArtifacts: $Table.tableDefinition(contentArtifacts),
-  contentBindings: $Table.tableDefinition(contentBindings),
-  contentCompaction: $Table.tableDefinition(contentCompaction),
-  contentHeads: $Table.tableDefinition(contentHeads),
-  contentIndex: $Table.tableDefinition(contentIndex),
-  contentItems: $Table.tableDefinition(contentItems),
-  contentKeys: $Table.tableDefinition(contentKeys),
-  contentModelBuilds: $Table.tableDefinition(contentModelBuilds),
-  contentPaths: $Table.tableDefinition(contentPaths),
-  contentReleases: $Table.tableDefinition(contentReleases),
-  contentSectionSources: $Table.tableDefinition(contentSectionSources),
-  contentSectionState: $Table.tableDefinition(contentSectionState),
-  contentSections: $Table.tableDefinition(contentSections),
-  contentSnapshots: $Table.tableDefinition(contentSnapshots),
-  contentState: $Table.tableDefinition(contentState),
-  creditLots: $Table.tableDefinition(creditLots),
-  creditPoolDays: $Table.tableDefinition(creditPoolDays),
-  creditPools: $Table.tableDefinition(creditPools),
-  creditResetPeriods: $Table.tableDefinition(creditResetPeriods),
-  creditTransactions: $Table.tableDefinition(creditTransactions),
-  curriculumRoutes: $Table.tableDefinition(curriculumRoutes),
-  editorClients: $Table.tableDefinition(editorClients),
-  editorDocuments: $Table.tableDefinition(editorDocuments),
-  editorSnapshots: $Table.tableDefinition(editorSnapshots),
-  editorSteps: $Table.tableDefinition(editorSteps),
-  emailSuppressions: $Table.tableDefinition(emailSuppressions),
-  examAnswers: $Table.tableDefinition(examAnswers),
-  examAssets: $Table.tableDefinition(examAssets),
-  examAttempts: $Table.tableDefinition(examAttempts),
-  examAudio: $Table.tableDefinition(examAudio),
-  examQuestions: $Table.tableDefinition(examQuestions),
-  examResults: $Table.tableDefinition(examResults),
-  examScreens: $Table.tableDefinition(examScreens),
-  examSignals: $Table.tableDefinition(examSignals),
-  examSittings: $Table.tableDefinition(examSittings),
-  exams: $Table.tableDefinition(exams),
-  googleAccounts: $Table.tableDefinition(googleAccounts),
-  gradingSchemes: $Table.tableDefinition(gradingSchemes),
-  graduationLetters: $Table.tableDefinition(graduationLetters),
-  graduations: $Table.tableDefinition(graduations),
-  guardianConsents: $Table.tableDefinition(guardianConsents),
-  guardianLinks: $Table.tableDefinition(guardianLinks),
-  guardianRequests: $Table.tableDefinition(guardianRequests),
-  insightCalibrations: $Table.tableDefinition(insightCalibrations),
-  insightDrafts: $Table.tableDefinition(insightDrafts),
-  insightMastery: $Table.tableDefinition(insightMastery),
-  insightNarratives: $Table.tableDefinition(insightNarratives),
-  insightScores: $Table.tableDefinition(insightScores),
-  insightShares: $Table.tableDefinition(insightShares),
-  insightTags: $Table.tableDefinition(insightTags),
-  integrationClients: $Table.tableDefinition(integrationClients),
-  integrationDeliveries: $Table.tableDefinition(integrationDeliveries),
-  integrationDevices: $Table.tableDefinition(integrationDevices),
-  integrationRequests: $Table.tableDefinition(integrationRequests),
-  integrationTokens: $Table.tableDefinition(integrationTokens),
-  integrationWebhooks: $Table.tableDefinition(integrationWebhooks),
-  irtCalibrationRuns: $Table.tableDefinition(irtCalibrationRuns),
-  irtScaleItems: $Table.tableDefinition(irtScaleItems),
-  irtScaleVersions: $Table.tableDefinition(irtScaleVersions),
-  journalCursors: $Table.tableDefinition(journalCursors),
-  journalEntries: $Table.tableDefinition(journalEntries),
-  learningPreferences: $Table.tableDefinition(learningPreferences),
-  learningViews: $Table.tableDefinition(learningViews),
-  loginCards: $Table.tableDefinition(loginCards),
-  materialBuckets: $Table.tableDefinition(materialBuckets),
-  materialCatalog: $Table.tableDefinition(materialCatalog),
-  ninaFiles: $Table.tableDefinition(ninaFiles),
-  ninaMemories: $Table.tableDefinition(ninaMemories),
-  ninaMemoryKeys: $Table.tableDefinition(ninaMemoryKeys),
-  ninaMemoryPortraits: $Table.tableDefinition(ninaMemoryPortraits),
-  ninaSummaries: $Table.tableDefinition(ninaSummaries),
-  ninaTurns: $Table.tableDefinition(ninaTurns),
-  ninaUploads: $Table.tableDefinition(ninaUploads),
-  noticeMailBudget: $Table.tableDefinition(noticeMailBudget),
-  noticeMails: $Table.tableDefinition(noticeMails),
-  noticePreferences: $Table.tableDefinition(noticePreferences),
-  notifications: $Table.tableDefinition(notifications),
-  onboardingProfiles: $Table.tableDefinition(onboardingProfiles),
-  operators: $Table.tableDefinition(operators),
-  postLikes: $Table.tableDefinition(postLikes),
-  posts: $Table.tableDefinition(posts),
-  practiceAnswers: $Table.tableDefinition(practiceAnswers),
-  practiceQuestions: $Table.tableDefinition(practiceQuestions),
-  practiceSessions: $Table.tableDefinition(practiceSessions),
-  programBuckets: $Table.tableDefinition(programBuckets),
-  programCatalog: $Table.tableDefinition(programCatalog),
-  progress: $Table.tableDefinition(progress),
-  progressAwards: $Table.tableDefinition(progressAwards),
-  pushSubscriptions: $Table.tableDefinition(pushSubscriptions),
-  quranRows: $Table.tableDefinition(quranRows),
-  quranSearch: $Table.tableDefinition(quranSearch),
-  reportCards: $Table.tableDefinition(reportCards),
-  rosterEntries: $Table.tableDefinition(rosterEntries),
-  schoolLogins: $Table.tableDefinition(schoolLogins),
-  snapshotBatches: $Table.tableDefinition(snapshotBatches),
-  tenantAssignments: $Table.tableDefinition(tenantAssignments),
-  tenantCohortMembers: $Table.tableDefinition(tenantCohortMembers),
-  tenantCohorts: $Table.tableDefinition(tenantCohorts),
-  tenantDrafts: $Table.tableDefinition(tenantDrafts),
-  tenantGrants: $Table.tableDefinition(tenantGrants),
-  tenantInvites: $Table.tableDefinition(tenantInvites),
-  tenantKeys: $Table.tableDefinition(tenantKeys),
-  tenantPeople: $Table.tableDefinition(tenantPeople),
-  tenantPeriods: $Table.tableDefinition(tenantPeriods),
-  tenantUnits: $Table.tableDefinition(tenantUnits),
-  tenantVisits: $Table.tableDefinition(tenantVisits),
-  tenants: $Table.tableDefinition(tenants),
-  tryoutAttemptPlacements: $Table.tableDefinition(tryoutAttemptPlacements),
-  tryoutAttempts: $Table.tableDefinition(tryoutAttempts),
-  tryoutResponses: $Table.tableDefinition(tryoutResponses),
-  tryoutScores: $Table.tableDefinition(tryoutScores),
-  tryoutSectionAttempts: $Table.tableDefinition(tryoutSectionAttempts),
-  tryoutSetBests: $Table.tableDefinition(tryoutSetBests),
-  tryoutSetProgress: $Table.tableDefinition(tryoutSetProgress),
-  userLearningRecents: $Table.tableDefinition(userLearningRecents),
-  users: $Table.tableDefinition(users),
-  vaultKeys: $Table.tableDefinition(vaultKeys),
-  vendorEscrows: $Table.tableDefinition(vendorEscrows),
-  vendorSpend: $Table.tableDefinition(vendorSpend),
-  welcomeEmailIntents: $Table.tableDefinition(welcomeEmailIntents),
+/**
+ * Convex schema containing the validators and indexes for every application table.
+ * Use it for deployment or pass it to the test backend.
+ *
+ * **Gotchas**
+ *
+ * Importing this module constructs every table's deployment definition. Import
+ * individual handles from `_generated/tables` in function implementations.
+ *
+ * @category schemas
+ */
+export default defineSchema_({
+  agentClients: Table_.tableDefinition(agentClientsTable),
+  agentCodes: Table_.tableDefinition(agentCodesTable),
+  agentGrants: Table_.tableDefinition(agentGrantsTable),
+  articleBuckets: Table_.tableDefinition(articleBucketsTable),
+  articleCatalog: Table_.tableDefinition(articleCatalogTable),
+  articleCategories: Table_.tableDefinition(articleCategoriesTable),
+  assessmentFlags: Table_.tableDefinition(assessmentFlagsTable),
+  assessmentRows: Table_.tableDefinition(assessmentRowsTable),
+  billingAccounts: Table_.tableDefinition(billingAccountsTable),
+  billingCheckouts: Table_.tableDefinition(billingCheckoutsTable),
+  billingCounters: Table_.tableDefinition(billingCountersTable),
+  billingEvents: Table_.tableDefinition(billingEventsTable),
+  billingGrants: Table_.tableDefinition(billingGrantsTable),
+  billingInvoices: Table_.tableDefinition(billingInvoicesTable),
+  billingPayments: Table_.tableDefinition(billingPaymentsTable),
+  billingSubscriptions: Table_.tableDefinition(billingSubscriptionsTable),
+  bucketFiles: Table_.tableDefinition(bucketFilesTable),
+  bucketUse: Table_.tableDefinition(bucketUseTable),
+  chatShares: Table_.tableDefinition(chatSharesTable),
+  chats: Table_.tableDefinition(chatsTable),
+  classGrades: Table_.tableDefinition(classGradesTable),
+  classTeachers: Table_.tableDefinition(classTeachersTable),
+  classes: Table_.tableDefinition(classesTable),
+  classroomChannels: Table_.tableDefinition(classroomChannelsTable),
+  classroomFileUse: Table_.tableDefinition(classroomFileUseTable),
+  classroomFolders: Table_.tableDefinition(classroomFoldersTable),
+  classroomLibrary: Table_.tableDefinition(classroomLibraryTable),
+  classroomLibraryUploads: Table_.tableDefinition(classroomLibraryUploadsTable),
+  classroomMessages: Table_.tableDefinition(classroomMessagesTable),
+  classroomPassages: Table_.tableDefinition(classroomPassagesTable),
+  classroomPostVotes: Table_.tableDefinition(classroomPostVotesTable),
+  classroomPosts: Table_.tableDefinition(classroomPostsTable),
+  classroomReads: Table_.tableDefinition(classroomReadsTable),
+  classroomScheduled: Table_.tableDefinition(classroomScheduledTable),
+  classroomStars: Table_.tableDefinition(classroomStarsTable),
+  classroomSubmissions: Table_.tableDefinition(classroomSubmissionsTable),
+  classroomTallies: Table_.tableDefinition(classroomTalliesTable),
+  classroomTasks: Table_.tableDefinition(classroomTasksTable),
+  classroomThreads: Table_.tableDefinition(classroomThreadsTable),
+  classroomUploads: Table_.tableDefinition(classroomUploadsTable),
+  commentCounts: Table_.tableDefinition(commentCountsTable),
+  commentLikes: Table_.tableDefinition(commentLikesTable),
+  commentReports: Table_.tableDefinition(commentReportsTable),
+  commentUploads: Table_.tableDefinition(commentUploadsTable),
+  comments: Table_.tableDefinition(commentsTable),
+  connectorConnections: Table_.tableDefinition(connectorConnectionsTable),
+  connectorEvents: Table_.tableDefinition(connectorEventsTable),
+  connectorKeys: Table_.tableDefinition(connectorKeysTable),
+  connectorLinks: Table_.tableDefinition(connectorLinksTable),
+  connectorSecrets: Table_.tableDefinition(connectorSecretsTable),
+  connectorStates: Table_.tableDefinition(connectorStatesTable),
+  contentArtifactFacts: Table_.tableDefinition(contentArtifactFactsTable),
+  contentArtifacts: Table_.tableDefinition(contentArtifactsTable),
+  contentBindings: Table_.tableDefinition(contentBindingsTable),
+  contentCompaction: Table_.tableDefinition(contentCompactionTable),
+  contentHeads: Table_.tableDefinition(contentHeadsTable),
+  contentIndex: Table_.tableDefinition(contentIndexTable),
+  contentItems: Table_.tableDefinition(contentItemsTable),
+  contentKeys: Table_.tableDefinition(contentKeysTable),
+  contentModelBuilds: Table_.tableDefinition(contentModelBuildsTable),
+  contentPaths: Table_.tableDefinition(contentPathsTable),
+  contentReleases: Table_.tableDefinition(contentReleasesTable),
+  contentSectionSources: Table_.tableDefinition(contentSectionSourcesTable),
+  contentSectionState: Table_.tableDefinition(contentSectionStateTable),
+  contentSections: Table_.tableDefinition(contentSectionsTable),
+  contentSnapshots: Table_.tableDefinition(contentSnapshotsTable),
+  contentState: Table_.tableDefinition(contentStateTable),
+  creditLots: Table_.tableDefinition(creditLotsTable),
+  creditPoolDays: Table_.tableDefinition(creditPoolDaysTable),
+  creditPools: Table_.tableDefinition(creditPoolsTable),
+  creditResetPeriods: Table_.tableDefinition(creditResetPeriodsTable),
+  creditTransactions: Table_.tableDefinition(creditTransactionsTable),
+  curriculumRoutes: Table_.tableDefinition(curriculumRoutesTable),
+  editorClients: Table_.tableDefinition(editorClientsTable),
+  editorDocuments: Table_.tableDefinition(editorDocumentsTable),
+  editorSnapshots: Table_.tableDefinition(editorSnapshotsTable),
+  editorSteps: Table_.tableDefinition(editorStepsTable),
+  emailSuppressions: Table_.tableDefinition(emailSuppressionsTable),
+  examAnswers: Table_.tableDefinition(examAnswersTable),
+  examAssets: Table_.tableDefinition(examAssetsTable),
+  examAttempts: Table_.tableDefinition(examAttemptsTable),
+  examAudio: Table_.tableDefinition(examAudioTable),
+  examQuestions: Table_.tableDefinition(examQuestionsTable),
+  examResults: Table_.tableDefinition(examResultsTable),
+  examScreens: Table_.tableDefinition(examScreensTable),
+  examSignals: Table_.tableDefinition(examSignalsTable),
+  examSittings: Table_.tableDefinition(examSittingsTable),
+  exams: Table_.tableDefinition(examsTable),
+  googleAccounts: Table_.tableDefinition(googleAccountsTable),
+  gradingSchemes: Table_.tableDefinition(gradingSchemesTable),
+  graduationLetters: Table_.tableDefinition(graduationLettersTable),
+  graduations: Table_.tableDefinition(graduationsTable),
+  guardianConsents: Table_.tableDefinition(guardianConsentsTable),
+  guardianLinks: Table_.tableDefinition(guardianLinksTable),
+  guardianRequests: Table_.tableDefinition(guardianRequestsTable),
+  insightCalibrations: Table_.tableDefinition(insightCalibrationsTable),
+  insightDrafts: Table_.tableDefinition(insightDraftsTable),
+  insightMastery: Table_.tableDefinition(insightMasteryTable),
+  insightNarratives: Table_.tableDefinition(insightNarrativesTable),
+  insightScores: Table_.tableDefinition(insightScoresTable),
+  insightShares: Table_.tableDefinition(insightSharesTable),
+  insightTags: Table_.tableDefinition(insightTagsTable),
+  integrationClients: Table_.tableDefinition(integrationClientsTable),
+  integrationDeliveries: Table_.tableDefinition(integrationDeliveriesTable),
+  integrationDevices: Table_.tableDefinition(integrationDevicesTable),
+  integrationRequests: Table_.tableDefinition(integrationRequestsTable),
+  integrationTokens: Table_.tableDefinition(integrationTokensTable),
+  integrationWebhooks: Table_.tableDefinition(integrationWebhooksTable),
+  irtCalibrationRuns: Table_.tableDefinition(irtCalibrationRunsTable),
+  irtScaleItems: Table_.tableDefinition(irtScaleItemsTable),
+  irtScaleVersions: Table_.tableDefinition(irtScaleVersionsTable),
+  journalCursors: Table_.tableDefinition(journalCursorsTable),
+  journalEntries: Table_.tableDefinition(journalEntriesTable),
+  learningPreferences: Table_.tableDefinition(learningPreferencesTable),
+  learningViews: Table_.tableDefinition(learningViewsTable),
+  loginCards: Table_.tableDefinition(loginCardsTable),
+  materialBuckets: Table_.tableDefinition(materialBucketsTable),
+  materialCatalog: Table_.tableDefinition(materialCatalogTable),
+  ninaFiles: Table_.tableDefinition(ninaFilesTable),
+  ninaMemories: Table_.tableDefinition(ninaMemoriesTable),
+  ninaMemoryKeys: Table_.tableDefinition(ninaMemoryKeysTable),
+  ninaMemoryPortraits: Table_.tableDefinition(ninaMemoryPortraitsTable),
+  ninaSummaries: Table_.tableDefinition(ninaSummariesTable),
+  ninaTurns: Table_.tableDefinition(ninaTurnsTable),
+  ninaUploads: Table_.tableDefinition(ninaUploadsTable),
+  noticeMailBudget: Table_.tableDefinition(noticeMailBudgetTable),
+  noticeMails: Table_.tableDefinition(noticeMailsTable),
+  noticePreferences: Table_.tableDefinition(noticePreferencesTable),
+  notifications: Table_.tableDefinition(notificationsTable),
+  onboardingProfiles: Table_.tableDefinition(onboardingProfilesTable),
+  operators: Table_.tableDefinition(operatorsTable),
+  postLikes: Table_.tableDefinition(postLikesTable),
+  posts: Table_.tableDefinition(postsTable),
+  practiceAnswers: Table_.tableDefinition(practiceAnswersTable),
+  practiceQuestions: Table_.tableDefinition(practiceQuestionsTable),
+  practiceSessions: Table_.tableDefinition(practiceSessionsTable),
+  programBuckets: Table_.tableDefinition(programBucketsTable),
+  programCatalog: Table_.tableDefinition(programCatalogTable),
+  progress: Table_.tableDefinition(progressTable),
+  progressAwards: Table_.tableDefinition(progressAwardsTable),
+  pushSubscriptions: Table_.tableDefinition(pushSubscriptionsTable),
+  quranRows: Table_.tableDefinition(quranRowsTable),
+  quranSearch: Table_.tableDefinition(quranSearchTable),
+  reportCards: Table_.tableDefinition(reportCardsTable),
+  rosterEntries: Table_.tableDefinition(rosterEntriesTable),
+  schoolLogins: Table_.tableDefinition(schoolLoginsTable),
+  snapshotBatches: Table_.tableDefinition(snapshotBatchesTable),
+  tenantAssignments: Table_.tableDefinition(tenantAssignmentsTable),
+  tenantCohortMembers: Table_.tableDefinition(tenantCohortMembersTable),
+  tenantCohorts: Table_.tableDefinition(tenantCohortsTable),
+  tenantDrafts: Table_.tableDefinition(tenantDraftsTable),
+  tenantGrants: Table_.tableDefinition(tenantGrantsTable),
+  tenantInvites: Table_.tableDefinition(tenantInvitesTable),
+  tenantKeys: Table_.tableDefinition(tenantKeysTable),
+  tenantPeople: Table_.tableDefinition(tenantPeopleTable),
+  tenantPeriods: Table_.tableDefinition(tenantPeriodsTable),
+  tenantUnits: Table_.tableDefinition(tenantUnitsTable),
+  tenantVisits: Table_.tableDefinition(tenantVisitsTable),
+  tenants: Table_.tableDefinition(tenantsTable),
+  tryoutAttemptPlacements: Table_.tableDefinition(tryoutAttemptPlacementsTable),
+  tryoutAttempts: Table_.tableDefinition(tryoutAttemptsTable),
+  tryoutResponses: Table_.tableDefinition(tryoutResponsesTable),
+  tryoutScores: Table_.tableDefinition(tryoutScoresTable),
+  tryoutSectionAttempts: Table_.tableDefinition(tryoutSectionAttemptsTable),
+  tryoutSetBests: Table_.tableDefinition(tryoutSetBestsTable),
+  tryoutSetProgress: Table_.tableDefinition(tryoutSetProgressTable),
+  userLearningRecents: Table_.tableDefinition(userLearningRecentsTable),
+  users: Table_.tableDefinition(usersTable),
+  vaultKeys: Table_.tableDefinition(vaultKeysTable),
+  vendorEscrows: Table_.tableDefinition(vendorEscrowsTable),
+  vendorSpend: Table_.tableDefinition(vendorSpendTable),
+  welcomeEmailIntents: Table_.tableDefinition(welcomeEmailIntentsTable),
 });

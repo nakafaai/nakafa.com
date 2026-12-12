@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { NinaFocus } from "@repo/backend/confect/nina/contract/focus";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
 import { createNinaTest } from "@repo/backend/test/nina";
@@ -10,7 +11,7 @@ import type { Exit, Layer } from "effect";
 import { Effect } from "effect";
 
 const database = (ctx: MutationCtx) =>
-  RegisteredConvexFunction.mutationLayer(schema, ctx);
+  RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx);
 type DatabaseServices = Layer.Success<ReturnType<typeof database>>;
 
 /**

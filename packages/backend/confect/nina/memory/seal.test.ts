@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { openMemories, openWith } from "@repo/backend/confect/nina/memory/seal";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import {
@@ -29,7 +31,7 @@ const scenario = <A, Failure>(
 
 /** Creates one account and returns its keys. */
 const learner = Effect.fn("test.memory.seal.learner")(function* (name: string) {
-  const userId = yield* (yield* DatabaseWriter).table("users").insert({
+  const userId = yield* (yield* DatabaseWriter).table(usersTable).insert({
     credits: 0,
     creditsResetAt: 0,
     email: `${name}@example.com`,
@@ -45,13 +47,13 @@ const store = Effect.fn("test.memory.seal.store")(function* (
   userId: Docs["users"]["_id"],
   sealed: { readonly text: ArrayBuffer; readonly title?: ArrayBuffer }
 ) {
-  const id = yield* (yield* DatabaseWriter).table("ninaMemories").insert({
+  const id = yield* (yield* DatabaseWriter).table(ninaMemoriesTable).insert({
     author: "learner",
     confirmedAt: 1,
     userId,
     ...sealed,
   });
-  return yield* (yield* DatabaseReader).table("ninaMemories").get(id);
+  return yield* (yield* DatabaseReader).table(ninaMemoriesTable).get(id);
 });
 
 describe("memory seal", () => {

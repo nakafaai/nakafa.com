@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
 import { ARTICLE_VALIDATION_SCAN_LIMIT } from "@repo/backend/confect/contentRelease/article/limits";
 import type { ArticleCategoryClaim } from "@repo/backend/confect/contentRelease/article/ownership";
 import {
@@ -18,7 +19,7 @@ export const validateArticleModel = Effect.fn(
 )(function* (slot: ModelSlot, cursor: string | undefined, sequence: number) {
   const database = yield* DatabaseReader;
   const stored = yield* database
-    .table("articleCatalog")
+    .table(articleCatalogTable)
     .index("by_slot_appLocale_category_datePublished_contentKey", (index) =>
       index.eq("slot", slot)
     )

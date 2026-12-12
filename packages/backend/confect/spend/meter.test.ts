@@ -1,7 +1,7 @@
 import { RegisteredFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import spendInternal from "@repo/backend/confect/_generated/refs/spend.server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { MutationRunner } from "@repo/backend/confect/_generated/services";
 import { foldSpend } from "@repo/backend/confect/spend/ledger";
 import { metered, meterOf } from "@repo/backend/confect/spend/meter";
@@ -94,7 +94,7 @@ describe("spend/meter", () => {
             // The test folds through the action's own mutation runner too.
             Layer.provideMerge(
               meterOf({ kind: "learner", userId }),
-              RegisteredFunction.actionLayer(confectSchema, ctx)
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
             )
           )
         )
@@ -148,7 +148,7 @@ describe("spend/meter", () => {
             Effect.provide(
               Layer.provide(
                 meterOf({ kind: "learner", userId }),
-                RegisteredFunction.actionLayer(confectSchema, counted)
+                RegisteredFunction.actionLayer<typeof confectSchema>(counted)
               )
             )
           );

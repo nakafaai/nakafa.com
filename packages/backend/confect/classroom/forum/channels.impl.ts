@@ -1,5 +1,4 @@
-import { GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { GroupImpl } from "@repo/backend/confect/_generated/server";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import { add } from "@repo/backend/confect/classroom/forum/add";
 import { archive } from "@repo/backend/confect/classroom/forum/archive";
@@ -12,7 +11,7 @@ import session from "@repo/backend/confect/middleware/session.impl";
 import { Layer } from "effect";
 
 /** The channels of a class: the list a class page reads, and the add, rename, archive and removal a teacher or an Admin makes. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(add),
   Layer.provide(archive),
   Layer.provide(list),

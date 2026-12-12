@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/quran.spec";
 import { readQuranAttribution } from "@repo/backend/content/quran/attribution";
 import { readQuranSurahs } from "@repo/backend/content/quran/catalog";
@@ -11,7 +13,6 @@ import { readQuranView } from "@repo/backend/content/quran/view";
 import { Effect, Layer } from "effect";
 
 const attribution = FunctionImpl.make(
-  databaseSchema,
   spec,
   "attribution",
   Effect.fn("contentRelease.quran.attribution")(function* () {
@@ -19,7 +20,6 @@ const attribution = FunctionImpl.make(
   })
 );
 const surahs = FunctionImpl.make(
-  databaseSchema,
   spec,
   "surahs",
   Effect.fn("contentRelease.quran.surahs")(function* () {
@@ -27,7 +27,6 @@ const surahs = FunctionImpl.make(
   })
 );
 const prose = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prose",
   Effect.fn("contentRelease.quran.prose")(function* ({
@@ -41,7 +40,6 @@ const prose = FunctionImpl.make(
   })
 );
 const page = FunctionImpl.make(
-  databaseSchema,
   spec,
   "page",
   Effect.fn("contentRelease.quran.page")(function* ({
@@ -54,7 +52,6 @@ const page = FunctionImpl.make(
   })
 );
 const tafsir = FunctionImpl.make(
-  databaseSchema,
   spec,
   "tafsir",
   Effect.fn("contentRelease.quran.tafsir")(function* ({
@@ -72,14 +69,13 @@ const tafsir = FunctionImpl.make(
   })
 );
 const passage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "passage",
   Effect.fn("contentRelease.quran.passage")(function* (args) {
     return yield* readQuranPassage(args).pipe(Effect.provide(quranLayer));
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(attribution),
   Layer.provide(surahs),
   Layer.provide(prose),

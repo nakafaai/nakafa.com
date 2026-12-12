@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import creditPoolsTable from "@repo/backend/confect/_generated/tables/creditPools";
 import { schoolPeriod } from "@repo/backend/confect/billing/quote";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
 import {
@@ -175,7 +177,7 @@ describe("billing/school", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            yield* writer.table("billingGrants").insert({
+            yield* writer.table(billingGrantsTable).insert({
               product: "school",
               tenantId: fixture.tenants.nf,
               scope: { kind: "tenant" },
@@ -185,7 +187,7 @@ describe("billing/school", () => {
               validFrom: 0,
               validTo,
             });
-            yield* writer.table("creditPools").insert({
+            yield* writer.table(creditPoolsTable).insert({
               tenantId: fixture.tenants.nf,
               month: DateTime.formatIsoDateUtc(
                 DateTime.makeUnsafe(TENANCY_NOW)

@@ -1,10 +1,10 @@
 import type { GenericId } from "@confect/core";
-import { Id } from "@repo/backend/confect/_generated/id";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
-import { Effect, Number as Num, Option, Schema, Struct } from "effect";
+import classroomFileUseTable from "@repo/backend/confect/_generated/tables/classroomFileUse";
+import { Effect, Number as Num, Option, Struct } from "effect";
 
 /**
  * The most bytes the files of one school hold, its forum attachments and its class
@@ -15,18 +15,12 @@ import { Effect, Number as Num, Option, Schema, Struct } from "effect";
  */
 export const SCHOOL_BYTE_LIMIT = 10 * 1024 * 1024 * 1024;
 
-/** How many bytes the forum attachments and the class libraries of one school hold. */
-export const fileUseValidator = Schema.Struct({
-  bytes: Schema.Int.check(Schema.isGreaterThanOrEqualTo(0)),
-  tenantId: Id("tenants"),
-});
-
 /** The row of a school's use, if it stored a file. */
 const useOf = Effect.fn("classroom.forum.use.read")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classroomFileUse")
+    .table(classroomFileUseTable)
     .index("by_tenantId", (query) => query.eq("tenantId", tenantId))
     .first()
     .pipe(Effect.orDie);
@@ -45,7 +39,7 @@ export const chargeBytes = Effect.fn("classroom.forum.use.charge")(function* (
   if (held + bytes > SCHOOL_BYTE_LIMIT) {
     return false;
   }
-  const writer = (yield* DatabaseWriter).table("classroomFileUse");
+  const writer = (yield* DatabaseWriter).table(classroomFileUseTable);
   yield* Option.match(use, {
     onNone: () => writer.insert({ bytes, tenantId }),
     onSome: (row) =>
@@ -70,7 +64,7 @@ export const refundBytes = Effect.fn("classroom.forum.use.refund")(function* (
   }
   const row = use.value;
   yield* (yield* DatabaseWriter)
-    .table("classroomFileUse")
+    .table(classroomFileUseTable)
     .replace(
       row._id,
       Struct.assign(Struct.omit(row, ["_creationTime", "_id"]), {

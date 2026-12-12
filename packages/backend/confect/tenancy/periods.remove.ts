@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { periodAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -17,7 +17,6 @@ import { Effect, Option } from "effect";
  * journal keeps the deletion.
  */
 export const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("tenancy.periods.remove")(function* ({ periodId }) {
@@ -31,7 +30,7 @@ export const remove = FunctionImpl.make(
       type: "period.removed",
     });
     yield* (yield* DatabaseWriter)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .delete(period._id)
       .pipe(Effect.orDie);
     return null;

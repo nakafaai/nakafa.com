@@ -1,4 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
+import programCatalogTable from "@repo/backend/confect/_generated/tables/programCatalog";
 import { materialLayer } from "@repo/backend/content/material/confect";
 import { ProgramSource } from "@repo/backend/content/program/source";
 import { Effect, Layer, Option } from "effect";
@@ -14,7 +17,7 @@ export const programLayer = Layer.merge(
         program: Effect.fn("program.database.identity")(
           function* (snapshotId, programKey) {
             return yield* database
-              .table("programCatalog")
+              .table(programCatalogTable)
               .get("by_snapshotId_and_programKey", snapshotId, programKey)
               .pipe(
                 Effect.catchTag("GetByIndexFailure", () =>
@@ -28,7 +31,7 @@ export const programLayer = Layer.merge(
         programs: Effect.fn("program.database.catalog")(
           function* (snapshotId, limit) {
             return yield* database
-              .table("programCatalog")
+              .table(programCatalogTable)
               .index("by_snapshotId_and_displayOrder_and_programKey", (index) =>
                 index.eq("snapshotId", snapshotId)
               )
@@ -39,7 +42,7 @@ export const programLayer = Layer.merge(
         route: Effect.fn("program.database.route")(
           function* (snapshotId, appLocale, publicPath) {
             return yield* database
-              .table("curriculumRoutes")
+              .table(curriculumRoutesTable)
               .get(
                 "by_snapshotId_and_appLocale_and_path",
                 snapshotId,
@@ -58,7 +61,7 @@ export const programLayer = Layer.merge(
         node: Effect.fn("program.database.node")(
           function* (snapshotId, appLocale, programKey, nodeKey) {
             return yield* database
-              .table("curriculumRoutes")
+              .table(curriculumRoutesTable)
               .get(
                 "by_snapshotId_and_appLocale_and_programKey_and_nodeKey",
                 snapshotId,
@@ -77,7 +80,7 @@ export const programLayer = Layer.merge(
         ),
         related: Effect.fn("program.database.related")(
           function* (snapshotId, appLocale, relation, publicPath, limit) {
-            const routes = database.table("curriculumRoutes");
+            const routes = database.table(curriculumRoutesTable);
             const query =
               relation === "children"
                 ? routes.index(
@@ -102,7 +105,7 @@ export const programLayer = Layer.merge(
         mappings: Effect.fn("program.database.mappings")(
           function* (snapshotId, appLocale, materialKey, limit) {
             return yield* database
-              .table("curriculumRoutes")
+              .table(curriculumRoutesTable)
               .index("by_snapshotId_and_appLocale_and_materialKey", (index) =>
                 index
                   .eq("snapshotId", snapshotId)
@@ -117,7 +120,7 @@ export const programLayer = Layer.merge(
           function* (snapshotId, appLocale, bucket, limit) {
             const [count, routes] = yield* Effect.all([
               database
-                .table("programBuckets")
+                .table(programBucketsTable)
                 .get(
                   "by_snapshotId_and_appLocale_and_bucket",
                   snapshotId,
@@ -131,7 +134,7 @@ export const programLayer = Layer.merge(
                   Effect.orDie
                 ),
               database
-                .table("curriculumRoutes")
+                .table(curriculumRoutesTable)
                 .index(
                   "by_snapshotId_and_appLocale_and_bucket_and_path",
                   (index) =>
@@ -152,7 +155,7 @@ export const programLayer = Layer.merge(
         buckets: Effect.fn("program.database.buckets")(
           function* (snapshotId, appLocale, limit) {
             return yield* database
-              .table("programBuckets")
+              .table(programBucketsTable)
               .index("by_snapshotId_and_appLocale_and_bucket", (index) =>
                 index.eq("snapshotId", snapshotId).eq("appLocale", appLocale)
               )

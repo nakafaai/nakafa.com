@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightScoresTable from "@repo/backend/confect/_generated/tables/insightScores";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { MAX_EXAM_QUESTIONS } from "@repo/backend/confect/exams/exam";
 import { keyedFixture } from "@repo/backend/test/classroom";
 import { openClass, sat, scored } from "@repo/backend/test/insight";
@@ -17,14 +20,14 @@ const { run } = refs.internal.insight.observe;
 
 /** The rows of a table, as a test reads them. */
 const scores = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("insightScores").index("by_at").take(10).pipe(Effect.orDie)
+  reader.table(insightScoresTable).index("by_at").take(10).pipe(Effect.orDie)
 );
 
 /** A student's standings in a period. */
 const standingsIn = (periodId: GenericId.GenericId<"tenantPeriods">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("insightMastery")
+      .table(insightMasteryTable)
       .index("by_periodId", (query) => query.eq("periodId", periodId))
       .take(2)
       .pipe(Effect.orDie)
@@ -126,7 +129,7 @@ describe("insight/observe", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantPeriods")
+            .table(tenantPeriodsTable)
             .patch(forum.periodId, { status: "archived" })
         ).pipe(Effect.orDie)
       );

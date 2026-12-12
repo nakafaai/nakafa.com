@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import classroomFileUseTable from "@repo/backend/confect/_generated/tables/classroomFileUse";
 import { BUCKET_BYTE_LIMIT } from "@repo/backend/confect/bucket/use";
 import { SCHOOL_BYTE_LIMIT } from "@repo/backend/confect/classroom/forum/use";
 import { fileRows, makeBucket, stubBucket } from "@repo/backend/test/bucket";
@@ -85,7 +87,7 @@ describe("bucket", () => {
         const fixture = yield* tenancyFixture;
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("classroomFileUse").insert({
+            writer.table(classroomFileUseTable).insert({
               bytes: SCHOOL_BYTE_LIMIT,
               tenantId: fixture.tenants.nf,
             })
@@ -154,7 +156,7 @@ describe("bucket", () => {
           Effect.flatMap(DatabaseWriter, (writer) =>
             Effect.forEach(rows, (row) =>
               writer
-                .table("bucketFiles")
+                .table(bucketFilesTable)
                 .insert({ ...row, byteSize: 1, contentType: "image/png" })
             )
           ).pipe(Effect.orDie)

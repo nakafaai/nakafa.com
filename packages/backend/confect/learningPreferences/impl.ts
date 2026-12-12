@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import learningPreferencesTable from "@repo/backend/confect/_generated/tables/learningPreferences";
 import {
   LearningPreferencePersistenceError,
   learningPreferencePersistenceFailedCode,
@@ -40,7 +41,7 @@ export const readLearningPreferenceByUserId = Effect.fn(
 )(function* (userId: Id<"users">) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("learningPreferences")
+    .table(learningPreferencesTable)
     .get("by_userId", userId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -104,7 +105,7 @@ export const setPreferredCurriculumProgram = Effect.fn(
       return null;
     }
     return yield* writer
-      .table("learningPreferences")
+      .table(learningPreferencesTable)
       .insert({
         preferredCurriculumProgramKey: programKey,
         updatedAt: now,
@@ -121,7 +122,7 @@ export const setPreferredCurriculumProgram = Effect.fn(
     return current._id;
   }
   yield* writer
-    .table("learningPreferences")
+    .table(learningPreferencesTable)
     .patch(current._id, {
       preferredCurriculumProgramKey: programKey ?? undefined,
       updatedAt: now,
@@ -151,7 +152,7 @@ export const upsertPreferredTryoutCountry = Effect.fn(
   const current = yield* readLearningPreferenceByUserId(userId);
   if (!current) {
     return yield* writer
-      .table("learningPreferences")
+      .table(learningPreferencesTable)
       .insert({
         preferredTryoutCountryKey: countryKey,
         updatedAt: now,
@@ -168,7 +169,7 @@ export const upsertPreferredTryoutCountry = Effect.fn(
     return current._id;
   }
   yield* writer
-    .table("learningPreferences")
+    .table(learningPreferencesTable)
     .patch(current._id, {
       preferredTryoutCountryKey: countryKey,
       updatedAt: now,
@@ -203,7 +204,7 @@ export const setNinaMemoryPaused = Effect.fn(
   if (!current) {
     if (paused) {
       yield* writer
-        .table("learningPreferences")
+        .table(learningPreferencesTable)
         .insert({ ninaMemoryPaused: true, updatedAt: now, userId });
     }
     return;
@@ -211,7 +212,7 @@ export const setNinaMemoryPaused = Effect.fn(
   if ((current.ninaMemoryPaused === true) === paused) {
     return;
   }
-  yield* writer.table("learningPreferences").patch(current._id, {
+  yield* writer.table(learningPreferencesTable).patch(current._id, {
     ninaMemoryPaused: paused ? true : undefined,
     updatedAt: now,
   });
@@ -230,11 +231,11 @@ export const setNinaMemoryCleared = Effect.fn(
   const current = yield* readLearningPreferenceByUserId(userId);
   if (!current) {
     yield* writer
-      .table("learningPreferences")
+      .table(learningPreferencesTable)
       .insert({ ninaMemoryClearedAt: now, updatedAt: now, userId });
     return;
   }
-  yield* writer.table("learningPreferences").patch(current._id, {
+  yield* writer.table(learningPreferencesTable).patch(current._id, {
     ninaMemoryClearedAt: Math.max(current.ninaMemoryClearedAt ?? now, now),
     updatedAt: now,
   });

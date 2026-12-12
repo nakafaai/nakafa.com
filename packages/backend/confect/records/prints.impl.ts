@@ -1,10 +1,18 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { reportAuthority } from "@repo/backend/confect/records/authority";
 import spec from "@repo/backend/confect/records/prints.spec";
 import type { PrintableReport } from "@repo/backend/confect/records/report";
@@ -17,7 +25,7 @@ const approvedReport = Effect.fn("records.prints.approved")(function* (
   reportId: GenericId.GenericId<"reportCards">
 ) {
   const report = yield* (yield* DatabaseReader)
-    .table("reportCards")
+    .table(reportCardsTable)
     .get(reportId)
     .pipe(Effect.orDie);
   if (
@@ -44,21 +52,20 @@ const approvedReport = Effect.fn("records.prints.approved")(function* (
  * hash, in the language of the cohort's unit.
  */
 const printable = FunctionImpl.make(
-  databaseSchema,
   spec,
   "printable",
   Effect.fn("records.prints.printable")(function* ({ reportId }) {
     const report = yield* approvedReport(reportId);
     const reader = yield* DatabaseReader;
     const cohort = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(report.cohortId)
       .pipe(Effect.orDie);
     const [tenant, period, unit, person] = yield* Effect.all([
-      reader.table("tenants").get(report.tenantId).pipe(Effect.orDie),
-      reader.table("tenantPeriods").get(report.periodId).pipe(Effect.orDie),
-      reader.table("tenantUnits").get(cohort.unitId).pipe(Effect.orDie),
-      reader.table("tenantPeople").get(report.personId).pipe(Effect.orDie),
+      reader.table(tenantsTable).get(report.tenantId).pipe(Effect.orDie),
+      reader.table(tenantPeriodsTable).get(report.periodId).pipe(Effect.orDie),
+      reader.table(tenantUnitsTable).get(cohort.unitId).pipe(Effect.orDie),
+      reader.table(tenantPeopleTable).get(report.personId).pipe(Effect.orDie),
     ]);
     const locale = unit.contentLanguage;
     const copy: typeof PrintableReport.Type = {
@@ -82,14 +89,13 @@ const printable = FunctionImpl.make(
  * hash, as the principal who approved it (ADR 0033, Journal changes).
  */
 const lock = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lock",
   Effect.fn("records.prints.lock")(function* ({ fileId, reportId }) {
     const report = yield* approvedReport(reportId);
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("reportCards")
+      .table(reportCardsTable)
       .replace(reportId, {
         ...Struct.omit(report, ["_creationTime", "_id"]),
         lockedAt: now,
@@ -99,11 +105,11 @@ const lock = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const locked = yield* (yield* DatabaseReader)
-      .table("reportCards")
+      .table(reportCardsTable)
       .get(reportId)
       .pipe(Effect.orDie);
     const approver = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(report.approvedBy)
       .pipe(Effect.orDie);
     yield* reportAuthority.record(personActor(approver), locked, {
@@ -115,7 +121,7 @@ const lock = FunctionImpl.make(
 );
 
 /** The printable copy of approved reports and their lock. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(printable),
   Layer.provide(lock),
   GroupImpl.finalize

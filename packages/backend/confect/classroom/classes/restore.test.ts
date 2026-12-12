@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import {
   classOf,
   cohort,
@@ -118,7 +119,7 @@ describe("classroom/classes restore", () => {
         const x1 = yield* cohort(fixture, term.id, "X-1");
         const foreign = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("classes").insert({
+            writer.table(classesTable).insert({
               cohortId: x1.id,
               createdAt: 1,
               name: "Asing",

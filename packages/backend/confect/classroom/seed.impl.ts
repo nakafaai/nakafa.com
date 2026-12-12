@@ -1,15 +1,23 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ActiveAppLocaleCodeSchema } from "@nakafa/aksara-contracts/locale";
 import type {
   TenantCohortsDoc,
   TenantUnitsDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   requireAcceptanceSeed,
   SeedUnitMissing,
@@ -54,7 +62,7 @@ const activePeriodOf = Effect.fn("classroom.seed.activePeriod")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const active = yield* reader
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .index("by_unitId_and_status", (query) =>
       query.eq("unitId", unit._id).eq("status", "active")
     )
@@ -64,7 +72,7 @@ const activePeriodOf = Effect.fn("classroom.seed.activePeriod")(function* (
     return active.value;
   }
   const periodId = yield* (yield* DatabaseWriter)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .insert({
       ...SEED_PERIOD,
       status: "active",
@@ -73,7 +81,7 @@ const activePeriodOf = Effect.fn("classroom.seed.activePeriod")(function* (
     })
     .pipe(Effect.orDie);
   const opened = yield* reader
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(periodId)
     .pipe(Effect.orDie);
   yield* periodAuthority.record(systemActor, opened, {
@@ -96,7 +104,7 @@ const classOfCohort = Effect.fn("classroom.seed.class")(function* (
   const name = classNameOf(cohort.name, subject);
   const slug = yield* freeAddress(cohort, classSlugOf(name)).pipe(Effect.orDie);
   const classId = yield* (yield* DatabaseWriter)
-    .table("classes")
+    .table(classesTable)
     .insert({
       cohortId: cohort._id,
       createdAt: now,
@@ -114,7 +122,7 @@ const classOfCohort = Effect.fn("classroom.seed.class")(function* (
     .pipe(Effect.orDie);
   yield* insertGeneral(classId, cohort.tenantId, now);
   const created = yield* reader
-    .table("classes")
+    .table(classesTable)
     .get(classId)
     .pipe(Effect.orDie);
   yield* classAuthority.record(systemActor, created, {
@@ -134,7 +142,7 @@ const seededTeacher = Effect.fn("classroom.seed.teacherPerson")(function* (
   locale: typeof ActiveAppLocaleCodeSchema.Type
 ) {
   const personId = yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .insert({
       account: { state: "unclaimed" },
       kind: "member",
@@ -144,7 +152,7 @@ const seededTeacher = Effect.fn("classroom.seed.teacherPerson")(function* (
     })
     .pipe(Effect.orDie);
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   yield* personAuthority.record(systemActor, person, {
@@ -163,7 +171,6 @@ const seededTeacher = Effect.fn("classroom.seed.teacherPerson")(function* (
  * Teacher teaches it. The period is opened here, so the class is active.
  */
 const teacher = FunctionImpl.make(
-  databaseSchema,
   spec,
   "teacher",
   Effect.fn("classroom.seed.teacher")(function* ({
@@ -176,7 +183,7 @@ const teacher = FunctionImpl.make(
     yield* requireAcceptanceSeed();
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -184,7 +191,7 @@ const teacher = FunctionImpl.make(
       return yield* new TenantNotFound();
     }
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant.value._id).eq("status", "active")
       )
@@ -198,7 +205,7 @@ const teacher = FunctionImpl.make(
     const klass = yield* classOfCohort(cohort, subject);
     const seeded = yield* seededTeacher(tenant.value._id, name, email, locale);
     yield* (yield* DatabaseWriter)
-      .table("classTeachers")
+      .table(classTeachersTable)
       .insert({
         classId: klass._id,
         createdAt: klass.createdAt,
@@ -216,7 +223,7 @@ const teacher = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(teacher),
   GroupImpl.finalize
 );

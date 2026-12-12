@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import {
   firstActiveUnit,
   tenantOf,
@@ -62,7 +63,7 @@ export const seedLoad = Effect.fn("exams.seed.load")(function* (args: {
   }).pipe(Effect.orDie);
   const scope: GrantScope = { kind: "unit", unitId: unit._id };
   const examId = yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .insert({
       createdAt: now,
       createdBy: yield* ownerUserId(tenant._id),
@@ -84,7 +85,7 @@ export const seedLoad = Effect.fn("exams.seed.load")(function* (args: {
       ).pipe(Effect.map((id) => Arr.append(placed, id)))
   );
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(examId)
     .pipe(Effect.orDie);
   const sittings = yield* Effect.forEach(

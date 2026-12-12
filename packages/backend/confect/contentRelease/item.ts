@@ -12,6 +12,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentKeysTable from "@repo/backend/confect/_generated/tables/contentKeys";
 import { ensureDocumentSize } from "@repo/backend/confect/contentRelease/document";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import type { ReleaseRole } from "@repo/backend/confect/contentRelease/model";
@@ -106,7 +108,7 @@ const ensureContentKey = Effect.fn("contentRelease.ensureContentKey")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const existing = yield* database
-      .table("contentKeys")
+      .table(contentKeysTable)
       .get(
         "by_contentKey_and_artifactLocale",
         item.change.contentKey,
@@ -126,7 +128,7 @@ const ensureContentKey = Effect.fn("contentRelease.ensureContentKey")(
       return;
     }
     yield* writer
-      .table("contentKeys")
+      .table(contentKeysTable)
       .insert({
         artifactLocale: item.change.artifactLocale,
         contentKey: item.change.contentKey,
@@ -214,6 +216,6 @@ export const stageContentItem = Effect.fn("contentRelease.stageContentItem")(
       stagedAt: yield* Clock.currentTimeMillis,
     };
     yield* ensureDocumentSize(`${role} release item ${item.index}`, row);
-    yield* writer.table("contentItems").insert(row).pipe(Effect.orDie);
+    yield* writer.table(contentItemsTable).insert(row).pipe(Effect.orDie);
   }
 );

@@ -1,5 +1,6 @@
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { Account } from "@repo/backend/confect/tenancy/schema";
 import { Effect, Struct } from "effect";
 
@@ -16,7 +17,7 @@ export const bindPerson = Effect.fn("tenancy.claim.bind")(function* (
   account: ClaimedAccount
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .replace(
       person._id,
       Struct.assign(Struct.omit(person, ["_creationTime", "_id"]), { account })

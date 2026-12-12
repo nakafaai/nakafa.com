@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { assignRole } from "@repo/backend/confect/access/grant";
@@ -55,7 +58,6 @@ const refusalError = (refusal: typeof CardRefusal.Type) =>
  * gets a new card from `reissue`.
  */
 const issue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "issue",
   Effect.fn("identity.cards.issue")(function* ({ loginName }) {
@@ -92,13 +94,12 @@ const issue = FunctionImpl.make(
  * is left without its card.
  */
 const enroll = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enroll",
   Effect.fn("identity.cards.enroll")(function* ({ loginName, name, unitId }) {
     const { person: issuer, tenant } = yield* Member;
     const unit = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(unitId)
       .pipe(Effect.option);
     if (
@@ -140,7 +141,6 @@ const enroll = FunctionImpl.make(
  * stops working, and the login name stays the same.
  */
 const reissue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reissue",
   Effect.fn("identity.cards.reissue")(function* () {
@@ -173,7 +173,6 @@ const reissue = FunctionImpl.make(
  * journal. The browser sends it as the card opens for printing.
  */
 const printCard = FunctionImpl.make(
-  databaseSchema,
   spec,
   "print",
   Effect.fn("identity.cards.print")(function* () {
@@ -193,7 +192,6 @@ const printCard = FunctionImpl.make(
 
 /** Redeems a card on the school's host: the student's first sign-in or a new password. */
 const redeem = FunctionImpl.make(
-  databaseSchema,
   spec,
   "redeem",
   Effect.fn("identity.cards.redeem")(function* (args) {
@@ -201,7 +199,7 @@ const redeem = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(enroll),
   Layer.provide(issue),
   Layer.provide(reissue),

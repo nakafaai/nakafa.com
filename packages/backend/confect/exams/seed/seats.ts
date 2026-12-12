@@ -6,6 +6,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   firstActiveUnit,
   tenantOf,
@@ -44,7 +45,7 @@ const seatOne = Effect.fn("exams.seed.seats.one")(function* (seat: {
   }
   const writer = yield* DatabaseWriter;
   const personId = yield* writer
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .insert({
       account: {
         claimedAt: seat.now,
@@ -59,7 +60,7 @@ const seatOne = Effect.fn("exams.seed.seats.one")(function* (seat: {
     })
     .pipe(Effect.orDie);
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   yield* assignRole(systemActor, person, roleOf(seat.kind), {

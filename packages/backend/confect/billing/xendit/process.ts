@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
 import {
   BillingCurrency,
   billingOffer,
@@ -54,7 +55,7 @@ const requireXenditAccount = Effect.fn("billing.xendit.process.requireAccount")(
   function* (accountId: Docs["billingAccounts"]["_id"]) {
     const reader = yield* DatabaseReader;
     const account = yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(accountId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

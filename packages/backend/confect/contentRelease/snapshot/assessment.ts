@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import assessmentRowsTable from "@repo/backend/confect/_generated/tables/assessmentRows";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import type { AssessmentDocumentSchema } from "@repo/backend/confect/contentRelease/snapshot/shape";
 import { Effect } from "effect";
@@ -22,14 +23,14 @@ export const stageAssessmentRow = Effect.fn(
   const writer = yield* DatabaseWriter;
   const [byIndex, byIdentity] = yield* Effect.all([
     database
-      .table("assessmentRows")
+      .table(assessmentRowsTable)
       .get("by_snapshotId_and_index", snapshotId, index)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
         Effect.orDie
       ),
     database
-      .table("assessmentRows")
+      .table(assessmentRowsTable)
       .get(
         "by_snapshotId_and_kind_and_identity",
         snapshotId,
@@ -56,7 +57,7 @@ export const stageAssessmentRow = Effect.fn(
     return true;
   }
   yield* writer
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .insert({ ...document, index, snapshotId })
     .pipe(Effect.orDie);
   return false;

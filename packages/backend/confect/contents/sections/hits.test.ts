@@ -7,7 +7,8 @@ import {
   expect,
   it,
 } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { resolveHits } from "@repo/backend/confect/contents/sections/hits";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { provider } from "@repo/backend/test/gateway";
@@ -46,7 +47,10 @@ async function indexed() {
       Effect.runPromise(
         resolveHits(input).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -67,7 +71,10 @@ async function indexed() {
       const result = await Effect.runPromise(
         resolveHits(input).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );

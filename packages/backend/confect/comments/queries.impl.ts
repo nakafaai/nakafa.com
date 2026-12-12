@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Id } from "@repo/backend/confect/_generated/id";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   QueryCtx as QueryCtxService,
 } from "@repo/backend/confect/_generated/services";
+import commentCountsTable from "@repo/backend/confect/_generated/tables/commentCounts";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { readCommentPlace } from "@repo/backend/confect/comments/place";
 import spec from "@repo/backend/confect/comments/queries.spec";
@@ -87,7 +91,6 @@ const withAuthors = Effect.fn("comments.queries.withAuthors")(function* (
 
 /** Reads one comment as a list shows it, or null once it is deleted. */
 const getComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getComment",
   Effect.fn("comments.queries.getComment")(function* ({ commentId }) {
@@ -103,7 +106,6 @@ const getComment = FunctionImpl.make(
 
 /** Reads the page that shows a comment, which the inbox opens through its own address. */
 const getCommentPlace = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCommentPlace",
   Effect.fn("comments.queries.getCommentPlace")(function* ({
@@ -127,11 +129,10 @@ const getCommentPlace = FunctionImpl.make(
  * equals, or the newest first. Replies are read by thread.
  */
 const getCommentsBySlug = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCommentsBySlug",
   Effect.fn("comments.queries.getCommentsBySlug")(function* (args) {
-    const table = (yield* DatabaseReader).table("comments");
+    const table = (yield* DatabaseReader).table(commentsTable);
     const slug = cleanSlug(args.slug);
     const ordered =
       args.sort === "top"
@@ -158,12 +159,11 @@ const getCommentsBySlug = FunctionImpl.make(
 
 /** Reads how many comments a slug holds, replies counted. A slug without comments holds none. */
 const getCommentCount = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCommentCount",
   Effect.fn("comments.queries.getCommentCount")(function* (args) {
     const row = yield* (yield* DatabaseReader)
-      .table("commentCounts")
+      .table(commentCountsTable)
       .get("by_slug", cleanSlug(args.slug))
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -175,13 +175,12 @@ const getCommentCount = FunctionImpl.make(
 
 /** Reads one page of the replies of a thread, oldest first, so a reply to a reply reads after its parent. */
 const getCommentReplies = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCommentReplies",
   Effect.fn("comments.queries.getCommentReplies")(function* (args) {
     const database = yield* DatabaseReader;
     const replies = yield* database
-      .table("comments")
+      .table(commentsTable)
       .index("by_threadId", (q) => q.eq("threadId", args.threadId), "asc")
       .paginate(args.paginationOpts)
       .pipe(Effect.orDie);
@@ -199,7 +198,6 @@ const getCommentReplies = FunctionImpl.make(
  * of an author without comments.
  */
 const getCommentsByUserId = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCommentsByUserId",
   Effect.fn("comments.queries.getCommentsByUserId")(function* (args) {
@@ -210,7 +208,7 @@ const getCommentsByUserId = FunctionImpl.make(
     }
     const database = yield* DatabaseReader;
     const comments = yield* database
-      .table("comments")
+      .table(commentsTable)
       .index("by_userId", (q) => q.eq("userId", args.userId), "desc")
       .paginate(args.paginationOpts)
       .pipe(Effect.orDie);
@@ -223,7 +221,7 @@ const getCommentsByUserId = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getComment),
   Layer.provide(getCommentPlace),
   Layer.provide(getCommentsBySlug),

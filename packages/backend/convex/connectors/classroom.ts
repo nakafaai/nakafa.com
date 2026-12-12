@@ -8,4 +8,3 @@ export const place = registeredFunctions.place;
 export const preview = registeredFunctions.preview;
 export const storeWork = registeredFunctions.storeWork;
 export const target = registeredFunctions.target;
-export const experimental_reuseContext = true;

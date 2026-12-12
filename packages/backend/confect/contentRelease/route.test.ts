@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { decodeRouteJson } from "@repo/backend/confect/contentRelease/parse";
 import { stageRouteVersion } from "@repo/backend/confect/contentRelease/route";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -45,7 +46,10 @@ it.each(["missing", "deleted", "prior-missing", "prior-upsert"] as const)(
           );
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, _ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              _ctx
+            )
           )
         )
       )
@@ -110,7 +114,10 @@ it.each([
         yield* stageRouteVersion(route, routeJson, 0, TEST_DIGEST, 2, 1);
       }).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, _ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            _ctx
+          )
         )
       )
     )

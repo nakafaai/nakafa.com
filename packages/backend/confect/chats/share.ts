@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import chatSharesTable from "@repo/backend/confect/_generated/tables/chatShares";
 import { ChatShareReadError } from "@repo/backend/confect/chats/access/spec";
 import {
   ensureLearnerKeys,
@@ -28,7 +29,7 @@ export const findShare = Effect.fn("chats.share.find")(function* (
   chatId: Chat["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("chatShares")
+    .table(chatSharesTable)
     .get("by_chatId", chatId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -49,7 +50,7 @@ export const startSharing = Effect.fn("chats.share.start")(function* (
     return;
   }
   const { hash, token } = yield* issueToken();
-  yield* (yield* DatabaseWriter).table("chatShares").insert({
+  yield* (yield* DatabaseWriter).table(chatSharesTable).insert({
     chatId: chat._id,
     hash,
     token: yield* sealText(
@@ -67,7 +68,7 @@ export const stopSharing = Effect.fn("chats.share.stop")(function* (
 ) {
   const share = yield* findShare(chatId);
   if (share) {
-    yield* (yield* DatabaseWriter).table("chatShares").delete(share._id);
+    yield* (yield* DatabaseWriter).table(chatSharesTable).delete(share._id);
   }
 }, Effect.orDie);
 

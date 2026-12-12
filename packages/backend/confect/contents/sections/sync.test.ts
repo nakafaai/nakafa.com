@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { documentSections } from "@repo/backend/confect/contents/sections/draft";
 import type { SectionDocument } from "@repo/backend/confect/contents/sections/schema";
 import { knownInputValidator } from "@repo/backend/confect/contents/sections/schema";
@@ -101,7 +101,7 @@ async function setup() {
   const layer = (ctx: ActionCtx) =>
     Layer.mergeAll(
       GatewayIsolated,
-      RegisteredFunction.actionLayer(confectSchema, ctx)
+      RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
     );
   const sync = (
     documents: readonly SectionDocument[],

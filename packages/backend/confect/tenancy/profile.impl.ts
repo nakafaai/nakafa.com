@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { tenantProfile } from "@repo/backend/confect/tenancy/profile";
 import spec from "@repo/backend/confect/tenancy/profile.spec";
 import type { TenantSlug } from "@repo/backend/confect/tenancy/slug";
@@ -15,7 +18,7 @@ const readTenant = Effect.fn("tenancy.profile.readTenant")(function* (
   slug: TenantSlug
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .get("by_slug", slug)
     .pipe(
       Effect.asSome,
@@ -28,7 +31,6 @@ const readTenant = Effect.fn("tenancy.profile.readTenant")(function* (
 
 /** The school's public identity and the logo's address when it has one; no identity, so a signed-out visitor sees the school's name. */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("tenancy.profile.get")(function* ({ slug }) {
@@ -46,7 +48,6 @@ const get = FunctionImpl.make(
  * layout's gate reads the viewer in the browser and draws its refusal there.
  */
 const refusal = FunctionImpl.make(
-  databaseSchema,
   spec,
   "refusal",
   Effect.fn("tenancy.profile.refusal")(function* ({ slug }) {
@@ -54,7 +55,7 @@ const refusal = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(get),
   Layer.provide(refusal),
   GroupImpl.finalize

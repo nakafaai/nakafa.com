@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { releaseTenantPeople } from "@repo/backend/confect/auth/deletion/release";
 import type { Fixture, PersonId } from "@repo/backend/test/inbox";
 import {
@@ -195,7 +196,7 @@ describe("notifications/inbox readAll", () => {
         yield* ana.client.mutation(readAll, {});
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("users").get(ana.userId).pipe(Effect.orDie)
+            reader.table(usersTable).get(ana.userId).pipe(Effect.orDie)
           )
         );
         yield* fixture.run(releaseTenantPeople(user, NOW + 5000));

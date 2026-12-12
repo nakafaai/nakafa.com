@@ -20,6 +20,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { EMAIL_FROM, resend } from "@repo/backend/confect/emails/client";
 import {
   forumClass,
@@ -91,7 +94,7 @@ const addressOf = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("users")
+        .table(usersTable)
         .get(userId)
         .pipe(
           Effect.map((user) => user.email),
@@ -115,7 +118,7 @@ const verifiedGuardian = (fixture: Fixture) =>
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const guardianPersonId = yield* writer.table("tenantPeople").insert({
+      const guardianPersonId = yield* writer.table(tenantPeopleTable).insert({
         account: {
           claimedAt: TENANCY_NOW,
           method: "invite",
@@ -127,7 +130,7 @@ const verifiedGuardian = (fixture: Fixture) =>
         status: "active",
         tenantId: fixture.tenants.nf,
       });
-      yield* writer.table("guardianLinks").insert({
+      yield* writer.table(guardianLinksTable).insert({
         email: IBU,
         expiresAt: TENANCY_NOW + 1,
         guardianPersonId,

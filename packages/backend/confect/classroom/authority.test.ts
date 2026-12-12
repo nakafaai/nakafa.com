@@ -2,6 +2,9 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -28,15 +31,15 @@ const mayView = (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const row = yield* reader
-        .table("classes")
+        .table(classesTable)
         .get(classId)
         .pipe(Effect.orDie);
       const person = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(personId)
         .pipe(Effect.orDie);
       const tenant = yield* reader
-        .table("tenants")
+        .table(tenantsTable)
         .get(fixture.tenants.nf)
         .pipe(Effect.orDie);
       const held = yield* activeGrants(personId);

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { resultAccess } from "@repo/backend/confect/exams/results/authority";
 import { grade } from "@repo/backend/confect/exams/results/grade";
 import { integrityReport } from "@repo/backend/confect/exams/results/integrity";
@@ -20,7 +22,6 @@ import session from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const overviewFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "overview",
   Effect.fn("exams.results.overview.function")(function* () {
@@ -29,7 +30,6 @@ const overviewFunction = FunctionImpl.make(
 );
 
 const integrityFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "integrity",
   Effect.fn("exams.results.integrity.function")(function* () {
@@ -38,7 +38,6 @@ const integrityFunction = FunctionImpl.make(
 );
 
 const byStudentFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "byStudent",
   Effect.fn("exams.results.byStudent.function")(function* (args) {
@@ -47,7 +46,6 @@ const byStudentFunction = FunctionImpl.make(
 );
 
 const byQuestionFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "byQuestion",
   Effect.fn("exams.results.byQuestion.function")(function* (args) {
@@ -56,7 +54,6 @@ const byQuestionFunction = FunctionImpl.make(
 );
 
 const questionStatsFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "questionStats",
   Effect.fn("exams.results.questionStats.function")(function* (args) {
@@ -65,7 +62,6 @@ const questionStatsFunction = FunctionImpl.make(
 );
 
 const releaseFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "release",
   Effect.fn("exams.results.release.function")(function* () {
@@ -74,7 +70,6 @@ const releaseFunction = FunctionImpl.make(
 );
 
 const attemptFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "attempt",
   Effect.fn("exams.results.attempt.function")(function* (args) {
@@ -83,7 +78,6 @@ const attemptFunction = FunctionImpl.make(
 );
 
 const gradeFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "grade",
   Effect.fn("exams.results.grade.function")(function* (args) {
@@ -92,7 +86,6 @@ const gradeFunction = FunctionImpl.make(
 );
 
 const mineFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mine",
   Effect.fn("exams.results.mine.function")(function* (args) {
@@ -104,7 +97,7 @@ const mineFunction = FunctionImpl.make(
  * Implements the results group of `results.spec.ts`: the overview, the students' list, a question's
  * answers and statistics, a grade, the release, and a student's own released result.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(overviewFunction),
   Layer.provide(integrityFunction),
   Layer.provide(byStudentFunction),

@@ -1,10 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import gradingSchemesTable from "@repo/backend/confect/_generated/tables/gradingSchemes";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import member from "@repo/backend/confect/middleware/member.impl";
@@ -28,7 +32,6 @@ import { Effect, Layer, Option, Struct } from "effect";
  * version's ID alone.
  */
 const store = FunctionImpl.make(
-  databaseSchema,
   spec,
   "store",
   Effect.fn("records.schemes.store")(function* ({
@@ -43,7 +46,7 @@ const store = FunctionImpl.make(
     }
     const scheme = normalizeScheme({ bands, kktp });
     const id = yield* (yield* DatabaseWriter)
-      .table("gradingSchemes")
+      .table(gradingSchemesTable)
       .insert({
         bands: scheme.bands,
         effectiveFrom,
@@ -70,7 +73,7 @@ const hasJudged = Effect.fn("records.schemes.hasJudged")(function* (
   schemeId: GenericId.GenericId<"gradingSchemes">
 ) {
   const grade = yield* (yield* DatabaseReader)
-    .table("classGrades")
+    .table(classGradesTable)
     .index("by_schemeId", (query) => query.eq("schemeId", schemeId))
     .first()
     .pipe(Effect.orDie);
@@ -83,7 +86,7 @@ const unusedVersion = Effect.fn("records.schemes.unused")(function* (
 ) {
   const { tenant } = yield* Member;
   const row = yield* (yield* DatabaseReader)
-    .table("gradingSchemes")
+    .table(gradingSchemesTable)
     .get(schemeId)
     .pipe(Effect.option);
   if (Option.isNone(row) || row.value.tenantId !== tenant._id) {
@@ -100,7 +103,6 @@ const unusedVersion = Effect.fn("records.schemes.unused")(function* (
 
 /** Corrects a version that has judged no grade: its KKTP and its bands. Its date stays. */
 const amend = FunctionImpl.make(
-  databaseSchema,
   spec,
   "amend",
   Effect.fn("records.schemes.amend")(function* ({ bands, kktp, schemeId }) {
@@ -112,7 +114,7 @@ const amend = FunctionImpl.make(
       kktp: scheme.kktp,
     });
     yield* (yield* DatabaseWriter)
-      .table("gradingSchemes")
+      .table(gradingSchemesTable)
       .replace(row._id, Struct.omit(amended, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* tenantAuthority.record(personActor(person), tenant, {
@@ -131,14 +133,13 @@ const amend = FunctionImpl.make(
 
 /** Removes a version that has judged no grade. The next newest version is in force again. */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("records.schemes.remove")(function* ({ schemeId }) {
     const { person, tenant } = yield* Member;
     const row = yield* unusedVersion(schemeId);
     yield* (yield* DatabaseWriter)
-      .table("gradingSchemes")
+      .table(gradingSchemesTable)
       .delete(row._id)
       .pipe(Effect.orDie);
     yield* tenantAuthority.record(personActor(person), tenant, {
@@ -151,13 +152,12 @@ const remove = FunctionImpl.make(
 
 /** One page of the school's scheme versions, the newest first, so the first row is the version in force from now. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("records.schemes.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const page = yield* (yield* DatabaseReader)
-      .table("gradingSchemes")
+      .table(gradingSchemesTable)
       .index(
         "by_tenantId_and_effectiveFrom",
         (query) => query.eq("tenantId", tenant._id),
@@ -179,7 +179,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(store),
   Layer.provide(amend),

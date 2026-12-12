@@ -1,6 +1,5 @@
-import { FunctionImpl } from "@confect/server";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { QueryRunner } from "@repo/backend/confect/_generated/services";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { billingOffer } from "@repo/backend/confect/billing/catalog";
@@ -55,7 +54,6 @@ export function offerUnavailable(cause: { readonly message: string }) {
  * yearly Pro everywhere else.
  */
 export const generateCheckoutLink = FunctionImpl.make(
-  databaseSchema,
   spec,
   "generateCheckoutLink",
   Effect.fn("billing.sessions.generateCheckoutLink")(function* (args) {

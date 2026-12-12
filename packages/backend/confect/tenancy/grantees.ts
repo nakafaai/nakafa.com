@@ -4,6 +4,8 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { covers } from "@repo/backend/confect/access/decision";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { namedPeople } from "@repo/backend/confect/tenancy/named";
@@ -42,7 +44,7 @@ const granteesOf = Effect.fn("tenancy.grantees.of")(function* (
   }
   const reader = yield* DatabaseReader;
   const grants = yield* reader
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .index("by_tenantId_and_role_key_and_status", (query) =>
       query.eq("tenantId", tenantId).eq("role.key", role).eq("status", "active")
     )
@@ -51,7 +53,7 @@ const granteesOf = Effect.fn("tenancy.grantees.of")(function* (
   const people = yield* Effect.forEach(
     Arr.filter(grants.page, holds),
     (grant) =>
-      reader.table("tenantPeople").get(grant.personId).pipe(Effect.orDie),
+      reader.table(tenantPeopleTable).get(grant.personId).pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   const grantees: readonly TenantPeopleDoc[] = Arr.filter(

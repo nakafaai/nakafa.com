@@ -1,12 +1,18 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import notificationsInternal from "@repo/backend/confect/_generated/refs/notifications.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import pushSubscriptionsTable from "@repo/backend/confect/_generated/tables/pushSubscriptions";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   ACCOUNT_LOCALE,
   pushSentence,
@@ -26,7 +32,7 @@ const claimedAccount = Effect.fn("notifications.deliver.account")(function* (
   row: SchoolRow
 ) {
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(row.recipientPersonId)
     .pipe(Effect.orDie);
   return person.account.state === "claimed"
@@ -39,7 +45,7 @@ const schoolLocale = Effect.fn("notifications.deliver.locale")(function* (
   row: SchoolRow
 ) {
   const unit = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .index("by_tenantId_and_status", (query) =>
       query.eq("tenantId", row.tenantId).eq("status", "active")
     )
@@ -59,13 +65,12 @@ const schoolLocale = Effect.fn("notifications.deliver.locale")(function* (
  * the account itself, and the inbox to open (ADR 0026).
  */
 const notice = FunctionImpl.make(
-  databaseSchema,
   spec,
   "notice",
   Effect.fn("notifications.deliver.notice")(function* ({ notificationId }) {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-      .table("notifications")
+      .table(notificationsTable)
       .get(notificationId)
       .pipe(Effect.option);
     if (Option.isNone(row) || row.value.readAt !== undefined) {
@@ -78,7 +83,7 @@ const notice = FunctionImpl.make(
       return null;
     }
     const targets = yield* reader
-      .table("pushSubscriptions")
+      .table(pushSubscriptionsTable)
       .index("by_userId", (query) => query.eq("userId", account.value))
       .take(SUBSCRIPTION_LIMIT)
       .pipe(Effect.orDie);
@@ -106,18 +111,17 @@ const notice = FunctionImpl.make(
 
 /** Forgets a subscription whose push service said it is gone (RFC 8030 section 7.3). */
 const forget = FunctionImpl.make(
-  databaseSchema,
   spec,
   "forget",
   Effect.fn("notifications.deliver.forget")(function* ({ endpoint }) {
     const found = yield* (yield* DatabaseReader)
-      .table("pushSubscriptions")
+      .table(pushSubscriptionsTable)
       .index("by_endpoint", (query) => query.eq("endpoint", endpoint))
       .first()
       .pipe(Effect.orDie);
     if (Option.isSome(found)) {
       yield* (yield* DatabaseWriter)
-        .table("pushSubscriptions")
+        .table(pushSubscriptionsTable)
         .delete(found.value._id)
         .pipe(Effect.orDie);
     }
@@ -140,7 +144,6 @@ const vapidKeys = Config.option(
  * and dropped: push is best effort, and the inbox holds the notice (ADR 0027).
  */
 const send = FunctionImpl.make(
-  databaseSchema,
   spec,
   "send",
   Effect.fn("notifications.deliver.send")(function* ({ notificationId }) {
@@ -181,7 +184,7 @@ const send = FunctionImpl.make(
   }, Effect.provide(FetchClient))
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(notice),
   Layer.provide(forget),
   Layer.provide(send),

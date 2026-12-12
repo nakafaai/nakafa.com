@@ -1,6 +1,6 @@
 import { DatabaseReader } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
 import { requireChatOwner } from "@repo/backend/confect/chats/access/owner";
 import { ChatAccessError } from "@repo/backend/confect/chats/access/spec";
 import {
@@ -40,7 +40,7 @@ describe("private chat ownership", () => {
       await t.query((ctx) =>
         Effect.runPromise(
           requireChatOwner(chatId, owner.userId).pipe(
-            Effect.provide(DatabaseReader.layer(databaseSchema, ctx.db))
+            Effect.provide(DatabaseReader.layer<typeof databaseSchema>(ctx.db))
           )
         )
       )
@@ -54,7 +54,7 @@ describe("private chat ownership", () => {
           Effect.flip,
           Effect.orDie,
           Effect.map(Schema.encodeSync(ChatAccessError)),
-          Effect.provide(DatabaseReader.layer(databaseSchema, ctx.db))
+          Effect.provide(DatabaseReader.layer<typeof databaseSchema>(ctx.db))
         )
       )
     );
@@ -70,7 +70,7 @@ describe("private chat ownership", () => {
           Effect.flip,
           Effect.orDie,
           Effect.map(Schema.encodeSync(ChatAccessError)),
-          Effect.provide(DatabaseReader.layer(databaseSchema, ctx.db))
+          Effect.provide(DatabaseReader.layer<typeof databaseSchema>(ctx.db))
         )
       )
     );

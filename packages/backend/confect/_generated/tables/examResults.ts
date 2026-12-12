@@ -1,3 +1,15 @@
-import unnamed from "../../tables/examResults";
+import examResultsTable from "../../tables/examResults";
 
-export default unnamed("examResults");
+/**
+ * Table handle for `examResults`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default examResultsTable("examResults");

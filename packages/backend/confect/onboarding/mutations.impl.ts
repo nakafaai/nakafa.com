@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { getOptionalActiveAppUser } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import {
@@ -14,7 +16,6 @@ import spec from "@repo/backend/confect/onboarding/mutations.spec";
 import { Effect, Layer } from "effect";
 
 const admit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "admit",
   Effect.fn("onboarding.mutations.admit")(function* () {
@@ -30,7 +31,6 @@ const admit = FunctionImpl.make(
   })
 );
 const saveAnswer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "saveAnswer",
   Effect.fn("onboarding.mutations.saveAnswer")(function* ({ answer }) {
@@ -38,7 +38,6 @@ const saveAnswer = FunctionImpl.make(
   })
 );
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("onboarding.mutations.finish")(function* ({ answers }) {
@@ -46,7 +45,7 @@ const finish = FunctionImpl.make(
     return yield* finishOnboarding(user.appUser._id, answers);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(admit),
   Layer.provide(saveAnswer),
   Layer.provide(finish),

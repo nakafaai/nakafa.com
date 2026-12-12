@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import integrationDeliveriesTable from "@repo/backend/confect/_generated/tables/integrationDeliveries";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { WebhookChanges } from "@repo/backend/confect/integrations/hook";
 import { cursorOf } from "@repo/backend/confect/journal/store";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -49,7 +51,7 @@ export const unitChange = (
   fixture.run(
     Effect.gen(function* () {
       const unit = yield* (yield* DatabaseReader)
-        .table("tenantUnits")
+        .table(tenantUnitsTable)
         .get(fixture.units.sma)
         .pipe(Effect.orDie);
       return yield* unitAuthority.record(systemActor, unit, { type });
@@ -64,7 +66,7 @@ export const attempts = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("integrationDeliveries")
+        .table(integrationDeliveriesTable)
         .index("by_webhookId", (query) => query.eq("webhookId", webhookId))
         .take(50)
         .pipe(Effect.orDie)
@@ -110,7 +112,7 @@ export const stateOf = (fixture: Fixture, deliveryId: DeliveryId) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("integrationDeliveries")
+        .table(integrationDeliveriesTable)
         .get(deliveryId)
         .pipe(
           Effect.orDie,

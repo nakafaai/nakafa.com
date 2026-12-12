@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
 import { opensTo } from "@repo/backend/confect/access/catalog";
 import { GrantScope } from "@repo/backend/confect/access/schema";
 import { integrationAuthority } from "@repo/backend/confect/integrations/authority";
@@ -76,7 +77,7 @@ export const register = Effect.fn("integrations.client.register")(function* (
   const { hash, token: secret } = yield* issueToken();
   const at = yield* Clock.currentTimeMillis;
   const clientId = yield* (yield* DatabaseWriter)
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .insert({
       actions: input.actions,
       name: input.name,
@@ -89,7 +90,7 @@ export const register = Effect.fn("integrations.client.register")(function* (
     })
     .pipe(Effect.orDie);
   const client = yield* (yield* DatabaseReader)
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .get(clientId)
     .pipe(Effect.orDie);
   yield* integrationAuthority.record(actor, client, {
@@ -111,7 +112,7 @@ export const changeClient = Effect.fn("integrations.client.change")(function* (
 ) {
   const changed = Struct.assign(client, input);
   yield* (yield* DatabaseWriter)
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .replace(client._id, Struct.omit(changed, ["_creationTime", "_id"]))
     .pipe(Effect.orDie);
   yield* integrationAuthority.record(actor, client, {
@@ -133,7 +134,7 @@ export const rotateSecret = Effect.fn("integrations.client.rotate")(function* (
   const { hash, token: secret } = yield* issueToken();
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .replace(
       client._id,
       Struct.assign(Struct.omit(client, ["_creationTime", "_id"]), {
@@ -162,7 +163,7 @@ export const revokeClient = Effect.fn("integrations.client.revoke")(function* (
   yield* integrationAuthority.check("integration.manage", client);
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .replace(client._id, {
       actions: client.actions,
       name: client.name,

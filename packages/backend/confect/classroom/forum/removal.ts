@@ -1,11 +1,14 @@
-import { FunctionImpl } from "@confect/server";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomReadsTable from "@repo/backend/confect/_generated/tables/classroomReads";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { dropCarried } from "@repo/backend/confect/classroom/forum/attach";
 import spec from "@repo/backend/confect/classroom/forum/channels.spec";
 import { ChannelFixed } from "@repo/backend/confect/classroom/forum/errors";
@@ -21,7 +24,6 @@ const SWEEP_BATCH = 64;
  * decision admits an Admin or a subject teacher of the class, and refuses an archived class as a write.
  */
 export const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("classroom.forum.channels.remove")(function* ({ channelId }) {
@@ -30,7 +32,7 @@ export const remove = FunctionImpl.make(
       return yield* new ChannelFixed();
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .delete(channelId)
       .pipe(Effect.orDie);
     yield* (yield* Scheduler).runAfter(
@@ -47,14 +49,13 @@ export const remove = FunctionImpl.make(
  * school and their tallies, the discussions they belong to, and its read marks. A full batch runs the sweep again.
  */
 export const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("classroom.forum.channels.sweep")(function* ({ channelId }) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const messages = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index("by_channelId_and_threadId", (query) =>
         query.eq("channelId", channelId)
       )
@@ -66,7 +67,7 @@ export const sweep = FunctionImpl.make(
         Effect.gen(function* () {
           yield* dropCarried(message);
           yield* writer
-            .table("classroomMessages")
+            .table(classroomMessagesTable)
             .delete(message._id)
             .pipe(Effect.orDie);
         }),
@@ -82,18 +83,21 @@ export const sweep = FunctionImpl.make(
         )
       ),
       (threadId) =>
-        writer.table("classroomThreads").delete(threadId).pipe(Effect.ignore),
+        writer
+          .table(classroomThreadsTable)
+          .delete(threadId)
+          .pipe(Effect.ignore),
       { discard: true }
     );
     const reads = yield* reader
-      .table("classroomReads")
+      .table(classroomReadsTable)
       .index("by_channelId", (query) => query.eq("channelId", channelId))
       .take(SWEEP_BATCH)
       .pipe(Effect.orDie);
     yield* Effect.forEach(
       reads,
       (read) =>
-        writer.table("classroomReads").delete(read._id).pipe(Effect.orDie),
+        writer.table(classroomReadsTable).delete(read._id).pipe(Effect.orDie),
       { discard: true }
     );
     if (messages.length === SWEEP_BATCH || reads.length === SWEEP_BATCH) {

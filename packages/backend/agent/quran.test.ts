@@ -1,7 +1,7 @@
 import { RegisteredFunction } from "@confect/server";
 import { expect, it } from "@effect/vitest";
 import { getNakafaQuranReference } from "@repo/backend/agent/quran";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import {
   makeQuranAttribution,
@@ -31,7 +31,7 @@ it.each(["surahs", "passage"])(
       const error = await Effect.runPromise(
         getNakafaQuranReference({ locale: "en", surah: 1, from_verse: 1 }).pipe(
           Effect.flip,
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
         )
       );
       expect(error).toMatchObject({

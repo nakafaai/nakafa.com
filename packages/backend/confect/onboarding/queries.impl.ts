@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { readOnboardingProfileByUserId } from "@repo/backend/confect/onboarding/impl";
@@ -8,7 +10,6 @@ import { toOnboardingStatus } from "@repo/backend/confect/onboarding/status";
 import { Effect, Layer } from "effect";
 
 const getStatus = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getStatus",
   Effect.fn("onboarding.queries.getStatus")(function* () {
@@ -24,7 +25,7 @@ const getStatus = FunctionImpl.make(
     return toOnboardingStatus(user.appUser, profile);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getStatus),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

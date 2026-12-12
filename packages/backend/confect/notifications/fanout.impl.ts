@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ClassesDoc,
   TenantPeopleDoc,
@@ -6,12 +5,24 @@ import type {
 import { Id } from "@repo/backend/confect/_generated/id";
 import emailsInternal from "@repo/backend/confect/_generated/refs/emails.server";
 import notificationsInternal from "@repo/backend/confect/_generated/refs/notifications.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { mentionedPeople } from "@repo/backend/confect/classroom/forum/mention";
 import { mayIn, principalOf } from "@repo/backend/confect/classroom/roster";
 import type { FanoutSource } from "@repo/backend/confect/notifications/fanout.spec";
@@ -80,7 +91,7 @@ const noticeOf = Effect.fn("notifications.fanout.notice")(function* (
   return yield* Match.valueTags(source, {
     mention: ({ messageId }) =>
       Effect.map(
-        reader.table("classroomMessages").get(messageId).pipe(Effect.option),
+        reader.table(classroomMessagesTable).get(messageId).pipe(Effect.option),
         Option.map((message): typeof Notice.Type => ({
           authorId: message.authorId,
           classId: message.classId,
@@ -93,7 +104,7 @@ const noticeOf = Effect.fn("notifications.fanout.notice")(function* (
       ),
     post: ({ postId }) =>
       Effect.map(
-        reader.table("classroomPosts").get(postId).pipe(Effect.option),
+        reader.table(classroomPostsTable).get(postId).pipe(Effect.option),
         Option.map((post): typeof Notice.Type => ({
           authorId: post.authorId,
           classId: post.classId,
@@ -106,7 +117,7 @@ const noticeOf = Effect.fn("notifications.fanout.notice")(function* (
       ),
     task: ({ taskId }) =>
       Effect.map(
-        reader.table("classroomTasks").get(taskId).pipe(Effect.option),
+        reader.table(classroomTasksTable).get(taskId).pipe(Effect.option),
         Option.map((task): typeof Notice.Type => ({
           authorId: task.authorId,
           classId: task.classId,
@@ -130,7 +141,7 @@ const rosterPage = Effect.fn("notifications.fanout.page")(function* (
   const paginationOpts = { cursor, numItems: FANOUT_BATCH };
   if (phase === "students") {
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", klass.cohortId)
       )
@@ -139,7 +150,7 @@ const rosterPage = Effect.fn("notifications.fanout.page")(function* (
     return { ...page, people: Arr.map(page.page, (row) => row.personId) };
   }
   const page = yield* reader
-    .table("classTeachers")
+    .table(classTeachersTable)
     .index("by_classId_and_personId", (query) => query.eq("classId", klass._id))
     .paginate(paginationOpts)
     .pipe(Effect.orDie);
@@ -194,7 +205,6 @@ const digestOf = Effect.fn("notifications.fanout.digest")(function* (
  * follow the students.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("notifications.fanout.run")(function* ({ cursor, phase, source }) {
@@ -205,11 +215,11 @@ const run = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(notice.value.classId)
       .pipe(Effect.orDie);
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(klass.tenantId)
       .pipe(Effect.orDie);
     const page = yield* rosterPage(klass, phase, cursor);
@@ -226,7 +236,7 @@ const run = FunctionImpl.make(
       (personId) =>
         Effect.gen(function* () {
           const person = yield* reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(personId)
             .pipe(Effect.orDie);
           if (person.status !== "active") {
@@ -237,7 +247,7 @@ const run = FunctionImpl.make(
             return Option.none();
           }
           const notificationId = yield* writer
-            .table("notifications")
+            .table(notificationsTable)
             .insert({
               ...notice.value.fields,
               createdAt: notice.value.createdAt,
@@ -281,7 +291,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import type { BillingAccountId } from "@repo/backend/confect/billing/accounts";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
@@ -52,7 +55,7 @@ const readInvoices = Effect.fn("billing.school.readInvoices")(function* (
   accountId: BillingAccountId
 ) {
   const invoices = yield* (yield* DatabaseReader)
-    .table("billingInvoices")
+    .table(billingInvoicesTable)
     .index("by_accountId_and_status", (query) =>
       query.eq("accountId", accountId)
     )
@@ -73,7 +76,6 @@ const readInvoices = Effect.fn("billing.school.readInvoices")(function* (
  * and the school's currency; the server prices it again when it issues.
  */
 const overview = FunctionImpl.make(
-  databaseSchema,
   spec,
   "overview",
   Effect.fn("billing.school.overview")(function* () {
@@ -160,7 +162,6 @@ const overview = FunctionImpl.make(
 
 /** The PDF copy of one of the school's invoices, and nothing for another school's. */
 const invoice = FunctionImpl.make(
-  databaseSchema,
   spec,
   "invoice",
   Effect.fn("billing.school.invoice")(function* ({ locale, number }) {
@@ -170,7 +171,7 @@ const invoice = FunctionImpl.make(
       railOfCountry(tenant.country)
     );
     const found = yield* (yield* DatabaseReader)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .index("by_number", (query) => query.eq("number", number))
       .first()
       .pipe(Effect.orDie);
@@ -192,7 +193,6 @@ const invoice = FunctionImpl.make(
  * an operator records.
  */
 const pay = FunctionImpl.make(
-  databaseSchema,
   spec,
   "pay",
   Effect.fn("billing.school.pay")(function* ({ order }) {
@@ -213,7 +213,7 @@ const pay = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(overview),
   Layer.provide(invoice),
   Layer.provide(pay),

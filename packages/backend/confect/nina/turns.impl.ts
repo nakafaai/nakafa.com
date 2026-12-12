@@ -1,4 +1,3 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { createThread, toUIMessages } from "@convex-dev/agent";
 import { DEFAULT_TITLE } from "@repo/backend/client/nina/presentation";
 import {
@@ -8,13 +7,19 @@ import {
 } from "@repo/backend/client/nina/prompt";
 import { components } from "@repo/backend/confect/_generated/components";
 import ninaInternal from "@repo/backend/confect/_generated/refs/nina.server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationCtx,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaFilesTable from "@repo/backend/confect/_generated/tables/ninaFiles";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { requireChatOwner } from "@repo/backend/confect/chats/access/owner";
@@ -41,7 +46,6 @@ const writeFailure = () =>
   });
 
 const start = FunctionImpl.make(
-  schema,
   spec,
   "start",
   Effect.fn("nina.turns.start")(function* (args) {
@@ -72,7 +76,7 @@ const start = FunctionImpl.make(
       args.input
     ).pipe(Effect.mapError(writeFailure));
     const existing = yield* reader
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .get("by_userId_and_requestId", appUser._id, args.requestId)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -137,7 +141,7 @@ const start = FunctionImpl.make(
     const chatId =
       chat?._id ??
       (yield* writer
-        .table("chats")
+        .table(chatsTable)
         .insert({
           userId: appUser._id,
           threadId,
@@ -156,13 +160,13 @@ const start = FunctionImpl.make(
       prompt.newFiles,
       (fileId) =>
         writer
-          .table("ninaFiles")
+          .table(ninaFilesTable)
           .insert({ chatId, fileId, messageId: saved.messageId })
           .pipe(Effect.orDie),
       { discard: true }
     );
     const turnId = yield* writer
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .insert({
         ...reservation,
         phase: "active",
@@ -181,7 +185,7 @@ const start = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("chats")
+      .table(chatsTable)
       .patch(chatId, { threadId, activeTurnId: turnId, updatedAt: now })
       .pipe(Effect.orDie);
     const scheduler = yield* Scheduler;
@@ -219,7 +223,7 @@ const start = FunctionImpl.make(
   }, Effect.catchDefect(writeFailure))
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(start),
   Layer.provide(session),
   Layer.provide(atomic),

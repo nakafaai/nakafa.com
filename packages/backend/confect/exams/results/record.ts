@@ -7,6 +7,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { questionView } from "@repo/backend/confect/exams/question";
 import { scoreResponse } from "@repo/backend/confect/exams/results/score";
 import { integrityOf } from "@repo/backend/confect/exams/sittings/away";
@@ -23,12 +29,12 @@ const recordQuestion = Effect.fn("exams.results.record.question")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const question = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
   const view = yield* questionView(question);
   const saved = yield* reader
-    .table("examAnswers")
+    .table(examAnswersTable)
     .index("by_attemptId_and_questionId", (query) =>
       query.eq("attempt", attempt._id).eq("question", questionId)
     )
@@ -40,7 +46,7 @@ const recordQuestion = Effect.fn("exams.results.record.question")(function* (
   });
   const { points, verdict } = scoreResponse(view, response);
   yield* (yield* DatabaseWriter)
-    .table("examResults")
+    .table(examResultsTable)
     .insert({
       attempt: attempt._id,
       person: attempt.person,
@@ -64,7 +70,7 @@ export const recordResults = Effect.fn("exams.results.record")(function* (
   sitting: ExamSittingsDoc
 ) {
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(sitting.examId)
     .pipe(Effect.orDie);
   yield* Effect.forEach(exam.questions, (questionId) =>
@@ -84,12 +90,12 @@ const recordIntegrity = Effect.fn("exams.results.record.integrity")(function* (
   attempt: ExamAttemptsDoc
 ) {
   const signals = yield* (yield* DatabaseReader)
-    .table("examSignals")
+    .table(examSignalsTable)
     .index("by_attemptId_and_at", (query) => query.eq("attempt", attempt._id))
     .take(INTEGRITY_SIGNAL_MAX)
     .pipe(Effect.orDie);
   yield* (yield* DatabaseWriter)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .patch(attempt._id, { integrity: integrityOf(signals) })
     .pipe(Effect.orDie);
 });

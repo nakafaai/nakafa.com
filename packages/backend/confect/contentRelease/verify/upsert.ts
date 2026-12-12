@@ -9,6 +9,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
 import { hashText } from "@repo/backend/confect/contentRelease/digest";
 import {
   ensureDocumentSize,
@@ -41,7 +43,7 @@ const upsertVersion = Effect.fn("contentRelease.upsertVersion")(function* (
     );
   }
   const artifactRow = yield* database
-    .table("contentArtifacts")
+    .table(contentArtifactsTable)
     .get("by_artifactHash", change.artifactHash)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -153,6 +155,6 @@ export const writeUpsert = Effect.fn("contentRelease.writeUpsert")(function* (
       version,
       READ_MODEL_DOCUMENT_LIMIT
     );
-    yield* writer.table("contentHeads").insert(version).pipe(Effect.orDie);
+    yield* writer.table(contentHeadsTable).insert(version).pipe(Effect.orDie);
   }
 });

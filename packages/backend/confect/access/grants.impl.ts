@@ -1,7 +1,11 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantGrantsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Grant } from "@repo/backend/confect/access/access";
 import {
   grantAccess,
@@ -38,7 +42,6 @@ const PAGE_LIMIT = 100;
  * signed in, so the list offers Revoke only where it can end.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("access.grants.list")(function* ({ paginationOpts, search }) {
@@ -69,7 +72,7 @@ const list = FunctionImpl.make(
       return Struct.assign(people, { page: Arr.flatten(page) });
     }
     const grants = yield* reader
-      .table("tenantGrants")
+      .table(tenantGrantsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id).eq("status", "active")
       )
@@ -79,7 +82,7 @@ const list = FunctionImpl.make(
       grants.page,
       (grant) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(grant.personId)
           .pipe(
             Effect.orDie,
@@ -93,7 +96,6 @@ const list = FunctionImpl.make(
 );
 
 const assign = FunctionImpl.make(
-  databaseSchema,
   spec,
   "assign",
   Effect.fn("access.grants.assign")(function* ({ role, scope }) {
@@ -113,7 +115,6 @@ const assign = FunctionImpl.make(
  * request succeeds.
  */
 const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("access.grants.revoke")(function* () {
@@ -125,7 +126,7 @@ const revoke = FunctionImpl.make(
       { id: (yield* Member).person._id, kind: "person" },
       grant,
       yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(grant.personId)
         .pipe(Effect.orDie)
     );
@@ -133,7 +134,7 @@ const revoke = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(assign),
   Layer.provide(change),

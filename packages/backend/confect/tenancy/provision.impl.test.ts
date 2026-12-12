@@ -5,6 +5,13 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { Contract } from "@repo/backend/confect/tenancy/contract";
 import type { UnitDraft } from "@repo/backend/confect/tenancy/provision.spec";
 import { Email, Npsn, UNIT_LIMIT } from "@repo/backend/confect/tenancy/schema";
@@ -66,27 +73,27 @@ const counts = Effect.gen(function* () {
   const reader = yield* DatabaseReader;
   return {
     entries: (yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index("by_creation_time")
       .take(500)).length,
     invites: (yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_creation_time")
       .take(500)).length,
     keys: (yield* reader
-      .table("tenantKeys")
+      .table(tenantKeysTable)
       .index("by_creation_time")
       .take(500)).length,
     people: (yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_creation_time")
       .take(500)).length,
     tenants: (yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_creation_time")
       .take(500)).length,
     units: (yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_creation_time")
       .take(500)).length,
   };
@@ -116,20 +123,22 @@ describe("tenancy/provision open", () => {
             const reader = yield* DatabaseReader;
             return {
               entries: yield* reader
-                .table("journalEntries")
+                .table(journalEntriesTable)
                 .index("by_creation_time")
                 .take(20),
               grants: yield* reader
-                .table("tenantGrants")
+                .table(tenantGrantsTable)
                 .index("by_personId_and_status", (query) =>
                   query.eq("personId", opened.owner).eq("status", "active")
                 )
                 .take(5),
-              invite: yield* reader.table("tenantInvites").get(opened.invite),
-              owner: yield* reader.table("tenantPeople").get(opened.owner),
-              tenant: yield* reader.table("tenants").get(opened.tenant),
+              invite: yield* reader
+                .table(tenantInvitesTable)
+                .get(opened.invite),
+              owner: yield* reader.table(tenantPeopleTable).get(opened.owner),
+              tenant: yield* reader.table(tenantsTable).get(opened.tenant),
               units: yield* Effect.forEach(opened.units, (id) =>
-                reader.table("tenantUnits").get(id)
+                reader.table(tenantUnitsTable).get(id)
               ),
             };
           })

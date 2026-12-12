@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingEventsTable from "@repo/backend/confect/_generated/tables/billingEvents";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { Array as Arr, Effect, Schema } from "effect";
 
@@ -61,7 +62,7 @@ describe("routes/xendit", () => {
         Effect.gen(function* () {
           const reader = yield* DatabaseReader;
           const rows = yield* reader
-            .table("billingEvents")
+            .table(billingEventsTable)
             .index("by_receivedAt")
             .take(10)
             .pipe(Effect.orDie);

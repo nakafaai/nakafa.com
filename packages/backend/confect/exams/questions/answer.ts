@@ -2,6 +2,7 @@ import type { Interaction } from "@nakafa/aksara-contracts/assessment/interactio
 import type { InteractionKey } from "@nakafa/aksara-contracts/assessment/key";
 import type { ExamQuestionsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { keyPartsFit } from "@repo/backend/confect/assessment/key";
 import { ensureRowSize } from "@repo/backend/confect/editor/document";
 import {
@@ -46,7 +47,7 @@ export const answerQuestion = Effect.fn("exams.question.answer")(function* (
   const revision = question.revision + 1;
   yield* ensureRowSize({ ...question, answers, key, revision, updatedAt: at });
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, { answers, key, revision, updatedAt: at })
     .pipe(Effect.orDie);
 });

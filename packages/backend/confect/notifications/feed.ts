@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
 import { accountNotice } from "@repo/backend/confect/notifications/account";
 import { partsOf } from "@repo/backend/confect/notifications/detail";
 import { NotificationCursorInvalid } from "@repo/backend/confect/notifications/errors";
@@ -66,7 +67,7 @@ const streamOf = Effect.fn("notifications.feed.stream")(function* (
 ) {
   const profile = yield* tenantProfile(school.tenant);
   return yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .index(
       "by_recipientPersonId_and_createdAt",
       (query) =>
@@ -99,7 +100,7 @@ const accountStream = Effect.fn("notifications.feed.account")(function* (
   readAhead: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .index(
       "by_recipientUserId_and_createdAt",
       (query) =>

@@ -1,6 +1,11 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -45,7 +50,6 @@ const journalBatch = Effect.fn("roster.imports.journal")(function* (
  * a retry of the same file adds no duplicate, because each NISN names its student.
  */
 const apply = FunctionImpl.make(
-  databaseSchema,
   spec,
   "apply",
   Effect.fn("roster.imports.apply")(function* ({ rows }) {
@@ -64,7 +68,6 @@ const apply = FunctionImpl.make(
  * duplicate, because each source identity names its student.
  */
 const applySourced = FunctionImpl.make(
-  databaseSchema,
   spec,
   "applySourced",
   Effect.fn("roster.imports.applySourced")(function* ({ rows, source }) {
@@ -84,7 +87,6 @@ const applySourced = FunctionImpl.make(
  * the school key, read once for the page, so only the school's Admin and Staff read it.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("roster.imports.list")(function* ({ paginationOpts }) {
@@ -92,7 +94,7 @@ const list = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const keys = yield* schoolKeys(period.tenantId);
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_periodId_and_personId", (query) =>
         query.eq("periodId", period._id)
       )
@@ -102,11 +104,11 @@ const list = FunctionImpl.make(
       Effect.gen(function* () {
         const [person, cohort, entry] = yield* Effect.all([
           reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(placement.personId)
             .pipe(Effect.orDie),
           reader
-            .table("tenantCohorts")
+            .table(tenantCohortsTable)
             .get(placement.cohortId)
             .pipe(Effect.orDie),
           rosterEntryOf(placement.personId),
@@ -127,7 +129,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(apply),
   Layer.provide(applySourced),

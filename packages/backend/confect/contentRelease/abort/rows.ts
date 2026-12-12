@@ -4,6 +4,12 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentKeysTable from "@repo/backend/confect/_generated/tables/contentKeys";
+import contentPathsTable from "@repo/backend/confect/_generated/tables/contentPaths";
+import snapshotBatchesTable from "@repo/backend/confect/_generated/tables/snapshotBatches";
 import {
   ABORT_PAGE_BYTES,
   ABORT_PAGE_LIMIT,
@@ -42,14 +48,14 @@ const deleteOwnedKey = Effect.fn("contentRelease.deleteAbortKey")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const key = yield* database
-    .table("contentKeys")
+    .table(contentKeysTable)
     .get("by_contentKey_and_artifactLocale", contentKey, artifactLocale)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
       Effect.orDie
     );
   if (key?.createdSequence === sequence) {
-    yield* writer.table("contentKeys").delete(key._id);
+    yield* writer.table(contentKeysTable).delete(key._id);
   }
 });
 
@@ -62,14 +68,14 @@ const deleteOwnedPath = Effect.fn("contentRelease.deleteAbortPath")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const path = yield* database
-    .table("contentPaths")
+    .table(contentPathsTable)
     .get("by_appLocale_and_publicPath", appLocale, publicPath)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
       Effect.orDie
     );
   if (path?.createdSequence === sequence) {
-    yield* writer.table("contentPaths").delete(path._id);
+    yield* writer.table(contentPathsTable).delete(path._id);
   }
 });
 
@@ -79,7 +85,7 @@ export const hasAbortResidue = Effect.fn("contentRelease.hasAbortResidue")(
     const database = yield* DatabaseReader;
     const [key, path] = yield* Effect.all([
       database
-        .table("contentKeys")
+        .table(contentKeysTable)
         .index(
           "by_createdSequence_and_contentKey_and_artifactLocale",
           (query) => query.eq("createdSequence", sequence)
@@ -87,7 +93,7 @@ export const hasAbortResidue = Effect.fn("contentRelease.hasAbortResidue")(
         .first()
         .pipe(Effect.map(Option.getOrNull), Effect.orDie),
       database
-        .table("contentPaths")
+        .table(contentPathsTable)
         .index("by_createdSequence_and_appLocale_and_publicPath", (query) =>
           query.eq("createdSequence", sequence)
         )
@@ -125,7 +131,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
   function* (releaseId: string, sequence: number) {
     const database = yield* DatabaseReader;
     const head = yield* database
-      .table("contentHeads")
+      .table(contentHeadsTable)
       .index("by_releaseId_and_index", (query) =>
         query.eq("releaseId", releaseId)
       )
@@ -133,7 +139,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
     if (head) {
       const heads = yield* database
-        .table("contentHeads")
+        .table(contentHeadsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
@@ -148,7 +154,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
         heads.page,
         Effect.fn("contentRelease.deleteAbortHead")(function* (row) {
           const writer = yield* DatabaseWriter;
-          yield* writer.table("contentHeads").delete(row._id);
+          yield* writer.table(contentHeadsTable).delete(row._id);
           if (row.artifactHash) {
             yield* retainOrphanedArtifacts([row.artifactHash]);
           }
@@ -156,7 +162,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       );
     }
     const binding = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index("by_releaseId_and_index", (query) =>
         query.eq("releaseId", releaseId)
       )
@@ -164,7 +170,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
     if (binding) {
       const bindings = yield* database
-        .table("contentBindings")
+        .table(contentBindingsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
@@ -180,12 +186,12 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
         Effect.fn("contentRelease.deleteAbortBinding")(function* (row) {
           const writer = yield* DatabaseWriter;
           yield* deleteOwnedPath(row.appLocale, row.publicPath, sequence);
-          yield* writer.table("contentBindings").delete(row._id);
+          yield* writer.table(contentBindingsTable).delete(row._id);
         })
       );
     }
     const item = yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_releaseId_and_index", (query) =>
         query.eq("releaseId", releaseId)
       )
@@ -193,7 +199,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);
     if (item) {
       const items = yield* database
-        .table("contentItems")
+        .table(contentItemsTable)
         .index("by_releaseId_and_index", (query) =>
           query.eq("releaseId", releaseId)
         )
@@ -209,7 +215,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
         Effect.fn("contentRelease.deleteAbortItem")(function* (row) {
           const writer = yield* DatabaseWriter;
           yield* deleteOwnedKey(row.contentKey, row.artifactLocale, sequence);
-          yield* writer.table("contentItems").delete(row._id);
+          yield* writer.table(contentItemsTable).delete(row._id);
           if (row.artifactHash) {
             yield* retainOrphanedArtifacts([row.artifactHash]);
           }
@@ -217,7 +223,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       );
     }
     const batch = yield* database
-      .table("snapshotBatches")
+      .table(snapshotBatchesTable)
       .index("by_releaseId_and_family_and_batchIndex", (query) =>
         query.eq("releaseId", releaseId)
       )
@@ -227,7 +233,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       return 0;
     }
     const batches = yield* database
-      .table("snapshotBatches")
+      .table(snapshotBatchesTable)
       .index("by_releaseId_and_family_and_batchIndex", (query) =>
         query.eq("releaseId", releaseId)
       )
@@ -242,7 +248,7 @@ export const deleteAbortRows = Effect.fn("contentRelease.deleteAbortRows")(
       batches.page,
       Effect.fn("contentRelease.deleteAbortSnapshotBatch")(function* (row) {
         const writer = yield* DatabaseWriter;
-        yield* writer.table("snapshotBatches").delete(row._id);
+        yield* writer.table(snapshotBatchesTable).delete(row._id);
       })
     );
   }

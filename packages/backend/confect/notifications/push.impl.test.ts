@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import pushSubscriptionsTable from "@repo/backend/confect/_generated/tables/pushSubscriptions";
 import { keyedFixture } from "@repo/backend/test/classroom";
 import { TENANCY_NOW } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect } from "effect";
@@ -19,7 +20,7 @@ const stored = (fixture: Effect.Success<typeof keyedFixture>) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("pushSubscriptions")
+        .table(pushSubscriptionsTable)
         .index("by_endpoint")
         .take(50)
         .pipe(

@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import agentGrantsTable from "@repo/backend/confect/_generated/tables/agentGrants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { AuthReadError } from "@repo/backend/confect/auth/spec";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import type { GenericDataModel, GenericQueryCtx } from "convex/server";
@@ -46,7 +48,7 @@ const readGrantUser = Effect.fn("auth.caller.grant")(function* (
     return Option.none<Id<"users">>();
   }
   const grant = yield* (yield* DatabaseReader)
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .get(grantId.value)
     .pipe(
       Effect.option,
@@ -90,7 +92,7 @@ export const readCaller = Effect.fn("auth.caller.read")(function* (
     return { userId: undefined, appUser: null };
   }
   const appUser = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId.value)
     .pipe(
       Effect.option,

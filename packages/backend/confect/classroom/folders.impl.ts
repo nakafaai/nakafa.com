@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomFoldersDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import {
@@ -41,7 +45,7 @@ const folderViews = Effect.fn("classroom.folders.views")(function* (
   const stars = yield* starredBy(row._id, person._id);
   const authors = yield* Effect.forEach(
     Arr.dedupe(Arr.map(rows, (folder) => folder.authorId)),
-    (authorId) => reader.table("tenantPeople").get(authorId),
+    (authorId) => reader.table(tenantPeopleTable).get(authorId),
     { concurrency: "unbounded" }
   ).pipe(Effect.orDie);
   return yield* Effect.forEach(rows, (folder) =>
@@ -66,7 +70,6 @@ const folderViews = Effect.fn("classroom.folders.views")(function* (
 
 /** Every folder of the class, at any depth and in the trash, oldest first. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.folders.list")(function* () {
@@ -80,7 +83,6 @@ const list = FunctionImpl.make(
  * writes nothing, and a class that holds the most folders it can refuses another.
  */
 const add = FunctionImpl.make(
-  databaseSchema,
   spec,
   "add",
   Effect.fn("classroom.folders.add")(function* ({ clientKey, name, parentId }) {
@@ -88,7 +90,7 @@ const add = FunctionImpl.make(
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .index("by_classId_and_clientKey", (query) =>
         query.eq("classId", row._id).eq("clientKey", clientKey)
       )
@@ -107,7 +109,7 @@ const add = FunctionImpl.make(
     const keys = yield* schoolKeys(row.tenantId);
     const fields = { classId: row._id, clientKey };
     const folderId = yield* (yield* DatabaseWriter)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .insert({
         ...fields,
         authorId: person._id,
@@ -120,7 +122,7 @@ const add = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const folder = yield* reader
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .get(folderId)
       .pipe(Effect.orDie);
     return Arr.getUnsafe(yield* folderViews([folder]), 0);
@@ -129,7 +131,6 @@ const add = FunctionImpl.make(
 
 /** Renames a folder, its new name sealed under the row that names it. */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("classroom.folders.rename")(function* ({ folderId, name }) {
@@ -140,7 +141,7 @@ const rename = FunctionImpl.make(
       Effect.orDie
     );
     yield* (yield* DatabaseWriter)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .patch(folderId, { sealedName })
       .pipe(Effect.orDie);
     return null;
@@ -149,7 +150,6 @@ const rename = FunctionImpl.make(
 
 /** Moves a folder into another folder of the class, or to the top. A folder never moves into itself or below itself. */
 const move = FunctionImpl.make(
-  databaseSchema,
   spec,
   "move",
   Effect.fn("classroom.folders.move")(function* ({ folderId, parentId }) {
@@ -163,7 +163,7 @@ const move = FunctionImpl.make(
       }
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .patch(folderId, { parentId: parentId ?? undefined })
       .pipe(Effect.orDie);
     return null;
@@ -172,13 +172,12 @@ const move = FunctionImpl.make(
 
 /** Moves a folder to the trash, which hides it and everything inside it. */
 const trash = FunctionImpl.make(
-  databaseSchema,
   spec,
   "trash",
   Effect.fn("classroom.folders.trash")(function* ({ folderId }) {
     yield* classFolder(folderId);
     yield* (yield* DatabaseWriter)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .patch(folderId, { trashedAt: yield* Clock.currentTimeMillis })
       .pipe(Effect.orDie);
     return null;
@@ -187,7 +186,6 @@ const trash = FunctionImpl.make(
 
 /** Brings a folder back from the trash with everything inside it, to the top when the folder it sat in is gone. */
 const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.folders.restore")(function* ({ folderId }) {
@@ -198,7 +196,7 @@ const restore = FunctionImpl.make(
       folder.parentId !== undefined &&
       Arr.some(folders, (found) => found._id === folder.parentId);
     yield* (yield* DatabaseWriter)
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .patch(folderId, {
         parentId: kept ? folder.parentId : undefined,
         trashedAt: undefined,
@@ -210,7 +208,6 @@ const restore = FunctionImpl.make(
 
 /** Deletes a folder forever with every folder and item inside it. */
 const purge = FunctionImpl.make(
-  databaseSchema,
   spec,
   "purge",
   Effect.fn("classroom.folders.purge")(function* ({ folderId }) {
@@ -221,7 +218,7 @@ const purge = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(add),
   Layer.provide(rename),

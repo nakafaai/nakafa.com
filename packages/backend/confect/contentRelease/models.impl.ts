@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   readModelStatus,
   restartModelBuild,
@@ -9,7 +11,6 @@ import spec from "@repo/backend/confect/contentRelease/models.spec";
 import { Effect, Layer } from "effect";
 
 const restart = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restart",
   Effect.fn("contentRelease.models.restart")(function* (args) {
@@ -17,7 +18,6 @@ const restart = FunctionImpl.make(
   })
 );
 const status = FunctionImpl.make(
-  databaseSchema,
   spec,
   "status",
   Effect.fn("contentRelease.models.status")(function* ({ releaseId }) {
@@ -25,7 +25,6 @@ const status = FunctionImpl.make(
   })
 );
 const resume = FunctionImpl.make(
-  databaseSchema,
   spec,
   "resume",
   Effect.fn("contentRelease.models.resume")(function* ({
@@ -35,7 +34,7 @@ const resume = FunctionImpl.make(
     return yield* resumeModelBuild(releaseId, generation);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(restart),
   Layer.provide(status),
   Layer.provide(resume),

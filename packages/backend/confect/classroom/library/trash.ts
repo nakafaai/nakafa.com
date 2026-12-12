@@ -1,13 +1,16 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import type { ClassroomLibraryDoc } from "@repo/backend/confect/_generated/docs";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classroomFoldersTable from "@repo/backend/confect/_generated/tables/classroomFolders";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomLibraryUploadsTable from "@repo/backend/confect/_generated/tables/classroomLibraryUploads";
+import classroomStarsTable from "@repo/backend/confect/_generated/tables/classroomStars";
 import { refundBucket } from "@repo/backend/confect/bucket/use";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { refundBytes } from "@repo/backend/confect/classroom/forum/use";
@@ -68,17 +71,17 @@ const purgeItems = Effect.fn("classroom.library.purgeItems")(function* (
       Effect.gen(function* () {
         yield* dropPassages(item._id);
         const stars = yield* reader
-          .table("classroomStars")
+          .table(classroomStarsTable)
           .index("by_itemId", (query) => query.eq("itemId", item._id))
           .collect()
           .pipe(Effect.orDie);
         yield* Effect.forEach(
           stars,
-          (found) => writer.table("classroomStars").delete(found._id),
+          (found) => writer.table(classroomStarsTable).delete(found._id),
           { discard: true }
         ).pipe(Effect.orDie);
         yield* writer
-          .table("classroomLibrary")
+          .table(classroomLibraryTable)
           .delete(item._id)
           .pipe(Effect.orDie);
         if (item.kind === "file") {
@@ -107,7 +110,7 @@ const purgeFolders = Effect.fn("classroom.library.purgeFolders")(function* (
   const writer = yield* DatabaseWriter;
   const items = yield* Effect.forEach(folderIds, (folderId) =>
     reader
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index("by_classId_and_folderId_and_trashedAt", (query) =>
         query.eq("classId", classId).eq("folderId", folderId)
       )
@@ -120,22 +123,22 @@ const purgeFolders = Effect.fn("classroom.library.purgeFolders")(function* (
     (folderId) =>
       Effect.gen(function* () {
         const stars = yield* reader
-          .table("classroomStars")
+          .table(classroomStarsTable)
           .index("by_folderId", (query) => query.eq("folderId", folderId))
           .collect()
           .pipe(Effect.orDie);
         yield* Effect.forEach(
           stars,
-          (found) => writer.table("classroomStars").delete(found._id),
+          (found) => writer.table(classroomStarsTable).delete(found._id),
           { discard: true }
         ).pipe(Effect.orDie);
         const folder = yield* reader
-          .table("classroomFolders")
+          .table(classroomFoldersTable)
           .get(folderId)
           .pipe(Effect.option);
         if (Option.isSome(folder)) {
           yield* writer
-            .table("classroomFolders")
+            .table(classroomFoldersTable)
             .delete(folderId)
             .pipe(Effect.orDie);
         }
@@ -175,13 +178,12 @@ export const purgeTree = Effect.fn("classroom.library.purgeTree")(function* (
 
 /** Moves an item of the class to the trash, where it keeps its place and its bytes. */
 export const trash = FunctionImpl.make(
-  databaseSchema,
   spec,
   "trash",
   Effect.fn("classroom.library.trash")(function* ({ itemId }) {
     yield* classItem(itemId);
     yield* (yield* DatabaseWriter)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .patch(itemId, { trashedAt: yield* Clock.currentTimeMillis })
       .pipe(Effect.orDie);
     return null;
@@ -190,7 +192,6 @@ export const trash = FunctionImpl.make(
 
 /** Brings an item back from the trash to its folder, or to the top of the library when its folder is gone or in the trash. */
 export const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.library.restore")(function* ({ itemId }) {
@@ -203,7 +204,7 @@ export const restore = FunctionImpl.make(
       Arr.some(folders, (folder) => folder._id === item.folderId) &&
       !HashSet.has(hidden, item.folderId);
     yield* (yield* DatabaseWriter)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .patch(itemId, {
         folderId: kept ? item.folderId : undefined,
         trashedAt: undefined,
@@ -215,7 +216,6 @@ export const restore = FunctionImpl.make(
 
 /** Deletes an item of the class forever, which revokes every address of its file (ADR 0028). */
 export const purge = FunctionImpl.make(
-  databaseSchema,
   spec,
   "purge",
   Effect.fn("classroom.library.purge")(function* ({ itemId }) {
@@ -226,7 +226,6 @@ export const purge = FunctionImpl.make(
 
 /** The next pass of a folder deletion, for the items its first pass left. */
 export const purgeRest = FunctionImpl.make(
-  databaseSchema,
   spec,
   "purgeRest",
   Effect.fn("classroom.library.purgeRest")(function* ({ classId, folderIds }) {
@@ -241,14 +240,13 @@ export const purgeRest = FunctionImpl.make(
  * again at once.
  */
 export const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("classroom.library.sweep")(function* () {
     const reader = yield* DatabaseReader;
     const now = yield* Clock.currentTimeMillis;
     const stale = yield* reader
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .index("by_createdAt", (query) =>
         query.lt("createdAt", now - Duration.toMillis(RESERVATION_AGE))
       )
@@ -262,7 +260,7 @@ export const sweep = FunctionImpl.make(
     yield* removeLater(Arr.map(stale, (reservation) => reservation.objectKey));
     const cutoff = now - Duration.toMillis(TRASH_AGE);
     const items = yield* reader
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index("by_trashedAt", (query) =>
         query.gt("trashedAt", 0).lt("trashedAt", cutoff)
       )
@@ -270,7 +268,7 @@ export const sweep = FunctionImpl.make(
       .pipe(Effect.orDie);
     yield* purgeItems(items);
     const folders = yield* reader
-      .table("classroomFolders")
+      .table(classroomFoldersTable)
       .index("by_trashedAt", (query) =>
         query.gt("trashedAt", 0).lt("trashedAt", cutoff)
       )

@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { resolveLegalLinks } from "@repo/backend/confect/emails/legal";
 import { unsubscribePage } from "@repo/backend/confect/emails/unsubscribe/token";
 import { readSiteUrl } from "@repo/backend/confect/site/config";
@@ -22,14 +24,14 @@ export const readInviteInput = Effect.fn("emails.invite.readInput")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const invite = yield* reader
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .get(inviteId)
     .pipe(Effect.orDie);
   if (invite.state.status === "revoked" || invite.state.status === "expired") {
     return null;
   }
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(invite.tenantId)
     .pipe(Effect.orDie);
   const siteUrl = yield* readSiteUrl();

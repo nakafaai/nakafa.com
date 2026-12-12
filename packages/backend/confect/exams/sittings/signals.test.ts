@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
 import { nf } from "@repo/backend/test/editor";
 import {
   CLOSES_AT as CLOSES,
@@ -76,7 +77,7 @@ describe("exams/sittings signals", () => {
             Arr.makeBy(101, (index) => index),
             (index) =>
               Effect.flatMap(DatabaseWriter, (writer) =>
-                writer.table("examSignals").insert({
+                writer.table(examSignalsTable).insert({
                   at: OPENS + index,
                   attempt: attemptId,
                   kind: "blur",

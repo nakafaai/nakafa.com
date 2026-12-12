@@ -1,5 +1,6 @@
 import type { ClassroomLibraryDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { schoolKeys } from "@repo/backend/confect/classroom/forum/views";
 import type { LibraryView } from "@repo/backend/confect/classroom/library/item";
@@ -24,7 +25,7 @@ export const libraryViews = Effect.fn("classroom.library.views")(function* (
   const stars = yield* starredBy(row._id, person._id);
   const authors = yield* Effect.forEach(
     Arr.dedupe(Arr.map(rows, (item) => item.authorId)),
-    (authorId) => reader.table("tenantPeople").get(authorId),
+    (authorId) => reader.table(tenantPeopleTable).get(authorId),
     { concurrency: "unbounded" }
   ).pipe(Effect.orDie);
   return yield* Effect.forEach(rows, (item) =>

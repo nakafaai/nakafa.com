@@ -1,7 +1,8 @@
-import { MiddlewareImpl } from "@confect/server";
 import type { ExamSittingsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { Authority } from "@repo/backend/confect/access/policy";
 import {
   ResultAccess,
@@ -18,7 +19,7 @@ const loadSitting = Effect.fn("exams.results.authority.load")(function* (
   id: ExamSittingsDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(id)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
 });
@@ -29,7 +30,7 @@ const examAuthor = Effect.fn("exams.results.author")(function* (
   member: Member["Service"]
 ) {
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(row.examId)
     .pipe(Effect.orDie);
   return isExamAuthor(exam, member);
@@ -48,7 +49,6 @@ export const resultAuthority = Authority.make(resultKind, loadSitting, {
 
 /** Checks a result action on the sitting its access spec names, and provides the loaded sitting. */
 export const resultAccess = MiddlewareImpl.make(
-  databaseSchema,
   ResultAccess,
   resultAuthority.middleware(ResultSitting)
 );

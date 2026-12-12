@@ -1,10 +1,16 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantCohortsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import schoolLoginsTable from "@repo/backend/confect/_generated/tables/schoolLogins";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -36,13 +42,12 @@ import { Array as Arr, Effect, Layer, Option, Struct } from "effect";
 
 /** The cohorts of one period by grade, then name, at most COHORT_LIMIT of them. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.cohorts.list")(function* () {
     const period = yield* Period;
     const cohorts = yield* (yield* DatabaseReader)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_grade_and_nameKey", (query) =>
         query.eq("periodId", period._id)
       )
@@ -64,7 +69,7 @@ const homeroomTeacherOf = Effect.fnUntraced(function* (
     return null;
   }
   const teacher = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(assignment.value.personId)
     .pipe(Effect.orDie);
   return { id: teacher._id, name: teacher.name };
@@ -72,7 +77,6 @@ const homeroomTeacherOf = Effect.fnUntraced(function* (
 
 /** One cohort with its period, and the homeroom teacher it has now. */
 const detail = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("tenancy.cohorts.get")(function* () {
@@ -89,13 +93,12 @@ const detail = FunctionImpl.make(
  * has none open. A unit holds at most one active period, so the lookup is one indexed read.
  */
 const activePeriod = FunctionImpl.make(
-  databaseSchema,
   spec,
   "activePeriod",
   Effect.fn("tenancy.cohorts.activePeriod")(function* ({ unitId }) {
     yield* unitAuthority.authorize("period.view", unitId);
     const period = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index("by_unitId_and_status", (query) =>
         query.eq("unitId", unitId).eq("status", "active")
       )
@@ -110,7 +113,6 @@ const activePeriod = FunctionImpl.make(
 
 /** The Persons placed in one cohort, a page at a time, with the name each list row shows. */
 const members = FunctionImpl.make(
-  databaseSchema,
   spec,
   "members",
   Effect.fn("tenancy.cohorts.members")(function* ({ paginationOpts }) {
@@ -121,7 +123,7 @@ const members = FunctionImpl.make(
       placed.page,
       (person) =>
         reader
-          .table("schoolLogins")
+          .table(schoolLoginsTable)
           .index("by_personId", (query) => query.eq("personId", person._id))
           .first()
           .pipe(
@@ -145,7 +147,6 @@ const members = FunctionImpl.make(
  * at most COHORT_LIMIT cohorts.
  */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("tenancy.cohorts.create")(function* ({ grade, name }) {
@@ -161,7 +162,6 @@ const create = FunctionImpl.make(
 
 /** Archives one active cohort, which then stays readable and refuses writes. */
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("tenancy.cohorts.archive")(function* () {
@@ -169,7 +169,7 @@ const archive = FunctionImpl.make(
     const cohort = yield* Cohort;
     const status: typeof CohortStatus.Type = "archived";
     yield* (yield* DatabaseWriter)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .replace(
         cohort._id,
         Struct.assign(Struct.omit(cohort, ["_creationTime", "_id"]), { status })
@@ -184,7 +184,6 @@ const archive = FunctionImpl.make(
 
 /** Restores one archived cohort to active at the school level; see `restoreCohort`. */
 const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("tenancy.cohorts.restore")(function* ({ cohortId }) {
@@ -193,7 +192,7 @@ const restore = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(overview),
   Layer.provide(list),
   Layer.provide(detail),

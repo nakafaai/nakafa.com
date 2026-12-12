@@ -1,5 +1,5 @@
 import { RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { runStep } from "@repo/backend/confect/contents/sections/build";
 import type { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { GatewayIsolated } from "@repo/backend/test/gateway";
@@ -38,7 +38,7 @@ export async function failedStepLogs(
       Effect.provide(
         Layer.mergeAll(
           GatewayIsolated,
-          RegisteredFunction.actionLayer(confectSchema, ctx),
+          RegisteredFunction.actionLayer<typeof confectSchema>(ctx),
           Logger.layer([
             Logger.formatStructured.pipe(
               Logger.map(({ annotations, level, message }) =>

@@ -1,524 +1,535 @@
-import { DatabaseSchema as $DatabaseSchema } from "@confect/server";
+import { DatabaseSchema as DatabaseSchema_ } from "@confect/server";
 
-import agentClients from "./tables/agentClients";
-import agentCodes from "./tables/agentCodes";
-import agentGrants from "./tables/agentGrants";
-import articleBuckets from "./tables/articleBuckets";
-import articleCatalog from "./tables/articleCatalog";
-import articleCategories from "./tables/articleCategories";
-import assessmentFlags from "./tables/assessmentFlags";
-import assessmentRows from "./tables/assessmentRows";
-import billingAccounts from "./tables/billingAccounts";
-import billingCheckouts from "./tables/billingCheckouts";
-import billingCounters from "./tables/billingCounters";
-import billingEvents from "./tables/billingEvents";
-import billingGrants from "./tables/billingGrants";
-import billingInvoices from "./tables/billingInvoices";
-import billingPayments from "./tables/billingPayments";
-import billingSubscriptions from "./tables/billingSubscriptions";
-import bucketFiles from "./tables/bucketFiles";
-import bucketUse from "./tables/bucketUse";
-import chatShares from "./tables/chatShares";
-import chats from "./tables/chats";
-import classGrades from "./tables/classGrades";
-import classTeachers from "./tables/classTeachers";
-import classes from "./tables/classes";
-import classroomChannels from "./tables/classroomChannels";
-import classroomFileUse from "./tables/classroomFileUse";
-import classroomFolders from "./tables/classroomFolders";
-import classroomLibrary from "./tables/classroomLibrary";
-import classroomLibraryUploads from "./tables/classroomLibraryUploads";
-import classroomMessages from "./tables/classroomMessages";
-import classroomPassages from "./tables/classroomPassages";
-import classroomPostVotes from "./tables/classroomPostVotes";
-import classroomPosts from "./tables/classroomPosts";
-import classroomReads from "./tables/classroomReads";
-import classroomScheduled from "./tables/classroomScheduled";
-import classroomStars from "./tables/classroomStars";
-import classroomSubmissions from "./tables/classroomSubmissions";
-import classroomTallies from "./tables/classroomTallies";
-import classroomTasks from "./tables/classroomTasks";
-import classroomThreads from "./tables/classroomThreads";
-import classroomUploads from "./tables/classroomUploads";
-import commentCounts from "./tables/commentCounts";
-import commentLikes from "./tables/commentLikes";
-import commentReports from "./tables/commentReports";
-import commentUploads from "./tables/commentUploads";
-import comments from "./tables/comments";
-import connectorConnections from "./tables/connectorConnections";
-import connectorEvents from "./tables/connectorEvents";
-import connectorKeys from "./tables/connectorKeys";
-import connectorLinks from "./tables/connectorLinks";
-import connectorSecrets from "./tables/connectorSecrets";
-import connectorStates from "./tables/connectorStates";
-import contentArtifactFacts from "./tables/contentArtifactFacts";
-import contentArtifacts from "./tables/contentArtifacts";
-import contentBindings from "./tables/contentBindings";
-import contentCompaction from "./tables/contentCompaction";
-import contentHeads from "./tables/contentHeads";
-import contentIndex from "./tables/contentIndex";
-import contentItems from "./tables/contentItems";
-import contentKeys from "./tables/contentKeys";
-import contentModelBuilds from "./tables/contentModelBuilds";
-import contentPaths from "./tables/contentPaths";
-import contentReleases from "./tables/contentReleases";
-import contentSectionSources from "./tables/contentSectionSources";
-import contentSectionState from "./tables/contentSectionState";
-import contentSections from "./tables/contentSections";
-import contentSnapshots from "./tables/contentSnapshots";
-import contentState from "./tables/contentState";
-import creditLots from "./tables/creditLots";
-import creditPoolDays from "./tables/creditPoolDays";
-import creditPools from "./tables/creditPools";
-import creditResetPeriods from "./tables/creditResetPeriods";
-import creditTransactions from "./tables/creditTransactions";
-import curriculumRoutes from "./tables/curriculumRoutes";
-import editorClients from "./tables/editorClients";
-import editorDocuments from "./tables/editorDocuments";
-import editorSnapshots from "./tables/editorSnapshots";
-import editorSteps from "./tables/editorSteps";
-import emailSuppressions from "./tables/emailSuppressions";
-import examAnswers from "./tables/examAnswers";
-import examAssets from "./tables/examAssets";
-import examAttempts from "./tables/examAttempts";
-import examAudio from "./tables/examAudio";
-import examQuestions from "./tables/examQuestions";
-import examResults from "./tables/examResults";
-import examScreens from "./tables/examScreens";
-import examSignals from "./tables/examSignals";
-import examSittings from "./tables/examSittings";
-import exams from "./tables/exams";
-import googleAccounts from "./tables/googleAccounts";
-import gradingSchemes from "./tables/gradingSchemes";
-import graduationLetters from "./tables/graduationLetters";
-import graduations from "./tables/graduations";
-import guardianConsents from "./tables/guardianConsents";
-import guardianLinks from "./tables/guardianLinks";
-import guardianRequests from "./tables/guardianRequests";
-import insightCalibrations from "./tables/insightCalibrations";
-import insightDrafts from "./tables/insightDrafts";
-import insightMastery from "./tables/insightMastery";
-import insightNarratives from "./tables/insightNarratives";
-import insightScores from "./tables/insightScores";
-import insightShares from "./tables/insightShares";
-import insightTags from "./tables/insightTags";
-import integrationClients from "./tables/integrationClients";
-import integrationDeliveries from "./tables/integrationDeliveries";
-import integrationDevices from "./tables/integrationDevices";
-import integrationRequests from "./tables/integrationRequests";
-import integrationTokens from "./tables/integrationTokens";
-import integrationWebhooks from "./tables/integrationWebhooks";
-import irtCalibrationRuns from "./tables/irtCalibrationRuns";
-import irtScaleItems from "./tables/irtScaleItems";
-import irtScaleVersions from "./tables/irtScaleVersions";
-import journalCursors from "./tables/journalCursors";
-import journalEntries from "./tables/journalEntries";
-import learningPreferences from "./tables/learningPreferences";
-import learningViews from "./tables/learningViews";
-import loginCards from "./tables/loginCards";
-import materialBuckets from "./tables/materialBuckets";
-import materialCatalog from "./tables/materialCatalog";
-import ninaFiles from "./tables/ninaFiles";
-import ninaMemories from "./tables/ninaMemories";
-import ninaMemoryKeys from "./tables/ninaMemoryKeys";
-import ninaMemoryPortraits from "./tables/ninaMemoryPortraits";
-import ninaSummaries from "./tables/ninaSummaries";
-import ninaTurns from "./tables/ninaTurns";
-import ninaUploads from "./tables/ninaUploads";
-import noticeMailBudget from "./tables/noticeMailBudget";
-import noticeMails from "./tables/noticeMails";
-import noticePreferences from "./tables/noticePreferences";
-import notifications from "./tables/notifications";
-import onboardingProfiles from "./tables/onboardingProfiles";
-import operators from "./tables/operators";
-import postLikes from "./tables/postLikes";
-import posts from "./tables/posts";
-import practiceAnswers from "./tables/practiceAnswers";
-import practiceQuestions from "./tables/practiceQuestions";
-import practiceSessions from "./tables/practiceSessions";
-import programBuckets from "./tables/programBuckets";
-import programCatalog from "./tables/programCatalog";
-import progress from "./tables/progress";
-import progressAwards from "./tables/progressAwards";
-import pushSubscriptions from "./tables/pushSubscriptions";
-import quranRows from "./tables/quranRows";
-import quranSearch from "./tables/quranSearch";
-import reportCards from "./tables/reportCards";
-import rosterEntries from "./tables/rosterEntries";
-import schoolLogins from "./tables/schoolLogins";
-import snapshotBatches from "./tables/snapshotBatches";
-import tenantAssignments from "./tables/tenantAssignments";
-import tenantCohortMembers from "./tables/tenantCohortMembers";
-import tenantCohorts from "./tables/tenantCohorts";
-import tenantDrafts from "./tables/tenantDrafts";
-import tenantGrants from "./tables/tenantGrants";
-import tenantInvites from "./tables/tenantInvites";
-import tenantKeys from "./tables/tenantKeys";
-import tenantPeople from "./tables/tenantPeople";
-import tenantPeriods from "./tables/tenantPeriods";
-import tenantUnits from "./tables/tenantUnits";
-import tenantVisits from "./tables/tenantVisits";
-import tenants from "./tables/tenants";
-import tryoutAttemptPlacements from "./tables/tryoutAttemptPlacements";
-import tryoutAttempts from "./tables/tryoutAttempts";
-import tryoutResponses from "./tables/tryoutResponses";
-import tryoutScores from "./tables/tryoutScores";
-import tryoutSectionAttempts from "./tables/tryoutSectionAttempts";
-import tryoutSetBests from "./tables/tryoutSetBests";
-import tryoutSetProgress from "./tables/tryoutSetProgress";
-import userLearningRecents from "./tables/userLearningRecents";
-import users from "./tables/users";
-import vaultKeys from "./tables/vaultKeys";
-import vendorEscrows from "./tables/vendorEscrows";
-import vendorSpend from "./tables/vendorSpend";
-import welcomeEmailIntents from "./tables/welcomeEmailIntents";
+import agentClientsTable from "./tables/agentClients";
+import agentCodesTable from "./tables/agentCodes";
+import agentGrantsTable from "./tables/agentGrants";
+import articleBucketsTable from "./tables/articleBuckets";
+import articleCatalogTable from "./tables/articleCatalog";
+import articleCategoriesTable from "./tables/articleCategories";
+import assessmentFlagsTable from "./tables/assessmentFlags";
+import assessmentRowsTable from "./tables/assessmentRows";
+import billingAccountsTable from "./tables/billingAccounts";
+import billingCheckoutsTable from "./tables/billingCheckouts";
+import billingCountersTable from "./tables/billingCounters";
+import billingEventsTable from "./tables/billingEvents";
+import billingGrantsTable from "./tables/billingGrants";
+import billingInvoicesTable from "./tables/billingInvoices";
+import billingPaymentsTable from "./tables/billingPayments";
+import billingSubscriptionsTable from "./tables/billingSubscriptions";
+import bucketFilesTable from "./tables/bucketFiles";
+import bucketUseTable from "./tables/bucketUse";
+import chatSharesTable from "./tables/chatShares";
+import chatsTable from "./tables/chats";
+import classGradesTable from "./tables/classGrades";
+import classTeachersTable from "./tables/classTeachers";
+import classesTable from "./tables/classes";
+import classroomChannelsTable from "./tables/classroomChannels";
+import classroomFileUseTable from "./tables/classroomFileUse";
+import classroomFoldersTable from "./tables/classroomFolders";
+import classroomLibraryTable from "./tables/classroomLibrary";
+import classroomLibraryUploadsTable from "./tables/classroomLibraryUploads";
+import classroomMessagesTable from "./tables/classroomMessages";
+import classroomPassagesTable from "./tables/classroomPassages";
+import classroomPostVotesTable from "./tables/classroomPostVotes";
+import classroomPostsTable from "./tables/classroomPosts";
+import classroomReadsTable from "./tables/classroomReads";
+import classroomScheduledTable from "./tables/classroomScheduled";
+import classroomStarsTable from "./tables/classroomStars";
+import classroomSubmissionsTable from "./tables/classroomSubmissions";
+import classroomTalliesTable from "./tables/classroomTallies";
+import classroomTasksTable from "./tables/classroomTasks";
+import classroomThreadsTable from "./tables/classroomThreads";
+import classroomUploadsTable from "./tables/classroomUploads";
+import commentCountsTable from "./tables/commentCounts";
+import commentLikesTable from "./tables/commentLikes";
+import commentReportsTable from "./tables/commentReports";
+import commentUploadsTable from "./tables/commentUploads";
+import commentsTable from "./tables/comments";
+import connectorConnectionsTable from "./tables/connectorConnections";
+import connectorEventsTable from "./tables/connectorEvents";
+import connectorKeysTable from "./tables/connectorKeys";
+import connectorLinksTable from "./tables/connectorLinks";
+import connectorSecretsTable from "./tables/connectorSecrets";
+import connectorStatesTable from "./tables/connectorStates";
+import contentArtifactFactsTable from "./tables/contentArtifactFacts";
+import contentArtifactsTable from "./tables/contentArtifacts";
+import contentBindingsTable from "./tables/contentBindings";
+import contentCompactionTable from "./tables/contentCompaction";
+import contentHeadsTable from "./tables/contentHeads";
+import contentIndexTable from "./tables/contentIndex";
+import contentItemsTable from "./tables/contentItems";
+import contentKeysTable from "./tables/contentKeys";
+import contentModelBuildsTable from "./tables/contentModelBuilds";
+import contentPathsTable from "./tables/contentPaths";
+import contentReleasesTable from "./tables/contentReleases";
+import contentSectionSourcesTable from "./tables/contentSectionSources";
+import contentSectionStateTable from "./tables/contentSectionState";
+import contentSectionsTable from "./tables/contentSections";
+import contentSnapshotsTable from "./tables/contentSnapshots";
+import contentStateTable from "./tables/contentState";
+import creditLotsTable from "./tables/creditLots";
+import creditPoolDaysTable from "./tables/creditPoolDays";
+import creditPoolsTable from "./tables/creditPools";
+import creditResetPeriodsTable from "./tables/creditResetPeriods";
+import creditTransactionsTable from "./tables/creditTransactions";
+import curriculumRoutesTable from "./tables/curriculumRoutes";
+import editorClientsTable from "./tables/editorClients";
+import editorDocumentsTable from "./tables/editorDocuments";
+import editorSnapshotsTable from "./tables/editorSnapshots";
+import editorStepsTable from "./tables/editorSteps";
+import emailSuppressionsTable from "./tables/emailSuppressions";
+import examAnswersTable from "./tables/examAnswers";
+import examAssetsTable from "./tables/examAssets";
+import examAttemptsTable from "./tables/examAttempts";
+import examAudioTable from "./tables/examAudio";
+import examQuestionsTable from "./tables/examQuestions";
+import examResultsTable from "./tables/examResults";
+import examScreensTable from "./tables/examScreens";
+import examSignalsTable from "./tables/examSignals";
+import examSittingsTable from "./tables/examSittings";
+import examsTable from "./tables/exams";
+import googleAccountsTable from "./tables/googleAccounts";
+import gradingSchemesTable from "./tables/gradingSchemes";
+import graduationLettersTable from "./tables/graduationLetters";
+import graduationsTable from "./tables/graduations";
+import guardianConsentsTable from "./tables/guardianConsents";
+import guardianLinksTable from "./tables/guardianLinks";
+import guardianRequestsTable from "./tables/guardianRequests";
+import insightCalibrationsTable from "./tables/insightCalibrations";
+import insightDraftsTable from "./tables/insightDrafts";
+import insightMasteryTable from "./tables/insightMastery";
+import insightNarrativesTable from "./tables/insightNarratives";
+import insightScoresTable from "./tables/insightScores";
+import insightSharesTable from "./tables/insightShares";
+import insightTagsTable from "./tables/insightTags";
+import integrationClientsTable from "./tables/integrationClients";
+import integrationDeliveriesTable from "./tables/integrationDeliveries";
+import integrationDevicesTable from "./tables/integrationDevices";
+import integrationRequestsTable from "./tables/integrationRequests";
+import integrationTokensTable from "./tables/integrationTokens";
+import integrationWebhooksTable from "./tables/integrationWebhooks";
+import irtCalibrationRunsTable from "./tables/irtCalibrationRuns";
+import irtScaleItemsTable from "./tables/irtScaleItems";
+import irtScaleVersionsTable from "./tables/irtScaleVersions";
+import journalCursorsTable from "./tables/journalCursors";
+import journalEntriesTable from "./tables/journalEntries";
+import learningPreferencesTable from "./tables/learningPreferences";
+import learningViewsTable from "./tables/learningViews";
+import loginCardsTable from "./tables/loginCards";
+import materialBucketsTable from "./tables/materialBuckets";
+import materialCatalogTable from "./tables/materialCatalog";
+import ninaFilesTable from "./tables/ninaFiles";
+import ninaMemoriesTable from "./tables/ninaMemories";
+import ninaMemoryKeysTable from "./tables/ninaMemoryKeys";
+import ninaMemoryPortraitsTable from "./tables/ninaMemoryPortraits";
+import ninaSummariesTable from "./tables/ninaSummaries";
+import ninaTurnsTable from "./tables/ninaTurns";
+import ninaUploadsTable from "./tables/ninaUploads";
+import noticeMailBudgetTable from "./tables/noticeMailBudget";
+import noticeMailsTable from "./tables/noticeMails";
+import noticePreferencesTable from "./tables/noticePreferences";
+import notificationsTable from "./tables/notifications";
+import onboardingProfilesTable from "./tables/onboardingProfiles";
+import operatorsTable from "./tables/operators";
+import postLikesTable from "./tables/postLikes";
+import postsTable from "./tables/posts";
+import practiceAnswersTable from "./tables/practiceAnswers";
+import practiceQuestionsTable from "./tables/practiceQuestions";
+import practiceSessionsTable from "./tables/practiceSessions";
+import programBucketsTable from "./tables/programBuckets";
+import programCatalogTable from "./tables/programCatalog";
+import progressTable from "./tables/progress";
+import progressAwardsTable from "./tables/progressAwards";
+import pushSubscriptionsTable from "./tables/pushSubscriptions";
+import quranRowsTable from "./tables/quranRows";
+import quranSearchTable from "./tables/quranSearch";
+import reportCardsTable from "./tables/reportCards";
+import rosterEntriesTable from "./tables/rosterEntries";
+import schoolLoginsTable from "./tables/schoolLogins";
+import snapshotBatchesTable from "./tables/snapshotBatches";
+import tenantAssignmentsTable from "./tables/tenantAssignments";
+import tenantCohortMembersTable from "./tables/tenantCohortMembers";
+import tenantCohortsTable from "./tables/tenantCohorts";
+import tenantDraftsTable from "./tables/tenantDrafts";
+import tenantGrantsTable from "./tables/tenantGrants";
+import tenantInvitesTable from "./tables/tenantInvites";
+import tenantKeysTable from "./tables/tenantKeys";
+import tenantPeopleTable from "./tables/tenantPeople";
+import tenantPeriodsTable from "./tables/tenantPeriods";
+import tenantUnitsTable from "./tables/tenantUnits";
+import tenantVisitsTable from "./tables/tenantVisits";
+import tenantsTable from "./tables/tenants";
+import tryoutAttemptPlacementsTable from "./tables/tryoutAttemptPlacements";
+import tryoutAttemptsTable from "./tables/tryoutAttempts";
+import tryoutResponsesTable from "./tables/tryoutResponses";
+import tryoutScoresTable from "./tables/tryoutScores";
+import tryoutSectionAttemptsTable from "./tables/tryoutSectionAttempts";
+import tryoutSetBestsTable from "./tables/tryoutSetBests";
+import tryoutSetProgressTable from "./tables/tryoutSetProgress";
+import userLearningRecentsTable from "./tables/userLearningRecents";
+import usersTable from "./tables/users";
+import vaultKeysTable from "./tables/vaultKeys";
+import vendorEscrowsTable from "./tables/vendorEscrows";
+import vendorSpendTable from "./tables/vendorSpend";
+import welcomeEmailIntentsTable from "./tables/welcomeEmailIntents";
 
-const databaseSchema: $DatabaseSchema.DatabaseSchema<{
-  readonly agentClients: typeof agentClients;
-  readonly agentCodes: typeof agentCodes;
-  readonly agentGrants: typeof agentGrants;
-  readonly articleBuckets: typeof articleBuckets;
-  readonly articleCatalog: typeof articleCatalog;
-  readonly articleCategories: typeof articleCategories;
-  readonly assessmentFlags: typeof assessmentFlags;
-  readonly assessmentRows: typeof assessmentRows;
-  readonly billingAccounts: typeof billingAccounts;
-  readonly billingCheckouts: typeof billingCheckouts;
-  readonly billingCounters: typeof billingCounters;
-  readonly billingEvents: typeof billingEvents;
-  readonly billingGrants: typeof billingGrants;
-  readonly billingInvoices: typeof billingInvoices;
-  readonly billingPayments: typeof billingPayments;
-  readonly billingSubscriptions: typeof billingSubscriptions;
-  readonly bucketFiles: typeof bucketFiles;
-  readonly bucketUse: typeof bucketUse;
-  readonly chatShares: typeof chatShares;
-  readonly chats: typeof chats;
-  readonly classGrades: typeof classGrades;
-  readonly classTeachers: typeof classTeachers;
-  readonly classes: typeof classes;
-  readonly classroomChannels: typeof classroomChannels;
-  readonly classroomFileUse: typeof classroomFileUse;
-  readonly classroomFolders: typeof classroomFolders;
-  readonly classroomLibrary: typeof classroomLibrary;
-  readonly classroomLibraryUploads: typeof classroomLibraryUploads;
-  readonly classroomMessages: typeof classroomMessages;
-  readonly classroomPassages: typeof classroomPassages;
-  readonly classroomPostVotes: typeof classroomPostVotes;
-  readonly classroomPosts: typeof classroomPosts;
-  readonly classroomReads: typeof classroomReads;
-  readonly classroomScheduled: typeof classroomScheduled;
-  readonly classroomStars: typeof classroomStars;
-  readonly classroomSubmissions: typeof classroomSubmissions;
-  readonly classroomTallies: typeof classroomTallies;
-  readonly classroomTasks: typeof classroomTasks;
-  readonly classroomThreads: typeof classroomThreads;
-  readonly classroomUploads: typeof classroomUploads;
-  readonly commentCounts: typeof commentCounts;
-  readonly commentLikes: typeof commentLikes;
-  readonly commentReports: typeof commentReports;
-  readonly commentUploads: typeof commentUploads;
-  readonly comments: typeof comments;
-  readonly connectorConnections: typeof connectorConnections;
-  readonly connectorEvents: typeof connectorEvents;
-  readonly connectorKeys: typeof connectorKeys;
-  readonly connectorLinks: typeof connectorLinks;
-  readonly connectorSecrets: typeof connectorSecrets;
-  readonly connectorStates: typeof connectorStates;
-  readonly contentArtifactFacts: typeof contentArtifactFacts;
-  readonly contentArtifacts: typeof contentArtifacts;
-  readonly contentBindings: typeof contentBindings;
-  readonly contentCompaction: typeof contentCompaction;
-  readonly contentHeads: typeof contentHeads;
-  readonly contentIndex: typeof contentIndex;
-  readonly contentItems: typeof contentItems;
-  readonly contentKeys: typeof contentKeys;
-  readonly contentModelBuilds: typeof contentModelBuilds;
-  readonly contentPaths: typeof contentPaths;
-  readonly contentReleases: typeof contentReleases;
-  readonly contentSectionSources: typeof contentSectionSources;
-  readonly contentSectionState: typeof contentSectionState;
-  readonly contentSections: typeof contentSections;
-  readonly contentSnapshots: typeof contentSnapshots;
-  readonly contentState: typeof contentState;
-  readonly creditLots: typeof creditLots;
-  readonly creditPoolDays: typeof creditPoolDays;
-  readonly creditPools: typeof creditPools;
-  readonly creditResetPeriods: typeof creditResetPeriods;
-  readonly creditTransactions: typeof creditTransactions;
-  readonly curriculumRoutes: typeof curriculumRoutes;
-  readonly editorClients: typeof editorClients;
-  readonly editorDocuments: typeof editorDocuments;
-  readonly editorSnapshots: typeof editorSnapshots;
-  readonly editorSteps: typeof editorSteps;
-  readonly emailSuppressions: typeof emailSuppressions;
-  readonly examAnswers: typeof examAnswers;
-  readonly examAssets: typeof examAssets;
-  readonly examAttempts: typeof examAttempts;
-  readonly examAudio: typeof examAudio;
-  readonly examQuestions: typeof examQuestions;
-  readonly examResults: typeof examResults;
-  readonly examScreens: typeof examScreens;
-  readonly examSignals: typeof examSignals;
-  readonly examSittings: typeof examSittings;
-  readonly exams: typeof exams;
-  readonly googleAccounts: typeof googleAccounts;
-  readonly gradingSchemes: typeof gradingSchemes;
-  readonly graduationLetters: typeof graduationLetters;
-  readonly graduations: typeof graduations;
-  readonly guardianConsents: typeof guardianConsents;
-  readonly guardianLinks: typeof guardianLinks;
-  readonly guardianRequests: typeof guardianRequests;
-  readonly insightCalibrations: typeof insightCalibrations;
-  readonly insightDrafts: typeof insightDrafts;
-  readonly insightMastery: typeof insightMastery;
-  readonly insightNarratives: typeof insightNarratives;
-  readonly insightScores: typeof insightScores;
-  readonly insightShares: typeof insightShares;
-  readonly insightTags: typeof insightTags;
-  readonly integrationClients: typeof integrationClients;
-  readonly integrationDeliveries: typeof integrationDeliveries;
-  readonly integrationDevices: typeof integrationDevices;
-  readonly integrationRequests: typeof integrationRequests;
-  readonly integrationTokens: typeof integrationTokens;
-  readonly integrationWebhooks: typeof integrationWebhooks;
-  readonly irtCalibrationRuns: typeof irtCalibrationRuns;
-  readonly irtScaleItems: typeof irtScaleItems;
-  readonly irtScaleVersions: typeof irtScaleVersions;
-  readonly journalCursors: typeof journalCursors;
-  readonly journalEntries: typeof journalEntries;
-  readonly learningPreferences: typeof learningPreferences;
-  readonly learningViews: typeof learningViews;
-  readonly loginCards: typeof loginCards;
-  readonly materialBuckets: typeof materialBuckets;
-  readonly materialCatalog: typeof materialCatalog;
-  readonly ninaFiles: typeof ninaFiles;
-  readonly ninaMemories: typeof ninaMemories;
-  readonly ninaMemoryKeys: typeof ninaMemoryKeys;
-  readonly ninaMemoryPortraits: typeof ninaMemoryPortraits;
-  readonly ninaSummaries: typeof ninaSummaries;
-  readonly ninaTurns: typeof ninaTurns;
-  readonly ninaUploads: typeof ninaUploads;
-  readonly noticeMailBudget: typeof noticeMailBudget;
-  readonly noticeMails: typeof noticeMails;
-  readonly noticePreferences: typeof noticePreferences;
-  readonly notifications: typeof notifications;
-  readonly onboardingProfiles: typeof onboardingProfiles;
-  readonly operators: typeof operators;
-  readonly postLikes: typeof postLikes;
-  readonly posts: typeof posts;
-  readonly practiceAnswers: typeof practiceAnswers;
-  readonly practiceQuestions: typeof practiceQuestions;
-  readonly practiceSessions: typeof practiceSessions;
-  readonly programBuckets: typeof programBuckets;
-  readonly programCatalog: typeof programCatalog;
-  readonly progress: typeof progress;
-  readonly progressAwards: typeof progressAwards;
-  readonly pushSubscriptions: typeof pushSubscriptions;
-  readonly quranRows: typeof quranRows;
-  readonly quranSearch: typeof quranSearch;
-  readonly reportCards: typeof reportCards;
-  readonly rosterEntries: typeof rosterEntries;
-  readonly schoolLogins: typeof schoolLogins;
-  readonly snapshotBatches: typeof snapshotBatches;
-  readonly tenantAssignments: typeof tenantAssignments;
-  readonly tenantCohortMembers: typeof tenantCohortMembers;
-  readonly tenantCohorts: typeof tenantCohorts;
-  readonly tenantDrafts: typeof tenantDrafts;
-  readonly tenantGrants: typeof tenantGrants;
-  readonly tenantInvites: typeof tenantInvites;
-  readonly tenantKeys: typeof tenantKeys;
-  readonly tenantPeople: typeof tenantPeople;
-  readonly tenantPeriods: typeof tenantPeriods;
-  readonly tenantUnits: typeof tenantUnits;
-  readonly tenantVisits: typeof tenantVisits;
-  readonly tenants: typeof tenants;
-  readonly tryoutAttemptPlacements: typeof tryoutAttemptPlacements;
-  readonly tryoutAttempts: typeof tryoutAttempts;
-  readonly tryoutResponses: typeof tryoutResponses;
-  readonly tryoutScores: typeof tryoutScores;
-  readonly tryoutSectionAttempts: typeof tryoutSectionAttempts;
-  readonly tryoutSetBests: typeof tryoutSetBests;
-  readonly tryoutSetProgress: typeof tryoutSetProgress;
-  readonly userLearningRecents: typeof userLearningRecents;
-  readonly users: typeof users;
-  readonly vaultKeys: typeof vaultKeys;
-  readonly vendorEscrows: typeof vendorEscrows;
-  readonly vendorSpend: typeof vendorSpend;
-  readonly welcomeEmailIntents: typeof welcomeEmailIntents;
-}> = $DatabaseSchema.make({
-  agentClients,
-  agentCodes,
-  agentGrants,
-  articleBuckets,
-  articleCatalog,
-  articleCategories,
-  assessmentFlags,
-  assessmentRows,
-  billingAccounts,
-  billingCheckouts,
-  billingCounters,
-  billingEvents,
-  billingGrants,
-  billingInvoices,
-  billingPayments,
-  billingSubscriptions,
-  bucketFiles,
-  bucketUse,
-  chatShares,
-  chats,
-  classGrades,
-  classTeachers,
-  classes,
-  classroomChannels,
-  classroomFileUse,
-  classroomFolders,
-  classroomLibrary,
-  classroomLibraryUploads,
-  classroomMessages,
-  classroomPassages,
-  classroomPostVotes,
-  classroomPosts,
-  classroomReads,
-  classroomScheduled,
-  classroomStars,
-  classroomSubmissions,
-  classroomTallies,
-  classroomTasks,
-  classroomThreads,
-  classroomUploads,
-  commentCounts,
-  commentLikes,
-  commentReports,
-  commentUploads,
-  comments,
-  connectorConnections,
-  connectorEvents,
-  connectorKeys,
-  connectorLinks,
-  connectorSecrets,
-  connectorStates,
-  contentArtifactFacts,
-  contentArtifacts,
-  contentBindings,
-  contentCompaction,
-  contentHeads,
-  contentIndex,
-  contentItems,
-  contentKeys,
-  contentModelBuilds,
-  contentPaths,
-  contentReleases,
-  contentSectionSources,
-  contentSectionState,
-  contentSections,
-  contentSnapshots,
-  contentState,
-  creditLots,
-  creditPoolDays,
-  creditPools,
-  creditResetPeriods,
-  creditTransactions,
-  curriculumRoutes,
-  editorClients,
-  editorDocuments,
-  editorSnapshots,
-  editorSteps,
-  emailSuppressions,
-  examAnswers,
-  examAssets,
-  examAttempts,
-  examAudio,
-  examQuestions,
-  examResults,
-  examScreens,
-  examSignals,
-  examSittings,
-  exams,
-  googleAccounts,
-  gradingSchemes,
-  graduationLetters,
-  graduations,
-  guardianConsents,
-  guardianLinks,
-  guardianRequests,
-  insightCalibrations,
-  insightDrafts,
-  insightMastery,
-  insightNarratives,
-  insightScores,
-  insightShares,
-  insightTags,
-  integrationClients,
-  integrationDeliveries,
-  integrationDevices,
-  integrationRequests,
-  integrationTokens,
-  integrationWebhooks,
-  irtCalibrationRuns,
-  irtScaleItems,
-  irtScaleVersions,
-  journalCursors,
-  journalEntries,
-  learningPreferences,
-  learningViews,
-  loginCards,
-  materialBuckets,
-  materialCatalog,
-  ninaFiles,
-  ninaMemories,
-  ninaMemoryKeys,
-  ninaMemoryPortraits,
-  ninaSummaries,
-  ninaTurns,
-  ninaUploads,
-  noticeMailBudget,
-  noticeMails,
-  noticePreferences,
-  notifications,
-  onboardingProfiles,
-  operators,
-  postLikes,
-  posts,
-  practiceAnswers,
-  practiceQuestions,
-  practiceSessions,
-  programBuckets,
-  programCatalog,
-  progress,
-  progressAwards,
-  pushSubscriptions,
-  quranRows,
-  quranSearch,
-  reportCards,
-  rosterEntries,
-  schoolLogins,
-  snapshotBatches,
-  tenantAssignments,
-  tenantCohortMembers,
-  tenantCohorts,
-  tenantDrafts,
-  tenantGrants,
-  tenantInvites,
-  tenantKeys,
-  tenantPeople,
-  tenantPeriods,
-  tenantUnits,
-  tenantVisits,
-  tenants,
-  tryoutAttemptPlacements,
-  tryoutAttempts,
-  tryoutResponses,
-  tryoutScores,
-  tryoutSectionAttempts,
-  tryoutSetBests,
-  tryoutSetProgress,
-  userLearningRecents,
-  users,
-  vaultKeys,
-  vendorEscrows,
-  vendorSpend,
-  welcomeEmailIntents,
+/**
+ * Registry of all application table handles. Import its type when a service or
+ * helper needs the full database model.
+ *
+ * **Gotchas**
+ *
+ * A value import loads every table module. In handlers, import individual handles
+ * from `_generated/tables` instead.
+ *
+ * @category schemas
+ */
+const databaseSchema: DatabaseSchema_.DatabaseSchema<{
+  readonly agentClients: typeof agentClientsTable;
+  readonly agentCodes: typeof agentCodesTable;
+  readonly agentGrants: typeof agentGrantsTable;
+  readonly articleBuckets: typeof articleBucketsTable;
+  readonly articleCatalog: typeof articleCatalogTable;
+  readonly articleCategories: typeof articleCategoriesTable;
+  readonly assessmentFlags: typeof assessmentFlagsTable;
+  readonly assessmentRows: typeof assessmentRowsTable;
+  readonly billingAccounts: typeof billingAccountsTable;
+  readonly billingCheckouts: typeof billingCheckoutsTable;
+  readonly billingCounters: typeof billingCountersTable;
+  readonly billingEvents: typeof billingEventsTable;
+  readonly billingGrants: typeof billingGrantsTable;
+  readonly billingInvoices: typeof billingInvoicesTable;
+  readonly billingPayments: typeof billingPaymentsTable;
+  readonly billingSubscriptions: typeof billingSubscriptionsTable;
+  readonly bucketFiles: typeof bucketFilesTable;
+  readonly bucketUse: typeof bucketUseTable;
+  readonly chatShares: typeof chatSharesTable;
+  readonly chats: typeof chatsTable;
+  readonly classGrades: typeof classGradesTable;
+  readonly classTeachers: typeof classTeachersTable;
+  readonly classes: typeof classesTable;
+  readonly classroomChannels: typeof classroomChannelsTable;
+  readonly classroomFileUse: typeof classroomFileUseTable;
+  readonly classroomFolders: typeof classroomFoldersTable;
+  readonly classroomLibrary: typeof classroomLibraryTable;
+  readonly classroomLibraryUploads: typeof classroomLibraryUploadsTable;
+  readonly classroomMessages: typeof classroomMessagesTable;
+  readonly classroomPassages: typeof classroomPassagesTable;
+  readonly classroomPostVotes: typeof classroomPostVotesTable;
+  readonly classroomPosts: typeof classroomPostsTable;
+  readonly classroomReads: typeof classroomReadsTable;
+  readonly classroomScheduled: typeof classroomScheduledTable;
+  readonly classroomStars: typeof classroomStarsTable;
+  readonly classroomSubmissions: typeof classroomSubmissionsTable;
+  readonly classroomTallies: typeof classroomTalliesTable;
+  readonly classroomTasks: typeof classroomTasksTable;
+  readonly classroomThreads: typeof classroomThreadsTable;
+  readonly classroomUploads: typeof classroomUploadsTable;
+  readonly commentCounts: typeof commentCountsTable;
+  readonly commentLikes: typeof commentLikesTable;
+  readonly commentReports: typeof commentReportsTable;
+  readonly commentUploads: typeof commentUploadsTable;
+  readonly comments: typeof commentsTable;
+  readonly connectorConnections: typeof connectorConnectionsTable;
+  readonly connectorEvents: typeof connectorEventsTable;
+  readonly connectorKeys: typeof connectorKeysTable;
+  readonly connectorLinks: typeof connectorLinksTable;
+  readonly connectorSecrets: typeof connectorSecretsTable;
+  readonly connectorStates: typeof connectorStatesTable;
+  readonly contentArtifactFacts: typeof contentArtifactFactsTable;
+  readonly contentArtifacts: typeof contentArtifactsTable;
+  readonly contentBindings: typeof contentBindingsTable;
+  readonly contentCompaction: typeof contentCompactionTable;
+  readonly contentHeads: typeof contentHeadsTable;
+  readonly contentIndex: typeof contentIndexTable;
+  readonly contentItems: typeof contentItemsTable;
+  readonly contentKeys: typeof contentKeysTable;
+  readonly contentModelBuilds: typeof contentModelBuildsTable;
+  readonly contentPaths: typeof contentPathsTable;
+  readonly contentReleases: typeof contentReleasesTable;
+  readonly contentSectionSources: typeof contentSectionSourcesTable;
+  readonly contentSectionState: typeof contentSectionStateTable;
+  readonly contentSections: typeof contentSectionsTable;
+  readonly contentSnapshots: typeof contentSnapshotsTable;
+  readonly contentState: typeof contentStateTable;
+  readonly creditLots: typeof creditLotsTable;
+  readonly creditPoolDays: typeof creditPoolDaysTable;
+  readonly creditPools: typeof creditPoolsTable;
+  readonly creditResetPeriods: typeof creditResetPeriodsTable;
+  readonly creditTransactions: typeof creditTransactionsTable;
+  readonly curriculumRoutes: typeof curriculumRoutesTable;
+  readonly editorClients: typeof editorClientsTable;
+  readonly editorDocuments: typeof editorDocumentsTable;
+  readonly editorSnapshots: typeof editorSnapshotsTable;
+  readonly editorSteps: typeof editorStepsTable;
+  readonly emailSuppressions: typeof emailSuppressionsTable;
+  readonly examAnswers: typeof examAnswersTable;
+  readonly examAssets: typeof examAssetsTable;
+  readonly examAttempts: typeof examAttemptsTable;
+  readonly examAudio: typeof examAudioTable;
+  readonly examQuestions: typeof examQuestionsTable;
+  readonly examResults: typeof examResultsTable;
+  readonly examScreens: typeof examScreensTable;
+  readonly examSignals: typeof examSignalsTable;
+  readonly examSittings: typeof examSittingsTable;
+  readonly exams: typeof examsTable;
+  readonly googleAccounts: typeof googleAccountsTable;
+  readonly gradingSchemes: typeof gradingSchemesTable;
+  readonly graduationLetters: typeof graduationLettersTable;
+  readonly graduations: typeof graduationsTable;
+  readonly guardianConsents: typeof guardianConsentsTable;
+  readonly guardianLinks: typeof guardianLinksTable;
+  readonly guardianRequests: typeof guardianRequestsTable;
+  readonly insightCalibrations: typeof insightCalibrationsTable;
+  readonly insightDrafts: typeof insightDraftsTable;
+  readonly insightMastery: typeof insightMasteryTable;
+  readonly insightNarratives: typeof insightNarrativesTable;
+  readonly insightScores: typeof insightScoresTable;
+  readonly insightShares: typeof insightSharesTable;
+  readonly insightTags: typeof insightTagsTable;
+  readonly integrationClients: typeof integrationClientsTable;
+  readonly integrationDeliveries: typeof integrationDeliveriesTable;
+  readonly integrationDevices: typeof integrationDevicesTable;
+  readonly integrationRequests: typeof integrationRequestsTable;
+  readonly integrationTokens: typeof integrationTokensTable;
+  readonly integrationWebhooks: typeof integrationWebhooksTable;
+  readonly irtCalibrationRuns: typeof irtCalibrationRunsTable;
+  readonly irtScaleItems: typeof irtScaleItemsTable;
+  readonly irtScaleVersions: typeof irtScaleVersionsTable;
+  readonly journalCursors: typeof journalCursorsTable;
+  readonly journalEntries: typeof journalEntriesTable;
+  readonly learningPreferences: typeof learningPreferencesTable;
+  readonly learningViews: typeof learningViewsTable;
+  readonly loginCards: typeof loginCardsTable;
+  readonly materialBuckets: typeof materialBucketsTable;
+  readonly materialCatalog: typeof materialCatalogTable;
+  readonly ninaFiles: typeof ninaFilesTable;
+  readonly ninaMemories: typeof ninaMemoriesTable;
+  readonly ninaMemoryKeys: typeof ninaMemoryKeysTable;
+  readonly ninaMemoryPortraits: typeof ninaMemoryPortraitsTable;
+  readonly ninaSummaries: typeof ninaSummariesTable;
+  readonly ninaTurns: typeof ninaTurnsTable;
+  readonly ninaUploads: typeof ninaUploadsTable;
+  readonly noticeMailBudget: typeof noticeMailBudgetTable;
+  readonly noticeMails: typeof noticeMailsTable;
+  readonly noticePreferences: typeof noticePreferencesTable;
+  readonly notifications: typeof notificationsTable;
+  readonly onboardingProfiles: typeof onboardingProfilesTable;
+  readonly operators: typeof operatorsTable;
+  readonly postLikes: typeof postLikesTable;
+  readonly posts: typeof postsTable;
+  readonly practiceAnswers: typeof practiceAnswersTable;
+  readonly practiceQuestions: typeof practiceQuestionsTable;
+  readonly practiceSessions: typeof practiceSessionsTable;
+  readonly programBuckets: typeof programBucketsTable;
+  readonly programCatalog: typeof programCatalogTable;
+  readonly progress: typeof progressTable;
+  readonly progressAwards: typeof progressAwardsTable;
+  readonly pushSubscriptions: typeof pushSubscriptionsTable;
+  readonly quranRows: typeof quranRowsTable;
+  readonly quranSearch: typeof quranSearchTable;
+  readonly reportCards: typeof reportCardsTable;
+  readonly rosterEntries: typeof rosterEntriesTable;
+  readonly schoolLogins: typeof schoolLoginsTable;
+  readonly snapshotBatches: typeof snapshotBatchesTable;
+  readonly tenantAssignments: typeof tenantAssignmentsTable;
+  readonly tenantCohortMembers: typeof tenantCohortMembersTable;
+  readonly tenantCohorts: typeof tenantCohortsTable;
+  readonly tenantDrafts: typeof tenantDraftsTable;
+  readonly tenantGrants: typeof tenantGrantsTable;
+  readonly tenantInvites: typeof tenantInvitesTable;
+  readonly tenantKeys: typeof tenantKeysTable;
+  readonly tenantPeople: typeof tenantPeopleTable;
+  readonly tenantPeriods: typeof tenantPeriodsTable;
+  readonly tenantUnits: typeof tenantUnitsTable;
+  readonly tenantVisits: typeof tenantVisitsTable;
+  readonly tenants: typeof tenantsTable;
+  readonly tryoutAttemptPlacements: typeof tryoutAttemptPlacementsTable;
+  readonly tryoutAttempts: typeof tryoutAttemptsTable;
+  readonly tryoutResponses: typeof tryoutResponsesTable;
+  readonly tryoutScores: typeof tryoutScoresTable;
+  readonly tryoutSectionAttempts: typeof tryoutSectionAttemptsTable;
+  readonly tryoutSetBests: typeof tryoutSetBestsTable;
+  readonly tryoutSetProgress: typeof tryoutSetProgressTable;
+  readonly userLearningRecents: typeof userLearningRecentsTable;
+  readonly users: typeof usersTable;
+  readonly vaultKeys: typeof vaultKeysTable;
+  readonly vendorEscrows: typeof vendorEscrowsTable;
+  readonly vendorSpend: typeof vendorSpendTable;
+  readonly welcomeEmailIntents: typeof welcomeEmailIntentsTable;
+}> = DatabaseSchema_.make({
+  agentClients: agentClientsTable,
+  agentCodes: agentCodesTable,
+  agentGrants: agentGrantsTable,
+  articleBuckets: articleBucketsTable,
+  articleCatalog: articleCatalogTable,
+  articleCategories: articleCategoriesTable,
+  assessmentFlags: assessmentFlagsTable,
+  assessmentRows: assessmentRowsTable,
+  billingAccounts: billingAccountsTable,
+  billingCheckouts: billingCheckoutsTable,
+  billingCounters: billingCountersTable,
+  billingEvents: billingEventsTable,
+  billingGrants: billingGrantsTable,
+  billingInvoices: billingInvoicesTable,
+  billingPayments: billingPaymentsTable,
+  billingSubscriptions: billingSubscriptionsTable,
+  bucketFiles: bucketFilesTable,
+  bucketUse: bucketUseTable,
+  chatShares: chatSharesTable,
+  chats: chatsTable,
+  classGrades: classGradesTable,
+  classTeachers: classTeachersTable,
+  classes: classesTable,
+  classroomChannels: classroomChannelsTable,
+  classroomFileUse: classroomFileUseTable,
+  classroomFolders: classroomFoldersTable,
+  classroomLibrary: classroomLibraryTable,
+  classroomLibraryUploads: classroomLibraryUploadsTable,
+  classroomMessages: classroomMessagesTable,
+  classroomPassages: classroomPassagesTable,
+  classroomPostVotes: classroomPostVotesTable,
+  classroomPosts: classroomPostsTable,
+  classroomReads: classroomReadsTable,
+  classroomScheduled: classroomScheduledTable,
+  classroomStars: classroomStarsTable,
+  classroomSubmissions: classroomSubmissionsTable,
+  classroomTallies: classroomTalliesTable,
+  classroomTasks: classroomTasksTable,
+  classroomThreads: classroomThreadsTable,
+  classroomUploads: classroomUploadsTable,
+  commentCounts: commentCountsTable,
+  commentLikes: commentLikesTable,
+  commentReports: commentReportsTable,
+  commentUploads: commentUploadsTable,
+  comments: commentsTable,
+  connectorConnections: connectorConnectionsTable,
+  connectorEvents: connectorEventsTable,
+  connectorKeys: connectorKeysTable,
+  connectorLinks: connectorLinksTable,
+  connectorSecrets: connectorSecretsTable,
+  connectorStates: connectorStatesTable,
+  contentArtifactFacts: contentArtifactFactsTable,
+  contentArtifacts: contentArtifactsTable,
+  contentBindings: contentBindingsTable,
+  contentCompaction: contentCompactionTable,
+  contentHeads: contentHeadsTable,
+  contentIndex: contentIndexTable,
+  contentItems: contentItemsTable,
+  contentKeys: contentKeysTable,
+  contentModelBuilds: contentModelBuildsTable,
+  contentPaths: contentPathsTable,
+  contentReleases: contentReleasesTable,
+  contentSectionSources: contentSectionSourcesTable,
+  contentSectionState: contentSectionStateTable,
+  contentSections: contentSectionsTable,
+  contentSnapshots: contentSnapshotsTable,
+  contentState: contentStateTable,
+  creditLots: creditLotsTable,
+  creditPoolDays: creditPoolDaysTable,
+  creditPools: creditPoolsTable,
+  creditResetPeriods: creditResetPeriodsTable,
+  creditTransactions: creditTransactionsTable,
+  curriculumRoutes: curriculumRoutesTable,
+  editorClients: editorClientsTable,
+  editorDocuments: editorDocumentsTable,
+  editorSnapshots: editorSnapshotsTable,
+  editorSteps: editorStepsTable,
+  emailSuppressions: emailSuppressionsTable,
+  examAnswers: examAnswersTable,
+  examAssets: examAssetsTable,
+  examAttempts: examAttemptsTable,
+  examAudio: examAudioTable,
+  examQuestions: examQuestionsTable,
+  examResults: examResultsTable,
+  examScreens: examScreensTable,
+  examSignals: examSignalsTable,
+  examSittings: examSittingsTable,
+  exams: examsTable,
+  googleAccounts: googleAccountsTable,
+  gradingSchemes: gradingSchemesTable,
+  graduationLetters: graduationLettersTable,
+  graduations: graduationsTable,
+  guardianConsents: guardianConsentsTable,
+  guardianLinks: guardianLinksTable,
+  guardianRequests: guardianRequestsTable,
+  insightCalibrations: insightCalibrationsTable,
+  insightDrafts: insightDraftsTable,
+  insightMastery: insightMasteryTable,
+  insightNarratives: insightNarrativesTable,
+  insightScores: insightScoresTable,
+  insightShares: insightSharesTable,
+  insightTags: insightTagsTable,
+  integrationClients: integrationClientsTable,
+  integrationDeliveries: integrationDeliveriesTable,
+  integrationDevices: integrationDevicesTable,
+  integrationRequests: integrationRequestsTable,
+  integrationTokens: integrationTokensTable,
+  integrationWebhooks: integrationWebhooksTable,
+  irtCalibrationRuns: irtCalibrationRunsTable,
+  irtScaleItems: irtScaleItemsTable,
+  irtScaleVersions: irtScaleVersionsTable,
+  journalCursors: journalCursorsTable,
+  journalEntries: journalEntriesTable,
+  learningPreferences: learningPreferencesTable,
+  learningViews: learningViewsTable,
+  loginCards: loginCardsTable,
+  materialBuckets: materialBucketsTable,
+  materialCatalog: materialCatalogTable,
+  ninaFiles: ninaFilesTable,
+  ninaMemories: ninaMemoriesTable,
+  ninaMemoryKeys: ninaMemoryKeysTable,
+  ninaMemoryPortraits: ninaMemoryPortraitsTable,
+  ninaSummaries: ninaSummariesTable,
+  ninaTurns: ninaTurnsTable,
+  ninaUploads: ninaUploadsTable,
+  noticeMailBudget: noticeMailBudgetTable,
+  noticeMails: noticeMailsTable,
+  noticePreferences: noticePreferencesTable,
+  notifications: notificationsTable,
+  onboardingProfiles: onboardingProfilesTable,
+  operators: operatorsTable,
+  postLikes: postLikesTable,
+  posts: postsTable,
+  practiceAnswers: practiceAnswersTable,
+  practiceQuestions: practiceQuestionsTable,
+  practiceSessions: practiceSessionsTable,
+  programBuckets: programBucketsTable,
+  programCatalog: programCatalogTable,
+  progress: progressTable,
+  progressAwards: progressAwardsTable,
+  pushSubscriptions: pushSubscriptionsTable,
+  quranRows: quranRowsTable,
+  quranSearch: quranSearchTable,
+  reportCards: reportCardsTable,
+  rosterEntries: rosterEntriesTable,
+  schoolLogins: schoolLoginsTable,
+  snapshotBatches: snapshotBatchesTable,
+  tenantAssignments: tenantAssignmentsTable,
+  tenantCohortMembers: tenantCohortMembersTable,
+  tenantCohorts: tenantCohortsTable,
+  tenantDrafts: tenantDraftsTable,
+  tenantGrants: tenantGrantsTable,
+  tenantInvites: tenantInvitesTable,
+  tenantKeys: tenantKeysTable,
+  tenantPeople: tenantPeopleTable,
+  tenantPeriods: tenantPeriodsTable,
+  tenantUnits: tenantUnitsTable,
+  tenantVisits: tenantVisitsTable,
+  tenants: tenantsTable,
+  tryoutAttemptPlacements: tryoutAttemptPlacementsTable,
+  tryoutAttempts: tryoutAttemptsTable,
+  tryoutResponses: tryoutResponsesTable,
+  tryoutScores: tryoutScoresTable,
+  tryoutSectionAttempts: tryoutSectionAttemptsTable,
+  tryoutSetBests: tryoutSetBestsTable,
+  tryoutSetProgress: tryoutSetProgressTable,
+  userLearningRecents: userLearningRecentsTable,
+  users: usersTable,
+  vaultKeys: vaultKeysTable,
+  vendorEscrows: vendorEscrowsTable,
+  vendorSpend: vendorSpendTable,
+  welcomeEmailIntents: welcomeEmailIntentsTable,
 });
 
 export default databaseSchema;

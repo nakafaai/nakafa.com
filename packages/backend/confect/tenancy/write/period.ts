@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { INSIGHT_RETENTION } from "@repo/backend/confect/insight/retention";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { periodAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -21,7 +22,7 @@ const setStatus = Effect.fn("tenancy.write.period.setStatus")(function* (
   status: typeof PeriodStatus.Type
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .replace(
       period._id,
       Struct.assign(Struct.omit(period, ["_creationTime", "_id"]), { status })
@@ -59,7 +60,7 @@ export const archivePeriod = Effect.fn("tenancy.write.period.archive")(
 export const reactivatePeriod = Effect.fn("tenancy.write.period.reactivate")(
   function* (period: TenantPeriodsDoc) {
     const active = yield* (yield* DatabaseReader)
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index("by_unitId_and_status", (query) =>
         query.eq("unitId", period.unitId).eq("status", "active")
       )

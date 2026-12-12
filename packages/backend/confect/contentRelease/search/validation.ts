@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import type { ModelBuildPage } from "@repo/backend/confect/contentRelease/models/spec";
 import {
   MODEL_BUILD_PAGE_BYTES,
@@ -17,7 +18,7 @@ export const validateSearchModel = Effect.fn(
 ) {
   const database = yield* DatabaseReader;
   const page = yield* database
-    .table("contentIndex")
+    .table(contentIndexTable)
     .index("by_slot_and_contentKey_and_appLocale", (index) =>
       index.eq("slot", build.slots.searchTargetSlot)
     )

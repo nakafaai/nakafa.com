@@ -6,6 +6,7 @@ import {
   MutationCtx as MutationCtxService,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import welcomeEmailIntentsTable from "@repo/backend/confect/_generated/tables/welcomeEmailIntents";
 import { resend } from "@repo/backend/confect/emails/client";
 import {
   toWelcomeIntentError,
@@ -71,10 +72,10 @@ const reconcileWelcomeIntent = Effect.fn("emails.welcome.reconcileIntent")(
         yield* Effect.logError("Welcome email workflow failed.");
       }
       if (intent.phase === "scheduled") {
-        yield* writer.table("welcomeEmailIntents").delete(intent._id);
+        yield* writer.table(welcomeEmailIntentsTable).delete(intent._id);
       } else {
         yield* writer
-          .table("welcomeEmailIntents")
+          .table(welcomeEmailIntentsTable)
           .patch(intent._id, {
             workflowId: undefined,
           })
@@ -97,7 +98,7 @@ const reconcileWelcomeIntent = Effect.fn("emails.welcome.reconcileIntent")(
       ) {
         return;
       }
-      yield* writer.table("welcomeEmailIntents").delete(intent._id);
+      yield* writer.table(welcomeEmailIntentsTable).delete(intent._id);
     }
   },
   Effect.catchDefect(flow(toWelcomeIntentError, Effect.fail))
@@ -106,7 +107,7 @@ export const reconcileWelcomeIntentLifecycleProgram = Effect.fn(
   "emails.welcome.reconcileLifecycle"
 )(function* (phase: WelcomeIntentReconciliationPhase, cursor: string | null) {
   const page = yield* (yield* DatabaseReader)
-    .table("welcomeEmailIntents")
+    .table(welcomeEmailIntentsTable)
     .index("by_phase", (query) => query.eq("phase", phase))
     .paginate({
       cursor,

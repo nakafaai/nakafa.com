@@ -9,6 +9,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { STUDENT_RESULT_LIMIT } from "@repo/backend/confect/exams/sittings/mine";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -40,11 +44,11 @@ const firstQuestionOf = (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const sitting = yield* reader
-        .table("examSittings")
+        .table(examSittingsTable)
         .get(sittingId)
         .pipe(Effect.orDie);
       const exam = yield* reader
-        .table("exams")
+        .table(examsTable)
         .get(sitting.examId)
         .pipe(Effect.orDie);
       return {
@@ -71,7 +75,7 @@ const insertRooms = (
     Effect.asVoid(
       Effect.forEach(rooms, (room) =>
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("examSittings").insert({
+          writer.table(examSittingsTable).insert({
             closesAt: CLOSES,
             cohortId: room.cohortId,
             examId: room.examId,
@@ -110,7 +114,7 @@ const insertSubmittedSittings = (
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             const sitting = yield* writer
-              .table("examSittings")
+              .table(examSittingsTable)
               .insert({
                 closesAt: CLOSES,
                 cohortId: null,
@@ -127,7 +131,7 @@ const insertSubmittedSittings = (
               })
               .pipe(Effect.orDie);
             yield* writer
-              .table("examAttempts")
+              .table(examAttemptsTable)
               .insert({
                 deadline: CLOSES,
                 deviceId: null,
@@ -326,7 +330,7 @@ describe("exams/sittings mine", () => {
         const { questionId } = yield* firstQuestionOf(fixture, made.id);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examQuestions").patch(questionId, { points: 5 })
+            writer.table(examQuestionsTable).patch(questionId, { points: 5 })
           )
         );
         yield* fixture.as("student").mutation(answer, {
@@ -450,7 +454,7 @@ describe("exams/sittings mine", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("examSittings")
+              .table(examSittingsTable)
               .patch(made.id, { state: "closed" })
               .pipe(Effect.orDie)
           )
@@ -458,7 +462,7 @@ describe("exams/sittings mine", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("examAttempts")
+              .table(examAttemptsTable)
               .patch(entered.attempt, { state: "closing" })
               .pipe(Effect.orDie)
           )

@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import loginCardsTable from "@repo/backend/confect/_generated/tables/loginCards";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { tenancyFixture } from "@repo/backend/test/tenancy";
 import { slugOf } from "@repo/backend/test/tenancy";
 import { Effect } from "effect";
@@ -62,7 +65,7 @@ export const redeemOn = (
 export const inviteePerson = (fixture: CardFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantPeople").get(fixture.invited).pipe(Effect.orDie)
+      reader.table(tenantPeopleTable).get(fixture.invited).pipe(Effect.orDie)
     )
   );
 
@@ -73,7 +76,7 @@ export const inviteePerson = (fixture: CardFixture) =>
 export const claimInviteeByInvite = (fixture: CardFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("tenantPeople").patch(fixture.invited, {
+      writer.table(tenantPeopleTable).patch(fixture.invited, {
         account: {
           claimedAt: CARD_NOW,
           method: "invite",
@@ -89,7 +92,7 @@ export const userNamed = (fixture: CardFixture, username: string) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("users")
+        .table(usersTable)
         .index("by_username", (query) => query.eq("username", username))
         .first()
         .pipe(Effect.orDie)
@@ -104,7 +107,7 @@ export const cardRowOf = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("loginCards")
+        .table(loginCardsTable)
         .index("by_personId", (query) => query.eq("personId", personId))
         .first()
         .pipe(Effect.orDie)

@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import { reconcileModel } from "@repo/backend/confect/contentRelease/models/reconcile";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { insertModelBuild } from "@repo/backend/test/content/model";
@@ -38,7 +39,7 @@ it.effect(
           const remove = vi.fn(() => Effect.void);
           expect(
             yield* Effect.gen(function* () {
-              const query = (yield* DatabaseReader).table("contentIndex");
+              const query = (yield* DatabaseReader).table(contentIndexTable);
               return yield* reconcileModel({
                 build,
                 source: query.stream(

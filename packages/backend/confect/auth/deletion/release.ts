@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { ACCOUNT_DELETION_TRANSACTION_BATCH_SIZE } from "@repo/backend/confect/auth/deletion/constants";
 import { endReleasedVisit } from "@repo/backend/confect/operators/visit";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -16,7 +17,7 @@ export const releaseTenantPeople = Effect.fn(
   "auth.deletion.releaseTenantPeople"
 )(function* (user: Docs["users"], at: number) {
   const people = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .index("by_account_userId_and_kind_and_status", (query) =>
       query.eq("account.userId", user._id)
     )

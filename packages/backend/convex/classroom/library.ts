@@ -23,4 +23,3 @@ export const sweep = registeredFunctions.sweep;
 export const trash = registeredFunctions.trash;
 export const trashed = registeredFunctions.trashed;
 export const upload = registeredFunctions.upload;
-export const experimental_reuseContext = true;

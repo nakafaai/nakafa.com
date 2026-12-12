@@ -1,5 +1,6 @@
 import { assert, beforeEach, describe, expect, it } from "@effect/vitest";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   loginAccountOf,
   readLoginName,
@@ -118,7 +119,7 @@ describe("identity/logins loginAccountOf", () => {
         yield* redeemOn(fixture, issued.code);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").patch(fixture.invited, { status })
+            writer.table(tenantPeopleTable).patch(fixture.invited, { status })
           )
         );
         expect(yield* accountOf(fixture, "guru.baru")).toEqual(Option.none());

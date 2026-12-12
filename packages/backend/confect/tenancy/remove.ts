@@ -7,6 +7,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { personAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -25,11 +29,11 @@ const isHistory = Effect.fn("tenancy.remove.history")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const term = yield* reader
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(placement.periodId)
     .pipe(Effect.orDie);
   const cohort = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(placement.cohortId)
     .pipe(Effect.orDie);
   return term.status === "archived" || cohort.status === "archived";
@@ -55,7 +59,7 @@ export const removePerson = Effect.fn("tenancy.remove.person")(function* <E, R>(
     discard: true,
   });
   const placements = yield* reader
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_personId", (query) => query.eq("personId", person._id))
     .take(PERSON_PLACEMENT_LIMIT)
     .pipe(Effect.orDie);
@@ -66,13 +70,13 @@ export const removePerson = Effect.fn("tenancy.remove.person")(function* <E, R>(
     ended,
     (placement) =>
       writer
-        .table("tenantCohortMembers")
+        .table(tenantCohortMembersTable)
         .delete(placement._id)
         .pipe(Effect.orDie),
     { discard: true }
   );
   const pending = yield* reader
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_personId_and_state_status", (query) =>
       query.eq("personId", person._id).eq("state.status", "pending")
     )

@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
 import {
   CONTENT_BUCKET_SIZE,
   isProjectionBucket,
@@ -28,7 +29,7 @@ export const addProgramBucketRoute = Effect.fn(
     );
   }
   const existing = yield* database
-    .table("programBuckets")
+    .table(programBucketsTable)
     .get(
       "by_snapshotId_and_appLocale_and_bucket",
       snapshotId,
@@ -48,7 +49,7 @@ export const addProgramBucketRoute = Effect.fn(
   }
   if (existing) {
     yield* writer
-      .table("programBuckets")
+      .table(programBucketsTable)
       .patch(existing._id, {
         routeCount,
       })
@@ -56,7 +57,7 @@ export const addProgramBucketRoute = Effect.fn(
     return;
   }
   yield* writer
-    .table("programBuckets")
+    .table(programBucketsTable)
     .insert({
       appLocale,
       bucket,

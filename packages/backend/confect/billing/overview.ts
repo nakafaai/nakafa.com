@@ -1,5 +1,6 @@
 import type { Docs, UsersDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import { latestPersonalGrant } from "@repo/backend/confect/billing/grants";
 import { proHoldingOf } from "@repo/backend/confect/billing/holding";
@@ -39,7 +40,7 @@ const readShownSubscription = Effect.fn(
   const reader = yield* DatabaseReader;
   for (const status of SHOWN_STATUSES) {
     const subscription = yield* reader
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .index("by_accountId_and_status", (query) =>
         query.eq("accountId", accountId).eq("status", status)
       )

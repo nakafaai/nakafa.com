@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { requireChatOwner } from "@repo/backend/confect/chats/access/owner";
 import spec from "@repo/backend/confect/chats/mutations.spec";
@@ -11,7 +14,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const updateChatTitle = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateChatTitle",
   Effect.fn("chats.mutations.updateChatTitle")(function* (args) {
@@ -23,7 +25,7 @@ const updateChatTitle = FunctionImpl.make(
       "You do not have permission to update the chat title."
     );
     yield* database
-      .table("chats")
+      .table(chatsTable)
       .patch(chat._id, {
         title: yield* sealTitle(chat.userId, args.title),
       })
@@ -37,7 +39,6 @@ const updateChatTitle = FunctionImpl.make(
  * so every link to the chat stops at once, and sharing again draws a new one.
  */
 const updateChatVisibility = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateChatVisibility",
   Effect.fn("chats.mutations.updateChatVisibility")(function* (args) {
@@ -49,7 +50,7 @@ const updateChatVisibility = FunctionImpl.make(
       "You do not have permission to update the chat visibility."
     );
     yield* database
-      .table("chats")
+      .table(chatsTable)
       .patch(chat._id, {
         visibility: args.visibility,
       })
@@ -63,7 +64,6 @@ const updateChatVisibility = FunctionImpl.make(
   })
 );
 const deleteChat = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deleteChat",
   Effect.fn("chats.mutations.deleteChat")(function* (args) {
@@ -74,11 +74,11 @@ const deleteChat = FunctionImpl.make(
       user.appUser._id,
       "You can only delete your own chats."
     );
-    yield* database.table("chats").delete(args.chatId);
+    yield* database.table(chatsTable).delete(args.chatId);
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(updateChatTitle),
   Layer.provide(updateChatVisibility),
   Layer.provide(deleteChat),

@@ -1,5 +1,9 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import editorClientsTable from "@repo/backend/confect/_generated/tables/editorClients";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
 import { STEP_READ_BYTES } from "@repo/backend/confect/editor/size";
 import { Array as Arr, Effect, HashMap } from "effect";
 
@@ -11,7 +15,7 @@ export const snapshotOf = Effect.fn("editor.store.snapshot")(function* (
   documentId: GenericId.GenericId<"editorDocuments">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("editorSnapshots")
+    .table(editorSnapshotsTable)
     .get("by_documentId", documentId)
     .pipe(Effect.orDie);
 });
@@ -25,7 +29,7 @@ export const snapshotVersionsOf = Effect.fn("editor.store.snapshotVersions")(
   function* (documentIds: readonly GenericId.GenericId<"editorDocuments">[]) {
     const reader = yield* DatabaseReader;
     const rows = yield* Effect.forEach(documentIds, (documentId) =>
-      reader.table("editorDocuments").get(documentId).pipe(Effect.orDie)
+      reader.table(editorDocumentsTable).get(documentId).pipe(Effect.orDie)
     );
     return HashMap.fromIterable(
       Arr.zip(
@@ -46,7 +50,7 @@ export const clientRecordOf = Effect.fn("editor.store.client")(function* (
   clientId: string
 ) {
   return yield* (yield* DatabaseReader)
-    .table("editorClients")
+    .table(editorClientsTable)
     .index("by_documentId_and_clientId", (query) =>
       query.eq("documentId", documentId).eq("clientId", clientId)
     )
@@ -65,7 +69,7 @@ export const stepsAfter = Effect.fn("editor.store.stepsAfter")(function* (
   numItems: number
 ) {
   const page = yield* (yield* DatabaseReader)
-    .table("editorSteps")
+    .table(editorStepsTable)
     .index("by_documentId_and_version", (query) =>
       query.eq("documentId", documentId).gt("version", version)
     )
@@ -91,7 +95,7 @@ export const stepsThrough = Effect.fn("editor.store.stepsThrough")(function* (
   head: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("editorSteps")
+    .table(editorStepsTable)
     .index("by_documentId_and_version", (query) =>
       query.eq("documentId", documentId).gt("version", version)
     )

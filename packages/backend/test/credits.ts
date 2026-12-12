@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   refundCredits,
@@ -36,7 +37,12 @@ export async function creditFixture(credits = 5, creditsResetAt = CREDITS_NOW) {
       assert(user);
       return Effect.runPromise(
         reserveCredits(decodeUser(user)).pipe(
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       );
     });

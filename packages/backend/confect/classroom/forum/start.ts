@@ -1,9 +1,10 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   DiscussionsClosed,
@@ -36,7 +37,6 @@ import { Clock, Effect, Struct } from "effect";
  * students open discussions, and a reply or a hidden message starts none.
  */
 export const start = FunctionImpl.make(
-  databaseSchema,
   spec,
   "start",
   Effect.fn("classroom.forum.threads.start")(function* ({ messageId }) {
@@ -53,7 +53,7 @@ export const start = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     if (message.startsThreadId !== undefined) {
       const { number } = yield* reader
-        .table("classroomThreads")
+        .table(classroomThreadsTable)
         .get(message.startsThreadId)
         .pipe(Effect.orDie);
       return { number };
@@ -66,7 +66,7 @@ export const start = FunctionImpl.make(
     const fields = Struct.pick(message, ["channelId", "classId", "clientKey"]);
     const createdAt = yield* Clock.currentTimeMillis;
     const threadId = yield* writer
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .insert({
         ...fields,
         authorId: principal.person._id,
@@ -82,7 +82,7 @@ export const start = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .replace(
         message._id,
         Struct.assign(Struct.omit(message, ["_creationTime", "_id"]), {

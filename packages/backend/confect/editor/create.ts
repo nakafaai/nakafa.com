@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
 import type { GrantScope } from "@repo/backend/confect/access/schema";
 import { ensureRowSize } from "@repo/backend/confect/editor/document";
 import { Clock, Effect } from "effect";
@@ -23,7 +25,7 @@ export const createDocument = Effect.fn("editor.document.create")(function* ({
   const at = yield* Clock.currentTimeMillis;
   const writer = yield* DatabaseWriter;
   const documentId = yield* writer
-    .table("editorDocuments")
+    .table(editorDocumentsTable)
     .insert({
       createdAt: at,
       head: 0,
@@ -34,6 +36,6 @@ export const createDocument = Effect.fn("editor.document.create")(function* ({
     .pipe(Effect.orDie);
   const snapshot = { at, content: text, documentId, version: 0 };
   yield* ensureRowSize(snapshot);
-  yield* writer.table("editorSnapshots").insert(snapshot).pipe(Effect.orDie);
+  yield* writer.table(editorSnapshotsTable).insert(snapshot).pipe(Effect.orDie);
   return documentId;
 });

@@ -2,7 +2,8 @@ import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { SignedContentReleaseSchema } from "@nakafa/aksara-contracts/release";
 import { inheritContentSnapshots } from "@nakafa/aksara-contracts/release/snapshot/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { isSnapshotReferenced } from "@repo/backend/confect/contentRelease/snapshot/retention";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
@@ -43,7 +44,10 @@ function referenced(
     Effect.runPromise(
       isSnapshotReferenced(family, snapshotId).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )
@@ -71,7 +75,9 @@ describe("contentRelease/snapshot/retention", () => {
               Effect.runPromiseWith(runtimeServices)(
                 isSnapshotReferenced("program", data.snapshotId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -87,7 +93,9 @@ describe("contentRelease/snapshot/retention", () => {
                   `sha256:${"9".repeat(64)}`
                 ).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -120,7 +128,9 @@ describe("contentRelease/snapshot/retention", () => {
               Effect.runPromiseWith(runtimeServices)(
                 isSnapshotReferenced("program", data.snapshotId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -165,7 +175,9 @@ describe("contentRelease/snapshot/retention", () => {
               Effect.runPromiseWith(runtimeServices)(
                 isSnapshotReferenced("program", data.snapshotId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -199,7 +211,9 @@ describe("contentRelease/snapshot/retention", () => {
               Effect.runPromiseWith(runtimeServices)(
                 isSnapshotReferenced("program", data.snapshotId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -258,7 +272,9 @@ describe("contentRelease/snapshot/retention", () => {
               Effect.runPromiseWith(runtimeServices)(
                 isSnapshotReferenced("program", data.snapshotId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

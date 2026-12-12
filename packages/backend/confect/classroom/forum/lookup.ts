@@ -1,6 +1,9 @@
 import type { GenericId } from "@confect/core";
 import type { ClassroomChannelsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { isArchived } from "@repo/backend/confect/classroom/archive";
@@ -22,7 +25,7 @@ export const classChannel = Effect.fn("classroom.forum.lookup.channel")(
   ) {
     const row = yield* Class;
     const channel = yield* (yield* DatabaseReader)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .get(channelId)
       .pipe(Effect.option);
     if (Option.isNone(channel) || channel.value.classId !== row._id) {
@@ -45,7 +48,7 @@ export const channelOpen = Effect.fn("classroom.forum.lookup.open")(function* (
   channelId: GenericId.GenericId<"classroomChannels">
 ) {
   const channel = yield* (yield* DatabaseReader)
-    .table("classroomChannels")
+    .table(classroomChannelsTable)
     .get(channelId)
     .pipe(Effect.option);
   if (Option.isNone(channel)) {
@@ -62,7 +65,7 @@ export const classMessage = Effect.fn("classroom.forum.lookup.message")(
   ) {
     const row = yield* Class;
     const message = yield* (yield* DatabaseReader)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .get(messageId)
       .pipe(Effect.option);
     if (Option.isNone(message) || message.value.classId !== row._id) {
@@ -77,7 +80,7 @@ export const classThread = Effect.fn("classroom.forum.lookup.thread")(
   function* (number: number, action: ForumAction) {
     const row = yield* Class;
     const thread = yield* (yield* DatabaseReader)
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .index("by_classId_and_number", (query) =>
         query.eq("classId", row._id).eq("number", number)
       )
@@ -95,7 +98,7 @@ export const nextThreadNumber = Effect.fn("classroom.forum.lookup.nextNumber")(
   function* () {
     const row = yield* Class;
     const last = yield* (yield* DatabaseReader)
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .index(
         "by_classId_and_number",
         (query) => query.eq("classId", row._id),

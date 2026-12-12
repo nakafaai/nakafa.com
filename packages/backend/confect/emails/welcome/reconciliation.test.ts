@@ -5,7 +5,8 @@ import resendTest from "@convex-dev/resend/test";
 import workflowTest from "@convex-dev/workflow/test";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { resend } from "@repo/backend/confect/emails/client";
 import {
   activateWelcomeIntent,
@@ -87,7 +88,10 @@ async function insertScheduledIntent(
     Effect.runPromise(
       declareWelcomeIntent(userId).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )
@@ -96,7 +100,10 @@ async function insertScheduledIntent(
     Effect.runPromise(
       activateWelcomeIntent(userId, "en").pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )

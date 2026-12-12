@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { CLAIM_PAGE_SIZE } from "@repo/backend/confect/tenancy/claims";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { MASCOT } from "@repo/backend/test/mascot";
@@ -44,7 +46,7 @@ const scheduledRuns = Effect.map(jobsOf("tenancy/claims:run"), (jobs) =>
  */
 const bareAccount = (index: number, deleting: boolean) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
-    writer.table("users").insert({
+    writer.table(usersTable).insert({
       credits: 0,
       creditsResetAt: 0,
       ...(deleting ? { deletedAt: NOW } : {}),
@@ -80,7 +82,7 @@ describe("tenancy/holders schedule", () => {
         });
         const person = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(personId)
+            reader.table(tenantPeopleTable).get(personId)
           )
         );
         expect(scheduled).toHaveLength(3);

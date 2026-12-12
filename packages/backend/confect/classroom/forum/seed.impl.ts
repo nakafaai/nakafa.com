@@ -1,9 +1,17 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { requireAcceptanceSeed } from "@repo/backend/confect/acceptance/seed";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { assignRole } from "@repo/backend/confect/access/grant";
@@ -31,7 +39,6 @@ const SEED_TEACHER_LIMIT = 16;
  * the class has read the first `read` of them.
  */
 const history = FunctionImpl.make(
-  databaseSchema,
   spec,
   "history",
   Effect.fn("classroom.forum.seed.history")(function* ({
@@ -45,7 +52,7 @@ const history = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -63,14 +70,14 @@ const history = FunctionImpl.make(
     }
     const row = klass.value;
     const general = yield* reader
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .index("by_classId_and_position", (query) =>
         query.eq("classId", row._id).eq("position", 0)
       )
       .first()
       .pipe(Effect.orDie, Effect.flatMap(Effect.fromOption), Effect.orDie);
     const authorId = yield* writer
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .insert({
         account: { state: "unclaimed" },
         kind: "member",
@@ -82,7 +89,7 @@ const history = FunctionImpl.make(
     // The classmate is a student placed in the class's cohort, so it writes in the class and a
     // writer may mention it.
     yield* writer
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .insert({
         cohortId: row.cohortId,
         periodId: row.periodId,
@@ -92,7 +99,7 @@ const history = FunctionImpl.make(
       .pipe(Effect.orDie);
     yield* assignRole(
       systemActor,
-      yield* reader.table("tenantPeople").get(authorId).pipe(Effect.orDie),
+      yield* reader.table(tenantPeopleTable).get(authorId).pipe(Effect.orDie),
       "student",
       { kind: "unit", unitId: row.unitId }
     ).pipe(Effect.orDie);
@@ -107,7 +114,7 @@ const history = FunctionImpl.make(
           clientKey: `seed-${authorId}-${index}`,
         };
         const createdAt = now - (count - index) * SEED_GAP_MILLISECONDS;
-        const messageId = yield* writer.table("classroomMessages").insert({
+        const messageId = yield* writer.table(classroomMessagesTable).insert({
           ...fields,
           authorId,
           createdAt,
@@ -123,7 +130,7 @@ const history = FunctionImpl.make(
       }).pipe(Effect.orDie)
     );
     const teachers = yield* reader
-      .table("classTeachers")
+      .table(classTeachersTable)
       .index("by_classId_and_personId", (query) => query.eq("classId", row._id))
       .take(SEED_TEACHER_LIMIT)
       .pipe(Effect.orDie);
@@ -150,7 +157,7 @@ const history = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(history),
   GroupImpl.finalize
 );

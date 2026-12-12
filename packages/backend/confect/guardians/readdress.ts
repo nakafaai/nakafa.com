@@ -3,6 +3,7 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { guardianLinkAuthority } from "@repo/backend/confect/guardians/authority";
 import {
   LinkClosed,
@@ -35,12 +36,12 @@ const guardianOf = Effect.fn("guardians.readdress.guardian")(function* (
   const kept = Arr.head(addressLinks);
   if (Option.isSome(kept)) {
     return yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(kept.value.guardianPersonId)
       .pipe(Effect.orDie);
   }
   const current = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(link.guardianPersonId)
     .pipe(Effect.orDie);
   const held = yield* linksOfGuardian(current._id);

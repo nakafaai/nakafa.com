@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
 import { TryoutAttemptStateError } from "@repo/backend/confect/tryouts/attempt";
 import { toTryoutRuntimeError } from "@repo/backend/confect/tryouts/runtime/error";
 import type { TryoutSection } from "@repo/backend/confect/tryouts/runtime/schema";
@@ -38,7 +39,7 @@ export const loadAttemptPlacements = Effect.fn(
 )(function* (attempt: TryoutAttempt) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutAttemptPlacements")
+    .table(tryoutAttemptPlacementsTable)
     .index("by_tryoutAttemptId_and_questionOrder", (query) =>
       query.eq("tryoutAttemptId", attempt._id)
     )
@@ -52,7 +53,7 @@ export const loadSectionPlacements = Effect.fn(
 )(function* (attempt: TryoutAttempt, section: TryoutSection) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutAttemptPlacements")
+    .table(tryoutAttemptPlacementsTable)
     .index("by_tryoutAttemptId_and_sectionKey_and_questionOrder", (query) =>
       query
         .eq("tryoutAttemptId", attempt._id)
@@ -71,7 +72,7 @@ export const createAttemptPlacements = Effect.fn(
     placements,
     (placement) =>
       writer
-        .table("tryoutAttemptPlacements")
+        .table(tryoutAttemptPlacementsTable)
         .insert({ ...placement, tryoutAttemptId: attempt._id })
         .pipe(Effect.mapError(toTryoutStartError)),
     { discard: true }

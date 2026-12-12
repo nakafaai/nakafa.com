@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
 import { CONTENT_BUCKET_SIZE } from "@repo/backend/confect/contentRelease/bucket";
 import { addProgramBucketRoute } from "@repo/backend/confect/contentRelease/program/bucket";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -19,7 +20,7 @@ describe("contentRelease/program/bucket", () => {
           yield* addProgramBucketRoute("snapshot", 9, "en", "abc");
           expect(
             yield* reader
-              .table("programBuckets")
+              .table(programBucketsTable)
               .get(
                 "by_snapshotId_and_appLocale_and_bucket",
                 "snapshot",
@@ -53,11 +54,11 @@ describe("contentRelease/program/bucket", () => {
             ).toMatchObject({ code: "CONTENT_RELEASE_INTEGRITY" });
             expect(
               yield* reader
-                .table("programBuckets")
+                .table(programBucketsTable)
                 .index("by_creation_time")
                 .take(1)
             ).toEqual([]);
-            const id = yield* writer.table("programBuckets").insert({
+            const id = yield* writer.table(programBucketsTable).insert({
               appLocale: "en",
               bucket: "abc",
               index: 0,
@@ -69,9 +70,9 @@ describe("contentRelease/program/bucket", () => {
                 Effect.flip
               )
             ).toMatchObject({ code: "CONTENT_RELEASE_LIMIT" });
-            expect(yield* reader.table("programBuckets").get(id)).toMatchObject(
-              { routeCount: CONTENT_BUCKET_SIZE }
-            );
+            expect(
+              yield* reader.table(programBucketsTable).get(id)
+            ).toMatchObject({ routeCount: CONTENT_BUCKET_SIZE });
           })
         );
       }).pipe(Effect.provide(confectLayer))

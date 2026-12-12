@@ -1,11 +1,11 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import type { ClassesDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   GradeNotPlaced,
@@ -36,7 +36,7 @@ export const draftGrade = Effect.fn("records.grades.draft")(function* (
     return yield* new GradeNotPlaced();
   }
   const existing = yield* (yield* DatabaseReader)
-    .table("classGrades")
+    .table(classGradesTable)
     .get("by_classId_and_personId", row._id, personId)
     .pipe(
       Effect.asSome,
@@ -64,10 +64,10 @@ export const draftGrade = Effect.fn("records.grades.draft")(function* (
   };
   const writer = yield* DatabaseWriter;
   const gradeId = yield* Option.match(existing, {
-    onNone: () => writer.table("classGrades").insert(draft),
+    onNone: () => writer.table(classGradesTable).insert(draft),
     onSome: (grade) =>
       writer
-        .table("classGrades")
+        .table(classGradesTable)
         .replace(grade._id, draft)
         .pipe(Effect.as(grade._id)),
   }).pipe(Effect.orDie);
@@ -79,7 +79,6 @@ export const draftGrade = Effect.fn("records.grades.draft")(function* (
 
 /** The subject teacher's entry of a draft in the allowed class. */
 export const enter = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enter",
   Effect.fn("records.grades.enter")(function* ({ personId, value }) {

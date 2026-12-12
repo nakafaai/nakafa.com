@@ -4,6 +4,7 @@ import {
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import billingEventsTable from "@repo/backend/confect/_generated/tables/billingEvents";
 import { BillingRail } from "@repo/backend/confect/billing/schema";
 import { Array as Arr, Effect, Exit } from "effect";
 
@@ -28,7 +29,7 @@ export const listUnprocessed = Effect.fn("billing.events.listUnprocessed")(
     const reader = yield* DatabaseReader;
     const rows = yield* Effect.forEach(BillingRail.literals, (rail) =>
       reader
-        .table("billingEvents")
+        .table(billingEventsTable)
         .index("by_rail_and_processedAt_and_receivedAt", (query) =>
           query
             .eq("rail", rail)

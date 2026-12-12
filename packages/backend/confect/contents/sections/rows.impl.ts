@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { readLessons } from "@repo/backend/confect/contents/sections/lessons";
 import { pruneSections } from "@repo/backend/confect/contents/sections/prune";
 import { readSurah } from "@repo/backend/confect/contents/sections/quran";
@@ -12,7 +14,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const lessons = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lessons",
   Effect.fn("contents.sections.rows.lessons")(function* (args) {
@@ -20,7 +21,6 @@ const lessons = FunctionImpl.make(
   })
 );
 const surah = FunctionImpl.make(
-  databaseSchema,
   spec,
   "surah",
   Effect.fn("contents.sections.rows.surah")(function* (args) {
@@ -28,7 +28,6 @@ const surah = FunctionImpl.make(
   })
 );
 const stored = FunctionImpl.make(
-  databaseSchema,
   spec,
   "stored",
   Effect.fn("contents.sections.rows.stored")(function* (args) {
@@ -36,7 +35,6 @@ const stored = FunctionImpl.make(
   })
 );
 const save = FunctionImpl.make(
-  databaseSchema,
   spec,
   "save",
   Effect.fn("contents.sections.rows.save")(function* (args) {
@@ -44,7 +42,6 @@ const save = FunctionImpl.make(
   })
 );
 const prune = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prune",
   Effect.fn("contents.sections.rows.prune")(function* (args) {
@@ -52,14 +49,13 @@ const prune = FunctionImpl.make(
   })
 );
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("contents.sections.rows.finish")(function* (args) {
     return yield* finishBuild(args);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(lessons),
   Layer.provide(surah),
   Layer.provide(stored),

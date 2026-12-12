@@ -1,6 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Effect } from "effect";
 
@@ -27,10 +29,10 @@ describe("access/grants change", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             return {
-              after: yield* reader.table("tenantGrants").get(next),
-              before: yield* reader.table("tenantGrants").get(grantId),
+              after: yield* reader.table(tenantGrantsTable).get(next),
+              before: yield* reader.table(tenantGrantsTable).get(grantId),
               entries: yield* reader
-                .table("journalEntries")
+                .table(journalEntriesTable)
                 .index("by_creation_time")
                 .take(10),
             };
@@ -81,7 +83,7 @@ describe("access/grants change", () => {
         const kept = yield* fixture.run(
           Effect.gen(function* () {
             return yield* (yield* DatabaseReader)
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .get(grantId);
           })
         );

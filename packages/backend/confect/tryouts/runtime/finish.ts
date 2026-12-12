@@ -1,5 +1,7 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import { chooseStartLanguage } from "@repo/backend/confect/tryouts/language";
 import { grantFinishAwards } from "@repo/backend/confect/tryouts/runtime/award";
 import {
@@ -64,7 +66,7 @@ const createExpiredSectionAttempt = Effect.fn(
     now: args.now,
   });
   yield* writer
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .insert({
       answeredCount: 0,
       completedAt: args.attempt.expiresAt,
@@ -171,7 +173,7 @@ export const finalizeSectionAttempt = Effect.fn(
       section: args.section,
     });
     yield* writer
-      .table("tryoutSectionAttempts")
+      .table(tryoutSectionAttemptsTable)
       .patch(args.section._id, {
         answeredCount: finalization.answeredCount,
         completedAt: args.now,
@@ -183,7 +185,7 @@ export const finalizeSectionAttempt = Effect.fn(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .patch(args.attempt._id, {
         completedSectionKeys: completion.completedSectionKeys,
         lastActivityAt: args.now,
@@ -250,7 +252,7 @@ export const expireAttempt = Effect.fn("tryouts.runtime.expireAttempt")(
         section,
       });
       yield* writer
-        .table("tryoutSectionAttempts")
+        .table(tryoutSectionAttemptsTable)
         .patch(section._id, {
           answeredCount: finalization.answeredCount,
           completedAt: args.attempt.expiresAt,
@@ -270,7 +272,7 @@ export const expireAttempt = Effect.fn("tryouts.runtime.expireAttempt")(
       sections,
     });
     yield* writer
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .patch(args.attempt._id, {
         completedSectionKeys: Arr.map(
           args.attempt.sections,

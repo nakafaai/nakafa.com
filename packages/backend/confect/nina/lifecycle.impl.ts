@@ -1,10 +1,15 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { requireChatOwner } from "@repo/backend/confect/chats/access/owner";
@@ -28,7 +33,7 @@ const readTurn = Effect.fn("nina.lifecycle.read")(function* (
   turnId: Docs["ninaTurns"]["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .get(turnId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -37,7 +42,6 @@ const readTurn = Effect.fn("nina.lifecycle.read")(function* (
 });
 
 const claim = FunctionImpl.make(
-  schema,
   spec,
   "claim",
   Effect.fn("nina.lifecycle.claim")(function* (args) {
@@ -47,14 +51,14 @@ const claim = FunctionImpl.make(
     }
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(turn.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
         Effect.orDie
       );
     const chat = yield* reader
-      .table("chats")
+      .table(chatsTable)
       .get(turn.chatId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -81,7 +85,7 @@ const claim = FunctionImpl.make(
     // The turn is loaded already, so it is written back whole: a `patch` would
     // read it once more.
     yield* (yield* DatabaseWriter)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .replace(turn._id, claimed)
       .pipe(Effect.orDie);
     return claimed;
@@ -89,7 +93,6 @@ const claim = FunctionImpl.make(
 );
 
 const presentation = FunctionImpl.make(
-  schema,
   spec,
   "presentation",
   Effect.fn("nina.lifecycle.presentation")(function* (args) {
@@ -99,14 +102,14 @@ const presentation = FunctionImpl.make(
     }
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(turn.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
         Effect.orDie
       );
     const chat = yield* reader
-      .table("chats")
+      .table(chatsTable)
       .get(turn.chatId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -131,7 +134,6 @@ const presentation = FunctionImpl.make(
  * report the turn as a lost run.
  */
 const recover = FunctionImpl.make(
-  schema,
   spec,
   "recover",
   Effect.fn("nina.lifecycle.recover")(function* (args) {
@@ -158,7 +160,6 @@ const recover = FunctionImpl.make(
  * backs it up.
  */
 const expire = FunctionImpl.make(
-  schema,
   spec,
   "expire",
   Effect.fn("nina.lifecycle.expire")(function* (args) {
@@ -179,7 +180,6 @@ const expire = FunctionImpl.make(
  * alone.
  */
 const abandon = FunctionImpl.make(
-  schema,
   spec,
   "abandon",
   Effect.fn("nina.lifecycle.abandon")(function* (args) {
@@ -194,7 +194,6 @@ const abandon = FunctionImpl.make(
 
 /** The cron entry: settles every turn that stayed open past its deadline. */
 const sweep = FunctionImpl.make(
-  schema,
   spec,
   "sweep",
   Effect.fn("nina.lifecycle.sweep")(function* (args) {
@@ -210,7 +209,6 @@ const sweep = FunctionImpl.make(
  * next prompt, whichever comes first, and always after its stream was cut off.
  */
 const cancel = FunctionImpl.make(
-  schema,
   spec,
   "cancel",
   Effect.fn("nina.lifecycle.cancel")(function* (args) {
@@ -232,7 +230,7 @@ const cancel = FunctionImpl.make(
   }, Effect.catchDefect(lifecycleFailure))
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(claim),
   Layer.provide(presentation),
   Layer.provide(recover),

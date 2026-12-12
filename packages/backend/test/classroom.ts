@@ -4,6 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { gradesOf } from "@repo/backend/confect/tenancy/grades";
 import { createTenantKey } from "@repo/backend/confect/vault/keys";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -65,7 +69,7 @@ export const sdUnit = Effect.fn("test.classroom.sdUnit")(function* (
 ) {
   return yield* fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("tenantUnits").insert({
+      writer.table(tenantUnitsTable).insert({
         contentLanguage: "id",
         level: "sd",
         name: "SD Nakafa",
@@ -86,8 +90,8 @@ export const cohort = Effect.fn("test.classroom.cohort")(function* (
   const level = yield* fixture.run(
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
-      const period = yield* reader.table("tenantPeriods").get(periodId);
-      const unit = yield* reader.table("tenantUnits").get(period.unitId);
+      const period = yield* reader.table(tenantPeriodsTable).get(periodId);
+      const unit = yield* reader.table(tenantUnitsTable).get(period.unitId);
       return unit.level;
     }).pipe(Effect.orDie)
   );
@@ -143,7 +147,7 @@ export const writeClass = Effect.fn("test.classroom.writeClass")(function* (
   return yield* fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const periodId = yield* writer.table("tenantPeriods").insert({
+      const periodId = yield* writer.table(tenantPeriodsTable).insert({
         end: "2026-12-19",
         name: "Ganjil 2026/2027",
         start: "2026-07-13",
@@ -151,7 +155,7 @@ export const writeClass = Effect.fn("test.classroom.writeClass")(function* (
         tenantId: fixture.tenants.nf,
         unitId,
       });
-      const cohortId = yield* writer.table("tenantCohorts").insert({
+      const cohortId = yield* writer.table(tenantCohortsTable).insert({
         grade: 10,
         name: "X-1",
         nameKey: "x-1",
@@ -160,7 +164,7 @@ export const writeClass = Effect.fn("test.classroom.writeClass")(function* (
         tenantId: fixture.tenants.nf,
         unitId,
       });
-      return yield* writer.table("classes").insert({
+      return yield* writer.table(classesTable).insert({
         cohortId,
         createdAt: 0,
         name: "Fisika X-1",

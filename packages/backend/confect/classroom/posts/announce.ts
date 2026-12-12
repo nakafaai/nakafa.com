@@ -8,6 +8,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { Clock, Duration, Effect } from "effect";
@@ -23,7 +24,7 @@ export const announce = Effect.fn("classroom.posts.announce")(function* (
   post: Pick<ClassroomPostsDoc, "clientKey" | "email" | "poll" | "sealedText">
 ) {
   const postId = yield* (yield* DatabaseWriter)
-    .table("classroomPosts")
+    .table(classroomPostsTable)
     .insert({
       authorId: author._id,
       classId: row._id,

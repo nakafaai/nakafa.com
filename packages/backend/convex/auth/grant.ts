@@ -8,4 +8,3 @@ export const refresh = registeredFunctions.refresh;
 export const register = registeredFunctions.register;
 export const revoke = registeredFunctions.revoke;
 export const sweep = registeredFunctions.sweep;
-export const experimental_reuseContext = true;

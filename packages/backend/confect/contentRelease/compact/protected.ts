@@ -1,6 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
-import type contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { isSequence } from "@repo/backend/confect/contentRelease/compact/cycle";
 import type { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
@@ -101,7 +101,7 @@ const earliestStoredSequence = Effect.fn(
 )(function* (state: Docs["contentState"]) {
   const database = yield* DatabaseReader;
   const earliest = yield* database
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .index("by_sequence")
     .first()
     .pipe(Effect.map(Option.getOrNull), Effect.orDie);
@@ -148,7 +148,7 @@ export const protectedFloor = Effect.fn("contentRelease.protectedFloor")(
       );
     });
     const completed = yield* database
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .index(
         "by_status_and_sequence",
         (query) => query.eq("status", "completed"),

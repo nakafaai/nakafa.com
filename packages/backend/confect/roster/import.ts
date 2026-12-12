@@ -7,6 +7,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import rosterEntriesTable from "@repo/backend/confect/_generated/tables/rosterEntries";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import {
@@ -40,7 +44,7 @@ const studentByNisn = Effect.fn("roster.import.byNisn")(function* (
 ) {
   const blind = yield* blindNisn(keys, nisn);
   const entry = yield* (yield* DatabaseReader)
-    .table("rosterEntries")
+    .table(rosterEntriesTable)
     .index("by_tenantId_and_nisn_blind", (query) =>
       query.eq("tenantId", tenantId).eq("nisn.blind", blind)
     )
@@ -57,7 +61,7 @@ const studentBySource = Effect.fn("roster.import.bySource")(function* (
 ) {
   const blind = yield* blindSourcedId(keys, sourcedId);
   const entry = yield* (yield* DatabaseReader)
-    .table("rosterEntries")
+    .table(rosterEntriesTable)
     .index("by_tenantId_and_sourcedId", (query) =>
       query.eq("tenantId", tenantId).eq("sourcedId", blind)
     )
@@ -72,7 +76,7 @@ const cohortNamed = Effect.fn("roster.import.cohort")(function* (
   name: string
 ) {
   const cohort = yield* (yield* DatabaseReader)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .index("by_periodId_and_nameKey", (query) =>
       query.eq("periodId", period._id).eq("nameKey", cohortNameKey(name))
     )
@@ -100,7 +104,7 @@ const placeNamed = Effect.fn("roster.import.place")(function* (
     return;
   }
   yield* (yield* DatabaseWriter)
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .insert({
       cohortId: cohort.value._id,
       periodId: period._id,
@@ -140,7 +144,7 @@ const admitStudent = Effect.fn("roster.import.admit")(function* (
     onNone: () => createPerson(actor, period.tenantId, name),
     onSome: (personId) =>
       Effect.flatMap(DatabaseReader, (reader) =>
-        reader.table("tenantPeople").get(personId).pipe(Effect.orDie)
+        reader.table(tenantPeopleTable).get(personId).pipe(Effect.orDie)
       ),
   });
   if (person.status !== "active") {

@@ -6,7 +6,8 @@ import {
 import { createThread } from "@convex-dev/agent";
 import { describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { drainDeletedUserDataProgram } from "@repo/backend/confect/auth/cleanup";
 import { cleanupDeletedUserProgram } from "@repo/backend/confect/auth/cleanup/impl";
 import { createDeletedUserTombstone } from "@repo/backend/confect/auth/deletion/tombstone";
@@ -170,13 +171,12 @@ describe("auth/cleanup", () => {
                   Effect.provide(
                     Layer.provideMerge(
                       Layer.mergeAll(
-                        DatabaseReader.layer(databaseSchema, ctx.db),
-                        DatabaseWriter.layer(databaseSchema, ctx.db)
+                        DatabaseReader.layer<typeof databaseSchema>(ctx.db),
+                        DatabaseWriter.layer<typeof databaseSchema>(ctx.db)
                       ),
-                      RegisteredConvexFunction.mutationLayer(
-                        databaseSchema,
-                        ctx
-                      )
+                      RegisteredConvexFunction.mutationLayer<
+                        typeof databaseSchema
+                      >(tableNames, ctx)
                     )
                   )
                 )

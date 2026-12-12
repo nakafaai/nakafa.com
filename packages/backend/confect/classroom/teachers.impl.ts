@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   classAccess,
@@ -41,7 +45,6 @@ const view = (person: TenantPeopleDoc) => ({
  * written.
  */
 const assign = FunctionImpl.make(
-  databaseSchema,
   spec,
   "assign",
   Effect.fn("classroom.teachers.assign")(function* ({ personId }) {
@@ -60,7 +63,7 @@ const assign = FunctionImpl.make(
     }
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("classTeachers")
+      .table(classTeachersTable)
       .insert({
         classId: row._id,
         createdAt: now,
@@ -83,7 +86,6 @@ const assign = FunctionImpl.make(
  * teach the class is answered as it stands, with nothing written.
  */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("classroom.teachers.remove")(function* ({ personId }) {
@@ -92,7 +94,7 @@ const remove = FunctionImpl.make(
     const assignment = yield* teacherAssignment(row._id, personId);
     if (Option.isSome(assignment)) {
       yield* (yield* DatabaseWriter)
-        .table("classTeachers")
+        .table(classTeachersTable)
         .delete(assignment.value._id)
         .pipe(Effect.orDie);
       yield* classAuthority.record(personActor(actor), row, {
@@ -106,14 +108,13 @@ const remove = FunctionImpl.make(
 
 /** One page of a class's subject teachers, each Person read once, concurrently. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.teachers.list")(function* ({ paginationOpts }) {
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const assigned = yield* reader
-      .table("classTeachers")
+      .table(classTeachersTable)
       .index("by_classId_and_personId", (query) => query.eq("classId", row._id))
       .paginate(paginationOpts)
       .pipe(Effect.orDie);
@@ -121,7 +122,7 @@ const list = FunctionImpl.make(
       assigned.page,
       (assignment) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(assignment.personId)
           .pipe(Effect.orDie),
       { concurrency: "unbounded" }
@@ -131,7 +132,7 @@ const list = FunctionImpl.make(
 );
 
 /** The subject teachers of a class: assign, remove, and list them. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(assign),
   Layer.provide(remove),
   Layer.provide(list),

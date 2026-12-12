@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   applyReconciledSubscription,
   reconcilePolarSubscriptions,
@@ -9,7 +11,6 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Effect, Layer } from "effect";
 
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("billing.reconcile.impl.run")(function* (args) {
@@ -18,7 +19,6 @@ const run = FunctionImpl.make(
 );
 
 const applySubscription = FunctionImpl.make(
-  databaseSchema,
   spec,
   "applySubscription",
   Effect.fn("billing.reconcile.impl.applySubscription")(function* (args) {
@@ -26,7 +26,7 @@ const applySubscription = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   Layer.provide(applySubscription),
   Layer.provide(atomic),

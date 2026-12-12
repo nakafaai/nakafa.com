@@ -4,6 +4,12 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { covers } from "@repo/backend/confect/access/decision";
 import { attemptResults } from "@repo/backend/confect/exams/results/rows";
 import { attemptOf } from "@repo/backend/confect/exams/sittings/attempt";
@@ -60,7 +66,7 @@ const liveSittings = Effect.fn("exams.sittings.mine.live")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const units = yield* reader
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .index("by_tenantId_and_status", (query) =>
       query.eq("tenantId", member.tenant._id).eq("status", "active")
     )
@@ -75,7 +81,7 @@ const liveSittings = Effect.fn("exams.sittings.mine.live")(function* (
   const unitRows = yield* Effect.forEach(coveredUnits, (unit) =>
     Effect.forEach(LIVE_STATES, (state) =>
       reader
-        .table("examSittings")
+        .table(examSittingsTable)
         .index("by_unitId_and_cohortId_and_state_and_opensAt", (query) =>
           query.eq("unitId", unit._id).eq("cohortId", null).eq("state", state)
         )
@@ -84,14 +90,14 @@ const liveSittings = Effect.fn("exams.sittings.mine.live")(function* (
     )
   );
   const placements = yield* reader
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_personId", (query) => query.eq("personId", member.person._id))
     .take(PERSON_PLACEMENT_LIMIT)
     .pipe(Effect.orDie);
   const cohortRows = yield* Effect.forEach(placements, (placement) =>
     Effect.forEach(LIVE_STATES, (state) =>
       reader
-        .table("examSittings")
+        .table(examSittingsTable)
         .index("by_cohortId_and_state_and_opensAt", (query) =>
           query.eq("cohortId", placement.cohortId).eq("state", state)
         )
@@ -112,7 +118,7 @@ const closedAttempts = Effect.fn("exams.sittings.mine.attempts")(function* (
   const reader = yield* DatabaseReader;
   const byState = yield* Effect.forEach(CLOSED_ATTEMPT_STATES, (state) =>
     reader
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .index(
         "by_personId_and_state",
         (query) => query.eq("person", personId).eq("state", state),
@@ -135,7 +141,7 @@ const closedSittings = Effect.fn("exams.sittings.mine.closed")(function* (
   const sittings = yield* Effect.forEach(
     attempts,
     (attempt) =>
-      reader.table("examSittings").get(attempt.sitting).pipe(Effect.orDie),
+      reader.table(examSittingsTable).get(attempt.sitting).pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   return Arr.filter(sittings, (sitting) => sitting.state === "closed");
@@ -162,13 +168,13 @@ const scoreOf = Effect.fn("exams.sittings.mine.score")(function* (
   }
   const reader = yield* DatabaseReader;
   const exam = yield* reader
-    .table("exams")
+    .table(examsTable)
     .get(sitting.examId)
     .pipe(Effect.orDie);
   const questions = yield* Effect.forEach(
     exam.questions,
     (questionId) =>
-      reader.table("examQuestions").get(questionId).pipe(Effect.orDie),
+      reader.table(examQuestionsTable).get(questionId).pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   const results = yield* attemptResults(sitting._id, personId);

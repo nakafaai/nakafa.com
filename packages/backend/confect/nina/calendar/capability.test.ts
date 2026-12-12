@@ -2,7 +2,7 @@ import { Ref } from "@confect/core";
 import { QueryRunner, RegisteredFunction } from "@confect/server";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import type { CalendarEvent } from "@repo/backend/confect/connectors/schema";
 import { calendarCapability } from "@repo/backend/confect/nina/calendar/capability";
 import { runCalendar } from "@repo/backend/confect/nina/calendar/tool";
@@ -75,7 +75,7 @@ async function read(
         Effect.provide([
           GatewayIsolated,
           recordingMeter().layer,
-          RegisteredFunction.actionLayer(schema, ctx),
+          RegisteredFunction.actionLayer<typeof schema>(ctx),
         ])
       )
     )

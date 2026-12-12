@@ -1,11 +1,16 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomPostsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
+import classroomPostVotesTable from "@repo/backend/confect/_generated/tables/classroomPostVotes";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
@@ -48,7 +53,7 @@ const ownPost = Effect.fn("classroom.posts.own")(function* (
   const { person } = yield* Member;
   const row = yield* Class;
   const post = yield* (yield* DatabaseReader)
-    .table("classroomPosts")
+    .table(classroomPostsTable)
     .get(postId)
     .pipe(Effect.option);
   if (
@@ -71,7 +76,7 @@ const postViews = Effect.fn("classroom.posts.views")(function* (
   const keys = yield* schoolKeys(row.tenantId);
   const authors = yield* Effect.forEach(
     Arr.dedupe(Arr.map(rows, (post) => post.authorId)),
-    (authorId) => reader.table("tenantPeople").get(authorId),
+    (authorId) => reader.table(tenantPeopleTable).get(authorId),
     { concurrency: "unbounded" }
   ).pipe(Effect.orDie);
   return yield* Effect.forEach(rows, (post) =>
@@ -103,7 +108,6 @@ const postView = (row: ClassroomPostsDoc) =>
 
 /** One page of the class's announcements, newest first, indexed by class and bounded by the page size. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.posts.list")(function* ({
@@ -116,7 +120,7 @@ const list = FunctionImpl.make(
       yield* classAuthority.check("post.publish", row);
     }
     const found = yield* (yield* DatabaseReader)
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .index("by_classId", (query) => query.eq("classId", row._id), "desc")
       .paginate(paginationOpts)
       .pipe(Effect.orDie);
@@ -130,7 +134,7 @@ const list = FunctionImpl.make(
 const pinnedPosts = Effect.fn("classroom.posts.pinnedPosts")(function* () {
   const row = yield* Class;
   return yield* (yield* DatabaseReader)
-    .table("classroomPosts")
+    .table(classroomPostsTable)
     .index(
       "by_classId_and_pinnedAt",
       (query) => query.eq("classId", row._id).gt("pinnedAt", 0),
@@ -145,7 +149,6 @@ const pinnedPosts = Effect.fn("classroom.posts.pinnedPosts")(function* () {
 
 /** What the class home keeps at its top. */
 const pinned = FunctionImpl.make(
-  databaseSchema,
   spec,
   "pinned",
   Effect.fn("classroom.posts.pinned")(function* () {
@@ -158,13 +161,12 @@ const pinned = FunctionImpl.make(
  * most it can refuses another, and pinning one that stands changes nothing.
  */
 const pin = FunctionImpl.make(
-  databaseSchema,
   spec,
   "pin",
   Effect.fn("classroom.posts.pin")(function* ({ pinned: wanted, postId }) {
     const row = yield* Class;
     const post = yield* (yield* DatabaseReader)
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .get(postId)
       .pipe(Effect.option);
     if (Option.isNone(post) || post.value.classId !== row._id) {
@@ -177,7 +179,7 @@ const pin = FunctionImpl.make(
       return yield* new PinLimit();
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .patch(postId, {
         pinnedAt: wanted ? yield* Clock.currentTimeMillis : undefined,
       })
@@ -191,7 +193,6 @@ const pin = FunctionImpl.make(
  * writes nothing; whoever posts in the class may read it anyway.
  */
 const publish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "publish",
   Effect.fn("classroom.posts.publish")(function* ({
@@ -204,7 +205,7 @@ const publish = FunctionImpl.make(
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .index("by_classId_and_clientKey", (query) =>
         query.eq("classId", row._id).eq("clientKey", clientKey)
       )
@@ -226,7 +227,7 @@ const publish = FunctionImpl.make(
       ),
     });
     return yield* postView(
-      yield* reader.table("classroomPosts").get(postId).pipe(Effect.orDie)
+      yield* reader.table(classroomPostsTable).get(postId).pipe(Effect.orDie)
     );
   })
 );
@@ -236,7 +237,7 @@ const votesOf = Effect.fn("classroom.posts.votesOf")(function* (
   postId: GenericId.GenericId<"classroomPosts">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classroomPostVotes")
+    .table(classroomPostVotesTable)
     .index("by_postId", (query) => query.eq("postId", postId))
     .first()
     .pipe(Effect.orDie);
@@ -244,7 +245,6 @@ const votesOf = Effect.fn("classroom.posts.votesOf")(function* (
 
 /** The votes of some announcements of the class for the viewer, read apart so a page of posts stays still while a class votes. */
 const votes = FunctionImpl.make(
-  databaseSchema,
   spec,
   "votes",
   Effect.fn("classroom.posts.votes")(function* ({ postIds }) {
@@ -267,14 +267,13 @@ const votes = FunctionImpl.make(
 
 /** Sets the viewer's choices in the poll of an announcement. No choice takes their vote back. */
 const vote = FunctionImpl.make(
-  databaseSchema,
   spec,
   "vote",
   Effect.fn("classroom.posts.vote")(function* ({ options, postId }) {
     const { person } = yield* Member;
     const row = yield* Class;
     const post = yield* (yield* DatabaseReader)
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .get(postId)
       .pipe(Effect.option);
     if (
@@ -297,7 +296,7 @@ const vote = FunctionImpl.make(
       return yield* new VoteRefused();
     }
     const stored = yield* votesOf(postId);
-    const writer = (yield* DatabaseWriter).table("classroomPostVotes");
+    const writer = (yield* DatabaseWriter).table(classroomPostVotesTable);
     if (Option.isSome(stored)) {
       yield* writer
         .patch(stored.value._id, {
@@ -320,7 +319,6 @@ const vote = FunctionImpl.make(
 
 /** Changes the text of the teacher's own announcement. */
 const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("classroom.posts.edit")(function* ({ postId, text }) {
@@ -335,7 +333,7 @@ const edit = FunctionImpl.make(
       ).pipe(Effect.orDie),
     });
     yield* (yield* DatabaseWriter)
-      .table("classroomPosts")
+      .table(classroomPostsTable)
       .replace(post._id, Struct.omit(edited, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     return yield* postView(edited);
@@ -353,7 +351,7 @@ const shelve = Effect.fn("classroom.posts.shelve")(function* (
 ) {
   const post = yield* ownPost(postId);
   yield* (yield* DatabaseWriter)
-    .table("classroomPosts")
+    .table(classroomPostsTable)
     .patch(post._id, { archivedAt: yield* archiveMark(archived) })
     .pipe(Effect.orDie);
   return null;
@@ -361,7 +359,6 @@ const shelve = Effect.fn("classroom.posts.shelve")(function* (
 
 /** Archives an announcement of its author. */
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("classroom.posts.archive")(function* ({ postId }) {
@@ -371,7 +368,6 @@ const archive = FunctionImpl.make(
 
 /** Restores an archived announcement of its author. */
 const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.posts.restore")(function* ({ postId }) {
@@ -380,7 +376,6 @@ const restore = FunctionImpl.make(
 );
 
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("classroom.posts.remove")(function* ({ postId }) {
@@ -389,16 +384,19 @@ const remove = FunctionImpl.make(
     const stored = yield* votesOf(post._id);
     if (Option.isSome(stored)) {
       yield* writer
-        .table("classroomPostVotes")
+        .table(classroomPostVotesTable)
         .delete(stored.value._id)
         .pipe(Effect.orDie);
     }
-    yield* writer.table("classroomPosts").delete(post._id).pipe(Effect.orDie);
+    yield* writer
+      .table(classroomPostsTable)
+      .delete(post._id)
+      .pipe(Effect.orDie);
     return null;
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(pinned),
   Layer.provide(pin),

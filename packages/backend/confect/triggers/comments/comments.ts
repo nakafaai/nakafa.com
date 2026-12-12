@@ -4,6 +4,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import commentCountsTable from "@repo/backend/confect/_generated/tables/commentCounts";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { deleteFile } from "@repo/backend/confect/bucket/file";
 import { photoFiles } from "@repo/backend/confect/comments/photo";
 import type { DataModel } from "@repo/backend/convex/_generated/dataModel";
@@ -19,13 +21,13 @@ const countSlug = Effect.fn("triggers.comments.countSlug")(function* (
   delta: 1 | -1
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("commentCounts")
+    .table(commentCountsTable)
     .get("by_slug", slug)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
       Effect.orDie
     );
-  const writer = (yield* DatabaseWriter).table("commentCounts");
+  const writer = (yield* DatabaseWriter).table(commentCountsTable);
   if (row === null) {
     if (delta > 0) {
       yield* writer.insert({ count: 1, slug }).pipe(Effect.orDie);
@@ -43,7 +45,7 @@ const countThread = Effect.fn("triggers.comments.countThread")(function* (
   delta: 1 | -1
 ) {
   const thread = yield* (yield* DatabaseReader)
-    .table("comments")
+    .table(commentsTable)
     .get(threadId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -55,7 +57,7 @@ const countThread = Effect.fn("triggers.comments.countThread")(function* (
   // Confect patch re-reads the whole row before replacing it, so replace
   // the row loaded above with every stored field kept.
   yield* (yield* DatabaseWriter)
-    .table("comments")
+    .table(commentsTable)
     .replace(thread._id, {
       ...Struct.omit(thread, ["_id", "_creationTime"]),
       replyCount: Num.max(thread.replyCount + delta, 0),
