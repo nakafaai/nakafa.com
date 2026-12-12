@@ -67,6 +67,16 @@ export function SceneStill({
 }
 
 /**
+ * The mark of a scene's loading state, which the server draws for every scene
+ * that waits for the browser, so a page can tell a scene from its HTML before
+ * the scene's code loads.
+ */
+const SCENE_LOADING_SLOT = "scene-loading";
+
+/** Finds a scene's loading state in a page's HTML. */
+export const SCENE_LOADING_SELECTOR = `[data-slot="${SCENE_LOADING_SLOT}"]`;
+
+/**
  * What a scene's frame shows while its code, its assets or its first frame are
  * on their way: the scene's still when it has one, and a spinner in the middle
  * of the frame. It fills the frame that holds it, so the frame keeps its size
@@ -76,7 +86,7 @@ export function SceneSpinner() {
   const still = use(SceneStillContext);
 
   return (
-    <div className="absolute inset-0" data-slot="scene-loading">
+    <div className="absolute inset-0" data-slot={SCENE_LOADING_SLOT}>
       {still}
       <div
         aria-hidden="true"
