@@ -33,6 +33,10 @@ interface Props {
 /**
  * Renders the bibliography action inside the sidebar.
  *
+ * The sheet stands in the same menu item as its button, because a design-system
+ * popup is written beside its trigger (ADR 0049): outside the item it would land
+ * as a bare child of the menu list, which a list must not hold.
+ *
  * The sheet is transient UI: the router unmounts it with its page, so every visit
  * starts closed.
  *
@@ -45,13 +49,11 @@ export function ReferenceButton({ references }: Props) {
   const [open, { set, toggle }] = useDisclosure(false);
 
   return (
-    <>
-      <SidebarMenuItem>
-        <SidebarMenuButton onClick={toggle} tooltip={t("bibliography")}>
-          <HugeIcons icon={LayerIcon} />
-          <span className="truncate">{t("bibliography")}</span>
-        </SidebarMenuButton>
-      </SidebarMenuItem>
+    <SidebarMenuItem>
+      <SidebarMenuButton onClick={toggle} tooltip={t("bibliography")}>
+        <HugeIcons icon={LayerIcon} />
+        <span className="truncate">{t("bibliography")}</span>
+      </SidebarMenuButton>
 
       <Sheet modal={false} onOpenChange={set} open={open}>
         <SheetPopup className="w-full" size="md">
@@ -156,6 +158,6 @@ export function ReferenceButton({ references }: Props) {
           </div>
         </SheetPopup>
       </Sheet>
-    </>
+    </SidebarMenuItem>
   );
 }
