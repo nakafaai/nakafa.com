@@ -99,6 +99,7 @@ describe("readCurriculumPage", () => {
         expect(page).toMatchObject({
           canonicalPath: "/en/curricula/merdeka/class-11/mathematics",
           description: "Test node description",
+          indexable: true,
           kind: "found",
           labels: { home: "Home" },
           locale: "en",
@@ -134,7 +135,11 @@ describe("readCurriculumPage", () => {
 
         const page = yield* readCurriculumPage(INPUT);
 
-        expect(page).toMatchObject({ kind: "found", materialCards: [] });
+        expect(page).toMatchObject({
+          indexable: false,
+          kind: "found",
+          materialCards: [],
+        });
         expect(seo.resolve).toHaveBeenCalledWith(
           expect.objectContaining({ topics: [testProgramClass.title] }),
           "en"

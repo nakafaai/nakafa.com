@@ -289,6 +289,30 @@ describe("sitemap entries", () => {
       })
   );
 
+  it.effect("carries a route's unlisted mark to its entry", () =>
+    Effect.gen(function* () {
+      mockGetSitemapPageDescriptor.mockReturnValue(
+        Option.some({ id: "program_en_p0", kind: "program", locale: "en" })
+      );
+      mockReadSitemapRoutePage.mockReturnValueOnce(
+        Effect.succeed({
+          routes: [
+            { path: "/curriculum/singapore-moe" },
+            { path: "/curriculum/singapore-moe/secondary", unlisted: true },
+          ],
+        })
+      );
+
+      expect(yield* getSitemapEntries({ pageId: "program_en_p0" })).toEqual([
+        { url: "https://nakafa.com/en/curriculum/singapore-moe" },
+        {
+          unlisted: true,
+          url: "https://nakafa.com/en/curriculum/singapore-moe/secondary",
+        },
+      ]);
+    })
+  );
+
   it.effect("does not invent dates for undated routes", () =>
     Effect.gen(function* () {
       mockGetSitemapPageDescriptor.mockReturnValueOnce(
