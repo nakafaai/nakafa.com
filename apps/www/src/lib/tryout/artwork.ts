@@ -24,17 +24,17 @@ import {
 } from "@/lib/og/artwork";
 
 /**
- * The image of one entity's card, such as SNBT's or a TKA subject's, which
- * that entity's own pages may share as their social image. Only this type
- * reaches a try-out card.
+ * The image of one entity's card, such as a country's, SNBT's or a TKA
+ * subject's, which that entity's own pages may share as their social image.
+ * Only this type reaches a try-out card.
  */
 export const CardArtworkSchema = Schema.String.pipe(
   Schema.brand("TryoutCardArtwork")
 );
 
 /**
- * The social image of one page alone, such as a country's: it stands in that
- * page's metadata and on no card.
+ * The social image of one page alone, such as an SNBT section's: it stands in
+ * that page's metadata and on no card.
  */
 const PageArtworkSchema = Schema.String.pipe(Schema.brand("TryoutPageArtwork"));
 
@@ -48,23 +48,31 @@ const TryoutArtworkSchema = Schema.Struct({
 });
 
 /**
- * The owner's try-out designs, each recorded once with the one entity or page
- * it was drawn for, keyed by the stable keys of that entity, never its
- * localized slugs. A country's design is that country page's social image
- * alone. An exam's design is lettered with the exam's own name, which no
- * language translates. A card shows a design only in a locale whose lettering
- * it reads (see `artworkSources`); an entity that has no design of its own, or
- * none in that locale yet, borrows none: its card draws the tile of its own
- * icon.
+ * The owner's try-out designs, each recorded with the entity or page it was
+ * drawn for, keyed by the stable keys of that entity, never its localized
+ * slugs. A design whose whole lettering is the full label of several entities
+ * serves each of them: the German "Mathematik" of the Aufnahmeprüfung's
+ * Mathematik tests at the TU Darmstadt and at the Hochschule Kaiserslautern.
+ * A country's design is lettered with the country's own name (indonesia,
+ * deutschland, malaysia): the owner asked for it on the country's card on the
+ * try-out hub in every locale, and its page shares it as its social image.
+ * An exam's design is lettered with the exam's own name, which no language
+ * translates. A card shows a design only in a locale whose whole lettering is
+ * its label (see `artworkSources`); an entity that has no design of
+ * its own, or none in that locale yet, borrows none: its card draws a tile.
  */
 const TRYOUT_ARTWORK = {
   "country/germany": {
     identity: "tryout/germany/index",
-    role: "page",
+    role: "entity",
   },
   "country/indonesia": {
     identity: "tryout/indonesia/index",
-    role: "page",
+    role: "entity",
+  },
+  "country/malaysia": {
+    identity: "tryout/malaysia/index",
+    role: "entity",
   },
   "exam/germany/entrance-examination": {
     identity: "tryout/germany/entrance-examination",
@@ -78,6 +86,10 @@ const TRYOUT_ARTWORK = {
     identity: "tryout/indonesia/tka",
     role: "entity",
   },
+  "exam/malaysia/spm": {
+    identity: "tryout/malaysia/spm",
+    role: "entity",
+  },
   "section/indonesia/snbt/general-reasoning": {
     identity: "tryout/indonesia/snbt/general-reasoning",
     role: "page",
@@ -89,6 +101,10 @@ const TRYOUT_ARTWORK = {
   "section/indonesia/snbt/quantitative-knowledge": {
     identity: "tryout/indonesia/snbt/quantitative-knowledge",
     role: "page",
+  },
+  "track/germany/entrance-examination/hs-kaiserslautern-mathematics": {
+    identity: "tryout/germany/entrance-examination/tu-darmstadt-mathematics",
+    role: "entity",
   },
   "track/germany/entrance-examination/tu-darmstadt-mathematics": {
     identity: "tryout/germany/entrance-examination/tu-darmstadt-mathematics",
@@ -275,10 +291,34 @@ export function getTryoutSectionArtwork(
   );
 }
 
-/** Resolves the social image of one country page, the country's own design, never a card's. */
+/** Resolves the card image of one country on the try-out hub: the country's own design. */
+export function getTryoutCountryCardArtwork(
+  locale: Locale,
+  countryKey: string
+) {
+  return cardArtworkOf(locale, `country/${countryKey}`);
+}
+
+/** Resolves the social image of one country page: the design its card on the hub shows. */
 export function getTryoutCountryPageArtwork(
   locale: Locale,
   countryKey: string
 ) {
-  return pageArtworkOf(locale, `country/${countryKey}`);
+  return resolveStaticArtwork(
+    entityIdentityOf(`country/${countryKey}`),
+    locale
+  );
+}
+
+/**
+ * Resolves the social image of the try-out hub: the "Try out" design, which
+ * reads the English and Indonesian title. A locale with another title, such as
+ * German "Probetest", shares the English file.
+ */
+export function getTryoutHubSocialImage(locale: Locale) {
+  return resolveSocialArtwork({
+    identity: "tryout/index",
+    locale,
+    publicPath: "/try-out",
+  });
 }
