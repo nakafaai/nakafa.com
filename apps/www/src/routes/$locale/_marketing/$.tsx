@@ -8,24 +8,19 @@ import {
 } from "@repo/seo/jsonld/node";
 import { createFileRoute, notFound } from "@tanstack/react-router";
 import { cn } from "cn";
-import { Array as Arr, Match } from "effect";
-import type { ReactNode } from "react";
-import { useLocale, useMessages, useTimeZone } from "use-intl";
-import { FaqAccordion } from "@/components/marketing/about/faq/accordion";
-import { homeSections } from "@/components/marketing/about/later";
-import { MarketingPageBody } from "@/components/marketing/page/body";
-import { MarketingCurriculaProvider } from "@/components/marketing/page/curricula";
-import { MarketingPageHero } from "@/components/marketing/page/hero";
-import { schoolSections } from "@/components/marketing/school/later";
-import { MarketingFaq } from "@/components/marketing/shared/faq";
-import { PageField } from "@/components/marketing/shared/field";
-import { LaterSection } from "@/components/marketing/shared/later";
+import { Array as Arr, Match, Option } from "effect";
+import type { ComponentType, ReactNode } from "react";
+import { Suspense, use } from "react";
+import { marketingPageCode } from "@/components/marketing/page/code";
+import {
+  openLaterCode,
+  readOpenedCode,
+} from "@/components/marketing/shared/code";
 import { PageBody } from "@/components/shared/page/body";
 import { Page } from "@/components/shared/page/frame";
 import { PUBLIC_CONTENT_HEADERS } from "@/lib/content/delivery";
 import { readLegalPageFn } from "@/lib/content/page/read.functions";
 import { readRouteMessages } from "@/lib/i18n/messages.functions";
-import { MessagesProvider } from "@/lib/i18n/provider";
 import { schoolProductOffers } from "@/lib/marketing/school";
 import { getAppSocialArtwork } from "@/lib/og/app";
 import { createBreadcrumbItems } from "@/lib/seo/breadcrumbs";
@@ -60,6 +55,7 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
               locale: params.locale,
               namespaces: MARKETING_SHOWCASE_NAMESPACES,
             }),
+            openLaterCode(marketingPageCode),
             preload
               ? Promise.resolve()
               : import("@/components/marketing/page/later").then(
@@ -169,56 +165,19 @@ export const Route = createFileRoute("/$locale/_marketing/$")({
   component: SitePage,
 });
 
-/** Merges the in-app School showcase namespaces onto the marketing shell messages. */
-function MarketingPageMessages({ children }: { readonly children: ReactNode }) {
-  const data = Route.useLoaderData();
-  const locale = useLocale();
-  const messages = useMessages();
-  const timeZone = useTimeZone();
-  if (data._tag !== "Marketing") {
-    return children;
-  }
-  return (
-    <MessagesProvider
-      locale={locale}
-      messages={{ ...messages, ...data.inApp }}
-      {...(timeZone === undefined ? {} : { timeZone })}
-    >
-      {children}
-    </MessagesProvider>
-  );
-}
-
-/** Renders either a calm legal page or an Aksara-authored marketing page. */
+/**
+ * Renders a calm legal page or a signed marketing page. The marketing view loads
+ * apart (`marketingPageCode`), and the loader opens it before the page commits,
+ * so a navigation draws it at once. While React takes over a static page, the
+ * boundary keeps the server's HTML until the view's code is here.
+ */
 function SitePage() {
   const data = Route.useLoaderData();
   if (data._tag === "Marketing") {
     return (
-      <MarketingPageMessages>
-        <MarketingCurriculaProvider curricula={data.curricula}>
-          <PageField />
-          <div className="relative grid grid-cols-1">
-            <MarketingPageHero
-              action={data.action}
-              lead={data.metadata.description}
-              title={data.metadata.title}
-            />
-            <MarketingPageBody>{data.body}</MarketingPageBody>
-            <MarketingFaq title={data.faqTitle}>
-              <FaqAccordion faqs={data.faqs} openFirst />
-            </MarketingFaq>
-            {data.audience === "school" ? (
-              <LaterSection code={schoolSections.closing}>
-                {(SchoolClosing) => <SchoolClosing />}
-              </LaterSection>
-            ) : (
-              <LaterSection code={homeSections.closing}>
-                {(Closing) => <Closing />}
-              </LaterSection>
-            )}
-          </div>
-        </MarketingCurriculaProvider>
-      </MarketingPageMessages>
+      <Suspense fallback={null}>
+        <MarketingView>{(MarketingPage) => <MarketingPage />}</MarketingView>
+      </Suspense>
     );
   }
   return (
@@ -227,5 +186,18 @@ function SitePage() {
         <div className={cn(monospace, "py-16")}>{data.body}</div>
       </PageBody>
     </Page>
+  );
+}
+
+/** Hands the signed marketing view to its caller once its code is here. */
+function MarketingView({
+  children,
+}: {
+  children: (View: ComponentType) => ReactNode;
+}) {
+  return children(
+    Option.isSome(marketingPageCode.component)
+      ? marketingPageCode.component.value
+      : use(readOpenedCode(marketingPageCode))
   );
 }
