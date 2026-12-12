@@ -102,8 +102,8 @@ export function HoistScene({ motor }: { readonly motor: Motor }) {
     <group>
       <SimulationTicker running={playing} />
       <CameraControls
-        cameraPosition={[6.4, 4.2, 10.5]}
-        cameraTarget={[1.4, 3.1, 0.65]}
+        cameraPosition={[5.2, 8.8, 8.2]}
+        cameraTarget={[1.5, 3.0, 0.6]}
         fov={30}
         framing="content"
         maxPolarAngle={Math.PI * 0.49}
