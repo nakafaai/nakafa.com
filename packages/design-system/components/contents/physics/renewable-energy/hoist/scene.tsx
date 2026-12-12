@@ -13,7 +13,7 @@ import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { GuideLine } from "@repo/design-system/components/three/apparatus/guide";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { ReadingPlate } from "@repo/design-system/components/three/energy/plate";
 import { Crate, SLING } from "@repo/design-system/components/three/site/crate";
 import { Hoist } from "@repo/design-system/components/three/site/hoist";
 import { Scaffold } from "@repo/design-system/components/three/site/scaffold";
@@ -22,7 +22,6 @@ import {
   HEAD,
   TUBE,
 } from "@repo/design-system/components/three/site/tower";
-import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr } from "effect";
 import { useRef, useState } from "react";
@@ -62,22 +61,12 @@ function Reading({ height }: { readonly height: number }) {
   const measure = useQuantity();
 
   return (
-    <ThreeLabel
-      anchorX="left"
-      color={getColor("WHITE")}
-      fontSize={0.2}
-      minimumFontSize={14}
-      outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.04}
-      position={[0.22, 0, 0]}
-    >
-      <span className="flex flex-col gap-1">
-        <InlineMath math={`h=${measure(height, "\\text{ m}", 1)}`} />
-        <InlineMath
-          math={`E=Fh=${measure(CRATE_WEIGHT * height, "\\text{ J}", 0)}`}
-        />
-      </span>
-    </ThreeLabel>
+    <ReadingPlate fontSize={0.2} position={[0.22, 0, 0]}>
+      <InlineMath math={`h=${measure(height, "\\text{ m}", 1)}`} />
+      <InlineMath
+        math={`E=Fh=${measure(CRATE_WEIGHT * height, "\\text{ J}", 0)}`}
+      />
+    </ReadingPlate>
   );
 }
 

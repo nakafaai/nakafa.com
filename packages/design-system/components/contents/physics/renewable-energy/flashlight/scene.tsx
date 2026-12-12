@@ -16,13 +16,13 @@ import { Stand } from "@repo/design-system/components/three/apparatus/stand";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import { Flashlight } from "@repo/design-system/components/three/energy/flashlight";
+import { ReadingPlate } from "@repo/design-system/components/three/energy/plate";
 import { Plume } from "@repo/design-system/components/three/energy/plume";
 import {
   beamRadius,
   brightnessOf,
   FRONT,
 } from "@repo/design-system/components/three/energy/torch";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { Glow } from "@repo/design-system/components/three/optic/beam";
 import { getColor } from "@repo/design-system/lib/color";
 import { ENERGY_COLORS } from "@repo/design-system/lib/material/energy";
@@ -60,31 +60,6 @@ export const READING_COLORS = {
   heat: PLOT_COLORS.pink,
   light: PLOT_COLORS.amber,
 } as const;
-
-/** A label in the dark room: light ink on a dark halo, at the bench's size. */
-function Reading({
-  children,
-  color,
-  position,
-}: {
-  readonly children: ReactNode;
-  readonly color: string;
-  readonly position: readonly [number, number, number];
-}) {
-  return (
-    <ThreeLabel
-      anchorX="left"
-      color={color}
-      fontSize={0.016}
-      minimumFontSize={14}
-      outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.0032}
-      position={position}
-    >
-      {children}
-    </ThreeLabel>
-  );
-}
 
 /**
  * A flashlight held level in a retort stand in a darkened laboratory,
@@ -161,39 +136,35 @@ export function FlashlightScene({
         <group position={[TAIL + 0.17, AXIS + 0.026, 0]}>
           <Plume
             color={READING_COLORS.heat}
-            density={() => heat * 0.35}
+            density={() => heat * 0.9}
             drift={0.01}
-            height={0.12}
+            height={0.08 + 0.1 * heat}
             life={1.8}
-            mouth={0.025}
-            top={0.07}
+            mouth={0.02 + 0.03 * heat}
+            top={0.05 + 0.1 * heat}
           />
         </group>
-        <Reading
-          color={READING_COLORS.heat}
-          position={[TAIL + 0.2, AXIS + 0.1, 0]}
-        >
-          {labels.heat}{" "}
-          <InlineMath math={measure(heat * INPUT_POWER, "\\text{ W}", 2)} />
-        </Reading>
-        <Reading
-          color={READING_COLORS.light}
+        <ReadingPlate fontSize={0.016} position={[TAIL + 0.2, AXIS + 0.11, 0]}>
+          <span>
+            {labels.heat}{" "}
+            <InlineMath math={measure(heat * INPUT_POWER, "\\text{ W}", 2)} />
+          </span>
+        </ReadingPlate>
+        <ReadingPlate
+          fontSize={0.016}
           position={[SCREEN_X - 0.3, AXIS - 0.075, 0.04]}
         >
-          {labels.light}{" "}
-          <InlineMath
-            math={measure(flat ? 0 : lightPower(bulb), "\\text{ W}", 2)}
-          />
-        </Reading>
-        <Reading
-          color={READING_COLORS.cells}
-          position={[TAIL, AXIS - 0.06, 0.03]}
-        >
-          <span className="flex flex-col">
-            <InlineMath math={`t=${measure(hours, "\\text{ h}", 1)}`} />
-            <InlineMath math={`E=${measure(left, "\\text{ J}", 0)}`} />
+          <span>
+            {labels.light}{" "}
+            <InlineMath
+              math={measure(flat ? 0 : lightPower(bulb), "\\text{ W}", 2)}
+            />
           </span>
-        </Reading>
+        </ReadingPlate>
+        <ReadingPlate fontSize={0.016} position={[TAIL, AXIS - 0.06, 0.03]}>
+          <InlineMath math={`t=${measure(hours, "\\text{ h}", 1)}`} />
+          <InlineMath math={`E=${measure(left, "\\text{ J}", 0)}`} />
+        </ReadingPlate>
       </CameraBounds>
     </group>
   );

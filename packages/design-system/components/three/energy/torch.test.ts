@@ -31,9 +31,9 @@ describe("a two-cell flashlight", () => {
     ]);
   });
 
-  it("looks as bright as the cube root of its light, full at 0.4 W", () => {
+  it("draws its beam in proportion to its light, full at 0.4 W", () => {
     expect(brightnessOf(0.4)).toBe(1);
-    expect(brightnessOf(0.05)).toBeCloseTo(0.5, 10);
+    expect(brightnessOf(0.05)).toBeCloseTo(0.125, 10);
     expect(brightnessOf(-1)).toBe(0);
     expect(brightnessOf(3)).toBe(1);
   });

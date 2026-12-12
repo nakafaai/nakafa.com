@@ -97,10 +97,10 @@ export function beamCone(distance: number) {
 }
 
 /**
- * How bright the light that leaves a flashlight looks for `watts` of light,
- * from 0 to 1: as the eye judges it, by the cube root of the power, against
- * the 0.4 W of a bright LED.
+ * How strong the beam that leaves a flashlight is drawn for `watts` of
+ * light, from 0 to 1: in proportion to the power, against the 0.4 W of a
+ * bright LED, so a filament's 0.05 W of light is drawn an eighth as strong.
  */
 export function brightnessOf(watts: number) {
-  return Math.min(Math.cbrt(Math.max(watts, 0) / 0.4), 1);
+  return Math.min(Math.max(watts, 0) / 0.4, 1);
 }

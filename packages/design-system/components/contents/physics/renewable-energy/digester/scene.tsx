@@ -14,9 +14,8 @@ import {
   DOME,
   STOVE,
 } from "@repo/design-system/components/three/energy/dome";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { ReadingPlate } from "@repo/design-system/components/three/energy/plate";
 import { useVisualScene } from "@repo/design-system/components/visual/card";
-import { getColor } from "@repo/design-system/lib/color";
 
 /** The model and its kitchen, framed at every width. */
 const FRAME = {
@@ -25,7 +24,7 @@ const FRAME = {
   z: { max: 0.02, min: -BLOCK.back },
 } as const;
 
-/** A label on the model: light ink on a dark halo, at the model's size. */
+/** A reading on a plate on the model, at the model's size. */
 function Reading({
   children,
   position,
@@ -34,16 +33,9 @@ function Reading({
   readonly position: readonly [number, number, number];
 }) {
   return (
-    <ThreeLabel
-      color={getColor("WHITE")}
-      fontSize={0.016}
-      minimumFontSize={14}
-      outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.0032}
-      position={position}
-    >
+    <ReadingPlate anchorX="center" fontSize={0.016} position={position}>
       <InlineMath math={children} />
-    </ThreeLabel>
+    </ReadingPlate>
   );
 }
 

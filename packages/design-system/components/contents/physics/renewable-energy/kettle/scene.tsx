@@ -1,8 +1,4 @@
 import { useFrame } from "@react-three/fiber";
-import {
-  BENCH_LABEL,
-  BENCH_LABEL_OUTLINE,
-} from "@repo/design-system/components/contents/chemistry/label";
 import type { Fill } from "@repo/design-system/components/contents/physics/renewable-energy/kettle/heating";
 import {
   BOILING_POINT,
@@ -26,8 +22,7 @@ import { Stand } from "@repo/design-system/components/three/apparatus/stand";
 import { Thermometer } from "@repo/design-system/components/three/apparatus/thermometer";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { LABWARE_COLORS } from "@repo/design-system/lib/material/labware";
+import { ReadingPlate } from "@repo/design-system/components/three/energy/plate";
 import { useState } from "react";
 
 /** How many wall seconds the heating plays in, sped up from minutes. */
@@ -113,28 +108,14 @@ export function KettleScene({ fill }: { readonly fill: Fill }) {
           height={0.44}
           holds={[{ at: [PROBE[0], 0.33, PROBE[2]], radius: 0.0036 }]}
         />
-        <ThreeLabel
-          anchorX="left"
-          color={LABWARE_COLORS.card}
-          {...BENCH_LABEL}
-          outlineColor={LABWARE_COLORS.bezel}
-          outlineWidth={BENCH_LABEL_OUTLINE}
-          position={[PROBE[0] + 0.03, 0.38, 0]}
-        >
+        <ReadingPlate fontSize={0.016} position={[PROBE[0] + 0.03, 0.38, 0]}>
           <InlineMath math={`T=${measure(celsius, "^\\circ\\text{C}", 0)}`} />
-        </ThreeLabel>
-        <ThreeLabel
-          anchorX="left"
-          color={LABWARE_COLORS.card}
-          {...BENCH_LABEL}
-          outlineColor={LABWARE_COLORS.bezel}
-          outlineWidth={BENCH_LABEL_OUTLINE}
-          position={[PROBE[0] + 0.03, 0.285, 0]}
-        >
+        </ReadingPlate>
+        <ReadingPlate fontSize={0.016} position={[PROBE[0] + 0.03, 0.285, 0]}>
           <InlineMath
             math={`E=Pt=${measure((ELEMENT_POWER * heating.heated) / 1000, "\\text{ kJ}", 0)}`}
           />
-        </ThreeLabel>
+        </ReadingPlate>
       </CameraBounds>
     </group>
   );
