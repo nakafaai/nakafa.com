@@ -12,7 +12,7 @@ import { Array as Arr, Match, Schema } from "effect";
 const GRAVITY = 10;
 
 /** The photographs a lesson can show. */
-export const StrobeShotSchema = Schema.Literals([
+const StrobeShotSchema = Schema.Literals([
   "drop",
   "toss",
   "launch",
