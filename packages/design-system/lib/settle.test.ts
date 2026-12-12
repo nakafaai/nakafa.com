@@ -201,10 +201,39 @@ describe("waiting for the page to settle", () => {
         yield* TestClock.adjust("1 minute");
         expect(waiting.pollUnsafe()).toBeUndefined();
 
-        window.dispatchEvent(new Event("scroll"));
+        window.dispatchEvent(new Event("wheel"));
         yield* Fiber.join(waiting);
         // The gesture is kept, so the next part that asks starts at once.
         yield* untilReaderGesture;
+      })
+  );
+
+  it.effect(
+    "takes no scroll as a gesture, since a sheet that opens on load scrolls its own viewport",
+    () =>
+      Effect.gen(function* () {
+        stubReadyState("complete");
+        // A fresh module, as a new document that has not seen its reader yet.
+        vi.resetModules();
+        const { untilPageRead: untilFreshPageRead, untilReaderGesture } =
+          yield* Effect.promise(() => import("@repo/design-system/lib/settle"));
+
+        const scene = yield* Effect.forkChild(untilReaderGesture);
+        const decoration = yield* Effect.forkChild(untilFreshPageRead);
+        yield* Effect.yieldNow;
+        yield* Effect.yieldNow;
+        const viewport = document.createElement("div");
+        document.body.append(viewport);
+        viewport.dispatchEvent(new Event("scroll"));
+        window.dispatchEvent(new Event("scroll"));
+        yield* Effect.yieldNow;
+        expect(scene.pollUnsafe()).toBeUndefined();
+        expect(decoration.pollUnsafe()).toBeUndefined();
+        viewport.remove();
+
+        window.dispatchEvent(new Event("touchstart"));
+        yield* Fiber.join(scene);
+        yield* Fiber.join(decoration);
       })
   );
 

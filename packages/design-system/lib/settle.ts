@@ -6,13 +6,19 @@ const SETTLE_TIMEOUT = Duration.seconds(1);
 /** How long a settled page that nobody touches holds its decoration back. */
 const UNTOUCHED_WAIT = Duration.seconds(10);
 
-/** The gestures that say a reader is on the page. */
+/**
+ * The input that says a reader is on the page: a key, a pointer that moves or presses, a touch, or a wheel. A
+ * `scroll` event is none of these, because the page scrolls by itself too: a sheet that opens on load moves its
+ * scroll-snap viewport, and a listener on the window in its capture phase hears every element's scroll. On a phone
+ * the try-out set's pane opens that way, so a scroll there started the analytics and Google's consent message inside
+ * the load. A reader's own scroll starts with one of these inputs.
+ */
 const READER_GESTURES = [
   "keydown",
   "pointerdown",
   "pointermove",
-  "scroll",
   "touchstart",
+  "wheel",
 ] as const;
 
 /** Whether this document has already had its reader, so a later page starts its decoration at once. */
@@ -100,7 +106,7 @@ const untilGesture = Effect.callback<void>((resume) => {
  * Completes at the reader's first gesture, at once when they already made one since the document first asked or the
  * page already stands scrolled, and never on a page nobody touches. What only a reader's intent should load waits
  * here, such as a lesson's 3D scene, whose code is the largest part of the lesson's JavaScript: a crawler, Lighthouse
- * and a reader who never moves see its placeholder, and the first scroll, pointer move, touch or key brings it. A
+ * and a reader who never moves see its placeholder, and the first wheel, pointer move, touch or key brings it. A
  * page that stands scrolled when it first asks was scrolled by its reader before the app hydrated, or by the browser
  * restoring where they left it: a page that loads by itself starts at its top.
  */
