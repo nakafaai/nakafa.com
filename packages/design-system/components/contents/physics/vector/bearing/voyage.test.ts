@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
   CoursesSchema,
+  clearOf,
   courseParts,
   voyageCorners,
   voyageDisplacement,
@@ -59,5 +60,37 @@ describe("voyageDisplacement", () => {
     expect(middle.north).toBeCloseTo(4, 10);
     expect(voyagePoint(voyage, -1).east).toBeCloseTo(0, 10);
     expect(voyagePoint(voyage, 99).north).toBeCloseTo(8, 10);
+    expect(voyagePoint(voyage, 3).bearing).toBe(90);
+    expect(voyagePoint(voyage, 10).bearing).toBe(0);
+  });
+});
+
+describe("clearOf", () => {
+  const legs = [
+    [
+      { east: 0, north: 0 },
+      { east: 10, north: 0 },
+    ],
+  ] as const;
+
+  it("keeps an islet that stands far enough from every leg", () => {
+    expect(clearOf({ east: 5, north: 3 }, 2, legs)).toBe(true);
+    expect(clearOf({ east: 13, north: 0 }, 2, legs)).toBe(true);
+  });
+
+  it("drops an islet that a leg passes too near, ends included", () => {
+    expect(clearOf({ east: 5, north: 1 }, 2, legs)).toBe(false);
+    expect(clearOf({ east: -1, north: 1 }, 2, legs)).toBe(false);
+  });
+
+  it("measures from the end of a leg that has no length", () => {
+    const still = [
+      [
+        { east: 1, north: 1 },
+        { east: 1, north: 1 },
+      ],
+    ] as const;
+    expect(clearOf({ east: 1, north: 2.5 }, 2, still)).toBe(false);
+    expect(clearOf({ east: 1, north: 4 }, 2, still)).toBe(true);
   });
 });
