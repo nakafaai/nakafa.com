@@ -12,7 +12,7 @@ import {
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
-import { addressOf } from "@repo/backend/confect/tenancy/invite";
+import { emailOf } from "@repo/backend/confect/tenancy/email";
 import { Array as Arr, Effect, Layer, Order } from "effect";
 
 /** Teachers first, then by name in the order of the language-neutral comparison. */
@@ -42,7 +42,7 @@ const list = FunctionImpl.make(
     const people = yield* Effect.forEach(roster, (person) =>
       Effect.gen(function* () {
         return {
-          email: readsAddresses ? yield* addressOf(person) : null,
+          email: readsAddresses ? yield* emailOf(person) : null,
           id: person._id,
           joined: person.account.state === "claimed",
           kind: Arr.some(teaching, (found) => found.personId === person._id)
