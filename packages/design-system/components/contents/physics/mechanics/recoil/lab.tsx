@@ -1,16 +1,9 @@
-import {
-  fade,
-  gradientRect,
-  mix,
-  vignette,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
 import { recoil } from "@repo/design-system/components/contents/physics/mechanics/force";
-import {
-  force,
-  paintRoom,
-} from "@repo/design-system/components/contents/physics/mechanics/stage";
+import { RecoilScene } from "@repo/design-system/components/contents/physics/mechanics/recoil/scene";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
 import {
   VisualCard,
   VisualCardBody,
@@ -20,123 +13,8 @@ import {
 } from "@repo/design-system/components/visual/card";
 import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
-import { getColor } from "@repo/design-system/lib/color";
-import { CAR_COLORS } from "@repo/design-system/lib/material/car";
-import { INSTRUMENT_COLORS } from "@repo/design-system/lib/material/instrument";
-import { MACHINE_COLORS } from "@repo/design-system/lib/material/machine";
-import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Schema } from "effect";
-import type p5 from "p5";
 import type { ReactNode } from "react";
-
-/** Wall seconds one shot plays over, then holds. */
-const SHOT_SECONDS = 2.4;
-
-/** What the sketch reads on every frame: the stopping distance in centimetres. */
-const RecoilFrameSchema = Schema.Struct({ stop: Schema.Finite });
-type RecoilFrame = typeof RecoilFrameSchema.Type;
-
-/**
- * Draws one moment of the shot: the rifle against the shoulder, the bullet
- * leaving to the right and the rifle kicking back to the left with momentum
- * arrows of the same length, then the shoulder's force pushing the rifle to
- * rest over the stopping distance.
- */
-function recoilProgram(sketch: p5, read: () => RecoilFrame) {
-  // The first frame shows the moment just after firing, so a paused card shows both momenta.
-  let clock = 0.35;
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-  sketch.draw = () => {
-    const frame = read();
-    if (sketch.isLooping()) {
-      clock = (clock + Math.min(sketch.deltaTime / 1000, 0.1)) % SHOT_SECONDS;
-    }
-    const { height, width } = sketch;
-    const floor = height * 0.86;
-    paintRoom(sketch, floor);
-    // The rifle is drawn half the frame long for a real rifle of about 110 cm, so its kick keeps that scale.
-    const centimetre = (width * 0.5) / 110;
-    const kick = Math.min(clock / 0.5, 1);
-    const back = frame.stop * centimetre * (1 - (1 - kick) ** 2);
-    const barrel = { x: width * 0.3 - back, y: height * 0.42 };
-    gradientRect(
-      sketch,
-      {
-        height: height * 0.07,
-        width: width * 0.18,
-        x: barrel.x - width * 0.18,
-        y: barrel.y - height * 0.02,
-      },
-      [
-        [0, mix(MACHINE_COLORS.walnut, getColor("WHITE"), 0.15)],
-        [1, mix(MACHINE_COLORS.walnut, getColor("BLACK"), 0.35)],
-      ]
-    );
-    gradientRect(
-      sketch,
-      {
-        height: height * 0.025,
-        width: width * 0.32,
-        x: barrel.x,
-        y: barrel.y - height * 0.005,
-      },
-      [
-        [0, mix(CAR_COLORS.castIron, getColor("WHITE"), 0.2)],
-        [1, mix(CAR_COLORS.castIron, getColor("BLACK"), 0.4)],
-      ]
-    );
-    sketch.noStroke();
-    sketch.fill(fade(MACHINE_COLORS.cotton, 0.85));
-    sketch.ellipse(
-      width * 0.08,
-      barrel.y + height * 0.02,
-      width * 0.12,
-      height * 0.18
-    );
-    if (clock < 1.2) {
-      const flight = (clock / 1.2) * width * 0.4;
-      sketch.fill(INSTRUMENT_COLORS.brass);
-      sketch.rect(barrel.x + width * 0.32 + flight, barrel.y, 12, 5, 2);
-    }
-    if (clock < 0.9) {
-      const arm = width * 0.16;
-      force(
-        sketch,
-        { x: width * 0.66, y: height * 0.24 },
-        { x: width * 0.66 + arm, y: height * 0.24 },
-        PLOT_COLORS.pink,
-        "p"
-      );
-      force(
-        sketch,
-        { x: width * 0.3, y: height * 0.24 },
-        { x: width * 0.3 - arm, y: height * 0.24 },
-        PLOT_COLORS.teal,
-        "p"
-      );
-    } else if (clock < 1.6) {
-      force(
-        sketch,
-        { x: width * 0.06, y: height * 0.62 },
-        { x: width * 0.22, y: height * 0.62 },
-        PLOT_COLORS.orange,
-        "F"
-      );
-    }
-    sketch.stroke(PLOT_COLORS.amber);
-    sketch.strokeWeight(2);
-    sketch.line(
-      width * 0.12,
-      height * 0.72,
-      width * 0.12 + frame.stop * centimetre,
-      height * 0.72
-    );
-    vignette(sketch, 0.3);
-  };
-}
+import { Suspense } from "react";
 
 interface RecoilLabProps {
   /** The mass of the bullet, in grams. */
@@ -184,12 +62,20 @@ export function RecoilLab({
   return (
     <VisualCard>
       <VisualCardHeader description={description} title={title} />
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={recoilProgram}
-          state={{ stop }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage floor={0} frameloop="always" reach={2.5} setting="field">
+          <Suspense fallback={null}>
+            <RecoilScene
+              speed={speed}
+              stop={stop / 100}
+              velocity={shot.velocity}
+            />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
