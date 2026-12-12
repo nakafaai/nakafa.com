@@ -25,17 +25,18 @@ describe("orbitMotion", () => {
 });
 
 describe("orbitView", () => {
-  it("keeps the space station's craft above the ground it skims", () => {
+  it("draws the space station's craft large enough to see, its Earth side still above the air", () => {
     const view = orbitView("station");
     expect(view.ring).toBeCloseTo(1.0628, 4);
-    expect(view.craft).toBeCloseTo((view.ring - 1) * 0.9, 6);
+    expect(view.craft).toBeCloseTo(view.ring * 0.24, 6);
+    expect(view.ring - view.craft * 0.11).toBeGreaterThan(1.014);
     expect(view.spin).toBeCloseTo(0.0643, 3);
   });
 
   it("turns the Earth once while a geostationary craft circles once", () => {
     const view = orbitView("geostationary");
     expect(view.spin).toBeCloseTo(1, 3);
-    expect(view.craft).toBeCloseTo(view.ring * 0.11, 6);
+    expect(view.craft).toBeCloseTo(view.ring * 0.24, 6);
     expect(view.speed).toBeGreaterThan(view.pull);
   });
 });
