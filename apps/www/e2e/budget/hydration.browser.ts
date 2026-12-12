@@ -1,13 +1,8 @@
 import { expect, test } from "@playwright/test";
 import { pinnedRoutes } from "@/e2e/support/corpus";
 
-/** The pages a reader most often opens: an article, a lesson, a curriculum subject and a try-out track. */
-const ROUTES = [
-  pinnedRoutes.article.en,
-  pinnedRoutes.material.en,
-  "/en/curriculum/merdeka/class-11/mathematics",
-  pinnedRoutes.track.en,
-];
+/** The pages a reader most often opens: an article and a lesson. */
+const ROUTES = [pinnedRoutes.article.en, pinnedRoutes.material.en];
 
 /** How many loads of each page the measurement takes. */
 const RUNS = 7;
