@@ -51,7 +51,7 @@ export function Walking({ stride }: { readonly stride: () => number }) {
     if (body.current) {
       body.current.position.y = -sinkOf(angle);
     }
-    for (const [index, side] of SIDES.entries()) {
+    Arr.forEach(SIDES, (side, index) => {
       const leg = legs.current[index];
       const arm = arms.current[index];
       if (leg) {
@@ -60,7 +60,7 @@ export function Walking({ stride }: { readonly stride: () => number }) {
       if (arm) {
         arm.rotation.z = -side * SWING.arm * swing;
       }
-    }
+    });
   });
 
   return (
