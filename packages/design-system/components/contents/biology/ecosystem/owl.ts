@@ -1,200 +1,135 @@
+import { fractalAt } from "@repo/design-system/components/three/field/noise";
+import { faces } from "@repo/design-system/components/three/organism/budget";
+import type { Form } from "@repo/design-system/components/three/organism/form";
+import { attachForm } from "@repo/design-system/components/three/organism/form";
+import type { Loft } from "@repo/design-system/components/three/organism/loft";
 import {
-  lightInside,
-  shadowOnly,
-  spriteOf,
-} from "@repo/design-system/components/contents/biology/ecosystem/sprite";
-import {
-  fade,
-  mix,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
-import { hashUnit } from "@repo/design-system/components/contents/simulation/grain";
+  dorsal,
+  finBody,
+  loftBody,
+} from "@repo/design-system/components/three/organism/loft";
 import { ECOLOGY_COLORS } from "@repo/design-system/lib/material/ecology";
 import { Array as Arr } from "effect";
-import type p5 from "p5";
+import { Color } from "three";
+
+const GOLD = new Color(ECOLOGY_COLORS.owlWing);
+const BAR = new Color(ECOLOGY_COLORS.owlWingTip);
+const GREY = new Color(ECOLOGY_COLORS.owlGrey);
+const WHITE = new Color(ECOLOGY_COLORS.owlFace);
 
 /**
- * A barn owl (Tyto alba) gliding, seen from above in the sun from the upper
- * left: about 95 cm across, so its wings stretch five rat lengths, golden
- * buff above with grey mottling and fine white spots, barred flight
- * feathers, and a pale heart-shaped face.
+ * A barn owl's back and head: golden buff washed with grey and flecked with
+ * fine pale spots above, white below, and the pale heart-shaped face at the
+ * front of its round head.
  */
+const trunk: Loft["paint"] = (along, around, color) => {
+  const back = Math.min(1, Math.max(0, dorsal(around) * 2 - 0.6));
+  const wash = fractalAt(along, around, 18, 10, 307, 3);
+  const fleck = fractalAt(along, around, 70, 40, 311, 2) > 0.74 ? 0.6 : 0;
+  const face = along > 0.8 && dorsal(around) < 0.75 ? 1 : 0;
+  color
+    .copy(WHITE)
+    .lerp(GOLD, back)
+    .lerp(GREY, back * 0.45 * wash)
+    .lerp(WHITE, back * fleck)
+    .lerp(WHITE, face * 0.9);
+};
 
 /**
- * One barn owl wing, on `side` -1 or 1, as a closed outline: a straight
- * leading edge out to the wrist, a broad rounded hand, and a trailing edge
- * back to the body. `span` is the wingspan in pixels; the wing is a quarter
- * of the span deep at its middle, as a barn owl's broad wing is.
+ * A barn owl's wing on its `upper` side: golden buff over grey near the body,
+ * the flight feathers barred dark toward the tip, and white below.
  */
-function owlWing(sprite: p5.Graphics, span: number, side: number) {
-  const at = (x: number, y: number) => [x * span, side * y * span] as const;
-  sprite.beginShape();
-  sprite.vertex(...at(0.075, 0.05));
-  sprite.bezierVertex(...at(0.1, 0.13));
-  sprite.bezierVertex(...at(0.11, 0.22));
-  sprite.bezierVertex(...at(0.095, 0.29));
-  sprite.bezierVertex(...at(0.08, 0.38));
-  sprite.bezierVertex(...at(0.05, 0.47));
-  sprite.bezierVertex(...at(0, 0.5));
-  sprite.bezierVertex(...at(-0.05, 0.53));
-  sprite.bezierVertex(...at(-0.11, 0.5));
-  sprite.bezierVertex(...at(-0.13, 0.43));
-  sprite.bezierVertex(...at(-0.17, 0.33));
-  sprite.bezierVertex(...at(-0.17, 0.15));
-  sprite.bezierVertex(...at(-0.13, 0.05));
-  sprite.endShape(sprite.CLOSE);
+function wing(upper: (around: number) => boolean): Loft["paint"] {
+  return (along, around, color) => {
+    if (!upper(around)) {
+      color.copy(WHITE);
+      return;
+    }
+    const bars = along > 0.45 && Math.cos(along * 2 * Math.PI * 9) > 0.55;
+    const wash = fractalAt(along, around, 12, 6, 313, 3);
+    color
+      .copy(GOLD)
+      .lerp(GREY, 0.5 * wash * (1 - along))
+      .lerp(BAR, bars ? 0.75 : 0)
+      .lerp(BAR, along > 0.9 ? 0.5 : 0);
+  };
 }
 
-/** A barn owl's body, its short fanned tail, and its large round head. */
-function owlBody(sprite: p5.Graphics, span: number) {
-  sprite.ellipse(-span * 0.02, 0, span * 0.34, span * 0.16);
-  sprite.rect(
-    -span * 0.25,
-    -span * 0.065,
-    span * 0.13,
-    span * 0.13,
-    span * 0.04
-  );
-  sprite.circle(span * 0.135, 0, span * 0.16);
-}
+/** The tail: a short fan of buff feathers with dark bars. */
+const tail: Loft["paint"] = (along, around, color) => {
+  const bars = Math.cos(along * 2 * Math.PI * 4) > 0.6;
+  color
+    .copy(Math.sin(around * 2 * Math.PI) > 0 ? GOLD : WHITE)
+    .lerp(BAR, bars ? 0.6 : 0);
+};
 
-/** A barn owl gliding, seen from above, its head forward along +x. */
-export function owlSprite(sketch: p5, span: number) {
-  const sprite = spriteOf(sketch, span * 0.55);
-  sprite.fill(ECOLOGY_COLORS.owlWing);
-  owlWing(sprite, span, -1);
-  owlWing(sprite, span, 1);
-  owlBody(sprite, span);
-  lightInside(sprite, (drawing) => {
-    const sun = drawing.createLinearGradient(
-      -span * 0.3,
-      -span * 0.5,
-      span * 0.2,
-      span * 0.5
-    );
-    sun.addColorStop(
-      0,
-      mix(ECOLOGY_COLORS.owlWing, ECOLOGY_COLORS.owlFace, 0.3)
-    );
-    sun.addColorStop(0.5, ECOLOGY_COLORS.owlWing);
-    sun.addColorStop(
-      1,
-      mix(ECOLOGY_COLORS.owlWing, ECOLOGY_COLORS.owlWingTip, 0.45)
-    );
-    drawing.fillStyle = sun;
-    drawing.fillRect(-span * 0.6, -span * 0.6, span * 1.2, span * 1.2);
-    // The flight feathers along the trailing edge and in the hand are paler.
-    const pale = drawing.createRadialGradient(
-      0,
-      0,
-      span * 0.2,
-      0,
-      0,
-      span * 0.55
-    );
-    pale.addColorStop(0, fade(ECOLOGY_COLORS.owlFace, 0));
-    pale.addColorStop(1, fade(ECOLOGY_COLORS.owlFace, 0.35));
-    drawing.fillStyle = pale;
-    drawing.fillRect(-span * 0.6, -span * 0.6, span * 1.2, span * 1.2);
+/** The sections of the trunk from the root of the tail to the face, in metres. */
+const TRUNK = [
+  [-0.15, 0, 0],
+  [-0.14, 0.022, 0.03],
+  [-0.08, 0.04, 0.055],
+  [-0.01, 0.045, 0.062],
+  [0.05, 0.042, 0.057],
+  [0.085, 0.045, 0.05],
+  [0.12, 0.047, 0.054],
+  [0.15, 0.04, 0.048],
+  [0.17, 0, 0],
+] as const;
+
+/**
+ * A barn owl (Tyto alba) gliding with its wings spread, head towards +x and
+ * back up, in metres: a body about 34 cm long and wings about 95 cm from tip
+ * to tip, broad and rounded, golden buff above and white below.
+ */
+export function owlForms(detail: number): readonly Form[] {
+  const along = faces(24, detail);
+  const around = faces(24, detail);
+  const left = finBody({
+    along,
+    around,
+    chord: 0.27,
+    paint: wing((turn) => Math.sin(turn * 2 * Math.PI) > 0),
+    span: 0.42,
+    sweep: 0.03,
+    thick: 0.024,
   });
-  lightInside(sprite, () => {
-    // Grey mottling over the coverts, the back and the crown.
-    Arr.forEach(Arr.range(0, 140), (spot) => {
-      const side = spot % 2 === 0 ? 1 : -1;
-      const x = -0.16 + hashUnit(spot, 91) * 0.32;
-      const y = hashUnit(spot, 92) * 0.32;
-      sprite.fill(fade(ECOLOGY_COLORS.owlGrey, 0.3 + hashUnit(spot, 93) * 0.3));
-      sprite.ellipse(
-        x * span,
-        side * y * span,
-        span * (0.012 + hashUnit(spot, 94) * 0.02),
-        span * (0.008 + hashUnit(spot, 95) * 0.012)
-      );
-    });
-    sprite.noFill();
-    sprite.strokeWeight(Math.max(0.5, span * 0.008));
-    Arr.forEach([-1, 1], (side) => {
-      // The primaries fan out from the wrist, each edged a shade darker.
-      sprite.stroke(fade(ECOLOGY_COLORS.owlWingTip, 0.45));
-      Arr.forEach(Arr.range(0, 6), (feather) => {
-        const angle = side * (0.55 + feather * 0.3);
-        sprite.line(
-          span * 0.06,
-          side * span * 0.3,
-          span * (0.06 + Math.cos(angle) * 0.26),
-          side * span * 0.3 + Math.sin(angle) * span * 0.26
-        );
-      });
-      // Faint dark bars across the flight feathers.
-      sprite.stroke(fade(ECOLOGY_COLORS.owlWingTip, 0.4));
-      Arr.forEach(Arr.range(1, 4), (bar) => {
-        const reach = (0.07 + bar * 0.04) * span * 2;
-        sprite.arc(
-          span * 0.06,
-          side * span * 0.3,
-          reach,
-          reach,
-          side > 0 ? 0.6 : -2.5,
-          side > 0 ? 2.5 : -0.6
-        );
-        const back = (-0.1 - bar * 0.017) * span;
-        sprite.line(back, side * span * 0.08, back, side * span * 0.32);
-      });
-    });
-    sprite.noStroke();
-    // Fine white spots, each with a black fleck, on the coverts and the back.
-    Arr.forEach(Arr.range(0, 40), (spot) => {
-      const side = spot % 2 === 0 ? 1 : -1;
-      const x = (-0.1 + hashUnit(spot, 96) * 0.2) * span;
-      const y = side * hashUnit(spot, 97) * 0.26 * span;
-      sprite.fill(fade(ECOLOGY_COLORS.owlFace, 0.9));
-      sprite.circle(x, y, Math.max(0.7, span * 0.01));
-      sprite.fill(fade(ECOLOGY_COLORS.hairBlack, 0.8));
-      sprite.circle(x - span * 0.005, y, Math.max(0.4, span * 0.005));
-    });
+  const right = finBody({
+    along,
+    around,
+    chord: 0.27,
+    paint: wing((turn) => Math.sin(turn * 2 * Math.PI) < 0),
+    span: 0.42,
+    sweep: 0.03,
+    thick: 0.024,
   });
-  owlFace(sprite, span);
-  return sprite;
-}
-
-/** The pale heart-shaped facial disc, rimmed in buff, with small black eyes and a pale bill. */
-function owlFace(sprite: p5.Graphics, span: number) {
-  const at = (x: number, y: number) => [x * span, y * span] as const;
-  sprite.fill(ECOLOGY_COLORS.owlFace);
-  sprite.stroke(mix(ECOLOGY_COLORS.owlWing, ECOLOGY_COLORS.owlWingTip, 0.35));
-  sprite.strokeWeight(Math.max(0.6, span * 0.007));
-  sprite.beginShape();
-  sprite.vertex(...at(0.13, 0));
-  sprite.bezierVertex(...at(0.11, -0.03));
-  sprite.bezierVertex(...at(0.12, -0.068));
-  sprite.bezierVertex(...at(0.155, -0.06));
-  sprite.bezierVertex(...at(0.185, -0.05));
-  sprite.bezierVertex(...at(0.205, -0.022));
-  sprite.bezierVertex(...at(0.212, 0));
-  sprite.bezierVertex(...at(0.205, 0.022));
-  sprite.bezierVertex(...at(0.185, 0.05));
-  sprite.bezierVertex(...at(0.155, 0.06));
-  sprite.bezierVertex(...at(0.12, 0.068));
-  sprite.bezierVertex(...at(0.11, 0.03));
-  sprite.bezierVertex(...at(0.13, 0));
-  sprite.endShape(sprite.CLOSE);
-  sprite.noStroke();
-  // The disc dips toward the bill, a little shaded on the side away from the sun.
-  sprite.fill(fade(ECOLOGY_COLORS.owlGrey, 0.25));
-  sprite.ellipse(...at(0.168, 0.025), span * 0.05, span * 0.04);
-  sprite.fill(ECOLOGY_COLORS.hairBlack);
-  sprite.circle(...at(0.166, -0.024), span * 0.014);
-  sprite.circle(...at(0.166, 0.024), span * 0.014);
-  sprite.fill(ECOLOGY_COLORS.ratSkin);
-  sprite.ellipse(...at(0.195, 0), span * 0.02, span * 0.01);
-}
-
-/** The soft shadow an owl casts on the field far below it. */
-export function owlShadowSprite(sketch: p5, span: number) {
-  const sprite = spriteOf(sketch, span * 0.55);
-  shadowOnly(sprite, span * 0.05, 0.3, () => {
-    owlWing(sprite, span, -1);
-    owlWing(sprite, span, 1);
-    owlBody(sprite, span);
+  const fan = finBody({
+    along: faces(12, detail),
+    around: faces(16, detail),
+    chord: 0.09,
+    paint: tail,
+    span: 0.11,
+    sweep: 0,
+    thick: 0.014,
   });
-  return sprite;
+  return [
+    loftBody({
+      along: faces(96, detail),
+      around: faces(64, detail),
+      belly: 0.1,
+      lump: 0.04,
+      paint: trunk,
+      relief: () => 0,
+      seed: 307,
+      square: 2,
+      stations: Arr.map(TRUNK, ([x, wide, tall]) => ({
+        centre: [x, 0, 0] as const,
+        tall,
+        wide,
+      })),
+      up: [0, 1, 0],
+    }),
+    attachForm(left, [0.03, 0.01, 0.035], [0, 0.06, 1], [1, 0, 0]),
+    attachForm(right, [0.03, 0.01, -0.035], [0, 0.06, -1], [1, 0, 0]),
+    attachForm(fan, [-0.13, 0, 0], [-1, 0, 0], [0, 0, 1]),
+  ];
 }

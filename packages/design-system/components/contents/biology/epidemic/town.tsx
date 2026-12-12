@@ -1,23 +1,19 @@
 import { BiologyTrace } from "@repo/design-system/components/contents/biology/chart";
-import { createCrowd } from "@repo/design-system/components/contents/biology/epidemic/people";
-import { createPlaza } from "@repo/design-system/components/contents/biology/epidemic/plaza";
 import type {
-  Day,
   Measures,
   Route,
-  Walker,
 } from "@repo/design-system/components/contents/biology/epidemic/spread";
 import {
-  crowdOf,
   immuneShare,
-  nextInfected,
   outbreakOf,
   peakOf,
   reproductionOf,
-  walk,
 } from "@repo/design-system/components/contents/biology/epidemic/spread";
+import { TownSquare } from "@repo/design-system/components/contents/biology/epidemic/square";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
 import { Slider } from "@repo/design-system/components/ui/slider";
 import {
   ToggleGroup,
@@ -36,31 +32,19 @@ import {
   VisualFactTabular,
 } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Array as Arr, Option } from "effect";
-import type p5 from "p5";
+import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
 /** The outbreak the card follows, in days. */
 const DAYS = 120;
-
-/** Played, eight days pass each second. */
-const DAYS_PER_SECOND = 8;
 
 /** The people in the square. */
 const PEOPLE = 160;
 
 /** The measures a card can offer as sliders, in toolbar order. */
 const MEASURES = ["masks", "washing", "vaccinated", "distancing"] as const;
-
-/** What the sketch reads from the card on every frame. */
-type Town = Readonly<{
-  measures: Measures;
-  outbreak: readonly Day[];
-  report: (day: number) => void;
-}>;
 
 /**
  * A town square of 60 m by 40 m where people stroll past a fountain while a
@@ -121,10 +105,6 @@ export function EpidemicSpreadLab({
         x: each.day,
       })),
     [outbreak]
-  );
-  const town = useMemo(
-    () => ({ measures: values, outbreak, report: setDay }),
-    [outbreak, values]
   );
 
   return (
@@ -190,8 +170,29 @@ export function EpidemicSpreadLab({
         </VisualCardToolbar>
       )}
 
-      <VisualCardBody className="bg-card">
-        <P5Sketch label={labels.viewLabel} program={townProgram} state={town} />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="concrete"
+          reach={40}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <TownSquare
+              colors={STATE_COLORS}
+              masked={Math.round(values.masks * PEOPLE)}
+              measures={values}
+              onDay={setDay}
+              outbreak={outbreak}
+              people={PEOPLE}
+            />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
 
       <VisualCardSceneActions />
@@ -274,135 +275,6 @@ const STATE_COLORS = {
   recovered: PLOT_COLORS.teal,
   susceptible: PLOT_COLORS.slate,
 } as const;
-
-/** The shirts the people wear, one per state, in the colours the legend names. */
-const SHIRTS = [
-  STATE_COLORS.susceptible,
-  STATE_COLORS.infected,
-  STATE_COLORS.recovered,
-  STATE_COLORS.immune,
-] as const;
-
-/** The shirt a person wears: the index in `SHIRTS` of their state, an infection first. */
-function stateOf(
-  index: number,
-  infected: readonly boolean[],
-  recovered: readonly boolean[],
-  immune: readonly boolean[]
-) {
-  if (infected[index] === true) {
-    return 1;
-  }
-  if (recovered[index] === true) {
-    return 2;
-  }
-  return immune[index] === true ? 3 : 0;
-}
-
-/**
- * The sketch: the square and its people, and nothing else.
- * The outbreak's curves say how many are infected each day; the sketch
- * infects the people nearest to a case until it matches them, and lets the
- * longest infected recover first.
- */
-function townProgram(sketch: p5, read: () => Town) {
-  const plaza = createPlaza();
-  const crowd = createCrowd(SHIRTS);
-  let walkers: readonly Walker[] = [];
-  let infected: readonly boolean[] = [];
-  let recovered: readonly boolean[] = [];
-  let immune: readonly boolean[] = [];
-  let order: readonly number[] = [];
-  let day = 0;
-  let clock = 0;
-  let reported = -1;
-  let shown: Town | undefined;
-
-  const restart = (town: Town) => {
-    walkers = crowdOf(PEOPLE, town.measures.distancing);
-    const protectedCount = Math.round(immuneShare(town.measures) * PEOPLE);
-    immune = Arr.map(walkers, (_, index) => index >= PEOPLE - protectedCount);
-    const seed = Option.getOrElse(
-      Arr.findFirstIndex(
-        walkers,
-        (walker, index) => !walker.home && immune[index] !== true
-      ),
-      () => 0
-    );
-    infected = Arr.map(walkers, (_, index) => index === seed);
-    recovered = Arr.map(walkers, () => false);
-    order = [seed];
-    day = 0;
-    shown = town;
-  };
-
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-
-  sketch.draw = () => {
-    const town = read();
-    if (town !== shown) {
-      restart(town);
-    }
-    const seconds = Math.min(0.1, sketch.deltaTime / 1000);
-    clock += seconds;
-    day += seconds * DAYS_PER_SECOND;
-    if (day > DAYS + 16) {
-      restart(town);
-    }
-    const today = Math.min(DAYS, day);
-    const sample = town.outbreak[Math.floor(today)] ?? town.outbreak[0];
-    if (sample) {
-      const startImmune = Arr.length(Arr.filter(immune, Boolean));
-      const everTarget =
-        Math.round((1 - sample.susceptible) * PEOPLE) - startImmune;
-      const recoveredTarget =
-        Math.round(sample.recovered * PEOPLE) - startImmune;
-      const susceptible = Arr.map(
-        walkers,
-        (_, index) =>
-          infected[index] !== true &&
-          recovered[index] !== true &&
-          immune[index] !== true
-      );
-      const fresh = nextInfected(
-        walkers,
-        infected,
-        susceptible,
-        everTarget - order.length
-      );
-      infected = Arr.map(
-        infected,
-        (value, index) => value || Arr.contains(fresh, index)
-      );
-      order = Arr.appendAll(order, fresh);
-      const healed = Arr.take(order, Math.max(0, recoveredTarget));
-      recovered = Arr.map(walkers, (_, index) => Arr.contains(healed, index));
-      infected = Arr.map(
-        infected,
-        (value, index) => value && !recovered[index]
-      );
-    }
-    walkers = Arr.map(walkers, (walker, index) =>
-      walk(walker, seconds * 4, index + Math.floor(day * 10))
-    );
-
-    plaza.ground(sketch, clock);
-    crowd(
-      sketch,
-      walkers,
-      (index) => stateOf(index, infected, recovered, immune),
-      Math.round(town.measures.masks * PEOPLE)
-    );
-    plaza.canopies(sketch);
-
-    if (Math.floor(today) !== reported) {
-      reported = Math.floor(today);
-      town.report(reported);
-    }
-  };
-}
 
 /** A share of the town written as a whole percentage. */
 function Percent({ share }: { readonly share: number }) {

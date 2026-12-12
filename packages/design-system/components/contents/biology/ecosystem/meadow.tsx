@@ -1,14 +1,16 @@
 import { BiologyTrace } from "@repo/design-system/components/contents/biology/chart";
-import { createPaddy } from "@repo/design-system/components/contents/biology/ecosystem/paddy";
+import { RiceField } from "@repo/design-system/components/contents/biology/ecosystem/field";
 import type { Herd } from "@repo/design-system/components/contents/biology/ecosystem/population";
 import {
   balanceOf,
   FIELD,
   historyOf,
 } from "@repo/design-system/components/contents/biology/ecosystem/population";
-import { createWildlife } from "@repo/design-system/components/contents/biology/ecosystem/wildlife";
+import { useCycleClock } from "@repo/design-system/components/contents/simulation/clock";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
 import { Slider } from "@repo/design-system/components/ui/slider";
 import {
   VisualCard,
@@ -23,12 +25,10 @@ import {
   VisualFactTabular,
 } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr } from "effect";
-import type p5 from "p5";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
 /** The years the card follows, sampled every tenth of a year. */
 const YEARS = 20;
@@ -40,14 +40,8 @@ const YEARS_PER_SECOND = 1 / 1.5;
 /** The rats the field starts with. */
 const START_PREY = 150;
 
-/** At most this many animals are drawn, so a plague of rats stays readable. */
-const DRAWN = { predators: 60, prey: 320 } as const;
-
-/** What the sketch reads from the card on every frame. */
-type Field = Readonly<{
-  history: readonly Herd[];
-  report: (year: number) => void;
-}>;
+/** Played, the field rests three seconds at year 20 before it starts again. */
+const REST = 3;
 
 /**
  * A rice field seen from above, with the rats that eat its grain and the barn
@@ -86,7 +80,6 @@ export function PredatorPreyLab({
     () => historyOf({ predators: owls, prey: START_PREY }, rates, YEARS, EVERY),
     [owls, rates]
   );
-  const field = useMemo(() => ({ history, report: setYear }), [history]);
   const rows = useMemo(
     () =>
       Arr.map(history, (herd, index) => ({
@@ -122,19 +115,32 @@ export function PredatorPreyLab({
             aria-label={labels.start}
             max={40}
             min={2}
-            onValueChange={setOwls}
+            onValueChange={(value: number) => {
+              setOwls(value);
+              setYear(0);
+            }}
             step={1}
             value={owls}
           />
         </div>
       </VisualCardToolbar>
 
-      <VisualCardBody className="bg-card">
-        <P5Sketch
-          label={labels.viewLabel}
-          program={fieldProgram}
-          state={field}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="soil"
+          reach={6}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <FieldYears history={history} onYear={setYear} year={year} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
 
       <VisualCardSceneActions />
@@ -184,50 +190,27 @@ const HERD_COLORS = {
 } as const;
 
 /**
- * The sketch: a rice field seen from above, its rats scurrying between the
- * rows, and owls gliding over them with their shadows.
+ * The field's clock: played, a year passes in a second and a half, the field
+ * rests at year 20 and starts again; the card's `year` moves it while it
+ * rests, and it reports every half year back to the card.
  */
-function fieldProgram(sketch: p5, read: () => Field) {
-  const paddy = createPaddy();
-  const wildlife = createWildlife();
-  let year = 0;
-  let reported = -1;
-  let shown: Field | undefined;
-
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-
-  sketch.draw = () => {
-    const field = read();
-    if (field !== shown) {
-      shown = field;
-      year = 0;
-    }
-    year += Math.min(0.1, sketch.deltaTime / 1000) * YEARS_PER_SECOND;
-    if (year > YEARS + 2) {
-      year = 0;
-    }
-    const today = Math.min(YEARS, year);
-    const herd = field.history[Math.round(today / EVERY)] ?? field.history[0];
-
-    paddy(sketch, sketch.height);
-    if (herd) {
-      wildlife(
-        sketch,
-        {
-          owls: Math.min(DRAWN.predators, Math.round(herd.predators)),
-          rats: Math.min(DRAWN.prey, Math.round(herd.prey)),
-        },
-        sketch.height,
-        year
-      );
-    }
-
-    const tenth = Math.round(today * 2) / 2;
-    if (tenth !== reported) {
-      reported = tenth;
-      field.report(tenth);
-    }
-  };
+function FieldYears({
+  history,
+  onYear,
+  year,
+}: {
+  readonly history: readonly Herd[];
+  readonly onYear: (year: number) => void;
+  readonly year: number;
+}) {
+  const clock = useCycleClock({
+    holdSeconds: REST,
+    initial: 0,
+    onValue: onYear,
+    rate: YEARS_PER_SECOND,
+    steps: YEARS * 2,
+    total: YEARS,
+    value: year,
+  });
+  return <RiceField clock={clock} every={EVERY} history={history} />;
 }
