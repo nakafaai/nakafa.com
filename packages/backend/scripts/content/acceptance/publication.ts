@@ -62,21 +62,21 @@ const readContractsVersion = Effect.fn("acceptance.readContractsVersion")(
  * is refused request by request once publication starts. The check says so
  * before anything is installed.
  */
-const verifyPinnedContracts = Effect.fn(
-  "acceptance.verifyPinnedContracts"
-)(function* (checkout: string) {
-  const pinned = yield* readContractsVersion(
-    `${checkout}/packages/contracts/package.json`
-  );
-  const installed = yield* readContractsVersion(INSTALLED_CONTRACTS);
-  if (
-    Order.isGreaterThan(contractsVersionOrder)(pinned.parts, installed.parts)
-  ) {
-    return yield* acceptanceRuntimeError(
-      `The pinned Aksara revision publishes with @nakafa/aksara-contracts ${pinned.version}, newer than the ${installed.version} this repository installs, so the backend would refuse its publication. Pin an Aksara revision whose packages/contracts version is ${installed.version} or older, or adopt ${pinned.version} first.`
+const verifyPinnedContracts = Effect.fn("acceptance.verifyPinnedContracts")(
+  function* (checkout: string) {
+    const pinned = yield* readContractsVersion(
+      `${checkout}/packages/contracts/package.json`
     );
+    const installed = yield* readContractsVersion(INSTALLED_CONTRACTS);
+    if (
+      Order.isGreaterThan(contractsVersionOrder)(pinned.parts, installed.parts)
+    ) {
+      return yield* acceptanceRuntimeError(
+        `The pinned Aksara revision publishes with @nakafa/aksara-contracts ${pinned.version}, newer than the ${installed.version} this repository installs, so the backend would refuse its publication. Pin an Aksara revision whose packages/contracts version is ${installed.version} or older, or adopt ${pinned.version} first.`
+      );
+    }
   }
-});
+);
 
 /** Installs only the reviewed Aksara revision owned by this acceptance reservation. */
 export const prepareAcceptanceSource = Effect.fn("acceptance.prepareSource")(
