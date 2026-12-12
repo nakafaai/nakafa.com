@@ -49,13 +49,14 @@ function PaginationItem({
         aria-hidden="true"
         className={cn(
           itemClassName,
-          "pointer-events-none hidden opacity-50 sm:flex"
+          "pointer-events-none hidden border-dashed shadow-none sm:flex"
         )}
       >
         <PaginationLabel
           icon={icon}
           iconPosition={iconPosition}
           label={label}
+          muted
           title={title}
         />
       </div>
@@ -77,16 +78,23 @@ function PaginationItem({
   });
 }
 
-/** The direction and the title of one neighbouring page, with the arrow on the side it points to. */
+/**
+ * The direction and the title of one neighbouring page, with the arrow on the
+ * side it points to. A column with no page keeps its text in the muted colour
+ * (5.7:1 light, 7.6:1 dark) instead of fading the whole item below a readable
+ * contrast, and its dashed, shadowless outline says the slot is empty.
+ */
 function PaginationLabel({
   icon,
   iconPosition,
   label,
+  muted = false,
   title,
 }: {
   icon: IconSvgElement;
   iconPosition: "left" | "right";
   label: string;
+  muted?: boolean;
   title: ReactNode;
 }) {
   return (
@@ -98,7 +106,8 @@ function PaginationLabel({
       </div>
       <p
         className={cn(
-          "text-foreground group-hover:text-accent-foreground w-full transition-colors",
+          muted ? "text-muted-foreground" : "text-foreground",
+          "group-hover:text-accent-foreground w-full transition-colors",
           iconPosition === "right" ? "text-right" : ""
         )}
       >
