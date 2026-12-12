@@ -3,7 +3,9 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
+import { PublicPathSchema } from "@nakafa/aksara-contracts/ids";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
+import { MaterialLessonProjectionSchema } from "@nakafa/aksara-contracts/projection/material";
 import confectSchema from "@repo/backend/confect/_generated/schema";
 import { CONTENT_BUCKET_LIMIT } from "@repo/backend/confect/contentRelease/bucket";
 import { MATERIAL_SITEMAP_BUCKET_LIMIT } from "@repo/backend/confect/contentRelease/material/limits";
@@ -249,7 +251,12 @@ describe("contentRelease/material/sitemap", () => {
     async (appLocale) => {
       const target = convexTest(schema, convexModules);
       const first = makeMaterialProjection(appLocale, 1);
-      const second = makeMaterialProjection(appLocale, 2);
+      const lesson = makeMaterialProjection(appLocale, 2);
+      const formerPath = PublicPathSchema.make(`${lesson.parentPath}/retired`);
+      const second = MaterialLessonProjectionSchema.make({
+        ...lesson,
+        formerPaths: [formerPath],
+      });
       await target.mutation((ctx) =>
         Effect.runPromise(
           activateMaterialCatalog([first, second]).pipe(
@@ -297,11 +304,13 @@ describe("contentRelease/material/sitemap", () => {
         expect.arrayContaining([
           {
             contentKey: first.contentKey,
+            formerPaths: [],
             lastModified: "2026-07-24",
             publicPath: first.publicPath,
           },
           {
             contentKey: second.contentKey,
+            formerPaths: [formerPath],
             lastModified: "2026-07-24",
             publicPath: second.publicPath,
           },

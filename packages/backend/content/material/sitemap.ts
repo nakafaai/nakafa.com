@@ -55,7 +55,11 @@ export const readMaterialBuckets = Effect.fn(
   };
 });
 
-/** Reads complete material sitemap buckets with one publication owner. */
+/**
+ * Reads complete material sitemap buckets with one publication owner. Each
+ * route carries the former paths of the retired lessons that moved into it,
+ * which the build turns into redirects and never into sitemap entries.
+ */
 export const readMaterialSitemap = Effect.fn(
   "contentRelease.readMaterialSitemap"
 )(function* (
@@ -69,6 +73,7 @@ export const readMaterialSitemap = Effect.fn(
   return {
     routes: Arr.map(partition.materials, ({ projection }) => ({
       contentKey: projection.contentKey,
+      formerPaths: [...(projection.formerPaths ?? [])],
       lastModified:
         projection.metadata.dateModified ?? projection.metadata.datePublished,
       publicPath: projection.publicPath,

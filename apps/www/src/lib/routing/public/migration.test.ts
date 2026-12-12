@@ -47,9 +47,9 @@ const readTryoutRedirectMock = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/routing/public/tryout", () => ({
   readTryoutRedirect: readTryoutRedirectMock,
 }));
-const readSubjectSuccessorMock = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/routing/public/subject.server", () => ({
-  readSubjectSuccessor: readSubjectSuccessorMock,
+const readMovedPathMock = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/routing/public/moved.server", () => ({
+  readMovedPath: readMovedPathMock,
 }));
 describe("public URL migration redirects", () => {
   beforeEach(() => {
@@ -60,8 +60,8 @@ describe("public URL migration redirects", () => {
     articleMocks.readActiveRoute.mockReset();
     readTryoutRedirectMock.mockReset();
     readTryoutRedirectMock.mockReturnValue(Effect.succeed(null));
-    readSubjectSuccessorMock.mockReset();
-    readSubjectSuccessorMock.mockReturnValue(Effect.succeedNone);
+    readMovedPathMock.mockReset();
+    readMovedPathMock.mockReturnValue(Effect.succeedNone);
   });
   it.effect("redirects a retired try-out section to its live successor", () =>
     Effect.gen(function* () {
@@ -107,10 +107,36 @@ describe("public URL migration redirects", () => {
     })
   );
   it.effect(
+    "redirects a retired lesson section to its successor in its locale's lesson map",
+    () =>
+      Effect.gen(function* () {
+        readMovedPathMock.mockReturnValueOnce(
+          Effect.succeedSome(
+            "subjects/physics/electronics/thermionic-emission-and-cathode-rays"
+          )
+        );
+        const redirect = yield* readPublicUrlMigrationRedirect({
+          hasAttemptCapability: false,
+          method: "GET",
+          pathname:
+            "/en/subjects/physics/electronics/electrons-diodes-and-transistors",
+        });
+        expect(redirect).toEqual({
+          destination:
+            "/en/subjects/physics/electronics/thermionic-emission-and-cathode-rays",
+          status: 308,
+        });
+        expect(readMovedPathMock).toHaveBeenCalledExactlyOnceWith(
+          "/_moved/lesson/en.json",
+          "subjects/physics/electronics/electrons-diodes-and-transistors"
+        );
+      })
+  );
+  it.effect(
     "redirects a retired subject lesson to its successor in the release's map",
     () =>
       Effect.gen(function* () {
-        readSubjectSuccessorMock.mockReturnValueOnce(
+        readMovedPathMock.mockReturnValueOnce(
           Effect.succeedSome(
             "materi/matematika/lingkaran/sudut-pusat-dan-sudut-keliling"
           )
@@ -126,8 +152,8 @@ describe("public URL migration redirects", () => {
             "/id/materi/matematika/lingkaran/sudut-pusat-dan-sudut-keliling",
           status: 308,
         });
-        expect(readSubjectSuccessorMock).toHaveBeenCalledWith(
-          "id",
+        expect(readMovedPathMock).toHaveBeenCalledWith(
+          "/_moved/subject/id.json",
           "material/lesson/mathematics/circle/central-angle-and-inscribed-angle"
         );
         expect(readNakafaRuntimeQueryMock).not.toHaveBeenCalled();
@@ -137,7 +163,7 @@ describe("public URL migration redirects", () => {
     "redirects a lesson under the earlier senior-high-school spelling of its level",
     () =>
       Effect.gen(function* () {
-        readSubjectSuccessorMock.mockReturnValueOnce(
+        readMovedPathMock.mockReturnValueOnce(
           Effect.succeedSome(
             "materi/matematika/vektor-dan-operasinya/vektor-dan-sistem-koordinat"
           )
@@ -153,8 +179,8 @@ describe("public URL migration redirects", () => {
             "/id/materi/matematika/vektor-dan-operasinya/vektor-dan-sistem-koordinat",
           status: 308,
         });
-        expect(readSubjectSuccessorMock).toHaveBeenCalledWith(
-          "id",
+        expect(readMovedPathMock).toHaveBeenCalledWith(
+          "/_moved/subject/id.json",
           "material/lesson/mathematics/vector-operations/vector-coordinate-system"
         );
       })
@@ -179,9 +205,7 @@ describe("public URL migration redirects", () => {
     "redirects the source-proven statistics topic split for $pathname",
     ({ appLocale, contentKey, pathname, publicPath }) =>
       Effect.gen(function* () {
-        readSubjectSuccessorMock.mockReturnValueOnce(
-          Effect.succeedSome(publicPath)
-        );
+        readMovedPathMock.mockReturnValueOnce(Effect.succeedSome(publicPath));
         const redirect = yield* readPublicUrlMigrationRedirect({
           hasAttemptCapability: false,
           method: "GET",
@@ -191,8 +215,8 @@ describe("public URL migration redirects", () => {
           destination: `/${appLocale}/${publicPath}`,
           status: 308,
         });
-        expect(readSubjectSuccessorMock).toHaveBeenCalledWith(
-          appLocale,
+        expect(readMovedPathMock).toHaveBeenCalledWith(
+          `/_moved/subject/${appLocale}.json`,
           contentKey
         );
       })
@@ -384,7 +408,7 @@ describe("public URL migration redirects", () => {
             "/en/subject/high-school/11/mathematics/circle/central-angle-and-inscribed-angle",
         });
         expect(redirect).toBeNull();
-        expect(readSubjectSuccessorMock).toHaveBeenCalledOnce();
+        expect(readMovedPathMock).toHaveBeenCalledOnce();
       })
   );
   it.effect.each([
@@ -437,7 +461,7 @@ describe("public URL migration redirects", () => {
     Effect.gen(function* () {
       const redirect = yield* readPublicUrlMigrationRedirect(request);
       expect(redirect).toBeNull();
-      expect(readSubjectSuccessorMock).not.toHaveBeenCalled();
+      expect(readMovedPathMock).not.toHaveBeenCalled();
       expect(articleMocks.hasCategory).not.toHaveBeenCalled();
     })
   );

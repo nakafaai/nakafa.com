@@ -43,6 +43,7 @@ const materialSitemapValidator = Schema.Union([
   Schema.Struct({
     routes: Schema.Struct({
       contentKey: Schema.String,
+      formerPaths: Schema.String.pipe(Schema.Array, Schema.mutable),
       lastModified: Schema.String,
       publicPath: Schema.String,
     }).pipe(Schema.Array, Schema.mutable),
