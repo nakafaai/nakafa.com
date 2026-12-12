@@ -20,7 +20,7 @@ const MathScene = lazy(() =>
 
 /**
  * Loads the WebGL implementation once the reader shows intent: the visual is
- * about to enter view and the reader has made a gesture on the page (a scroll,
+ * about to enter view and the reader has made a gesture on the page (a wheel,
  * a pointer move, a touch or a key). Until then the card shows the scene's
  * still (`MathPicture`), which the server draws.
  *

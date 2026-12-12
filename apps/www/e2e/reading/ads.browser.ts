@@ -102,10 +102,10 @@ const nearFirstPlace = (page: Page) => scrollToFirstPlace(page, NEAR);
  * Scrolls the first place just out of reach and lets the scroll settle, counts
  * layout shifts from there on, and brings the place near. A long lesson that
  * hydrates while the reader scrolls can shift by itself before any frame exists,
- * as its sections take their place. A scroll is a reader's gesture once the page
- * has settled (ADR 0039), and WebKit settles at the load and scrolls the page
- * itself to anchor it, so a scroll could open the frame; out of reach it cannot,
- * and from the count on a shift could come from the frame.
+ * as its sections take their place. A frame opens once its place is near and
+ * the page has its reader (ADR 0039), which a page nobody touches has after ten
+ * seconds; out of reach it cannot open, and from the count on a shift could come
+ * from the frame.
  */
 async function nearFirstPlaceCountingShifts(page: Page) {
   await scrollToFirstPlace(page, OUT_OF_REACH);
