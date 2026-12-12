@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { Class } from "@repo/backend/confect/classroom/access";
 import type { DiscussionNumber } from "@repo/backend/confect/classroom/address";
 import { archiveMark } from "@repo/backend/confect/classroom/archive";
@@ -29,7 +29,7 @@ const shelve = Effect.fn("classroom.forum.threads.shelve")(function* (
     return yield* missing("forum.post");
   }
   yield* (yield* DatabaseWriter)
-    .table("classroomThreads")
+    .table(classroomThreadsTable)
     .patch(thread._id, { archivedAt: yield* archiveMark(archived) })
     .pipe(Effect.orDie);
   return null;
@@ -37,7 +37,6 @@ const shelve = Effect.fn("classroom.forum.threads.shelve")(function* (
 
 /** Archives a discussion for whoever opened it or manages the forum. */
 export const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("classroom.forum.threads.archive")(function* ({ number }) {
@@ -47,7 +46,6 @@ export const archive = FunctionImpl.make(
 
 /** Restores an archived discussion for whoever opened it or manages the forum. */
 export const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.forum.threads.restore")(function* ({ number }) {

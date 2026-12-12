@@ -1,8 +1,17 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { InsightMasteryDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import insightCalibrationsTable from "@repo/backend/confect/_generated/tables/insightCalibrations";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   classAccess,
@@ -48,7 +57,7 @@ const skillsOf = Effect.fn("insight.reads.skills")(function* (
   periodId: GenericId.GenericId<"tenantPeriods">
 ) {
   const rows = yield* (yield* DatabaseReader)
-    .table("insightMastery")
+    .table(insightMasteryTable)
     .index("by_personId_and_periodId_and_competency", (query) =>
       query.eq("personId", personId).eq("periodId", periodId)
     )
@@ -60,7 +69,7 @@ const skillsOf = Effect.fn("insight.reads.skills")(function* (
 /** Whether the forecast may be shown: the newest month's test passed, or no month has tested it yet. */
 const forecastsOn = Effect.fn("insight.reads.forecasts")(function* () {
   const newest = yield* (yield* DatabaseReader)
-    .table("insightCalibrations")
+    .table(insightCalibrationsTable)
     .index("by_month", "desc")
     .first()
     .pipe(Effect.orDie);
@@ -72,7 +81,6 @@ const forecastsOn = Effect.fn("insight.reads.forecasts")(function* () {
 
 /** A class's students, each with their standing, their chance of the KKTP, and the teacher's narrative. */
 const ofClass = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ofClass",
   Effect.fn("insight.reads.ofClass")(function* () {
@@ -82,7 +90,7 @@ const ofClass = FunctionImpl.make(
     const forecasts = yield* forecastsOn();
     const keys = yield* schoolKeys(row.tenantId);
     const members = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row.cohortId)
       )
@@ -91,18 +99,18 @@ const ofClass = FunctionImpl.make(
     const students = yield* Effect.forEach(members, ({ personId }) =>
       Effect.gen(function* () {
         const person = yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(personId)
           .pipe(Effect.orDie);
         const narrative = yield* reader
-          .table("insightNarratives")
+          .table(insightNarrativesTable)
           .index("by_classId_and_personId", (query) =>
             query.eq("classId", row._id).eq("personId", personId)
           )
           .first()
           .pipe(Effect.orDie);
         const draft = yield* reader
-          .table("insightDrafts")
+          .table(insightDraftsTable)
           .index("by_classId_and_personId", (query) =>
             query.eq("classId", row._id).eq("personId", personId)
           )
@@ -156,7 +164,6 @@ const ofClass = FunctionImpl.make(
  * may come back short while more follow.
  */
 const classes = FunctionImpl.make(
-  databaseSchema,
   spec,
   "classes",
   Effect.fn("insight.reads.classes")(function* ({ paginationOpts }) {
@@ -166,7 +173,7 @@ const classes = FunctionImpl.make(
       (period) => period._id
     );
     const page = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .index("by_tenantId_and_slug", (query) =>
         query.eq("tenantId", tenant._id)
       )
@@ -188,13 +195,12 @@ const classes = FunctionImpl.make(
 
 /** The viewer's own standing in every competency of their newest period, without a chance. */
 const mine = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mine",
   Effect.fn("insight.reads.mine")(function* () {
     const { person } = yield* Member;
     const rows = yield* (yield* DatabaseReader)
-      .table("insightMastery")
+      .table(insightMasteryTable)
       .index("by_personId_and_periodId_and_competency", (query) =>
         query.eq("personId", person._id)
       )
@@ -217,7 +223,7 @@ const mine = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(ofClass),
   Layer.provide(classes),
   Layer.provide(mine),

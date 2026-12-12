@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   schoolKeys,
   writeRosterEntry,
@@ -54,21 +56,23 @@ describe("roster/exports", () => {
               (student) =>
                 Effect.gen(function* () {
                   const writer = yield* DatabaseWriter;
-                  const personId = yield* writer.table("tenantPeople").insert({
-                    account: { state: "unclaimed" },
-                    kind: "member",
-                    name: student.name,
-                    status: "active",
-                    tenantId: fixture.tenants.nf,
-                  });
-                  yield* writer.table("tenantCohortMembers").insert({
+                  const personId = yield* writer
+                    .table(tenantPeopleTable)
+                    .insert({
+                      account: { state: "unclaimed" },
+                      kind: "member",
+                      name: student.name,
+                      status: "active",
+                      tenantId: fixture.tenants.nf,
+                    });
+                  yield* writer.table(tenantCohortMembersTable).insert({
                     cohortId: x1.id,
                     periodId: term.id,
                     personId,
                     tenantId: fixture.tenants.nf,
                   });
                   const person = yield* (yield* DatabaseReader)
-                    .table("tenantPeople")
+                    .table(tenantPeopleTable)
                     .get(personId);
                   yield* writeRosterEntry(keys, person, student.nisn);
                 }).pipe(Effect.orDie),

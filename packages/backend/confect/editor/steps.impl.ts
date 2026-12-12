@@ -1,10 +1,15 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import editorInternal from "@repo/backend/confect/_generated/refs/editor.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import editorClientsTable from "@repo/backend/confect/_generated/tables/editorClients";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { Document } from "@repo/backend/confect/editor/access";
 import { documentAccess } from "@repo/backend/confect/editor/authority";
@@ -58,7 +63,6 @@ const behindReply = (
  * next read from there says `behind`. The reply carries the session's own record.
  */
 const since = FunctionImpl.make(
-  databaseSchema,
   spec,
   "since",
   Effect.fn("editor.steps.since")(function* ({ clientId, version }) {
@@ -112,7 +116,6 @@ const FOLD_PENDING: typeof SubmitReply.Type = { _tag: "FoldPending" };
  * writes the snapshot, so the client never writes a snapshot (ADR 0028).
  */
 const submit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "submit",
   Effect.fn("editor.steps.submit")(function* ({ batch: text }) {
@@ -170,7 +173,7 @@ const submit = FunctionImpl.make(
       rows,
       (row, index) =>
         writer
-          .table("editorSteps")
+          .table(editorStepsTable)
           .insert({
             ...row,
             documentId: document._id,
@@ -180,12 +183,12 @@ const submit = FunctionImpl.make(
       { discard: true }
     );
     yield* writer
-      .table("editorDocuments")
+      .table(editorDocumentsTable)
       .patch(document._id, { head: version })
       .pipe(Effect.orDie);
     if (Option.isNone(record)) {
       yield* writer
-        .table("editorClients")
+        .table(editorClientsTable)
         .insert({
           author: appUser._id,
           batch: batch.batch,
@@ -196,7 +199,7 @@ const submit = FunctionImpl.make(
         .pipe(Effect.orDie);
     } else {
       yield* writer
-        .table("editorClients")
+        .table(editorClientsTable)
         .patch(record.value._id, { batch: batch.batch, version })
         .pipe(Effect.orDie);
     }
@@ -223,7 +226,7 @@ const submit = FunctionImpl.make(
  * Implements the steps group of `steps.spec.ts`: the steps after a version, and a
  * submit. The document access check provides the document to both.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(since),
   Layer.provide(submit),
   Layer.provide(session),

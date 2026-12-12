@@ -3,7 +3,8 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   ensureState,
   loadExactVersion,
@@ -112,21 +113,30 @@ describe("contentRelease/model", () => {
       const created = await Effect.runPromise(
         ensureState().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
       const reused = await Effect.runPromise(
         ensureState().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
       const loaded = await Effect.runPromise(
         loadState().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -146,7 +156,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadRelease(TEST_RELEASE_ID).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -160,7 +172,9 @@ describe("contentRelease/model", () => {
     const staged = await t.query((ctx) =>
       Effect.runPromise(
         loadStaged(TEST_RELEASE_ID).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -182,7 +196,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadStaged(TEST_RELEASE_ID).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -200,7 +216,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadVersion("test:head-0", "en", 2).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -212,7 +230,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadExactVersion("test:head-0", "en", 3).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -224,7 +244,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadVersion("test:missing", "en", 3).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -234,7 +256,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadVersion("test:head-0", "en", 3).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -253,7 +277,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadRouteBinding("en", "test/head-0", 2).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -265,7 +291,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadItem(TEST_RELEASE_ID, 0).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -276,7 +304,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadIdentityItem(TEST_RELEASE_ID, "test:head-0", "en").pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )
@@ -288,7 +318,9 @@ describe("contentRelease/model", () => {
       t.query((ctx) =>
         Effect.runPromise(
           loadRouteBinding("en", "test/head-0", 3).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )

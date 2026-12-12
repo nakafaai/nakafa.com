@@ -4,6 +4,8 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadStaged } from "@repo/backend/confect/contentRelease/model";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
@@ -42,7 +44,7 @@ export const beginVerification = Effect.fn("contentRelease.beginVerification")(
       );
     }
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         status: "verifying",
         updatedAt: yield* Clock.currentTimeMillis,
@@ -87,7 +89,7 @@ export const verifyProgram = Effect.fn("contentRelease.verifyItems")(function* (
   }
   const signed = yield* decodeReleaseJson(release.releaseJson);
   const rows = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index("by_releaseId_and_index", (query) =>
       query.eq("releaseId", releaseId).gt("index", afterIndex)
     )
@@ -128,7 +130,7 @@ export const verifyProgram = Effect.fn("contentRelease.verifyItems")(function* (
     );
   }
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       checkedIndex: nextIndex,
       checkedItems,

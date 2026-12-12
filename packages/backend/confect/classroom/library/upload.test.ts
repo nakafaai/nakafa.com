@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { LIBRARY_BYTE_LIMIT } from "@repo/backend/confect/classroom/library/file";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import {
@@ -23,7 +25,7 @@ const library = refs.public.classroom.library;
 
 /** Every row of the class libraries, so a test reads what the server stored. */
 const libraryRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("classroomLibrary").index("by_creation_time").take(100)
+  reader.table(classroomLibraryTable).index("by_creation_time").take(100)
 );
 
 /** The one R2 the file's tests share, emptied before each test. */
@@ -67,7 +69,7 @@ const teacherDrive = (fixture: Effect.Success<typeof tenancyFixture>) =>
   fixture.run(
     Effect.gen(function* () {
       const person = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.teacher.personId);
       if (person.account.state !== "claimed") {
         return yield* Effect.die("The teacher holds an account.");

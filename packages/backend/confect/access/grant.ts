@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { grantAuthority } from "@repo/backend/confect/access/authority";
 import {
   GrantRejected,
@@ -48,7 +50,7 @@ export const activeOwners = Effect.fn("access.grant.owners")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .index("by_tenantId_and_role_key_and_status", (query) =>
       query
         .eq("tenantId", tenantId)
@@ -124,7 +126,7 @@ export const writeGrant = Effect.fn("access.grant.write")(function* (
     yield* ensureAccountSeat(person.tenantId);
   }
   const grantId = yield* (yield* DatabaseWriter)
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .insert({
       grantedBy: actor,
       personId: person._id,
@@ -190,7 +192,7 @@ export const endGrant = Effect.fn("access.grant.end")(function* (
   const status: typeof GrantStatus.Type =
     reason === "expired" ? "expired" : "revoked";
   yield* (yield* DatabaseWriter)
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .replace(
       grant._id,
       Struct.assign(Struct.omit(grant, ["_creationTime", "_id"]), { status })
@@ -211,7 +213,7 @@ export const signedInOwners = Effect.fn("access.grant.signedInOwners")(
       yield* activeOwners(tenantId),
       (owner) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(owner.personId)
           .pipe(
             Effect.orDie,

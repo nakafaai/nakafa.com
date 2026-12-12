@@ -3,4 +3,3 @@ import registeredFunctions from "../../../confect/_generated/registeredFunctions
 export const cleanupDeletedUserAnalytics = registeredFunctions.cleanupDeletedUserAnalytics;
 export const cleanupDeletedUserBilling = registeredFunctions.cleanupDeletedUserBilling;
 export const cleanupDeletedUserData = registeredFunctions.cleanupDeletedUserData;
-export const experimental_reuseContext = true;

@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { setLoginPassword } from "@repo/backend/confect/identity/account";
 import { Email, INVITE_TERM } from "@repo/backend/confect/tenancy/schema";
 import {
@@ -60,7 +63,7 @@ describe("identity/cards redeem", () => {
         const issued = yield* issueFirst(fixture);
         const invited = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantInvites").insert({
+            writer.table(tenantInvitesTable).insert({
               channel: {
                 email: Schema.decodeSync(Email)("guru@harapan.example.test"),
                 kind: "email",
@@ -91,7 +94,7 @@ describe("identity/cards redeem", () => {
         expect(person.account).toMatchObject({ userId: user?._id });
         const invite = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantInvites").get(invited).pipe(Effect.orDie)
+            reader.table(tenantInvitesTable).get(invited).pipe(Effect.orDie)
           )
         );
         expect(invite.state).toEqual({
@@ -149,7 +152,7 @@ describe("identity/cards redeem", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.invited, { status: "removed" })
           )
         );
@@ -193,7 +196,7 @@ describe("identity/cards redeem", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, { status: "suspended" })
         )
       );
@@ -343,7 +346,7 @@ describe("identity/cards redeem", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.invited, { status: "removed" })
           )
         );

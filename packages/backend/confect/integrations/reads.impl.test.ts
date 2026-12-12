@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { createClient } from "@repo/backend/test/api";
 import {
   classOf,
@@ -162,7 +163,7 @@ describe("integrations/reads", () => {
         const gone = yield* period(fixture, fixture.units.sma);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeriods").delete(gone.id).pipe(Effect.orDie)
+            writer.table(tenantPeriodsTable).delete(gone.id).pipe(Effect.orDie)
           )
         );
         for (const periodId of [other.id, "not-an-id", gone.id]) {

@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
+import classroomPostVotesTable from "@repo/backend/confect/_generated/tables/classroomPostVotes";
 import {
   denied,
   firstPage,
@@ -72,7 +74,10 @@ describe("classroom/posts polls", () => {
           encodeJsonText(
             yield* fixture.run(
               Effect.flatMap(DatabaseReader, (reader) =>
-                reader.table("classroomPosts").index("by_creation_time").take(5)
+                reader
+                  .table(classroomPostsTable)
+                  .index("by_creation_time")
+                  .take(5)
               )
             )
           )
@@ -174,7 +179,10 @@ describe("classroom/posts polls", () => {
       expect(
         yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomPostVotes").index("by_creation_time").take(5)
+            reader
+              .table(classroomPostVotesTable)
+              .index("by_creation_time")
+              .take(5)
           )
         )
       ).toHaveLength(0);

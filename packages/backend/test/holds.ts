@@ -1,5 +1,19 @@
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import graduationsTable from "@repo/backend/confect/_generated/tables/graduations";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantAssignmentsTable from "@repo/backend/confect/_generated/tables/tenantAssignments";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import type { tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Schema } from "effect";
 
@@ -27,7 +41,7 @@ const term = (
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const periodId = yield* writer.table("tenantPeriods").insert({
+      const periodId = yield* writer.table(tenantPeriodsTable).insert({
         end: "2026-12-19",
         name: `Periode ${status}`,
         start: "2026-07-13",
@@ -36,7 +50,7 @@ const term = (
         unitId: fixture.units.smp,
       });
       const cohorts = yield* Effect.forEach(names, (name) =>
-        writer.table("tenantCohorts").insert({
+        writer.table(tenantCohortsTable).insert({
           grade: 7,
           name,
           nameKey: name.toLowerCase(),
@@ -68,30 +82,30 @@ export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
       yield* writer
-        .table("tenantCohortMembers")
+        .table(tenantCohortMembersTable)
         .insert({ cohortId: members, periodId, personId, tenantId });
-      yield* writer.table("tenantAssignments").insert({
+      yield* writer.table(tenantAssignmentsTable).insert({
         cohortId: homeroom,
         kind: "homeroom",
         periodId,
         personId: fixture.people.teacher.personId,
         tenantId,
       });
-      const gone = yield* writer.table("tenantPeople").insert({
+      const gone = yield* writer.table(tenantPeopleTable).insert({
         account: { state: "unclaimed" },
         kind: "member",
         name: "Guru Lama",
         status: "removed",
         tenantId,
       });
-      yield* writer.table("tenantAssignments").insert({
+      yield* writer.table(tenantAssignmentsTable).insert({
         cohortId: removed,
         kind: "homeroom",
         periodId,
         personId: gone,
         tenantId,
       });
-      yield* writer.table("classes").insert({
+      yield* writer.table(classesTable).insert({
         cohortId: classes,
         createdAt: 0,
         name: "IPA 7D",
@@ -104,7 +118,7 @@ export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
         unitId,
         updatedAt: 0,
       });
-      yield* writer.table("examSittings").insert({
+      yield* writer.table(examSittingsTable).insert({
         closesAt: 2,
         cohortId: sittings,
         examId,
@@ -118,7 +132,7 @@ export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
         tokenSealed: new ArrayBuffer(1),
         unitId,
       });
-      yield* writer.table("reportCards").insert({
+      yield* writer.table(reportCardsTable).insert({
         cohortId: reports,
         createdAt: 0,
         note: "",
@@ -128,7 +142,7 @@ export const heldCohorts = Effect.fn("test.holds.cohorts")(function* (
         tenantId,
         updatedAt: 0,
       });
-      yield* writer.table("graduationLetters").insert({
+      yield* writer.table(graduationLettersTable).insert({
         average: 80,
         cohortId: letters,
         graduationId,
@@ -167,7 +181,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
   yield* fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      yield* writer.table("tenantCohorts").insert({
+      yield* writer.table(tenantCohortsTable).insert({
         grade: 7,
         name: "7A",
         nameKey: "7a",
@@ -176,7 +190,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         tenantId,
         unitId,
       });
-      yield* writer.table("classes").insert({
+      yield* writer.table(classesTable).insert({
         cohortId,
         createdAt: 0,
         name: "IPA 7A",
@@ -189,7 +203,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         unitId,
         updatedAt: 0,
       });
-      yield* writer.table("classGrades").insert({
+      yield* writer.table(classGradesTable).insert({
         classId,
         createdAt: 0,
         periodId: grades,
@@ -200,7 +214,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         updatedAt: 0,
         value: 80,
       });
-      yield* writer.table("graduations").insert({
+      yield* writer.table(graduationsTable).insert({
         createdAt: 0,
         date: "2026-06-01",
         decidedBy: personId,
@@ -213,7 +227,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         unitId,
         updatedAt: 0,
       });
-      yield* writer.table("insightMastery").insert({
+      yield* writer.table(insightMasteryTable).insert({
         competency: "Bilangan",
         earned: 1,
         observations: 1,
@@ -224,7 +238,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         tenantId,
         updatedAt: 0,
       });
-      yield* writer.table("insightNarratives").insert({
+      yield* writer.table(insightNarrativesTable).insert({
         authorId,
         classId,
         periodId: narrative,
@@ -233,7 +247,7 @@ export const heldPeriods = Effect.fn("test.holds.periods")(function* (
         tenantId,
         updatedAt: 0,
       });
-      yield* writer.table("insightDrafts").insert({
+      yield* writer.table(insightDraftsTable).insert({
         askedBy: authorId,
         classId,
         periodId: draft,

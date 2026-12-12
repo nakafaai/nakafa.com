@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentSectionStateTable from "@repo/backend/confect/_generated/tables/contentSectionState";
 import { loadState } from "@repo/backend/confect/contentRelease/model";
 import type { finishInputValidator } from "@repo/backend/confect/contents/sections/schema";
 import { Effect, Option } from "effect";
@@ -9,7 +10,7 @@ import { Effect, Option } from "effect";
 /** Reads the one record of the last build that finished. */
 const findBuild = Effect.fn("contents.sections.findBuild")(function* () {
   return yield* (yield* DatabaseReader)
-    .table("contentSectionState")
+    .table(contentSectionStateTable)
     .get("by_key", "primary")
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -83,7 +84,7 @@ export const finishBuild = Effect.fn("contents.sections.finish")(function* (
   ) {
     return { recorded: true };
   }
-  const table = (yield* DatabaseWriter).table("contentSectionState");
+  const table = (yield* DatabaseWriter).table(contentSectionStateTable);
   const record = { key: "primary" as const, ...input };
   yield* (
     build === null

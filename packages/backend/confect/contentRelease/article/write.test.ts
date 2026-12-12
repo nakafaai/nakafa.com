@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import type { ArticleProjection } from "@nakafa/aksara-contracts/projection/article";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   deleteArticle,
   writeArticle,
@@ -55,7 +56,12 @@ function write(
   projection: ArticleProjection = TEST_ARTICLE_PROJECTION
 ) {
   return writeArticle("blue", head, projection).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 describe("contentRelease/article/write", () => {
@@ -197,7 +203,10 @@ describe("contentRelease/article/write", () => {
           TEST_ARTICLE_PROJECTION.appLocale
         ).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -210,7 +219,10 @@ describe("contentRelease/article/write", () => {
           TEST_ARTICLE_PROJECTION.appLocale
         ).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

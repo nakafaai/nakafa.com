@@ -2,7 +2,7 @@ import { Ref } from "@confect/core";
 import { QueryRunner, RegisteredFunction } from "@confect/server";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import type { Held } from "@repo/backend/confect/nina/capability/held";
 import { memoryCapability } from "@repo/backend/confect/nina/memory/capability";
 import {
@@ -72,7 +72,7 @@ async function search(
         Effect.provide([
           GatewayIsolated,
           recordingMeter().layer,
-          RegisteredFunction.actionLayer(schema, ctx),
+          RegisteredFunction.actionLayer<typeof schema>(ctx),
         ])
       )
     )

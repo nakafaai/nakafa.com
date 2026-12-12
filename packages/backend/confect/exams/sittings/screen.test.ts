@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examScreensTable from "@repo/backend/confect/_generated/tables/examScreens";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { newChoiceAnswers } from "@repo/backend/confect/exams/blank";
 import { nf } from "@repo/backend/test/editor";
 import { teacherExam } from "@repo/backend/test/exams";
@@ -30,7 +33,7 @@ const screenRows = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examScreens")
+        .table(examScreensTable)
         .index("by_creation_time")
         .take(10)
         .pipe(Effect.orDie)
@@ -116,7 +119,7 @@ describe("exams/sittings screen", () => {
         const { examId } = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("examSittings")
+              .table(examSittingsTable)
               .get(entered.sittingId)
               .pipe(Effect.orDie)
           )
@@ -179,15 +182,15 @@ describe("exams/sittings screen", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const sitting = yield* (yield* DatabaseReader)
-              .table("examSittings")
+              .table(examSittingsTable)
               .get(entered.sittingId)
               .pipe(Effect.orDie);
             const exam = yield* (yield* DatabaseReader)
-              .table("exams")
+              .table(examsTable)
               .get(sitting.examId)
               .pipe(Effect.orDie);
             yield* (yield* DatabaseWriter)
-              .table("exams")
+              .table(examsTable)
               .patch(exam._id, { questions: [...exam.questions, second] })
               .pipe(Effect.orDie);
           })

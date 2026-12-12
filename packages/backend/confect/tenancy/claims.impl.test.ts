@@ -5,6 +5,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import googleAccountsTable from "@repo/backend/confect/_generated/tables/googleAccounts";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { loginAddress } from "@repo/backend/confect/identity/address";
 import { CLAIM_PAGE_SIZE } from "@repo/backend/confect/tenancy/claims";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
@@ -32,7 +38,7 @@ const admitOnly = (
   emailDomains: readonly string[]
 ) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
-    writer.table("tenants").patch(tenantId, {
+    writer.table(tenantsTable).patch(tenantId, {
       policies: { ...NEW_TENANT_POLICIES, emailDomains },
     })
   );
@@ -52,11 +58,11 @@ const stored = (
     const reader = yield* DatabaseReader;
     return {
       entries: yield* reader
-        .table("journalEntries")
+        .table(journalEntriesTable)
         .index("by_creation_time")
         .take(50),
-      invite: yield* reader.table("tenantInvites").get(inviteId),
-      person: yield* reader.table("tenantPeople").get(personId),
+      invite: yield* reader.table(tenantInvitesTable).get(inviteId),
+      person: yield* reader.table(tenantPeopleTable).get(personId),
     };
   });
 
@@ -167,7 +173,7 @@ describe("tenancy/claims run", () => {
       });
       const after = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("tenantPeople").get(personId)
+          reader.table(tenantPeopleTable).get(personId)
         )
       );
       expect(after.account).toEqual({ state: "unclaimed" });
@@ -202,7 +208,7 @@ describe("tenancy/claims run", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, { status: "suspended" })
         )
       );
@@ -238,7 +244,7 @@ describe("tenancy/claims run", () => {
         );
         const reinvite = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantInvites").insert({
+            writer.table(tenantInvitesTable).insert({
               channel: { email: address, kind: "email" },
               expiresAt: NOW + Duration.toMillis(INVITE_TERM),
               personId,
@@ -292,7 +298,7 @@ describe("tenancy/claims run", () => {
         Effect.forEach(Arr.range(1, CLAIM_PAGE_SIZE + 1), (index) =>
           Effect.gen(function* () {
             const tenantId = yield* Effect.flatMap(DatabaseWriter, (writer) =>
-              writer.table("tenants").insert({
+              writer.table(tenantsTable).insert({
                 country: "ID",
                 currency: "IDR",
                 kind: "school",
@@ -307,7 +313,7 @@ describe("tenancy/claims run", () => {
         )
       );
       const claimedPeople = Effect.flatMap(DatabaseReader, (reader) =>
-        Effect.forEach(people, (id) => reader.table("tenantPeople").get(id))
+        Effect.forEach(people, (id) => reader.table(tenantPeopleTable).get(id))
       );
       yield* fixture.internal.mutation(run, {
         cursor: null,
@@ -344,7 +350,7 @@ describe("tenancy/claims run", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("users").patch(account.userId, { deletedAt: NOW })
+          writer.table(usersTable).patch(account.userId, { deletedAt: NOW })
         )
       );
       yield* fixture.internal.mutation(run, {
@@ -364,7 +370,7 @@ describe("tenancy/claims run", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("users").delete(account.userId)
+          writer.table(usersTable).delete(account.userId)
         )
       );
       yield* fixture.internal.mutation(run, {
@@ -384,7 +390,7 @@ describe("tenancy/claims run", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("users").delete(account.userId)
+          writer.table(usersTable).delete(account.userId)
         )
       );
       yield* fixture.internal.mutation(run, {
@@ -410,7 +416,7 @@ describe("tenancy/claims run", () => {
         // Even an invite that names the placeholder is never claimed by it.
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantInvites").patch(inviteId, {
+            writer.table(tenantInvitesTable).patch(inviteId, {
               channel: {
                 email: Schema.decodeSync(Email)(placeholder),
                 kind: "email",
@@ -475,7 +481,7 @@ describe("tenancy/claims run", () => {
           yield* fixture.run(
             Effect.flatMap(DatabaseWriter, (writer) =>
               writer
-                .table("googleAccounts")
+                .table(googleAccountsTable)
                 .insert({ ...identity, userId: account.userId })
             )
           );

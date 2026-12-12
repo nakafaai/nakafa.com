@@ -4,7 +4,8 @@ import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { PublicPathSchema } from "@nakafa/aksara-contracts/ids";
 import type { MaterialLessonProjection } from "@nakafa/aksara-contracts/projection/material";
 import { MaterialLessonProjectionSchema } from "@nakafa/aksara-contracts/projection/material";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { LearningContextInput } from "@repo/backend/confect/contents/context";
 import { toLearningContextQuery } from "@repo/backend/confect/contents/context";
 import { resolveLearningContext } from "@repo/backend/confect/contents/views/context";
@@ -85,7 +86,9 @@ const readContext = Effect.fn("contents.views.test.readContext")(function* (
             }
             return yield* resolveLearningContext(material, context);
           }).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       ),
@@ -115,7 +118,9 @@ describe("contents/views/context", () => {
           target.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )
@@ -138,7 +143,9 @@ describe("contents/views/context", () => {
           publicPath: projection.publicPath,
           section: "articles",
         }).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       if (!article) {
@@ -147,7 +154,9 @@ describe("contents/views/context", () => {
       expect(
         await Effect.runPromise(
           resolveLearningContext(article, PLACEMENT).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       ).toEqual({
@@ -164,7 +173,9 @@ describe("contents/views/context", () => {
         target.mutation((ctx) =>
           Effect.runPromiseWith(runtimeServices)(
             activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
-              Effect.provide(mutationLayer(confectSchema, ctx))
+              Effect.provide(
+                mutationLayer<typeof confectSchema>(tableNames, ctx)
+              )
             )
           )
         )
@@ -185,7 +196,9 @@ describe("contents/views/context", () => {
           target.mutation((ctx) =>
             Effect.runPromiseWith(runtimeServices)(
               activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
-                Effect.provide(mutationLayer(confectSchema, ctx))
+                Effect.provide(
+                  mutationLayer<typeof confectSchema>(tableNames, ctx)
+                )
               )
             )
           )

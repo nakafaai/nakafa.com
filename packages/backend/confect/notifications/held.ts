@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { NotificationScopeTooLarge } from "@repo/backend/confect/notifications/errors";
 import { Effect } from "effect";
 
@@ -37,7 +39,7 @@ export const heldPersons = Effect.fn("notifications.held.persons")(function* (
   userId: GenericId.GenericId<"users">
 ) {
   const persons = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .index("by_account_userId_and_kind_and_status", (query) =>
       query
         .eq("account.userId", userId)
@@ -65,7 +67,7 @@ export const heldSchools = Effect.fn("notifications.held.schools")(function* (
     persons,
     (person) =>
       reader
-        .table("tenants")
+        .table(tenantsTable)
         .get(person.tenantId)
         .pipe(
           Effect.orDie,

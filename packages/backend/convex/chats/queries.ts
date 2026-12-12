@@ -3,4 +3,3 @@ import registeredFunctions from "../../confect/_generated/registeredFunctions/ch
 export const getChatTitle = registeredFunctions.getChatTitle;
 export const getOwnChats = registeredFunctions.getOwnChats;
 export const getShareToken = registeredFunctions.getShareToken;
-export const experimental_reuseContext = true;

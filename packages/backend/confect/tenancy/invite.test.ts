@@ -2,6 +2,8 @@ import type { Ref } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { Contract } from "@repo/backend/confect/tenancy/contract";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -57,8 +59,12 @@ describe("tenancy invite into a school", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             return {
-              invite: yield* reader.table("tenantInvites").get(invited.invite),
-              person: yield* reader.table("tenantPeople").get(invited.person),
+              invite: yield* reader
+                .table(tenantInvitesTable)
+                .get(invited.invite),
+              person: yield* reader
+                .table(tenantPeopleTable)
+                .get(invited.person),
             };
           })
         );

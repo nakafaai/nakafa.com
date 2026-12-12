@@ -11,7 +11,8 @@ import {
   familyForProjection,
 } from "@nakafa/aksara-contracts/projection/spec";
 import { RendererDomainSchema } from "@nakafa/aksara-contracts/renderer/domain";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { writeSearchEntry } from "@repo/backend/confect/contentRelease/search/write";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
 import {
@@ -206,7 +207,12 @@ export async function insertRuntimeIndex(
       projection,
       options?.plainText ?? "Technical fixture"
     ).pipe(
-      Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+          tableNames,
+          ctx
+        )
+      )
     )
   );
 }

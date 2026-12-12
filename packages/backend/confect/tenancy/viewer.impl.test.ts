@@ -1,6 +1,8 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { schoolMascot } from "@repo/backend/confect/tenancy/mascot";
 import { MASCOT } from "@repo/backend/test/mascot";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -138,7 +140,7 @@ describe("tenancy/viewer", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, { status: "suspended" })
         )
       );
@@ -216,7 +218,7 @@ describe("tenancy/viewer", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("users")
+              .table(usersTable)
               .patch(fixture.users.owner.userId, { username: "owner-harapan" })
           )
         );
@@ -238,7 +240,7 @@ describe("tenancy/viewer", () => {
         const photo = "https://example.test/owner.png";
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").patch(fixture.users.owner.userId, {
+            writer.table(usersTable).patch(fixture.users.owner.userId, {
               image: photo,
               picture: "photo",
             })
@@ -248,7 +250,7 @@ describe("tenancy/viewer", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("users")
+              .table(usersTable)
               .patch(fixture.users.owner.userId, { picture: "animal" })
           )
         );

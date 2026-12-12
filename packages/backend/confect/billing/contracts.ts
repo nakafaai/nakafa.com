@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { scheduleSchoolProjection } from "@repo/backend/confect/billing/grants";
 import { nextInvoiceNumber } from "@repo/backend/confect/billing/numbering";
 import {
@@ -33,7 +36,7 @@ const readTenantBySlug = Effect.fn("billing.contracts.readTenant")(function* (
   slug: string
 ) {
   const tenant = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", slug))
     .first()
     .pipe(Effect.orDie);
@@ -68,7 +71,7 @@ export const recordSchoolContract = Effect.fn("billing.contracts.record")(
     const tenant = yield* readTenantBySlug(contract.tenantSlug);
     const accountId = yield* ensureSchoolAccount(tenant);
     const existing = yield* reader
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .index("by_source_contractId", (query) =>
         query.eq("source.contractId", contract.contractId)
       )
@@ -79,7 +82,7 @@ export const recordSchoolContract = Effect.fn("billing.contracts.record")(
     }
     const writer = yield* DatabaseWriter;
     const grantId = yield* writer
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .insert({
         product: "school",
         tenantId: tenant._id,
@@ -132,7 +135,7 @@ export const recordInvoiceTransfer = Effect.fn(
   readonly reference: string;
 }) {
   const invoice = yield* (yield* DatabaseReader)
-    .table("billingInvoices")
+    .table(billingInvoicesTable)
     .index("by_number", (query) => query.eq("number", transfer.number))
     .first()
     .pipe(Effect.orDie);
@@ -183,7 +186,7 @@ export const issueContractInvoice = Effect.fn("billing.contracts.issueInvoice")(
     const total = contract.seats * contract.unitAmount;
     const currency = currencyOfCountry(tenant.country);
     const invoiceId = yield* (yield* DatabaseWriter)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .insert({
         accountId,
         number,

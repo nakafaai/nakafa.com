@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import type { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   openSummary,
   sealSummary,
@@ -27,7 +28,7 @@ const scenario = <A, Failure>(
 const learner = Effect.fn("test.summaries.text.learner")(function* (
   name: string
 ) {
-  return yield* (yield* DatabaseWriter).table("users").insert({
+  return yield* (yield* DatabaseWriter).table(usersTable).insert({
     credits: 0,
     creditsResetAt: 0,
     email: `${name}@example.com`,

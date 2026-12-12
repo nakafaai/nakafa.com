@@ -3,6 +3,8 @@ import type {
   TenantPeriodsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import {
   classCohortHolder,
   classPeriodHolder,
@@ -29,7 +31,7 @@ const membersHolder: CohortHolder = {
   hold: "members",
   holds: Effect.fn("tenancy.write.holds.members")(function* (cohort) {
     const found = yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", cohort._id)
       )
@@ -52,7 +54,7 @@ const cohortsHolder: PeriodHolder = {
   hold: "cohorts",
   holds: Effect.fn("tenancy.write.holds.cohorts")(function* (period) {
     const found = yield* (yield* DatabaseReader)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_nameKey", (query) =>
         query.eq("periodId", period._id)
       )

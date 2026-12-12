@@ -1,5 +1,5 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { describe, expect, it } from "@effect/vitest";
@@ -12,6 +12,7 @@ import {
 import { RendererManifestEnvelopeSchema } from "@nakafa/aksara-contracts/renderer/contract";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
 import { StageGroupRequestSchema } from "@nakafa/aksara-contracts/transport/group";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { stagePublicationGroup } from "@repo/backend/confect/contentRelease/ingress/group";
 import { stagePublication } from "@repo/backend/confect/contentRelease/ingress/stage";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -94,7 +95,7 @@ describe("content release staging groups", () => {
                   TEST_KEY_RESOLVER
                 ),
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )
@@ -179,7 +180,9 @@ describe("content release staging groups", () => {
                 ContentVerificationKeyResolver,
                 TEST_KEY_RESOLVER
               ),
-              Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+              Effect.provide(
+                RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+              )
             )
           )
         )
@@ -198,7 +201,7 @@ describe("content release staging groups", () => {
                     TEST_KEY_RESOLVER
                   ),
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -229,7 +232,10 @@ describe("content release staging groups", () => {
               ),
             }).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )

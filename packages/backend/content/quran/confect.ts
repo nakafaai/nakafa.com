@@ -1,4 +1,6 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import quranRowsTable from "@repo/backend/confect/_generated/tables/quranRows";
+import quranSearchTable from "@repo/backend/confect/_generated/tables/quranSearch";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
 import { QuranSource } from "@repo/backend/content/quran/source";
 import { Effect, Layer, Option } from "effect";
@@ -14,7 +16,7 @@ export const quranLayer = Layer.merge(
         search: Effect.fn("quran.database.search")(
           function* (snapshotId, appLocale, assetId) {
             return yield* database
-              .table("quranSearch")
+              .table(quranSearchTable)
               .index("by_snapshotId_and_appLocale_and_assetId", (index) =>
                 index
                   .eq("snapshotId", snapshotId)
@@ -27,7 +29,7 @@ export const quranLayer = Layer.merge(
         ),
         row: Effect.fn("quran.database.row")(function* (snapshotId, identity) {
           return yield* database
-            .table("quranRows")
+            .table(quranRowsTable)
             .get("by_snapshotId_and_identity", snapshotId, identity)
             .pipe(
               Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -38,7 +40,7 @@ export const quranLayer = Layer.merge(
         metadata: Effect.fn("quran.database.metadata")(
           function* (snapshotId, kind, limit) {
             return yield* database
-              .table("quranRows")
+              .table(quranRowsTable)
               .index(
                 "by_snapshotId_and_kind_and_surahNumber_and_firstVerse",
                 (index) => index.eq("snapshotId", snapshotId).eq("kind", kind)
@@ -50,7 +52,7 @@ export const quranLayer = Layer.merge(
         chunks: Effect.fn("quran.database.chunks")(
           function* (snapshotId, surahNumber, firstVerse, lastVerse, limit) {
             return yield* database
-              .table("quranRows")
+              .table(quranRowsTable)
               .index(
                 "by_snapshotId_and_kind_and_surahNumber_and_firstVerse",
                 (index) =>

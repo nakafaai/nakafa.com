@@ -5,12 +5,18 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import assessmentRows from "@repo/backend/confect/_generated/tables/assessmentRows";
+import assessmentRowsTable from "@repo/backend/confect/_generated/tables/assessmentRows";
 import contentSnapshots from "@repo/backend/confect/_generated/tables/contentSnapshots";
 import curriculumRoutes from "@repo/backend/confect/_generated/tables/curriculumRoutes";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
 import programBuckets from "@repo/backend/confect/_generated/tables/programBuckets";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
 import programCatalog from "@repo/backend/confect/_generated/tables/programCatalog";
+import programCatalogTable from "@repo/backend/confect/_generated/tables/programCatalog";
 import quranRows from "@repo/backend/confect/_generated/tables/quranRows";
+import quranRowsTable from "@repo/backend/confect/_generated/tables/quranRows";
 import quranSearch from "@repo/backend/confect/_generated/tables/quranSearch";
+import quranSearchTable from "@repo/backend/confect/_generated/tables/quranSearch";
 import { CONTENT_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/document";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { Array as Arr, Effect, Schema } from "effect";
@@ -86,7 +92,7 @@ export const loadSnapshotChildren = Effect.fn(
     }
     if (selected === "program") {
       const page = yield* database
-        .table("programCatalog")
+        .table(programCatalogTable)
         .index("by_snapshotId_and_index", (query) =>
           query.eq("snapshotId", snapshotId).gt("index", afterIndex)
         )
@@ -106,7 +112,7 @@ export const loadSnapshotChildren = Effect.fn(
     }
     if (selected === "curriculum") {
       const page = yield* database
-        .table("curriculumRoutes")
+        .table(curriculumRoutesTable)
         .index("by_snapshotId_and_index", (query) =>
           query.eq("snapshotId", snapshotId).gt("index", afterIndex)
         )
@@ -125,7 +131,7 @@ export const loadSnapshotChildren = Effect.fn(
       } satisfies ChildPage;
     }
     const page = yield* database
-      .table("programBuckets")
+      .table(programBucketsTable)
       .index("by_snapshotId_and_index", (query) =>
         query.eq("snapshotId", snapshotId).gt("index", afterIndex)
       )
@@ -153,7 +159,7 @@ export const loadSnapshotChildren = Effect.fn(
     }
     if (selected === "quran") {
       const page = yield* database
-        .table("quranRows")
+        .table(quranRowsTable)
         .index("by_snapshotId_and_index", (query) =>
           query.eq("snapshotId", snapshotId).gt("index", afterIndex)
         )
@@ -172,7 +178,7 @@ export const loadSnapshotChildren = Effect.fn(
       } satisfies ChildPage;
     }
     const page = yield* database
-      .table("quranSearch")
+      .table(quranSearchTable)
       .index("by_snapshotId_and_index", (query) =>
         query.eq("snapshotId", snapshotId).gt("index", afterIndex)
       )
@@ -198,7 +204,7 @@ export const loadSnapshotChildren = Effect.fn(
     );
   }
   const page = yield* database
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_index", (query) =>
       query.eq("snapshotId", snapshotId).gt("index", afterIndex)
     )
@@ -223,24 +229,24 @@ export const deleteSnapshotChild = Effect.fn(
 )(function* (child: SnapshotChild) {
   const writer = yield* DatabaseWriter;
   if (child.table === "programCatalog") {
-    yield* writer.table("programCatalog").delete(child.row._id);
+    yield* writer.table(programCatalogTable).delete(child.row._id);
     return;
   }
   if (child.table === "curriculumRoutes") {
-    yield* writer.table("curriculumRoutes").delete(child.row._id);
+    yield* writer.table(curriculumRoutesTable).delete(child.row._id);
     return;
   }
   if (child.table === "programBuckets") {
-    yield* writer.table("programBuckets").delete(child.row._id);
+    yield* writer.table(programBucketsTable).delete(child.row._id);
     return;
   }
   if (child.table === "quranRows") {
-    yield* writer.table("quranRows").delete(child.row._id);
+    yield* writer.table(quranRowsTable).delete(child.row._id);
     return;
   }
   if (child.table === "quranSearch") {
-    yield* writer.table("quranSearch").delete(child.row._id);
+    yield* writer.table(quranSearchTable).delete(child.row._id);
     return;
   }
-  yield* writer.table("assessmentRows").delete(child.row._id);
+  yield* writer.table(assessmentRowsTable).delete(child.row._id);
 });

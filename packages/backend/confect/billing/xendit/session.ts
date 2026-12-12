@@ -5,6 +5,9 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingCheckoutsTable from "@repo/backend/confect/_generated/tables/billingCheckouts";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
 import {
   billingOffer,
   billingOfferPrice,
@@ -46,7 +49,7 @@ const readCheckout = Effect.fn("billing.xendit.session.readCheckout")(
     statuses: readonly Docs["billingCheckouts"]["status"][]
   ) {
     const checkout = yield* (yield* DatabaseReader)
-      .table("billingCheckouts")
+      .table(billingCheckoutsTable)
       .index("by_rail_and_sessionId", (query) =>
         query.eq("rail", "xendit").eq("sessionId", sessionId)
       )
@@ -60,7 +63,7 @@ const readCheckout = Effect.fn("billing.xendit.session.readCheckout")(
 const readXenditAccount = Effect.fn("billing.xendit.session.readAccount")(
   function* (accountId: Docs["billingAccounts"]["_id"]) {
     const account = yield* (yield* DatabaseReader)
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(accountId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -135,7 +138,7 @@ const applyPassPaid = Effect.fn("billing.xendit.session.passPaid")(function* (
     DateTime.toEpochMillis
   );
   const grantId = yield* (yield* DatabaseWriter)
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .insert({
       product: "pro",
       userId: account.owner.userId,
@@ -251,7 +254,7 @@ const closeCheckout = Effect.fn("billing.xendit.session.close")(function* (
   status: "completed" | "expired"
 ) {
   yield* (yield* DatabaseWriter)
-    .table("billingCheckouts")
+    .table(billingCheckoutsTable)
     .patch(checkout._id, { status })
     .pipe(Effect.orDie);
 });

@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { examAuthority } from "@repo/backend/confect/exams/authority";
 import { scheduleSitting } from "@repo/backend/confect/exams/sittings/schedule";
@@ -29,7 +32,7 @@ export const runTaskExam = Effect.fn("classroom.tasks.exam.run")(function* (
   const reader = yield* DatabaseReader;
   const exam = yield* examAuthority.authorize("exam.edit", examId);
   const cohort = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(row.cohortId)
     .pipe(Effect.orDie);
   const late =
@@ -42,10 +45,13 @@ export const runTaskExam = Effect.fn("classroom.tasks.exam.run")(function* (
     room: yield* Schema.decodeEffect(RoomName)(cohort.name).pipe(Effect.orDie),
   });
   yield* (yield* DatabaseWriter)
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .patch(task._id, { sittingId: run.id })
     .pipe(Effect.orDie);
-  return yield* reader.table("classroomTasks").get(task._id).pipe(Effect.orDie);
+  return yield* reader
+    .table(classroomTasksTable)
+    .get(task._id)
+    .pipe(Effect.orDie);
 });
 
 /**
@@ -60,7 +66,7 @@ export const taskExam = Effect.fn("classroom.tasks.exam.view")(function* (
     return null;
   }
   const run = yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(task.sittingId)
     .pipe(Effect.orDie);
   const keys = yield* readTenantKeys(task.tenantId).pipe(Effect.orDie);

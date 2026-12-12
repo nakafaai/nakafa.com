@@ -1,11 +1,15 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Id } from "@repo/backend/confect/_generated/id";
 import postsInternal from "@repo/backend/confect/_generated/refs/posts.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import postLikesTable from "@repo/backend/confect/_generated/tables/postLikes";
+import postsTable from "@repo/backend/confect/_generated/tables/posts";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { removeLike } from "@repo/backend/confect/posts/likes";
@@ -34,7 +38,6 @@ const readPost = Effect.fn("posts.mutations.readPost")(function* (
 });
 
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("posts.mutations.create")(function* (args) {
@@ -48,7 +51,7 @@ const create = FunctionImpl.make(
       });
     }
     return yield* writer
-      .table("posts")
+      .table(postsTable)
       .insert({
         authorId: user.appUser._id,
         text: text.success,
@@ -59,7 +62,6 @@ const create = FunctionImpl.make(
 );
 
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("posts.mutations.remove")(function* (args) {
@@ -75,7 +77,7 @@ const remove = FunctionImpl.make(
         message: "Post not found.",
       });
     }
-    yield* writer.table("posts").delete(post._id);
+    yield* writer.table(postsTable).delete(post._id);
     // The likes go in bounded batches, so a post with many likes takes several passes.
     yield* scheduler.runAfter(
       Duration.zero,
@@ -87,7 +89,6 @@ const remove = FunctionImpl.make(
 );
 
 const like = FunctionImpl.make(
-  databaseSchema,
   spec,
   "like",
   Effect.fn("posts.mutations.like")(function* (args) {
@@ -99,11 +100,11 @@ const like = FunctionImpl.make(
       return null;
     }
     yield* writer
-      .table("postLikes")
+      .table(postLikesTable)
       .insert({ postId: post._id, userId: user.appUser._id })
       .pipe(Effect.orDie);
     yield* writer
-      .table("posts")
+      .table(postsTable)
       .replace(post._id, {
         ...Struct.omit(post, ["_id", "_creationTime"]),
         likeCount: post.likeCount + 1,
@@ -114,7 +115,6 @@ const like = FunctionImpl.make(
 );
 
 const unlike = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unlike",
   Effect.fn("posts.mutations.unlike")(function* (args) {
@@ -129,7 +129,7 @@ const unlike = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(create),
   Layer.provide(remove),
   Layer.provide(like),

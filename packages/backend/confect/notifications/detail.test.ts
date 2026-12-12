@@ -4,6 +4,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { partsOf } from "@repo/backend/confect/notifications/detail";
 import { isSchoolRow } from "@repo/backend/confect/notifications/schema";
 import {
@@ -69,13 +75,13 @@ describe("notifications/detail", () => {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
             const student = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.student.personId);
             const tenant = yield* reader
-              .table("tenants")
+              .table(tenantsTable)
               .get(fixture.tenants.nf);
             const rows = yield* reader
-              .table("notifications")
+              .table(notificationsTable)
               .index("by_creation_time")
               .take(20);
             const ofType = (changeType: string) =>
@@ -103,15 +109,17 @@ describe("notifications/detail", () => {
                 "The rows were written for the student."
               );
             }
-            yield* writer.table("classroomTasks").delete(task.taskId);
-            yield* writer.table("classroomMessages").delete(mention.messageId);
+            yield* writer.table(classroomTasksTable).delete(task.taskId);
             yield* writer
-              .table("tenantPeople")
+              .table(classroomMessagesTable)
+              .delete(mention.messageId);
+            yield* writer
+              .table(tenantPeopleTable)
               .delete(fixture.people.teacher.personId);
             const authorGone = yield* detail("announcement.posted");
             const taskGone = yield* detail("assignment.published");
             const messageGone = yield* detail("forum.mentioned");
-            yield* writer.table("classes").delete(forum.classId);
+            yield* writer.table(classesTable).delete(forum.classId);
             const classGone = yield* detail("announcement.posted");
             return { authorGone, classGone, messageGone, taskGone };
           }).pipe(Effect.orDie)

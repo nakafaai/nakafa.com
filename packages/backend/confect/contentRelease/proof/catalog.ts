@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   QueryCtx as QueryCtxService,
 } from "@repo/backend/confect/_generated/services";
+import contentKeysTable from "@repo/backend/confect/_generated/tables/contentKeys";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import {
   loadRelease,
@@ -120,7 +121,7 @@ const loadCatalogKeys = Effect.fn("contentRelease.loadCatalogKeys")(function* (
     cursor === null
       ? []
       : yield* database
-          .table("contentKeys")
+          .table(contentKeysTable)
           .index(
             "by_contentKey_and_artifactLocale",
             (query) =>
@@ -132,7 +133,7 @@ const loadCatalogKeys = Effect.fn("contentRelease.loadCatalogKeys")(function* (
           .take(limit);
   const remaining = limit - sameKey.length;
   const laterKeys = yield* database
-    .table("contentKeys")
+    .table(contentKeysTable)
     .index("by_contentKey_and_artifactLocale", (query) =>
       cursor === null ? query : query.gt("contentKey", cursor.contentKey)
     )

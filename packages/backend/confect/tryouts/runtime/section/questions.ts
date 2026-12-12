@@ -1,6 +1,7 @@
 import type { AppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentFlagsTable from "@repo/backend/confect/_generated/tables/assessmentFlags";
 import { requireTryoutResponseSection } from "@repo/backend/confect/tryouts/response/integrity";
 import { readVersion } from "@repo/backend/confect/tryouts/response/version";
 import { readSectionBodies } from "@repo/backend/confect/tryouts/runtime/bodies";
@@ -69,7 +70,7 @@ const loadFlaggedPlacements = Effect.fn(
   "tryouts.runtime.loadFlaggedPlacements"
 )(function* (attempt: Docs["tryoutAttempts"]) {
   const flags = yield* (yield* DatabaseReader)
-    .table("assessmentFlags")
+    .table(assessmentFlagsTable)
     .index("by_attempt_and_question", (query) =>
       query.eq("attempt", attempt._id)
     )

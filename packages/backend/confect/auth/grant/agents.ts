@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import agentClientsTable from "@repo/backend/confect/_generated/tables/agentClients";
+import agentCodesTable from "@repo/backend/confect/_generated/tables/agentCodes";
+import agentGrantsTable from "@repo/backend/confect/_generated/tables/agentGrants";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Array as Arr, Effect, Option } from "effect";
@@ -14,14 +17,14 @@ export const listAgents = Effect.fn("auth.grant.list")(function* () {
   const { appUser } = yield* requireAuth();
   const reader = yield* DatabaseReader;
   const grants = yield* reader
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .index("by_userId", (query) => query.eq("userId", appUser._id), "desc")
     .take(AGENT_LIST_LIMIT)
     .pipe(Effect.orDie);
   // A client outlives its grants (`auth/grant/sweep`), so a grant's client is always there.
   return yield* Effect.forEach(grants, (grant) =>
     reader
-      .table("agentClients")
+      .table(agentClientsTable)
       .get(grant.clientId)
       .pipe(
         Effect.orDie,
@@ -44,14 +47,14 @@ export const revokeAgent = Effect.fn("auth.grant.revoke")(function* (args: {
 }) {
   const { appUser } = yield* requireAuth();
   const grant = yield* (yield* DatabaseReader)
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .get(args.grantId)
     .pipe(Effect.option);
   if (Option.isNone(grant) || grant.value.userId !== appUser._id) {
     return null;
   }
   yield* (yield* DatabaseWriter)
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .delete(grant.value._id)
     .pipe(Effect.orDie);
   return null;
@@ -66,24 +69,25 @@ export const deleteAccountAgents = Effect.fn("auth.grant.deleteAccount")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const grants = yield* reader
-      .table("agentGrants")
+      .table(agentGrantsTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(limit)
       .pipe(Effect.orDie);
     const codes = yield* reader
-      .table("agentCodes")
+      .table(agentCodesTable)
       .index("by_userId", (query) => query.eq("userId", userId))
       .take(limit)
       .pipe(Effect.orDie);
     yield* Effect.forEach(
       grants,
       (grant) =>
-        writer.table("agentGrants").delete(grant._id).pipe(Effect.orDie),
+        writer.table(agentGrantsTable).delete(grant._id).pipe(Effect.orDie),
       { discard: true }
     );
     yield* Effect.forEach(
       codes,
-      (code) => writer.table("agentCodes").delete(code._id).pipe(Effect.orDie),
+      (code) =>
+        writer.table(agentCodesTable).delete(code._id).pipe(Effect.orDie),
       { discard: true }
     );
     return Arr.length(grants) === limit || Arr.length(codes) === limit;

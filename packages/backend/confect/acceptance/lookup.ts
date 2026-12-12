@@ -1,5 +1,7 @@
 import type { TenantsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Effect, Option } from "effect";
 
 /** The value of a lookup that must find one row. A missing row ends the seed with a defect that names it. */
@@ -14,7 +16,7 @@ export const tenantOf = Effect.fn("acceptance.lookup.tenant")(function* (
   slug: string
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", slug))
     .first()
     .pipe(Effect.orDie);
@@ -26,7 +28,7 @@ export const firstActiveUnit = Effect.fn("acceptance.lookup.unit")(function* (
   tenantId: TenantsDoc["_id"]
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .index("by_tenantId_and_status", (query) =>
       query.eq("tenantId", tenantId).eq("status", "active")
     )

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import {
   cancelXenditPlan,
@@ -10,7 +12,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const cancelPlan = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cancelPlan",
   Effect.fn("billing.xendit.cancel.cancelPlan")(function* () {
@@ -20,7 +21,6 @@ const cancelPlan = FunctionImpl.make(
 );
 
 const deactivate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deactivate",
   Effect.fn("billing.xendit.cancel.deactivate")(function* ({ planId }) {
@@ -28,7 +28,7 @@ const deactivate = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cancelPlan),
   Layer.provide(deactivate),
   Layer.provide(sessionMiddleware),

@@ -7,6 +7,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import rosterEntriesTable from "@repo/backend/confect/_generated/tables/rosterEntries";
 import type {
   RosterView,
   rosterEntryValidator,
@@ -44,7 +45,7 @@ export const rosterEntryOf = Effect.fn("roster.entry.of")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("rosterEntries")
+    .table(rosterEntriesTable)
     .get("by_personId", personId)
     .pipe(
       Effect.asSome,
@@ -83,14 +84,14 @@ export const writeSourcedId = Effect.fn("roster.entry.sourced")(function* (
   const existing = yield* rosterEntryOf(person._id);
   yield* Option.match(existing, {
     onNone: () =>
-      writer.table("rosterEntries").insert({
+      writer.table(rosterEntriesTable).insert({
         personId: person._id,
         sourcedId: blind,
         tenantId: person.tenantId,
       }),
     onSome: (entry) =>
       writer
-        .table("rosterEntries")
+        .table(rosterEntriesTable)
         .patch(entry._id, { sourcedId: blind })
         .pipe(Effect.as(entry._id)),
   }).pipe(Effect.orDie);
@@ -127,10 +128,10 @@ export const writeRosterEntry = Effect.fn("roster.entry.write")(function* (
   };
   const writer = yield* DatabaseWriter;
   yield* Option.match(existing, {
-    onNone: () => writer.table("rosterEntries").insert(row),
+    onNone: () => writer.table(rosterEntriesTable).insert(row),
     onSome: (entry) =>
       writer
-        .table("rosterEntries")
+        .table(rosterEntriesTable)
         .replace(entry._id, row)
         .pipe(Effect.as(entry._id)),
   }).pipe(Effect.orDie);

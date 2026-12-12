@@ -1,11 +1,14 @@
-import { FunctionImpl } from "@confect/server";
 import recordsInternal from "@repo/backend/confect/_generated/refs/records.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import graduationsTable from "@repo/backend/confect/_generated/tables/graduations";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import {
   GraduationDateInvalid,
@@ -66,14 +69,13 @@ const letterHash = Effect.fn("records.graduations.hash")(function* (
  * Each record is journaled on the period with no text (ADR 0016).
  */
 export const decide = FunctionImpl.make(
-  databaseSchema,
   spec,
   "decide",
   Effect.fn("records.graduations.decide")(function* (args) {
     const period = yield* Period;
     const { person } = yield* Member;
     const unit = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(period.unitId)
       .pipe(Effect.orDie);
     if (Option.isNone(lastGradeOf(unit.level))) {
@@ -97,7 +99,7 @@ export const decide = FunctionImpl.make(
     const writer = yield* DatabaseWriter;
     const id = yield* Option.match(existing, {
       onNone: () =>
-        writer.table("graduations").insert({
+        writer.table(graduationsTable).insert({
           ...decision,
           createdAt: now,
           decidedBy: person._id,
@@ -109,7 +111,7 @@ export const decide = FunctionImpl.make(
         }),
       onSome: (found) =>
         writer
-          .table("graduations")
+          .table(graduationsTable)
           .replace(found._id, {
             ...Struct.omit(found, ["_creationTime", "_id", "nip"]),
             ...decision,
@@ -122,7 +124,7 @@ export const decide = FunctionImpl.make(
       type: "graduation.decided",
     });
     const row = yield* (yield* DatabaseReader)
-      .table("graduations")
+      .table(graduationsTable)
       .get(id)
       .pipe(Effect.orDie);
     return graduationView(row);
@@ -137,7 +139,6 @@ export const decide = FunctionImpl.make(
  * page lists why. The decision then counts its letters, which freezes it.
  */
 export const issue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "issue",
   Effect.fn("records.graduations.issue")(function* ({ cursor }) {
@@ -150,7 +151,7 @@ export const issue = FunctionImpl.make(
     }
     const decided = graduation.value;
     const page = yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row._id)
       )
@@ -189,7 +190,7 @@ export const issue = FunctionImpl.make(
             subjects: found.subjects,
           });
           const letterId = yield* writer
-            .table("graduationLetters")
+            .table(graduationLettersTable)
             .insert({
               ...found,
               cohortId: row._id,
@@ -215,7 +216,7 @@ export const issue = FunctionImpl.make(
     );
     if (Arr.isReadonlyArrayNonEmpty(ready)) {
       yield* writer
-        .table("graduations")
+        .table(graduationsTable)
         .replace(decided._id, {
           ...Struct.omit(decided, ["_creationTime", "_id"]),
           issued: decided.issued + ready.length,

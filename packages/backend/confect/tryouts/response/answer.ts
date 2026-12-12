@@ -1,5 +1,8 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutResponsesTable from "@repo/backend/confect/_generated/tables/tryoutResponses";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import { fitsQuestion } from "@repo/backend/confect/assessment/fit";
 import type { Version } from "@repo/backend/confect/assessment/gate/rules";
 import type { Grade } from "@repo/backend/confect/assessment/grade";
@@ -164,10 +167,10 @@ export const writeAnswer = Effect.fn("tryouts.response.writeAnswer")(
   }) {
     const { answer, now, placement, section, stored, version } = input;
     const writer = yield* DatabaseWriter;
-    const responses = writer.table("tryoutResponses");
+    const responses = writer.table(tryoutResponsesTable);
     if (Option.isNone(answer)) {
       yield* writer
-        .table("tryoutAttemptPlacements")
+        .table(tryoutAttemptPlacementsTable)
         .replace(
           placement._id,
           Struct.assign(Struct.omit(placement, ["_creationTime", "_id"]), {
@@ -216,7 +219,7 @@ export const writeAnswer = Effect.fn("tryouts.response.writeAnswer")(
       onSome: countOf,
     });
     yield* writer
-      .table("tryoutSectionAttempts")
+      .table(tryoutSectionAttemptsTable)
       .replace(
         section._id,
         Struct.assign(Struct.omit(section, ["_creationTime", "_id"]), {

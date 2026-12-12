@@ -1,5 +1,8 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutScoresTable from "@repo/backend/confect/_generated/tables/tryoutScores";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import type { NinaLearnerProfile } from "@repo/backend/confect/nina/memory.spec";
 import { readOnboardingProfileByUserId } from "@repo/backend/confect/onboarding/impl";
 import { Array as Arr, Effect, Option } from "effect";
@@ -10,7 +13,7 @@ const readLatestTryout = Effect.fn("nina.memory.profile.tryout")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const score = yield* reader
-    .table("tryoutScores")
+    .table(tryoutScoresTable)
     .index(
       "by_userId_and_finalizedAt",
       (index) => index.eq("userId", userId),
@@ -22,7 +25,7 @@ const readLatestTryout = Effect.fn("nina.memory.profile.tryout")(function* (
     return;
   }
   const attempt = yield* reader
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(score.tryoutAttemptId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -32,7 +35,7 @@ const readLatestTryout = Effect.fn("nina.memory.profile.tryout")(function* (
     return;
   }
   const sections = yield* reader
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .index("by_tryoutAttemptId_and_sectionOrder", (index) =>
       index.eq("tryoutAttemptId", attempt._id)
     )

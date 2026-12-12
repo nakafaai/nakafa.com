@@ -1,5 +1,8 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutResponsesTable from "@repo/backend/confect/_generated/tables/tryoutResponses";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import type {
   NinaFocus,
   NinaFocusInput,
@@ -93,7 +96,7 @@ export const readQuestionFocus = Effect.fn("nina.focus.read")(function* (
     readPlacedQuestion(placement),
     findActiveExplanationSnapshotId(),
     (yield* DatabaseReader)
-      .table("tryoutResponses")
+      .table(tryoutResponsesTable)
       .get("by_placementId", placement._id)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -142,7 +145,7 @@ const readEntitledPlacement = Effect.fn("nina.focus.placement")(function* (
   }
   const database = yield* DatabaseReader;
   const placement = yield* database
-    .table("tryoutAttemptPlacements")
+    .table(tryoutAttemptPlacementsTable)
     .get(focus.placementId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -152,7 +155,7 @@ const readEntitledPlacement = Effect.fn("nina.focus.placement")(function* (
     return Option.none();
   }
   const section = yield* database
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .get("by_tryoutAttemptId_and_sectionKey", attempt._id, placement.sectionKey)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

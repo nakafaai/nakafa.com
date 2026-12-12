@@ -5,6 +5,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { releaseTenantPeople } from "@repo/backend/confect/auth/deletion/release";
 import { JOURNAL_COMMIT_LAG } from "@repo/backend/confect/journal/cursor";
 import {
@@ -54,7 +59,7 @@ const markRowsRead = (fixture: Fixture, readAt: number) =>
       Effect.flatMap(DatabaseWriter, (writer) =>
         Effect.forEach(
           rows,
-          (row) => writer.table("notifications").patch(row._id, { readAt }),
+          (row) => writer.table(notificationsTable).patch(row._id, { readAt }),
           { discard: true }
         )
       )
@@ -89,7 +94,7 @@ const rewindCursors = (fixture: Fixture) =>
           found,
           (cursor) =>
             writer
-              .table("journalCursors")
+              .table(journalCursorsTable)
               .patch(cursor._id, { handled: [], pending: true, since: 0 }),
           { discard: true }
         )
@@ -158,7 +163,7 @@ describe("notifications/consume run", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("journalEntries").insert({
+            writer.table(journalEntriesTable).insert({
               actor: { kind: "system" },
               change: { invite: earlier.inviteId, type: "person.invited" },
               owner: { kind: "tenant", tenantId: fixture.tenants.nf },
@@ -186,7 +191,7 @@ describe("notifications/consume run", () => {
         yield* claim(fixture, fixture.invited, account.userId);
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("users").get(account.userId).pipe(Effect.orDie)
+            reader.table(usersTable).get(account.userId).pipe(Effect.orDie)
           )
         );
         yield* fixture.run(releaseTenantPeople(user, NOW + 1));
@@ -196,7 +201,7 @@ describe("notifications/consume run", () => {
           yield* fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
               reader
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .get(fixture.invited)
                 .pipe(Effect.orDie)
             )
@@ -239,7 +244,7 @@ describe("notifications/consume run", () => {
         );
         const entryId = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("journalEntries").insert({
+            writer.table(journalEntriesTable).insert({
               actor: { kind: "system" },
               change: { invite: earlier.inviteId, type: "person.invited" },
               owner: { kind: "tenant", tenantId: fixture.tenants.nf },

@@ -2,7 +2,8 @@ import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { actionLayer } from "@confect/server/RegisteredFunction";
 
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   compactProgram,
   runProgram,
@@ -38,7 +39,7 @@ const IDLE_RELEASE_COUNT = 40;
 function runCompaction(t: TestConvex<typeof schema>) {
   return t.action((ctx) =>
     Effect.runPromise(
-      runProgram().pipe(Effect.provide(actionLayer(confectSchema, ctx)))
+      runProgram().pipe(Effect.provide(actionLayer<typeof confectSchema>(ctx)))
     )
   );
 }
@@ -96,7 +97,9 @@ describe("contentRelease/compact", () => {
     );
     const first = await t.mutation((ctx) =>
       Effect.runPromise(
-        compactProgram().pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+        compactProgram().pipe(
+          Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
+        )
       )
     );
     const paused = await t.run((ctx) =>

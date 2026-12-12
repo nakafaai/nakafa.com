@@ -2,6 +2,10 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import operatorsTable from "@repo/backend/confect/_generated/tables/operators";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { ChangeView, SubjectView } from "@repo/backend/confect/journal/schema";
 import type { Contract } from "@repo/backend/confect/tenancy/contract";
@@ -34,7 +38,7 @@ const provisioned = Effect.fn("test.audit.provisioned")(function* (
 ) {
   const writer = yield* DatabaseWriter;
   return yield* Effect.forEach(Arr.range(1, count), () =>
-    writer.table("journalEntries").insert({
+    writer.table(journalEntriesTable).insert({
       actor,
       change: { contract, type: "tenant.provisioned" },
       owner: { kind: "tenant", tenantId },
@@ -51,7 +55,7 @@ describe("journal/audit list", () => {
         const fixture = yield* tenancyFixture;
         const operatorId = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("operators").insert({
+            writer.table(operatorsTable).insert({
               changedAt: 0,
               grantedAt: 0,
               status: "active",
@@ -61,7 +65,7 @@ describe("journal/audit list", () => {
         );
         const clientId = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("integrationClients").insert({
+            writer.table(integrationClientsTable).insert({
               actions: ["person.view"],
               name: "Sinkron Harapan",
               revokedAt: null,
@@ -182,7 +186,7 @@ describe("journal/audit list", () => {
       const fixture = yield* tenancyFixture;
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("journalEntries").insert({
+          writer.table(journalEntriesTable).insert({
             actor: { id: fixture.users.owner.userId, kind: "user" },
             change: { contract, type: "tenant.provisioned" },
             owner: { kind: "tenant", tenantId: fixture.tenants.nf },
@@ -217,7 +221,7 @@ describe("journal/audit actors", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.people.teacher.personId, { status: "removed" })
           )
         );

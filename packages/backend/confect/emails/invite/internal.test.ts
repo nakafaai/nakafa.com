@@ -8,6 +8,8 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import emailSuppressionsTable from "@repo/backend/confect/_generated/tables/emailSuppressions";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
 import { EMAIL_FROM, resend } from "@repo/backend/confect/emails/client";
 import { loginAddress } from "@repo/backend/confect/identity/address";
 import { Email } from "@repo/backend/confect/tenancy/schema";
@@ -33,7 +35,7 @@ const testResend = new Resend(components.resend, {
 const termEndOf = (inviteId: GenericId.GenericId<"tenantInvites">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .get(inviteId)
       .pipe(Effect.map((invite) => invite.expiresAt))
   );
@@ -61,7 +63,7 @@ describe("emails/invite/internal", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("emailSuppressions").insert({
+            writer.table(emailSuppressionsTable).insert({
               address: "kepala@harapan.example.test",
               createdAt: TENANCY_NOW,
             })

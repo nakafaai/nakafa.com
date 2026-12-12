@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { Face, Replier } from "@repo/backend/confect/classroom/forum/face";
 import { NINA_NAME } from "@repo/backend/confect/classroom/forum/nina";
 import { photoOf } from "@repo/backend/confect/users/picture";
@@ -20,7 +22,7 @@ export const readFaces = Effect.fn("classroom.forum.faces.read")(function* (
     (personId) =>
       Effect.gen(function* () {
         const person = yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(personId)
           .pipe(Effect.option);
         if (Option.isNone(person)) {
@@ -30,7 +32,7 @@ export const readFaces = Effect.fn("classroom.forum.faces.read")(function* (
         const user =
           account.state === "claimed"
             ? yield* reader
-                .table("users")
+                .table(usersTable)
                 .get(account.userId)
                 .pipe(Effect.option)
             : Option.none();

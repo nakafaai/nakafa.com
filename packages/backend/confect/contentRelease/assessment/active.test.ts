@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { ACTIVE_APP_LOCALES } from "@nakafa/aksara-contracts/locale";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { findActiveAssessmentSnapshot } from "@repo/backend/confect/contentRelease/assessment/active";
 import { encodeSnapshotJson } from "@repo/backend/confect/contentRelease/wire";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -26,7 +27,10 @@ function readActive(t: TestConvex<typeof schema>) {
     Effect.runPromise(
       findActiveAssessmentSnapshot().pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )

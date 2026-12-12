@@ -4,6 +4,8 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { isAnswered } from "@repo/backend/confect/assessment/response";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
 import { attemptAnswers } from "@repo/backend/confect/exams/results/mine";
@@ -61,7 +63,7 @@ const attemptRow = Effect.fn("exams.results.students.attempt.row")(function* (
   attempt: ExamAttemptsDoc
 ) {
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(attempt.person)
     .pipe(Effect.orDie);
   return yield* studentRow(attempt, person);
@@ -95,7 +97,7 @@ const attemptPage = Effect.fn("exams.results.students.page")(function* (
   paginationOpts: PaginationOptions,
   state: typeof AttemptState.Type | undefined
 ) {
-  const attempts = (yield* DatabaseReader).table("examAttempts");
+  const attempts = (yield* DatabaseReader).table(examAttemptsTable);
   if (state === undefined) {
     return yield* attempts
       .index("by_sittingId", (query) => query.eq("sitting", sittingId))
@@ -163,7 +165,7 @@ export const attemptResult = Effect.fn("exams.results.students.attempt")(
       return null;
     }
     const person = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(attempt.person)
       .pipe(Effect.orDie);
     return {

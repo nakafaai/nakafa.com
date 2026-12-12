@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { forumClass, openPeriod, period } from "@repo/backend/test/classroom";
 import {
   keyedExam,
@@ -34,7 +37,7 @@ export const sat = Effect.fn("test.insight.sat")(function* (
   const examId = yield* keyedExam(fixture, "Ujian Fisika");
   const klass = yield* fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("classes").get(classId).pipe(Effect.orDie)
+      reader.table(classesTable).get(classId).pipe(Effect.orDie)
     )
   );
   const made = yield* scheduleSitting(fixture, {
@@ -53,7 +56,7 @@ export const sat = Effect.fn("test.insight.sat")(function* (
   });
   const exam = yield* fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("exams").get(sitting.examId).pipe(Effect.orDie)
+      reader.table(examsTable).get(sitting.examId).pipe(Effect.orDie)
     )
   );
   return { attempt, examId, questions: exam.questions, sittingId: made.id };
@@ -71,7 +74,7 @@ export const scored = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseWriter, (writer) =>
-      writer.table("examResults").insert({
+      writer.table(examResultsTable).insert({
         attempt: made.attempt,
         person: fixture.people.student.personId,
         points,

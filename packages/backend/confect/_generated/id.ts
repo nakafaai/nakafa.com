@@ -1,10 +1,36 @@
-import { GenericId } from "@confect/core";
+import * as GenericId from "@confect/core/GenericId";
 import type { SystemTableNames } from "convex/server";
+import type tableNames from "./tableNames.js";
 
-export type TableNames = "agentClients" | "agentCodes" | "agentGrants" | "articleBuckets" | "articleCatalog" | "articleCategories" | "assessmentFlags" | "assessmentRows" | "billingAccounts" | "billingCheckouts" | "billingCounters" | "billingEvents" | "billingGrants" | "billingInvoices" | "billingPayments" | "billingSubscriptions" | "bucketFiles" | "bucketUse" | "chatShares" | "chats" | "classGrades" | "classTeachers" | "classes" | "classroomChannels" | "classroomFileUse" | "classroomFolders" | "classroomLibrary" | "classroomLibraryUploads" | "classroomMessages" | "classroomPassages" | "classroomPostVotes" | "classroomPosts" | "classroomReads" | "classroomScheduled" | "classroomStars" | "classroomSubmissions" | "classroomTallies" | "classroomTasks" | "classroomThreads" | "classroomUploads" | "commentCounts" | "commentLikes" | "commentReports" | "commentUploads" | "comments" | "connectorConnections" | "connectorEvents" | "connectorKeys" | "connectorLinks" | "connectorSecrets" | "connectorStates" | "contentArtifactFacts" | "contentArtifacts" | "contentBindings" | "contentCompaction" | "contentHeads" | "contentIndex" | "contentItems" | "contentKeys" | "contentModelBuilds" | "contentPaths" | "contentReleases" | "contentSectionSources" | "contentSectionState" | "contentSections" | "contentSnapshots" | "contentState" | "creditLots" | "creditPoolDays" | "creditPools" | "creditResetPeriods" | "creditTransactions" | "curriculumRoutes" | "editorClients" | "editorDocuments" | "editorSnapshots" | "editorSteps" | "emailSuppressions" | "examAnswers" | "examAssets" | "examAttempts" | "examAudio" | "examQuestions" | "examResults" | "examScreens" | "examSignals" | "examSittings" | "exams" | "googleAccounts" | "gradingSchemes" | "graduationLetters" | "graduations" | "guardianConsents" | "guardianLinks" | "guardianRequests" | "insightCalibrations" | "insightDrafts" | "insightMastery" | "insightNarratives" | "insightScores" | "insightShares" | "insightTags" | "integrationClients" | "integrationDeliveries" | "integrationDevices" | "integrationRequests" | "integrationTokens" | "integrationWebhooks" | "irtCalibrationRuns" | "irtScaleItems" | "irtScaleVersions" | "journalCursors" | "journalEntries" | "learningPreferences" | "learningViews" | "loginCards" | "materialBuckets" | "materialCatalog" | "ninaFiles" | "ninaMemories" | "ninaMemoryKeys" | "ninaMemoryPortraits" | "ninaSummaries" | "ninaTurns" | "ninaUploads" | "noticeMailBudget" | "noticeMails" | "noticePreferences" | "notifications" | "onboardingProfiles" | "operators" | "postLikes" | "posts" | "practiceAnswers" | "practiceQuestions" | "practiceSessions" | "programBuckets" | "programCatalog" | "progress" | "progressAwards" | "pushSubscriptions" | "quranRows" | "quranSearch" | "reportCards" | "rosterEntries" | "schoolLogins" | "snapshotBatches" | "tenantAssignments" | "tenantCohortMembers" | "tenantCohorts" | "tenantDrafts" | "tenantGrants" | "tenantInvites" | "tenantKeys" | "tenantPeople" | "tenantPeriods" | "tenantUnits" | "tenantVisits" | "tenants" | "tryoutAttemptPlacements" | "tryoutAttempts" | "tryoutResponses" | "tryoutScores" | "tryoutSectionAttempts" | "tryoutSetBests" | "tryoutSetProgress" | "userLearningRecents" | "users" | "vaultKeys" | "vendorEscrows" | "vendorSpend" | "welcomeEmailIntents";
+/**
+ * Union of application table names, excluding Convex system tables. If the
+ * application declares no tables, the type is `never`.
+ *
+ * @category models
+ */
+export type TableNames = (typeof tableNames)[number];
 
+/**
+ * Convex document ID branded with its application or system table name. The brand
+ * distinguishes IDs in TypeScript; it does not prove a document exists.
+ *
+ * @category models
+ */
 export type Id<TableName extends TableNames | SystemTableNames> = GenericId.GenericId<TableName>;
 
+/**
+ * Creates an Effect schema for a table's document IDs without importing the table.
+ *
+ * **Gotchas**
+ *
+ * Decoding accepts any string. It does not check the ID's format, table
+ * membership, or existence. Use the generated `DocumentIds` service in queries or
+ * mutations to validate table membership.
+ *
+ * @param tableName - An application or Convex system table name.
+ * @returns A schema whose decoded and encoded types are `Id<TableName>`.
+ * @category schemas
+ */
 export const Id = <const TableName extends TableNames | SystemTableNames>(
   tableName: TableName,
 ) => GenericId.GenericId(tableName);

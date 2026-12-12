@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import { toUserCleanupError } from "@repo/backend/confect/auth/cleanup/spec";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { Effect, flow } from "effect";
@@ -18,13 +19,13 @@ export const cleanupUserJournal = Effect.fn("auth.cleanup.cleanupUserJournal")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const entries = yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index("by_owner_userId", (query) => query.eq("owner.userId", userId))
       .take(JOURNAL_CLEANUP_BATCH_SIZE)
       .pipe(Effect.orDie);
     for (const entry of entries) {
       yield* writer
-        .table("journalEntries")
+        .table(journalEntriesTable)
         .delete(entry._id)
         .pipe(Effect.orDie);
     }

@@ -2,7 +2,7 @@ import { Ref } from "@confect/core";
 import { RegisteredFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { prepareTurn } from "@repo/backend/confect/nina/prepare";
 import { createNinaTest } from "@repo/backend/test/nina";
 import { Array as Arr, Effect, Predicate } from "effect";
@@ -29,7 +29,7 @@ async function prepare(f: Awaited<ReturnType<typeof createNinaTest>>) {
     const actions = vi.spyOn(ctx, "runAction");
     const prepared = await Effect.runPromise(
       prepareTurn(turn).pipe(
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     );
     // An app function names itself, a function of a component names its path.

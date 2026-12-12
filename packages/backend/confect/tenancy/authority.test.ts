@@ -2,6 +2,9 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { cohortAuthority } from "@repo/backend/confect/tenancy/authority";
 import { grantRole, slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -77,15 +80,15 @@ const mayView = (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const row = yield* reader
-        .table("tenantCohorts")
+        .table(tenantCohortsTable)
         .get(cohortId)
         .pipe(Effect.orDie);
       const person = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(personId)
         .pipe(Effect.orDie);
       const tenant = yield* reader
-        .table("tenants")
+        .table(tenantsTable)
         .get(fixture.tenants.nf)
         .pipe(Effect.orDie);
       return yield* cohortAuthority.check("cohort.view", row).pipe(

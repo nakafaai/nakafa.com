@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationWebhooksTable from "@repo/backend/confect/_generated/tables/integrationWebhooks";
+import journalCursorsTable from "@repo/backend/confect/_generated/tables/journalCursors";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { integrationAuthority } from "@repo/backend/confect/integrations/authority";
 import {
@@ -82,7 +84,7 @@ const activeWebhooksOf = Effect.fn("integrations.webhook.of")(function* (
   clientId: GenericId.GenericId<"integrationClients">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("integrationWebhooks")
+    .table(integrationWebhooksTable)
     .index("by_clientId_and_status", (query) =>
       query.eq("clientId", clientId).eq("status", "active")
     )
@@ -112,7 +114,7 @@ export const createWebhook = Effect.fn("integrations.webhook.create")(
     const { sealed, secret } = yield* drawSecret(client);
     const writer = yield* DatabaseWriter;
     const webhookId = yield* writer
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .insert({
         changes: input.changes,
         clientId: client._id,
@@ -125,7 +127,7 @@ export const createWebhook = Effect.fn("integrations.webhook.create")(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("journalCursors")
+      .table(journalCursorsTable)
       .insert({
         changeType: null,
         consumer: webhookId,
@@ -150,7 +152,7 @@ export const webhookOf = Effect.fn("integrations.webhook.load")(function* (
   webhookId: GenericId.GenericId<"integrationWebhooks">
 ) {
   const webhook = yield* (yield* DatabaseReader)
-    .table("integrationWebhooks")
+    .table(integrationWebhooksTable)
     .get(webhookId)
     .pipe(Effect.option);
   if (Option.isNone(webhook) || webhook.value.clientId !== client._id) {
@@ -176,7 +178,7 @@ export const changeWebhook = Effect.fn("integrations.webhook.change")(
     yield* requireReadableChanges(client, input.changes);
     yield* requireActive(webhook);
     yield* (yield* DatabaseWriter)
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .replace(
         webhook._id,
         Struct.assign(Struct.omit(webhook, ["_creationTime", "_id"]), input)
@@ -214,7 +216,7 @@ export const rotateWebhook = Effect.fn("integrations.webhook.rotate")(
     const at = yield* Clock.currentTimeMillis;
     const { sealed, secret } = yield* drawSecret(client);
     yield* (yield* DatabaseWriter)
-      .table("integrationWebhooks")
+      .table(integrationWebhooksTable)
       .replace(
         webhook._id,
         Struct.assign(Struct.omit(webhook, ["_creationTime", "_id"]), {
@@ -244,7 +246,7 @@ export const endWebhook = Effect.fn("integrations.webhook.end")(function* (
   const at = yield* Clock.currentTimeMillis;
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("integrationWebhooks")
+    .table(integrationWebhooksTable)
     .replace(
       webhook._id,
       Struct.assign(Struct.omit(webhook, ["_creationTime", "_id"]), {
@@ -257,7 +259,7 @@ export const endWebhook = Effect.fn("integrations.webhook.end")(function* (
   const cursor = yield* cursorOf(webhook._id, webhook.tenantId, null);
   if (Option.isSome(cursor)) {
     yield* writer
-      .table("journalCursors")
+      .table(journalCursorsTable)
       .delete(cursor.value._id)
       .pipe(Effect.orDie);
   }

@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import irtCalibrationRunsTable from "@repo/backend/confect/_generated/tables/irtCalibrationRuns";
+import irtScaleItemsTable from "@repo/backend/confect/_generated/tables/irtScaleItems";
+import irtScaleVersionsTable from "@repo/backend/confect/_generated/tables/irtScaleVersions";
 import { TryoutRuntimeError } from "@repo/backend/confect/tryouts/runtime/error";
 import type { TryoutStartSource } from "@repo/backend/confect/tryouts/start/source";
 import { toTryoutStartError } from "@repo/backend/confect/tryouts/start/spec";
@@ -47,7 +50,7 @@ const loadExactScale = Effect.fn("tryouts.start.loadExactScale")(function* (
 ) {
   const database = yield* DatabaseReader;
   const scales = yield* database
-    .table("irtScaleVersions")
+    .table(irtScaleVersionsTable)
     .index("by_assessmentSnapshotId_and_setIdentity_and_publishedAt", (query) =>
       query
         .eq("assessmentSnapshotId", source.active.snapshotId)
@@ -92,7 +95,7 @@ const publishScale = Effect.fn("tryouts.start.publishScale")(function* (args: {
       ? "official"
       : "provisional";
   const scaleVersionId = yield* writer
-    .table("irtScaleVersions")
+    .table(irtScaleVersionsTable)
     .insert({
       assessmentSnapshotId: args.source.active.snapshotId,
       model: IRT_MODEL,
@@ -104,7 +107,7 @@ const publishScale = Effect.fn("tryouts.start.publishScale")(function* (args: {
     .pipe(Effect.orDie);
   for (const { placements, section } of args.source.paper.paper.sections) {
     const calibrationRunId = yield* writer
-      .table("irtCalibrationRuns")
+      .table(irtCalibrationRunsTable)
       .insert({
         attemptCount: 0,
         completedAt: args.publishedAt,
@@ -124,7 +127,7 @@ const publishScale = Effect.fn("tryouts.start.publishScale")(function* (args: {
       const reusableOf = MutableHashMap.get(previousItems, family);
       const reusable = Option.getOrUndefined(reusableOf);
       yield* writer
-        .table("irtScaleItems")
+        .table(irtScaleItemsTable)
         .insert({
           calibrationRunId,
           calibrationStatus: reusable?.calibrationStatus ?? "provisional",
@@ -140,7 +143,7 @@ const publishScale = Effect.fn("tryouts.start.publishScale")(function* (args: {
     }
   }
   return yield* (yield* DatabaseReader)
-    .table("irtScaleVersions")
+    .table(irtScaleVersionsTable)
     .get(scaleVersionId)
     .pipe(Effect.orDie);
 });
@@ -150,7 +153,7 @@ const loadPreviousScale = Effect.fn("tryouts.start.loadPreviousScale")(
   function* (source: TryoutStartSource) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("irtScaleVersions")
+      .table(irtScaleVersionsTable)
       .index(
         "by_setIdentity_and_publishedAt",
         (query) => query.eq("setIdentity", source.setIdentity),
@@ -184,7 +187,7 @@ const loadScaleItemMap = Effect.fn("tryouts.start.loadScaleItemMap")(function* (
 ) {
   const database = yield* DatabaseReader;
   const items = yield* database
-    .table("irtScaleItems")
+    .table(irtScaleItemsTable)
     .index("by_scaleVersionId_and_family", (query) =>
       query.eq("scaleVersionId", scale._id)
     )

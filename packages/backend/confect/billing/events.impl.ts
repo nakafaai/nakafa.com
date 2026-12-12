@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   applyEvent,
   cleanupEvents,
@@ -15,7 +17,6 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Clock, Effect, Layer } from "effect";
 
 const record = FunctionImpl.make(
-  databaseSchema,
   spec,
   "record",
   Effect.fn("billing.events.impl.record")(function* (args) {
@@ -24,7 +25,6 @@ const record = FunctionImpl.make(
 );
 
 const apply = FunctionImpl.make(
-  databaseSchema,
   spec,
   "apply",
   Effect.fn("billing.events.impl.apply")(function* (args) {
@@ -33,7 +33,6 @@ const apply = FunctionImpl.make(
 );
 
 const process = FunctionImpl.make(
-  databaseSchema,
   spec,
   "process",
   Effect.fn("billing.events.impl.process")(function* (args) {
@@ -42,7 +41,6 @@ const process = FunctionImpl.make(
 );
 
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("billing.events.impl.sweep")(function* () {
@@ -51,7 +49,6 @@ const sweep = FunctionImpl.make(
 );
 
 const listUnprocessed = FunctionImpl.make(
-  databaseSchema,
   spec,
   "listUnprocessed",
   Effect.fn("billing.events.impl.listUnprocessed")(function* (args) {
@@ -60,7 +57,6 @@ const listUnprocessed = FunctionImpl.make(
 );
 
 const cleanup = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanup",
   Effect.fn("billing.events.impl.cleanup")(function* () {
@@ -68,7 +64,7 @@ const cleanup = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(record),
   Layer.provide(apply),
   Layer.provide(process),

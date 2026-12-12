@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import type { MaterialLessonProjection } from "@nakafa/aksara-contracts/projection/material";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   createConvexTestWithAuth,
   seedAuthenticatedUser,
@@ -51,7 +52,10 @@ describe("contents/queries/recent", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -129,7 +133,10 @@ describe("contents/queries/recent", () => {
       Effect.runPromise(
         activateMaterialCatalog([current]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -164,7 +171,10 @@ describe("contents/queries/recent", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -190,7 +200,10 @@ describe("contents/queries/recent", () => {
       Effect.runPromise(
         activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

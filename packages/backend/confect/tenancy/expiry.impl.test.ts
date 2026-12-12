@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import {
   invitePerson,
@@ -27,7 +29,7 @@ const readInvite = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantInvites").get(inviteId)
+      reader.table(tenantInvitesTable).get(inviteId)
     )
   );
 
@@ -108,7 +110,7 @@ describe("tenancy/expiry invite", () => {
         const after = yield* readInvite(fixture, inviteId);
         const person = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(personId)
+            reader.table(tenantPeopleTable).get(personId)
           )
         );
         expect([after.state, person.account]).toEqual([

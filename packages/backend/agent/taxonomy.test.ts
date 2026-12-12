@@ -3,7 +3,7 @@ import { describe, expect, it } from "@effect/vitest";
 import { Sha256HashSchema } from "@nakafa/aksara-contracts/ids";
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import { getNakafaTaxonomy } from "@repo/backend/agent/taxonomy";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import type { api } from "@repo/backend/convex/_generated/api";
 import type { ActionCtx } from "@repo/backend/convex/_generated/server";
@@ -134,7 +134,9 @@ describe("agent/taxonomy", () => {
           const error = await Effect.runPromiseWith(runtimeServices)(
             getNakafaTaxonomy().pipe(
               Effect.flip,
-              Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+              Effect.provide(
+                RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+              )
             )
           );
           expect(error._tag).toBe("NakafaAgentDataReadError");
@@ -160,7 +162,7 @@ describe("agent/taxonomy", () => {
               getNakafaTaxonomy(locale).pipe(
                 Effect.orDie,
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             );
@@ -240,7 +242,7 @@ describe("agent/taxonomy", () => {
                 Effect.flip,
                 Effect.orDie,
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             );
@@ -297,7 +299,7 @@ describe("agent/taxonomy", () => {
                 Effect.flip,
                 Effect.orDie,
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             );

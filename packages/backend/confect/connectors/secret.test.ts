@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import { openRefreshToken } from "@repo/backend/confect/connectors/secret";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -26,7 +27,7 @@ const secretOf = Effect.fn("test.connectors.secret.of")(function* (
   connectionId: GenericId.GenericId<"connectorConnections">
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("connectorSecrets")
+    .table(connectorSecretsTable)
     .index("by_connectionId", (query) => query.eq("connectionId", connectionId))
     .first()
     .pipe(Effect.orDie);

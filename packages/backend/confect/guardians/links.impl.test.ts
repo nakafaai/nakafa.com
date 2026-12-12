@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import guardianConsentsTable from "@repo/backend/confect/_generated/tables/guardianConsents";
 import {
   LINK_TERM,
   STUDENT_LINK_LIMIT,
@@ -27,7 +28,7 @@ const AYAH = Schema.decodeSync(Email)("ayah@example.com");
 
 /** The ledger rows of the school, oldest first. */
 const ledger = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("guardianConsents").index("by_creation_time").take(20)
+  reader.table(guardianConsentsTable).index("by_creation_time").take(20)
 );
 
 beforeEach(() => {

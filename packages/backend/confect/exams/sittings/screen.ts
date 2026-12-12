@@ -6,6 +6,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examScreensTable from "@repo/backend/confect/_generated/tables/examScreens";
 import { rules } from "@repo/backend/confect/assessment/gate/rules";
 import { paperAnswers } from "@repo/backend/confect/exams/parts";
 import { questionAnswers } from "@repo/backend/confect/exams/question";
@@ -26,7 +29,7 @@ const screenOf = Effect.fn("exams.sittings.screen.row")(function* (
   attemptId: ExamAttemptsDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examScreens")
+    .table(examScreensTable)
     .index("by_attemptId", (query) => query.eq("attempt", attemptId))
     .first()
     .pipe(Effect.orDie);
@@ -68,14 +71,14 @@ export const look = Effect.fn("exams.sittings.screen.look")(function* (args: {
   if (Option.isSome(stored)) {
     if (stored.value.question !== args.questionId) {
       yield* writer
-        .table("examScreens")
+        .table(examScreensTable)
         .patch(stored.value._id, { at: now, question: args.questionId })
         .pipe(Effect.orDie);
     }
     return null;
   }
   yield* writer
-    .table("examScreens")
+    .table(examScreensTable)
     .insert({
       at: now,
       attempt: live.attempt._id,
@@ -110,11 +113,11 @@ export const screen = Effect.fn("exams.sittings.screen")(function* (args: {
   }
   const reader = yield* DatabaseReader;
   const question = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(stored.value.question)
     .pipe(Effect.orDie);
   const answer = yield* reader
-    .table("examAnswers")
+    .table(examAnswersTable)
     .index("by_attemptId_and_questionId", (query) =>
       query.eq("attempt", attempt._id).eq("question", question._id)
     )

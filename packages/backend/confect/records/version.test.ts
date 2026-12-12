@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import gradingSchemesTable from "@repo/backend/confect/_generated/tables/gradingSchemes";
 import type { Band } from "@repo/backend/confect/records/scheme";
 import { DEFAULT_GRADING_SCHEME } from "@repo/backend/confect/records/scheme";
 import { schemeInForce, schemeOf } from "@repo/backend/confect/records/version";
@@ -20,7 +21,7 @@ const store = Effect.fn("test.records.version.store")(function* (
   kktp: number,
   bands: readonly (typeof Band.Type)[] = []
 ) {
-  return yield* (yield* DatabaseWriter).table("gradingSchemes").insert({
+  return yield* (yield* DatabaseWriter).table(gradingSchemesTable).insert({
     bands,
     effectiveFrom,
     kktp,
@@ -34,7 +35,7 @@ const versionsOf = Effect.fn("test.records.version.versionsOf")(function* (
 ) {
   return yield* Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("gradingSchemes")
+      .table(gradingSchemesTable)
       .index("by_tenantId_and_effectiveFrom", (query) =>
         query.eq("tenantId", tenantId)
       )

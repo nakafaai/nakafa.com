@@ -1,4 +1,5 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import { TaskPointsFixed } from "@repo/backend/confect/classroom/errors";
@@ -66,7 +67,7 @@ export const editTask = Effect.fn("classroom.tasks.edit")(function* (args: {
     title: args.title,
   });
   yield* (yield* DatabaseWriter)
-    .table("classroomTasks")
+    .table(classroomTasksTable)
     .replace(found._id, Struct.omit(edited, ["_creationTime", "_id"]))
     .pipe(Effect.orDie);
   const actor = personActor(person);

@@ -4,6 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketUseTable from "@repo/backend/confect/_generated/tables/bucketUse";
+import classroomFileUseTable from "@repo/backend/confect/_generated/tables/classroomFileUse";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomLibraryUploadsTable from "@repo/backend/confect/_generated/tables/classroomLibraryUploads";
 import { BUCKET_BYTE_LIMIT } from "@repo/backend/confect/bucket/use";
 import { SCHOOL_BYTE_LIMIT } from "@repo/backend/confect/classroom/forum/use";
 import { LIBRARY_BYTE_LIMIT } from "@repo/backend/confect/classroom/library/file";
@@ -29,12 +33,12 @@ const internal = refs.internal.classroom.library;
 
 /** Every row of the class libraries, so a test reads what the server stored. */
 const libraryRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("classroomLibrary").index("by_creation_time").take(100)
+  reader.table(classroomLibraryTable).index("by_creation_time").take(100)
 );
 
 /** Every reservation still waiting. */
 const reservations = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("classroomLibraryUploads").index("by_creation_time").take(100)
+  reader.table(classroomLibraryUploadsTable).index("by_creation_time").take(100)
 );
 
 /** The one R2 the file's tests share, emptied before each test. */
@@ -293,7 +297,7 @@ describe("classroom/library", () => {
             .pipe(Effect.flip);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("bucketUse").insert({ bytes: BUCKET_BYTE_LIMIT })
+            writer.table(bucketUseTable).insert({ bytes: BUCKET_BYTE_LIMIT })
           ).pipe(Effect.orDie)
         );
         expect(yield* reserve("bucket-full")).toMatchObject({
@@ -305,16 +309,16 @@ describe("classroom/library", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             const use = yield* (yield* DatabaseReader)
-              .table("bucketUse")
+              .table(bucketUseTable)
               .index("by_creation_time")
               .first();
             if (use._tag === "Some") {
               yield* writer
-                .table("bucketUse")
+                .table(bucketUseTable)
                 .patch(use.value._id, { bytes: 0 });
             }
             yield* writer
-              .table("classroomFileUse")
+              .table(classroomFileUseTable)
               .insert({ bytes: SCHOOL_BYTE_LIMIT, tenantId });
           }).pipe(Effect.orDie)
         );

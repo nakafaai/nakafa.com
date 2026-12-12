@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { Integration } from "@repo/backend/confect/integrations/access";
 import { integrationAccess } from "@repo/backend/confect/integrations/authority";
@@ -19,7 +21,6 @@ import { Effect, Layer } from "effect";
 
 /** Authorizes a pending device for the client, as the school's Admin. */
 const authorize = FunctionImpl.make(
-  databaseSchema,
   spec,
   "authorize",
   Effect.fn("integrations.devices.authorize")(function* ({ userCode }) {
@@ -31,7 +32,6 @@ const authorize = FunctionImpl.make(
 
 /** Denies a pending device of the school, as its Admin. */
 const deny = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deny",
   Effect.fn("integrations.devices.deny")(function* ({ userCode }) {
@@ -42,20 +42,14 @@ const deny = FunctionImpl.make(
 );
 
 /** The device grant: start, poll, and sweep for the routes and the cron, authorize and deny for the Admin. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "start", ({ slug }) =>
-      startDevice(slug)
-    )
+    FunctionImpl.make(spec, "start", ({ slug }) => startDevice(slug))
   ),
   Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "poll", ({ deviceCode }) =>
-      pollDevice(deviceCode)
-    )
+    FunctionImpl.make(spec, "poll", ({ deviceCode }) => pollDevice(deviceCode))
   ),
-  Layer.provide(
-    FunctionImpl.make(databaseSchema, spec, "sweep", () => sweepDevices())
-  ),
+  Layer.provide(FunctionImpl.make(spec, "sweep", () => sweepDevices())),
   Layer.provide(authorize),
   Layer.provide(deny),
   Layer.provide(session),

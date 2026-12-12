@@ -7,6 +7,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
+import examAudioTable from "@repo/backend/confect/_generated/tables/examAudio";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { createDocument } from "@repo/backend/confect/editor/create";
 import { placeQuestion } from "@repo/backend/confect/exams/questions/place";
@@ -46,12 +50,12 @@ const copyFiles = Effect.fn("exams.duplicate.files")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const pictures = yield* reader
-    .table("examAssets")
+    .table(examAssetsTable)
     .index("by_examId", (query) => query.eq("examId", source._id))
     .take(FILE_READS)
     .pipe(Effect.orDie);
   const clips = yield* reader
-    .table("examAudio")
+    .table(examAudioTable)
     .index("by_examId", (query) => query.eq("examId", source._id))
     .take(FILE_READS)
     .pipe(Effect.orDie);
@@ -59,7 +63,7 @@ const copyFiles = Effect.fn("exams.duplicate.files")(function* (
     pictures,
     ({ _creationTime, _id, ...picture }) =>
       writer
-        .table("examAssets")
+        .table(examAssetsTable)
         .insert({ ...picture, examId })
         .pipe(
           Effect.orDie,
@@ -70,7 +74,7 @@ const copyFiles = Effect.fn("exams.duplicate.files")(function* (
     clips,
     ({ _creationTime, _id, ...clip }) =>
       writer
-        .table("examAudio")
+        .table(examAudioTable)
         .insert({ ...clip, examId })
         .pipe(
           Effect.orDie,
@@ -129,7 +133,7 @@ export const duplicateExam = Effect.fn("exams.exam.duplicate")(function* (
   const writer = yield* DatabaseWriter;
   const reader = yield* DatabaseReader;
   const examId = yield* writer
-    .table("exams")
+    .table(examsTable)
     .insert({
       createdAt: at,
       createdBy: appUser._id,
@@ -147,7 +151,7 @@ export const duplicateExam = Effect.fn("exams.exam.duplicate")(function* (
   yield* Effect.reduce(source.questions, start, ({ order, readings }, id) =>
     Effect.gen(function* () {
       const question = yield* reader
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .get(id)
         .pipe(Effect.orDie);
       const reading = yield* copyReading(source, question, links, readings);

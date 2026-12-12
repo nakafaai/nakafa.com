@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { loadAttemptPlacements } from "@repo/backend/confect/tryouts/runtime/placement";
 import { loadAttemptResponses } from "@repo/backend/confect/tryouts/runtime/response";
 import {
@@ -15,7 +16,7 @@ import { Effect } from "effect";
 const readScoring = (attemptId: Id<"tryoutAttempts">) =>
   Effect.gen(function* () {
     const attempt = yield* (yield* DatabaseReader)
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .get(attemptId)
       .pipe(Effect.orDie);
     const placements = yield* loadAttemptPlacements(attempt);

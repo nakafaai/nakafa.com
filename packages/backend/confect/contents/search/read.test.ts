@@ -3,7 +3,8 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { readContentSearchDocuments } from "@repo/backend/confect/contents/search/read";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { makeMaterialProjection } from "@repo/backend/test/content/material";
@@ -58,7 +59,9 @@ describe("readContentSearchDocuments", () => {
             ["release owned searchable article"],
             10
           ).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       );
@@ -88,7 +91,10 @@ describe("readContentSearchDocuments", () => {
           await Effect.runPromise(
             insertMaterialProjection(projection, runtime).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           );
@@ -123,7 +129,9 @@ describe("readContentSearchDocuments", () => {
             ["saturated published material"],
             NAKAFA_AGENT_SEARCH_WINDOW
           ).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       );
@@ -140,7 +148,10 @@ describe("readContentSearchDocuments", () => {
       Effect.runPromise(
         activateMaterialCatalog([projection]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -174,7 +185,9 @@ describe("readContentSearchDocuments", () => {
           [projection.publicPath],
           1
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       )
     );
@@ -202,7 +215,9 @@ describe("readContentSearchDocuments", () => {
             ["missing"],
             1
           ).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       )

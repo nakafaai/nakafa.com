@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import contentReleases from "@repo/backend/confect/_generated/tables/contentReleases";
 import { syncMaterials } from "@repo/backend/confect/contentRelease/material/sync";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
@@ -30,7 +31,10 @@ function stageBuild(ctx: MutationCtx) {
       const projection = makeMaterialProjection("en", index + 1);
       yield* insertMaterialProjection(projection, identity).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       );
       yield* Effect.promise(() =>
@@ -91,7 +95,10 @@ describe("material inactive-buffer synchronization", () => {
             Effect.runPromiseWith(runtimeServices)(
               syncMaterials(staged.build, staged.release, signed).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -134,7 +141,10 @@ describe("material inactive-buffer synchronization", () => {
             Effect.runPromiseWith(runtimeServices)(
               syncMaterials(staged.build, staged.release, signed).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -162,7 +172,9 @@ describe("material inactive-buffer synchronization", () => {
               Effect.runPromiseWith(runtimeServices)(
                 syncMaterials(staged.build, staged.release, signed).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

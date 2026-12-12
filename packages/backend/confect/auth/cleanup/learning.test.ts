@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { cleanupUserLearningData } from "@repo/backend/confect/auth/cleanup/learning";
 import { createDeletedUserTombstone } from "@repo/backend/confect/auth/deletion/tombstone";
 import { createCanonicalLearningContext } from "@repo/backend/confect/contents/context";
@@ -105,7 +106,10 @@ it("drains deleted-user credit history, keeps each batch bounded, and preserves 
         Effect.runPromise(
           cleanupUserLearningData(identity.removed.userId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -126,7 +130,10 @@ it("drains deleted-user credit history, keeps each batch bounded, and preserves 
         Effect.runPromise(
           cleanupUserLearningData(identity.removed.userId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )

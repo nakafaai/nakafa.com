@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { CARD_TERM } from "@repo/backend/confect/identity/card";
 import { hashCardCode } from "@repo/backend/confect/identity/secret";
 import {
@@ -31,7 +32,7 @@ const unclaimedOwner = (fixture: Effect.Success<typeof tenancyFixture>) =>
   fixture.run(
     Effect.gen(function* () {
       const personId = yield* (yield* DatabaseWriter)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .insert({
           account: { state: "unclaimed" },
           kind: "member",
@@ -96,7 +97,7 @@ describe("identity/cards issue", () => {
         yield* issueFirst(fixture, "siti.n");
         const second = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").insert({
+            writer.table(tenantPeopleTable).insert({
               account: { state: "unclaimed" },
               kind: "member",
               name: "Second",
@@ -112,7 +113,7 @@ describe("identity/cards issue", () => {
         expect(taken).toMatchObject({ _tag: "LoginNameTaken" });
         const elsewhere = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").insert({
+            writer.table(tenantPeopleTable).insert({
               account: { state: "unclaimed" },
               kind: "member",
               name: "Elsewhere",

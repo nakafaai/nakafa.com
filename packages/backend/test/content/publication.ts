@@ -181,14 +181,15 @@ export const createTestPublication = Effect.fn("TestContent.createPublication")(
                 ([field]) => field !== "_id" && field !== "_creationTime"
               )
             );
-            const row = yield* Schema.decodeUnknownEffect(
-              DatabaseSchema.tables(schema)[table].Fields
-            )(fields).pipe(
+            const handle = DatabaseSchema.tables(schema)[table];
+            const row = yield* Schema.decodeUnknownEffect(handle.Fields)(
+              fields
+            ).pipe(
               Effect.mapError(
                 (cause) => new TestPublicationError({ table, cause })
               )
             );
-            yield* writer.table(table).insert(row);
+            yield* writer.table(handle).insert(row);
           }
         }
       })

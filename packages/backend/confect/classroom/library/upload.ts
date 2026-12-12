@@ -1,8 +1,7 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import classroomPublic from "@repo/backend/confect/_generated/refs/classroom";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -10,6 +9,9 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomLibraryUploadsTable from "@repo/backend/confect/_generated/tables/classroomLibraryUploads";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import {
@@ -57,7 +59,6 @@ const BUCKET_RETRY = {
  * binds the reserved length and type and lives fifteen minutes.
  */
 export const reserve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserve",
   Effect.fn("classroom.library.reserveUpload")(function* (args) {
@@ -75,7 +76,6 @@ export const reserve = FunctionImpl.make(
 
 /** The caller's Person in the school, once the middleware of the function allowed it to add to the library. */
 export const canAdd = FunctionImpl.make(
-  databaseSchema,
   spec,
   "canAdd",
   Effect.fn("classroom.library.canAdd")(function* () {
@@ -86,12 +86,11 @@ export const canAdd = FunctionImpl.make(
 
 /** Reserves the bytes of a file the server imports itself, for a Person the action already checked. */
 export const reserveImport = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserveImport",
   Effect.fn("classroom.library.reserveImport")(function* (args) {
     const row = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .get(args.classId)
       .pipe(Effect.orDie);
     const reservation = yield* reserveUpload(row, args);
@@ -101,12 +100,11 @@ export const reserveImport = FunctionImpl.make(
 
 /** What a reservation of the class holds that registering checks, when it still exists. */
 export const upload = FunctionImpl.make(
-  databaseSchema,
   spec,
   "upload",
   Effect.fn("classroom.library.upload")(function* ({ classId, uploadId }) {
     const found = yield* (yield* DatabaseReader)
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .get(uploadId)
       .pipe(Effect.option);
     return found.pipe(
@@ -131,13 +129,12 @@ export const upload = FunctionImpl.make(
  * refused as an upload that did not arrive.
  */
 export const commit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "commit",
   Effect.fn("classroom.library.commit")(function* ({ uploadId }) {
     const reader = yield* DatabaseReader;
     const found = yield* reader
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .get(uploadId)
       .pipe(Effect.option);
     if (Option.isNone(found)) {
@@ -146,7 +143,7 @@ export const commit = FunctionImpl.make(
     const reservation = found.value;
     const scheduler = yield* Scheduler;
     const sent = yield* reader
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .index("by_classId_and_clientKey", (query) =>
         query
           .eq("classId", reservation.classId)
@@ -165,7 +162,7 @@ export const commit = FunctionImpl.make(
     }
     const writer = yield* DatabaseWriter;
     const id = yield* writer
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .insert({
         ...(yield* itemPlace(
           reservation.classId,
@@ -184,7 +181,7 @@ export const commit = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .delete(uploadId)
       .pipe(Effect.orDie);
     yield* scheduler.runAfter(Duration.zero, classroomInternal.passages.build, {
@@ -196,12 +193,11 @@ export const commit = FunctionImpl.make(
 
 /** Frees a reservation whose file the server refused, and removes whatever object arrived. */
 export const discard = FunctionImpl.make(
-  databaseSchema,
   spec,
   "discard",
   Effect.fn("classroom.library.discard")(function* ({ uploadId }) {
     const found = yield* (yield* DatabaseReader)
-      .table("classroomLibraryUploads")
+      .table(classroomLibraryUploadsTable)
       .get(uploadId)
       .pipe(Effect.option);
     if (Option.isNone(found)) {
@@ -219,7 +215,6 @@ export const discard = FunctionImpl.make(
 
 /** Removes objects from the bucket, each retried, so a deleted file leaves no bytes behind. */
 export const removeObjects = FunctionImpl.make(
-  databaseSchema,
   spec,
   "removeObjects",
   Effect.fn("classroom.library.removeObjects")(
@@ -260,7 +255,6 @@ const libraryAuthor = Effect.fn("classroom.library.author")(function* (
  * must name the type reserved. A file that fails is removed and its bytes freed, and the refusal names why.
  */
 export const register = FunctionImpl.make(
-  databaseSchema,
   spec,
   "register",
   Effect.fn("classroom.library.register")(
@@ -305,7 +299,6 @@ export const register = FunctionImpl.make(
  * leading bytes must name a PDF or an image. Its bytes are reserved, written to R2, and kept as an upload is.
  */
 export const importDrive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "importDrive",
   Effect.fn("classroom.library.importDrive")(

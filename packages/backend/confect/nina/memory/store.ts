@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
 import {
   readLearningPreferenceByUserId,
   setNinaMemoryCleared,
@@ -92,7 +93,7 @@ export const readNewest = Effect.fn("nina.memory.store.newest")(function* (
   after: number | undefined
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .index(
       "by_userId_and_confirmedAt",
       (query) => {
@@ -120,7 +121,7 @@ export const readOldest = Effect.fn("nina.memory.store.oldest")(function* (
   after: number
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .index(
       "by_userId_and_confirmedAt",
       (query) => query.eq("userId", userId).gt("confirmedAt", after),
@@ -136,7 +137,7 @@ export const readOwnMemory = Effect.fn("nina.memory.store.own")(function* (
   memoryId: MemoryId
 ) {
   const memory = yield* (yield* DatabaseReader)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .get(memoryId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -165,7 +166,7 @@ export const deleteMemory = Effect.fn("nina.memory.store.delete")(function* (
 ) {
   yield* deleteKeys(memoryId);
   yield* (yield* DatabaseWriter)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     .delete(memoryId)
     .pipe(Effect.orDie);
 });
@@ -180,7 +181,7 @@ export const deleteMemory = Effect.fn("nina.memory.store.delete")(function* (
 export const deleteBatch = Effect.fn("nina.memory.store.deleteBatch")(
   function* (userId: UserId, through?: number) {
     const memories = yield* (yield* DatabaseReader)
-      .table("ninaMemories")
+      .table(ninaMemoriesTable)
       .index("by_userId_and_confirmedAt", (query) => {
         const own = query.eq("userId", userId);
         return through === undefined ? own : own.lte("confirmedAt", through);
@@ -257,7 +258,7 @@ export const expireBatch = Effect.fn("nina.memory.store.expire")(function* (
   now: number
 ) {
   const ended = yield* (yield* DatabaseReader)
-    .table("ninaMemories")
+    .table(ninaMemoriesTable)
     // A memory without an end date is indexed before every number, so the
     // lower bound of zero keeps it out.
     .index("by_validUntil", (query) =>

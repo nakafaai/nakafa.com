@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   firstPage,
   forumClass,
@@ -167,7 +169,7 @@ describe("notifications/deliver", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantUnits")
+              .table(tenantUnitsTable)
               .patch(fixture.units.smp, { timeZone: "Mars/Olympus" })
           ).pipe(Effect.orDie)
         );
@@ -200,7 +202,7 @@ describe("notifications/deliver", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const units = yield* (yield* DatabaseReader)
-              .table("tenantUnits")
+              .table(tenantUnitsTable)
               .index("by_tenantId_and_status", (query) =>
                 query.eq("tenantId", fixture.tenants.nf).eq("status", "active")
               )
@@ -208,7 +210,7 @@ describe("notifications/deliver", () => {
             const writer = yield* DatabaseWriter;
             yield* Effect.forEach(units, (unit) =>
               writer
-                .table("tenantUnits")
+                .table(tenantUnitsTable)
                 .patch(unit._id, { status: "archived" })
             );
           }).pipe(Effect.orDie)
@@ -228,7 +230,7 @@ describe("notifications/deliver", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.people.student.personId, {
                 account: { state: "unclaimed" },
               })

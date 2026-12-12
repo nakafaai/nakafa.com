@@ -5,6 +5,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   firstPage,
   forumClass,
@@ -33,19 +38,19 @@ const placeStrangers = (
       const reader = yield* DatabaseReader;
       const writer = yield* DatabaseWriter;
       const klass = yield* reader
-        .table("classes")
+        .table(classesTable)
         .get(classId)
         .pipe(Effect.orDie);
       yield* Effect.forEach(Arr.range(1, count), (index) =>
         Effect.gen(function* () {
-          const personId = yield* writer.table("tenantPeople").insert({
+          const personId = yield* writer.table(tenantPeopleTable).insert({
             account: { state: "unclaimed" },
             kind: "member",
             name: `Tamu ${index}`,
             status: index === 1 ? "suspended" : "active",
             tenantId: klass.tenantId,
           });
-          yield* writer.table("tenantCohortMembers").insert({
+          yield* writer.table(tenantCohortMembersTable).insert({
             cohortId: klass.cohortId,
             periodId: klass.periodId,
             personId,
@@ -97,7 +102,7 @@ describe("notifications/fanout", () => {
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("notifications")
+              .table(notificationsTable)
               .index("by_recipientPersonId_and_createdAt", (query) =>
                 query.eq("recipientPersonId", fixture.people.teacher.personId)
               )
@@ -157,7 +162,7 @@ describe("notifications/fanout", () => {
           fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
               reader
-                .table("noticeMails")
+                .table(noticeMailsTable)
                 .index("by_recipientPersonId_and_dueAt", (query) =>
                   query.eq("recipientPersonId", personId)
                 )

@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
 import type { SittingFixture } from "@repo/backend/test/sittings";
 import { TENANCY_NOW } from "@repo/backend/test/tenancy";
@@ -21,7 +23,7 @@ export const personOf = (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const person = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .index("by_tenantId_and_account_userId", (query) =>
           query.eq("tenantId", fixture.tenants.nf).eq("account.userId", userId)
         )
@@ -29,7 +31,7 @@ export const personOf = (
       const people = Arr.fromOption(person);
       const grants = yield* Effect.forEach(people, (found) =>
         reader
-          .table("tenantGrants")
+          .table(tenantGrantsTable)
           .index("by_personId_and_status", (query) =>
             query.eq("personId", found._id).eq("status", "active")
           )
@@ -48,7 +50,7 @@ export const seedMember = (
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const personId = yield* writer.table("tenantPeople").insert({
+      const personId = yield* writer.table(tenantPeopleTable).insert({
         account: {
           claimedAt: TENANCY_NOW,
           method: "invite",
@@ -61,7 +63,7 @@ export const seedMember = (
         tenantId: fixture.tenants.nf,
       });
       yield* Effect.forEach(units, (unitId) =>
-        writer.table("tenantGrants").insert({
+        writer.table(tenantGrantsTable).insert({
           grantedBy: { kind: "system" },
           personId,
           role: { key: "student", kind: "builtin" },
@@ -82,7 +84,7 @@ export const fillSeats = (fixture: SittingFixture) =>
       const writer = yield* DatabaseWriter;
       yield* Effect.forEach(Arr.range(1, schoolTiers.free.accounts), (n) =>
         writer
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .insert({
             account: { state: "unclaimed" },
             kind: "member",
@@ -92,7 +94,7 @@ export const fillSeats = (fixture: SittingFixture) =>
           })
           .pipe(
             Effect.flatMap((personId) =>
-              writer.table("tenantGrants").insert({
+              writer.table(tenantGrantsTable).insert({
                 grantedBy: { kind: "system" },
                 personId,
                 role: { key: "student", kind: "builtin" },

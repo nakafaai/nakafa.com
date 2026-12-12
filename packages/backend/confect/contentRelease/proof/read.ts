@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   QueryCtx as QueryCtxService,
 } from "@repo/backend/confect/_generated/services";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadRelease } from "@repo/backend/confect/contentRelease/model";
 import {
@@ -84,7 +87,7 @@ export const routePageProgram = Effect.fn("contentRelease.routeProofPage")(
       );
     }
     const stored = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index("by_releaseId_and_index", (query) =>
         query.eq("releaseId", releaseId).gt("index", afterIndex)
       )
@@ -127,7 +130,7 @@ const loadArtifactJson = Effect.fn("contentRelease.loadProofArtifact")(
     }
     const artifactHash = item.change.artifactHash;
     const artifact = yield* database
-      .table("contentArtifacts")
+      .table(contentArtifactsTable)
       .get("by_artifactHash", artifactHash)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -150,7 +153,7 @@ export const artifactPlanProgram = Effect.fn(
   const database = yield* DatabaseReader;
   const state = yield* stateProgram(manifestHash, releaseId);
   const last = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index(
       "by_releaseId_and_artifactBatchIndex",
       (query) => query.eq("releaseId", releaseId).gte("artifactBatchIndex", 0),
@@ -210,7 +213,7 @@ export const artifactBatchProgram = Effect.fn(
     );
   }
   const stored = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index("by_releaseId_and_artifactBatchIndex", (query) =>
       query.eq("releaseId", releaseId).eq("artifactBatchIndex", batchIndex)
     )
@@ -269,7 +272,7 @@ export const pageProgram = Effect.fn("contentRelease.proofPage")(function* (
     );
   }
   const stored = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index("by_releaseId_and_index", (query) =>
       query.eq("releaseId", releaseId).gt("index", afterIndex)
     )

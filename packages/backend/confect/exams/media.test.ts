@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAudioTable from "@repo/backend/confect/_generated/tables/examAudio";
 import {
   AUDIO_BYTE_LIMIT,
   audioTypeOf,
@@ -85,7 +86,7 @@ const mp3 = (bytes = 8) =>
 
 /** Every row of the clips, so a test reads what the server stored. */
 const audioRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("examAudio").index("by_creation_time").take(100)
+  reader.table(examAudioTable).index("by_creation_time").take(100)
 );
 
 describe("exams/media clips", () => {

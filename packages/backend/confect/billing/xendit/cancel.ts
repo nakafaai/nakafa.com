@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import { billingOffer } from "@repo/backend/confect/billing/catalog";
 import {
@@ -36,7 +37,7 @@ export const cancelXenditPlan = Effect.fn("billing.xendit.cancel")(function* (
   const reader = yield* DatabaseReader;
   for (const status of CANCELABLE_STATUSES) {
     const subscription = yield* reader
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .index("by_accountId_and_status", (query) =>
         query.eq("accountId", account.value._id).eq("status", status)
       )
@@ -51,7 +52,7 @@ export const cancelXenditPlan = Effect.fn("billing.xendit.cancel")(function* (
       continue;
     }
     yield* (yield* DatabaseWriter)
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .patch(subscription.value._id, { cancelAtPeriodEnd: true })
       .pipe(Effect.orDie);
     // A plan that has not opened yet never opens for a canceled subscription, so only an open plan is turned off.

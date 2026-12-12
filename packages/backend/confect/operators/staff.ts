@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import operatorsTable from "@repo/backend/confect/_generated/tables/operators";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { NotOperator } from "@repo/backend/confect/operators/errors";
@@ -10,7 +12,7 @@ export const operatorOf = Effect.fn("operators.staff.of")(function* (
   userId: GenericId.GenericId<"users">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("operators")
+    .table(operatorsTable)
     .index("by_userId", (query) => query.eq("userId", userId))
     .first()
     .pipe(Effect.orDie);
@@ -26,11 +28,11 @@ export const liveOperator = Effect.fn("operators.staff.live")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const operator = yield* reader
-    .table("operators")
+    .table(operatorsTable)
     .get(operatorId)
     .pipe(Effect.orDie);
   const account = yield* reader
-    .table("users")
+    .table(usersTable)
     .get(operator.userId)
     .pipe(Effect.orDie);
   if (operator.status !== "active" || isAccountDeletionPending(account)) {

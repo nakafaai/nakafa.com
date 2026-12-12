@@ -1,9 +1,10 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import {
   CLASS_LIMIT,
@@ -41,7 +42,6 @@ import { Clock, Effect, Option } from "effect";
  * one from its creation.
  */
 export const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("classroom.classes.create")(function* ({ subject }) {
@@ -49,7 +49,7 @@ export const create = FunctionImpl.make(
     const cohort = yield* Cohort;
     const reader = yield* DatabaseReader;
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(cohort.unitId)
       .pipe(Effect.orDie);
     const sd = unit.level === "sd";
@@ -62,7 +62,7 @@ export const create = FunctionImpl.make(
     const name = classNameOf(cohort.name, subject);
     const nameKey = classNameKey(name);
     const sameName = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_nameKey", (query) =>
         query
           .eq("cohortId", cohort._id)
@@ -76,7 +76,7 @@ export const create = FunctionImpl.make(
     }
     const subjectKey = classSubjectKey(subject);
     const sameSubject = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_subjectKey", (query) =>
         query
           .eq("cohortId", cohort._id)
@@ -89,7 +89,7 @@ export const create = FunctionImpl.make(
       return yield* new ClassSubjectTaken();
     }
     const cohortClasses = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_nameKey", (query) =>
         query.eq("cohortId", cohort._id)
       )
@@ -105,7 +105,7 @@ export const create = FunctionImpl.make(
     const slug = yield* freeAddress(cohort, base);
     const now = yield* Clock.currentTimeMillis;
     const classId = yield* (yield* DatabaseWriter)
-      .table("classes")
+      .table(classesTable)
       .insert({
         cohortId: cohort._id,
         createdAt: now,
@@ -123,7 +123,7 @@ export const create = FunctionImpl.make(
       .pipe(Effect.orDie);
     yield* insertGeneral(classId, cohort.tenantId, now);
     const created = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(classId)
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), created, {

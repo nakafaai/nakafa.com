@@ -1,5 +1,4 @@
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Authority } from "@repo/backend/confect/access/policy";
 import { Visit, VisitAccess } from "@repo/backend/confect/operators/access";
 import { visit } from "@repo/backend/confect/operators/kinds";
@@ -23,7 +22,6 @@ export const visitAuthority = Authority.make(visit, Authority.load(visit), {
 
 /** Checks a visit action on the visit whose ID the request names, and provides that visit. */
 export const visitAccess = MiddlewareImpl.make(
-  databaseSchema,
   VisitAccess,
   visitAuthority.middleware(Visit)
 );

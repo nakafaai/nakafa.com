@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
 import { readSectionBodies } from "@repo/backend/confect/tryouts/runtime/bodies";
 import { TryoutQuestionBodyText } from "@repo/backend/confect/tryouts/runtime/spec";
 import { tryoutWorld } from "@repo/backend/test/tryout/world";
@@ -15,7 +16,7 @@ describe("tryouts/runtime/readSectionBodies", () => {
         const content = yield* world.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tryoutAttemptPlacements")
+              .table(tryoutAttemptPlacementsTable)
               .index(
                 "by_tryoutAttemptId_and_sectionKey_and_questionOrder",
                 (query) =>

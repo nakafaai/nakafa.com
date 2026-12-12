@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
 import {
   connect,
   markReconnect,
@@ -47,7 +49,7 @@ const holdsSecret = (
 ) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("connectorSecrets")
+      .table(connectorSecretsTable)
       .index("by_connectionId", (query) =>
         query.eq("connectionId", connectionId)
       )
@@ -138,7 +140,7 @@ describe("connectors/revoke", () => {
           DatabaseReader.pipe(
             Effect.flatMap((reader) =>
               reader
-                .table("connectorConnections")
+                .table(connectorConnectionsTable)
                 .get(connectionId)
                 .pipe(Effect.orDie)
             ),

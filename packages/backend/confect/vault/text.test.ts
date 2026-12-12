@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import {
   createTenantKey,
   ensureLearnerKeys,
@@ -198,7 +199,7 @@ describe("vault stored form", () => {
       scenario(
         Effect.gen(function* () {
           const userId = goldenUser;
-          yield* (yield* DatabaseWriter).table("vaultKeys").insert({
+          yield* (yield* DatabaseWriter).table(vaultKeysTable).insert({
             createdAt: 1,
             root: "test",
             userId,

@@ -1,5 +1,5 @@
 import { RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { Array as Arr, Effect, Schema } from "effect";
 // @vitest-environment node
 
@@ -63,7 +63,9 @@ function runDispatch(t: RuntimeAction, input: unknown) {
   return t.action((ctx) =>
     Effect.runPromise(
       dispatchBatchProgram(source, byteLength).pipe(
-        Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+        Effect.provide(
+          RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+        )
       )
     )
   );
@@ -133,7 +135,9 @@ describe("contentRelease/runtime/publication/batch", () => {
     const mismatch = await t.action((ctx) =>
       Effect.runPromise(
         dispatchBatchProgram(source, 1).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       )
     );
@@ -251,7 +255,9 @@ describe("contentRelease/runtime/publication/batch", () => {
           source,
           new TextEncoder().encode(source).byteLength
         ).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
     });
@@ -290,7 +296,9 @@ describe("contentRelease/runtime/publication/batch", () => {
           source,
           new TextEncoder().encode(source).byteLength
         ).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
     });
@@ -326,7 +334,9 @@ describe("contentRelease/runtime/publication/batch", () => {
           source,
           new TextEncoder().encode(source).byteLength
         ).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
     });
@@ -356,7 +366,9 @@ describe("contentRelease/runtime/publication/batch", () => {
             source,
             new TextEncoder().encode(source).byteLength
           ).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         );
       });

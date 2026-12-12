@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
 import { isSchoolRow } from "@repo/backend/confect/notifications/schema";
 import {
   denied,
@@ -19,7 +20,7 @@ const { edit, get, list, publish, submit } = refs.public.classroom.tasks;
 const noticesOf = (personId: string) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("notifications")
+      .table(notificationsTable)
       .index("by_creation_time")
       .take(50)
       .pipe(

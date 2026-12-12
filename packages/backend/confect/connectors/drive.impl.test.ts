@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   connect,
   destroySecret,
@@ -35,7 +37,7 @@ const connectionOf = (
   fixture.run(
     Effect.gen(function* () {
       const person = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.student.personId);
       if (person.account.state !== "claimed") {
         return yield* Effect.die("The student holds an account.");
@@ -57,7 +59,7 @@ const connectionOf = (
 /** The status of a stored connection. */
 const statusOf = (connectionId: GenericId.GenericId<"connectorConnections">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("connectorConnections").get(connectionId).pipe(Effect.orDie)
+    reader.table(connectorConnectionsTable).get(connectionId).pipe(Effect.orDie)
   ).pipe(Effect.map((row) => row.status));
 
 describe("connectors/drive", () => {

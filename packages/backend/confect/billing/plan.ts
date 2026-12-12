@@ -1,5 +1,6 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
-import type usersTable from "@repo/backend/confect/_generated/tables/users";
+import creditTransactionsTable from "@repo/backend/confect/_generated/tables/creditTransactions";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import {
   PlanSyncIoError,
@@ -50,7 +51,7 @@ export const applyPlanChange = Effect.fn("billing.plan.apply")(
     ).pipe(Effect.mapError(toPlanSyncIoError));
     const isUpgrade = newPlan === "pro";
     const planCreditGrantId = yield* writer
-      .table("creditTransactions")
+      .table(creditTransactionsTable)
       .insert({
         userId: user._id,
         amount: creditConfig.amount,
@@ -65,7 +66,7 @@ export const applyPlanChange = Effect.fn("billing.plan.apply")(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user._id, {
         plan: newPlan,
         credits: creditConfig.amount,

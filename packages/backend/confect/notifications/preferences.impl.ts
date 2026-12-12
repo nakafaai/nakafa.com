@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import noticePreferencesTable from "@repo/backend/confect/_generated/tables/noticePreferences";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
@@ -17,13 +20,12 @@ const PREFERENCE_PAGE = 32;
 
 /** The channels the member switched off. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("notifications.preferences.list")(function* () {
     const { person } = yield* Member;
     const rows = yield* (yield* DatabaseReader)
-      .table("noticePreferences")
+      .table(noticePreferencesTable)
       .index("by_personId_and_kind_and_channel", (query) =>
         query.eq("personId", person._id)
       )
@@ -35,7 +37,6 @@ const list = FunctionImpl.make(
 
 /** Switches one channel of one kind on or off. Repeating a choice changes nothing. */
 const set = FunctionImpl.make(
-  databaseSchema,
   spec,
   "set",
   Effect.fn("notifications.preferences.set")(function* ({ channel, kind, on }) {
@@ -53,7 +54,7 @@ const set = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(set),
   Layer.provide(session),

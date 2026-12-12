@@ -1,11 +1,17 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import editorInternal from "@repo/backend/confect/_generated/refs/editor.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import editorClientsTable from "@repo/backend/confect/_generated/tables/editorClients";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
 import spec from "@repo/backend/confect/editor/deletion.spec";
 import {
   PRUNE_PAGE_CLIENTS,
@@ -22,21 +28,20 @@ import { Duration, Effect, Layer } from "effect";
  * a sweep that still reads one of them finds its document.
  */
 const deleteDocument = FunctionImpl.make(
-  databaseSchema,
   spec,
   "document",
   Effect.fn("editor.deletion.document")(function* ({ documentId }) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const clients = yield* reader
-      .table("editorClients")
+      .table(editorClientsTable)
       .index("by_documentId_and_clientId", (query) =>
         query.eq("documentId", documentId)
       )
       .take(PRUNE_PAGE_CLIENTS)
       .pipe(Effect.orDie);
     const steps = yield* reader
-      .table("editorSteps")
+      .table(editorStepsTable)
       .index("by_documentId_and_version", (query) =>
         query.eq("documentId", documentId)
       )
@@ -44,12 +49,12 @@ const deleteDocument = FunctionImpl.make(
       .pipe(Effect.orDie);
     yield* Effect.forEach(
       clients,
-      (client) => writer.table("editorClients").delete(client._id),
+      (client) => writer.table(editorClientsTable).delete(client._id),
       { discard: true }
     );
     yield* Effect.forEach(
       steps,
-      (step) => writer.table("editorSteps").delete(step._id),
+      (step) => writer.table(editorStepsTable).delete(step._id),
       {
         discard: true,
       }
@@ -66,14 +71,14 @@ const deleteDocument = FunctionImpl.make(
       return { done: false };
     }
     const snapshot = yield* snapshotOf(documentId);
-    yield* writer.table("editorSnapshots").delete(snapshot._id);
-    yield* writer.table("editorDocuments").delete(documentId);
+    yield* writer.table(editorSnapshotsTable).delete(snapshot._id);
+    yield* writer.table(editorDocumentsTable).delete(documentId);
     return { done: true };
   })
 );
 
 /** Implements the deletion group of `deletion.spec.ts`: the one owner of document deletion. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(deleteDocument),
   GroupImpl.finalize
 );

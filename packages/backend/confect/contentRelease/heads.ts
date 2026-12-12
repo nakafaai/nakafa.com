@@ -4,6 +4,7 @@ import {
   HeadPageSchema,
 } from "@nakafa/aksara-contracts/release/head";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentKeysTable from "@repo/backend/confect/_generated/tables/contentKeys";
 import { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import { loadReadableSnapshot } from "@repo/backend/confect/contentRelease/snapshot";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
@@ -55,7 +56,7 @@ export const headPageProgram = Effect.fn("contentRelease.headPage")(function* (
   );
   const pageSize = Math.min(request.limit, HEAD_PAGE_LIMIT);
   const stored = yield* database
-    .table("contentKeys")
+    .table(contentKeysTable)
     .index(
       "by_family_and_contentKey_and_artifactLocale",
       (query) => query.eq("family", request.family),

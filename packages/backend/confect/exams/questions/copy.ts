@@ -8,6 +8,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
 import { createDocument } from "@repo/backend/confect/editor/create";
 import { STEP_PAGE_STEPS } from "@repo/backend/confect/editor/size";
 import { snapshotOf, stepsThrough } from "@repo/backend/confect/editor/store";
@@ -26,7 +28,7 @@ const headOf = Effect.fn("exams.question.head")(function* (
   documentId: GenericId.GenericId<"editorDocuments">
 ) {
   const document = yield* (yield* DatabaseReader)
-    .table("editorDocuments")
+    .table(editorDocumentsTable)
     .get(documentId)
     .pipe(Effect.orDie);
   return document.head;
@@ -70,7 +72,7 @@ const copySteps = Effect.fn("exams.question.copySteps")(function* (
     steps,
     (step, index) =>
       writer
-        .table("editorSteps")
+        .table(editorStepsTable)
         .insert({
           author: step.author,
           clientId: step.clientId,
@@ -82,7 +84,7 @@ const copySteps = Effect.fn("exams.question.copySteps")(function* (
     { discard: true }
   );
   yield* writer
-    .table("editorDocuments")
+    .table(editorDocumentsTable)
     .patch(documentId, { head: steps.length })
     .pipe(Effect.orDie);
 });

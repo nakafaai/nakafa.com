@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { ensureCompaction } from "@repo/backend/confect/contentRelease/compact/state";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
@@ -190,7 +191,7 @@ describe("contentRelease/compact/state", () => {
       expect(
         await Effect.runPromise(
           ensureCompaction().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       ).toEqual({
@@ -203,7 +204,7 @@ describe("contentRelease/compact/state", () => {
       expect(
         await Effect.runPromise(
           ensureCompaction().pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         )
       ).toMatchObject({

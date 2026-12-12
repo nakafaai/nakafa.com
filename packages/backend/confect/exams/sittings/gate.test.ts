@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
 import { WRITE_ALLOWANCE_MS } from "@repo/backend/confect/exams/sittings/gate";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
@@ -58,14 +59,14 @@ const moveAttempt = (
   fixture.run(
     Effect.gen(function* () {
       const attempt = yield* (yield* DatabaseReader)
-        .table("examAttempts")
+        .table(examAttemptsTable)
         .index("by_sittingId_and_state_and_deadline", (query) =>
           query.eq("sitting", sittingId).eq("state", "inProgress")
         )
         .first()
         .pipe(Effect.orDie, Effect.flatMap(Effect.fromOption), Effect.orDie);
       yield* (yield* DatabaseWriter)
-        .table("examAttempts")
+        .table(examAttemptsTable)
         .patch(attempt._id, fields)
         .pipe(Effect.orDie);
     })

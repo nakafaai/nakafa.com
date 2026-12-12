@@ -6,6 +6,9 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import loginCardsTable from "@repo/backend/confect/_generated/tables/loginCards";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import {
   createLoginAccount,
   passwordFormatRefusal,
@@ -101,7 +104,7 @@ const findRedeemable = Effect.fn("identity.redeem.find")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get("by_slug", slug)
     .pipe(
       Effect.asSome,
@@ -109,7 +112,7 @@ const findRedeemable = Effect.fn("identity.redeem.find")(function* (
       Effect.orDie
     );
   const card = yield* reader
-    .table("loginCards")
+    .table(loginCardsTable)
     .get("by_codeHash", yield* hashCardCode(code))
     .pipe(
       Effect.asSome,
@@ -125,7 +128,7 @@ const findRedeemable = Effect.fn("identity.redeem.find")(function* (
     return reject("invalid");
   }
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(card.value.personId)
     .pipe(Effect.orDie);
   if (

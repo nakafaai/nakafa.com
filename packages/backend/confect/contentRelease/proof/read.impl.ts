@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   artifactBatchProgram,
   artifactPlanProgram,
@@ -11,7 +13,6 @@ import spec from "@repo/backend/confect/contentRelease/proof/read.spec";
 import { Effect, Layer } from "effect";
 
 const state = FunctionImpl.make(
-  databaseSchema,
   spec,
   "state",
   Effect.fn("contentRelease.proof.read.state")(function* (args) {
@@ -19,7 +20,6 @@ const state = FunctionImpl.make(
   })
 );
 const artifactPlan = FunctionImpl.make(
-  databaseSchema,
   spec,
   "artifactPlan",
   Effect.fn("contentRelease.proof.read.artifactPlan")(function* (args) {
@@ -27,7 +27,6 @@ const artifactPlan = FunctionImpl.make(
   })
 );
 const artifactBatch = FunctionImpl.make(
-  databaseSchema,
   spec,
   "artifactBatch",
   Effect.fn("contentRelease.proof.read.artifactBatch")(function* (args) {
@@ -35,7 +34,6 @@ const artifactBatch = FunctionImpl.make(
   })
 );
 const page = FunctionImpl.make(
-  databaseSchema,
   spec,
   "page",
   Effect.fn("contentRelease.proof.read.page")(function* (args) {
@@ -43,14 +41,13 @@ const page = FunctionImpl.make(
   })
 );
 const routePage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "routePage",
   Effect.fn("contentRelease.proof.read.routePage")(function* (args) {
     return yield* routePageProgram(args.afterIndex, args.releaseId);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(state),
   Layer.provide(artifactPlan),
   Layer.provide(artifactBatch),

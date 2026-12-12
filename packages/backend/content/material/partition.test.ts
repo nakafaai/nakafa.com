@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import materialBucketsTable from "@repo/backend/confect/_generated/tables/materialBuckets";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { materialLayer } from "@repo/backend/content/material/confect";
 import { readMaterialPartition } from "@repo/backend/content/material/partition";
@@ -17,7 +18,7 @@ const readEnglishBucket = Effect.fn("test.material.readEnglishBucket")(
   function* () {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-      .table("materialBuckets")
+      .table(materialBucketsTable)
       .index("by_slot_and_appLocale_and_bucket", (query) =>
         query.eq("slot", "blue").eq("appLocale", "en")
       )

@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentArtifactFactsTable from "@repo/backend/confect/_generated/tables/contentArtifactFacts";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
 import { loadArtifactFacts } from "@repo/backend/confect/contentRelease/artifact/facts";
 import { ROLLBACK_RETENTION_MS } from "@repo/backend/confect/contentRelease/spec";
 import { Array as Arr, Clock, Effect, Option } from "effect";
@@ -13,14 +16,14 @@ export const isArtifactReferenced = Effect.fn(
   const database = yield* DatabaseReader;
   const [head, item] = yield* Effect.all([
     database
-      .table("contentHeads")
+      .table(contentHeadsTable)
       .index("by_artifactHash_and_sequence", (query) =>
         query.eq("artifactHash", artifactHash)
       )
       .first()
       .pipe(Effect.map(Option.getOrNull), Effect.orDie),
     database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_artifactHash", (query) =>
         query.eq("artifactHash", artifactHash)
       )
@@ -49,7 +52,7 @@ export const retainOrphanedArtifacts = Effect.fn(
     const retainUntil = timestamp + ROLLBACK_RETENTION_MS;
     if (facts && facts.retainUntil < retainUntil) {
       yield* writer
-        .table("contentArtifactFacts")
+        .table(contentArtifactFactsTable)
         .patch(facts._id, {
           retainUntil,
         })

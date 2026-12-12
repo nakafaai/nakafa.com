@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import {
   CLOSES_AT,
   jobStateOf,
@@ -114,7 +115,7 @@ describe("exams/sittings reschedule", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examSittings").patch(made.id, { state: "open" })
+            writer.table(examSittingsTable).patch(made.id, { state: "open" })
           )
         );
         const opened = yield* move("admin", LATER_OPENS_AT, LATER_CLOSES_AT);

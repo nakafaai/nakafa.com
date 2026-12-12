@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { decide } from "@repo/backend/confect/access/decision";
 import type { Rule, RuleRole } from "@repo/backend/confect/access/schema";
 import { clientPrincipal } from "@repo/backend/test/integrations";
@@ -133,7 +134,7 @@ describe("access/decision", () => {
               ),
             ];
             yield* (yield* DatabaseWriter)
-              .table("tenants")
+              .table(tenantsTable)
               .patch(fixture.tenants.nf, { status: "suspended" });
             const suspended = yield* principal(ownerId);
             const nf = tenantLevel(fixture.tenants.nf);
@@ -437,7 +438,7 @@ describe("access/decision", () => {
               related(false)
             );
             yield* (yield* DatabaseWriter)
-              .table("tenants")
+              .table(tenantsTable)
               .patch(fixture.tenants.nf, { status: "suspended" });
             const inSuspended = yield* clientPrincipal(fixture.tenants.nf, {
               actions: ["person.manage"],

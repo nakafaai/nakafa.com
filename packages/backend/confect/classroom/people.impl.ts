@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import type { ClassPerson } from "@repo/backend/confect/classroom/people.spec";
@@ -31,7 +33,6 @@ const byKindThenName = Order.combine(
  * no read and sees none.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.people.list")(function* () {
@@ -56,7 +57,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(session),
   Layer.provide(member),

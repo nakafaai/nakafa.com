@@ -9,6 +9,7 @@ import type {
 import { RollbackUpsertStateSchema } from "@nakafa/aksara-contracts/release/rollback/spec";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
 import { hashText } from "@repo/backend/confect/contentRelease/digest";
 import {
   ReleaseError,
@@ -51,7 +52,7 @@ const loadArtifact = Effect.fn("contentRelease.loadRollbackArtifact")(
   function* (artifactHash: string, identity: string) {
     const database = yield* DatabaseReader;
     const stored = yield* database
-      .table("contentArtifacts")
+      .table(contentArtifactsTable)
       .get("by_artifactHash", artifactHash)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

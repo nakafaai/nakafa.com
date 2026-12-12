@@ -6,4 +6,3 @@ export const refreshSession = registeredFunctions.refreshSession;
 export const signInWithUsernamePassword = registeredFunctions.signInWithUsernamePassword;
 export const signOut = registeredFunctions.signOut;
 export const startSignInWithGoogle = registeredFunctions.startSignInWithGoogle;
-export const experimental_reuseContext = true;

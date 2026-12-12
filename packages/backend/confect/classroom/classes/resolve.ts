@@ -1,7 +1,7 @@
-import { FunctionImpl } from "@confect/server";
 import type { ClassesDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import {
   classAuthority,
@@ -27,7 +27,7 @@ const standingOf = Effect.fnUntraced(function* (row: ClassesDoc) {
     return Option.some({ live: false, row });
   }
   const period = yield* (yield* DatabaseReader)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(row.periodId)
     .pipe(Effect.orDie);
   if (period.status === "planned") {
@@ -65,7 +65,6 @@ const namedBy = Effect.fnUntraced(function* (holders: readonly ClassesDoc[]) {
  * discussion when it writes in the forum and the school's policy lets it.
  */
 export const resolve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "resolve",
   Effect.fn("classroom.classes.resolve")(function* ({ classSlug }) {

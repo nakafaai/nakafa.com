@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import spendInternal from "@repo/backend/confect/_generated/refs/spend.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Scheduler } from "@repo/backend/confect/_generated/services";
 import spec from "@repo/backend/confect/spend/escrow.spec";
 import {
@@ -11,7 +13,6 @@ import {
 import { Duration, Effect, Layer } from "effect";
 
 const hold = FunctionImpl.make(
-  databaseSchema,
   spec,
   "hold",
   Effect.fn("spend.escrow.hold")(function* ({ ceiling, claim, work }) {
@@ -20,7 +21,6 @@ const hold = FunctionImpl.make(
 );
 
 const settle = FunctionImpl.make(
-  databaseSchema,
   spec,
   "settle",
   Effect.fn("spend.escrow.settle")(function* ({ escrowId, spent }) {
@@ -30,7 +30,6 @@ const settle = FunctionImpl.make(
 );
 
 const fold = FunctionImpl.make(
-  databaseSchema,
   spec,
   "fold",
   Effect.fn("spend.escrow.fold")(function* () {
@@ -47,7 +46,7 @@ const fold = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(hold),
   Layer.provide(settle),
   Layer.provide(fold),

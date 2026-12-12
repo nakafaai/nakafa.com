@@ -1,6 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import session from "@repo/backend/confect/middleware/session.impl";
 import spec from "@repo/backend/confect/tenancy/memberships.spec";
@@ -12,14 +16,13 @@ import { Effect, Layer, Struct } from "effect";
  * joined leads its list; each tenant is read concurrently, and operator Persons never appear here.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.memberships.list")(function* ({ paginationOpts }) {
     const { appUser } = yield* requireAuth();
     const reader = yield* DatabaseReader;
     const people = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index(
         "by_account_userId_and_kind_and_status",
         (query) =>
@@ -35,7 +38,7 @@ const list = FunctionImpl.make(
       people.page,
       (person) =>
         reader
-          .table("tenants")
+          .table(tenantsTable)
           .get(person.tenantId)
           .pipe(
             Effect.orDie,
@@ -51,7 +54,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(session),
   GroupImpl.finalize

@@ -4,6 +4,13 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { answersFit } from "@repo/backend/confect/exams/fits";
 import { keyMissing, questionView } from "@repo/backend/confect/exams/question";
 import { Email } from "@repo/backend/confect/tenancy/schema";
@@ -67,7 +74,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -86,7 +93,7 @@ describe("exams seed sitting", () => {
         expect(sitting.closesAt - sitting.opensAt).toBe(60 * 60 * 1000);
         const exam = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("exams").get(made.examId).pipe(Effect.orDie)
+            reader.table(examsTable).get(made.examId).pipe(Effect.orDie)
           )
         );
         expect(exam).toMatchObject({ title: "Ujian Acceptance" });
@@ -106,7 +113,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -120,11 +127,11 @@ describe("exams seed sitting", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const exam = yield* reader
-              .table("exams")
+              .table(examsTable)
               .get(made.examId)
               .pipe(Effect.orDie);
             return yield* Effect.forEach(exam.questions, (id) =>
-              reader.table("examQuestions").get(id).pipe(Effect.orDie)
+              reader.table(examQuestionsTable).get(id).pipe(Effect.orDie)
             );
           })
         );
@@ -148,7 +155,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -163,15 +170,15 @@ describe("exams seed sitting", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const exam = yield* reader
-              .table("exams")
+              .table(examsTable)
               .get(made.examId)
               .pipe(Effect.orDie);
             const questions = yield* Effect.forEach(exam.questions, (id) =>
-              reader.table("examQuestions").get(id).pipe(Effect.orDie)
+              reader.table(examQuestionsTable).get(id).pipe(Effect.orDie)
             );
             const last = Option.getOrThrow(Arr.last(questions));
             const snapshot = yield* reader
-              .table("editorSnapshots")
+              .table(editorSnapshotsTable)
               .get("by_documentId", last.prompt)
               .pipe(Effect.orDie);
             return {
@@ -216,7 +223,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -230,12 +237,12 @@ describe("exams seed sitting", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const exam = yield* reader
-              .table("exams")
+              .table(examsTable)
               .get(made.examId)
               .pipe(Effect.orDie);
             return yield* Effect.forEach(exam.questions, (id) =>
               reader
-                .table("examQuestions")
+                .table(examQuestionsTable)
                 .get(id)
                 .pipe(Effect.orDie, Effect.flatMap(questionView))
             );
@@ -270,7 +277,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -283,7 +290,7 @@ describe("exams seed sitting", () => {
         const attempts = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("examAttempts")
+              .table(examAttemptsTable)
               .index("by_sittingId", (query) =>
                 query.eq("sitting", made.sittingId)
               )
@@ -295,7 +302,7 @@ describe("exams seed sitting", () => {
         const last = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(Option.getOrThrow(Arr.last(attempts)).person)
               .pipe(Effect.orDie)
           )
@@ -319,7 +326,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.student.userId)
               .pipe(Effect.orDie)
           )
@@ -333,7 +340,7 @@ describe("exams seed sitting", () => {
         const sittings = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("examSittings")
+              .table(examSittingsTable)
               .index("by_examId_and_opensAt", (query) =>
                 query.eq("examId", made.examId)
               )
@@ -401,7 +408,7 @@ describe("exams seed sitting", () => {
         const user = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("users")
+              .table(usersTable)
               .get(fixture.users.visitor.userId)
               .pipe(Effect.orDie)
           )
@@ -424,7 +431,7 @@ describe("exams seed sitting", () => {
       const user = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
           reader
-            .table("users")
+            .table(usersTable)
             .get(fixture.users.student.userId)
             .pipe(Effect.orDie)
         )
@@ -448,7 +455,7 @@ describe("exams seed sitting", () => {
       const user = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
           reader
-            .table("users")
+            .table(usersTable)
             .get(fixture.users.student.userId)
             .pipe(Effect.orDie)
         )
@@ -456,7 +463,7 @@ describe("exams seed sitting", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .patch(fixture.people.owner.personId, {
               account: { state: "unclaimed" },
             })

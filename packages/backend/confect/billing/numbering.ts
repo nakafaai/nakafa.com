@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingCountersTable from "@repo/backend/confect/_generated/tables/billingCounters";
 import { Clock, DateTime, Effect, Option, Schema } from "effect";
 
 /** The highest sequence a six-digit invoice number can carry. */
@@ -38,13 +39,13 @@ export const nextInvoiceNumber = Effect.fn(
     "year"
   );
   const counter = yield* reader
-    .table("billingCounters")
+    .table(billingCountersTable)
     .index("by_year", (query) => query.eq("year", year))
     .first()
     .pipe(Effect.orDie);
   if (Option.isNone(counter)) {
     yield* writer
-      .table("billingCounters")
+      .table(billingCountersTable)
       .insert({ year, next: 2 })
       .pipe(Effect.orDie);
     return formatInvoiceNumber(year, 1);
@@ -57,7 +58,7 @@ export const nextInvoiceNumber = Effect.fn(
     });
   }
   yield* writer
-    .table("billingCounters")
+    .table(billingCountersTable)
     .patch(counter.value._id, { next: sequence + 1 })
     .pipe(Effect.orDie);
   return formatInvoiceNumber(year, sequence);

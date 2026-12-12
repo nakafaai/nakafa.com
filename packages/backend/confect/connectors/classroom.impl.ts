@@ -1,8 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import connectorsPublic from "@repo/backend/confect/_generated/refs/connectors";
 import connectorsInternal from "@repo/backend/confect/_generated/refs/connectors.server";
 import rosterPublic from "@repo/backend/confect/_generated/refs/roster";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -10,6 +12,13 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorLinksTable from "@repo/backend/confect/_generated/tables/connectorLinks";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
@@ -60,7 +69,6 @@ const missing = () =>
 
 /** Answers nothing: the middleware is the check that the member may import. */
 const canImport = FunctionImpl.make(
-  databaseSchema,
   spec,
   "canImport",
   Effect.fn("connectors.classroom.canImport")(() => Effect.succeed({}))
@@ -72,13 +80,12 @@ const canImport = FunctionImpl.make(
  * has none.
  */
 const target = FunctionImpl.make(
-  databaseSchema,
   spec,
   "target",
   Effect.fn("connectors.classroom.target")(function* ({ slug }) {
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .index("by_slug", (query) => query.eq("slug", slug))
       .first()
       .pipe(Effect.orDie);
@@ -86,7 +93,7 @@ const target = FunctionImpl.make(
       return null;
     }
     const connections = yield* reader
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index(
         "by_tenantId_and_status",
         (query) =>
@@ -108,14 +115,14 @@ const target = FunctionImpl.make(
       return null;
     }
     const links = yield* reader
-      .table("connectorLinks")
+      .table(connectorLinksTable)
       .index("by_connectionId_and_courseId", (query) =>
         query.eq("connectionId", connectionId)
       )
       .take(LINK_LIMIT)
       .pipe(Effect.orDie);
     const classes = yield* reader
-      .table("classes")
+      .table(classesTable)
       .index("by_tenantId_and_slug", (query) =>
         query.eq("tenantId", tenant.value._id)
       )
@@ -142,7 +149,6 @@ const target = FunctionImpl.make(
  * connection to `reconnect` and fails as `revoked`.
  */
 const preview = FunctionImpl.make(
-  databaseSchema,
   spec,
   "preview",
   Effect.fn("connectors.classroom.preview")(
@@ -212,14 +218,16 @@ const preview = FunctionImpl.make(
 
 /** The class group and the period of a class, where the students of its course are placed. */
 const place = FunctionImpl.make(
-  databaseSchema,
   spec,
   "place",
   Effect.fn("connectors.classroom.place")(function* ({ classId }) {
     const reader = yield* DatabaseReader;
-    const row = yield* reader.table("classes").get(classId).pipe(Effect.orDie);
+    const row = yield* reader
+      .table(classesTable)
+      .get(classId)
+      .pipe(Effect.orDie);
     const cohort = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(row.cohortId)
       .pipe(Effect.orDie);
     return { cohortName: cohort.name, periodId: cohort.periodId };
@@ -233,7 +241,6 @@ const place = FunctionImpl.make(
  * is refused as missing.
  */
 const importRoster = FunctionImpl.make(
-  databaseSchema,
   spec,
   "importRoster",
   Effect.fn("connectors.classroom.importRoster")(
@@ -301,7 +308,6 @@ const importRoster = FunctionImpl.make(
  * the connection at once, so the course's tasks arrive without waiting.
  */
 const link = FunctionImpl.make(
-  databaseSchema,
   spec,
   "link",
   Effect.fn("connectors.classroom.link")(function* ({
@@ -313,7 +319,7 @@ const link = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const connection = yield* reader
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .get(connectionId)
       .pipe(Effect.option);
     if (
@@ -326,7 +332,7 @@ const link = FunctionImpl.make(
       return yield* missing();
     }
     const existing = yield* reader
-      .table("connectorLinks")
+      .table(connectorLinksTable)
       .index("by_connectionId_and_courseId", (query) =>
         query.eq("connectionId", connectionId).eq("courseId", courseId)
       )
@@ -335,14 +341,14 @@ const link = FunctionImpl.make(
     if (classId === null) {
       if (Option.isSome(existing)) {
         yield* writer
-          .table("connectorLinks")
+          .table(connectorLinksTable)
           .delete(existing.value._id)
           .pipe(Effect.orDie);
       }
       return null;
     }
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(classId)
       .pipe(Effect.option);
     if (Option.isNone(klass) || klass.value.tenantId !== tenant._id) {
@@ -351,13 +357,13 @@ const link = FunctionImpl.make(
     const fields = { classId, personId: person._id };
     yield* (
       Option.isSome(existing)
-        ? writer.table("connectorLinks").patch(existing.value._id, fields)
+        ? writer.table(connectorLinksTable).patch(existing.value._id, fields)
         : writer
-            .table("connectorLinks")
+            .table(connectorLinksTable)
             .insert({ ...fields, connectionId, courseId, tenantId: tenant._id })
     ).pipe(Effect.orDie);
     yield* writer
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .patch(connectionId, { nextSyncAt: yield* Clock.currentTimeMillis })
       .pipe(Effect.orDie);
     yield* (yield* Scheduler)
@@ -371,12 +377,11 @@ const link = FunctionImpl.make(
 
 /** The courses a connection has linked, which its sync reads. */
 const links = FunctionImpl.make(
-  databaseSchema,
   spec,
   "links",
   Effect.fn("connectors.classroom.links")(function* ({ connectionId }) {
     const rows = yield* (yield* DatabaseReader)
-      .table("connectorLinks")
+      .table(connectorLinksTable)
       .index("by_connectionId_and_courseId", (query) =>
         query.eq("connectionId", connectionId)
       )
@@ -394,7 +399,6 @@ const links = FunctionImpl.make(
  * and 1,000. A course no longer linked imports nothing.
  */
 const storeWork = FunctionImpl.make(
-  databaseSchema,
   spec,
   "storeWork",
   Effect.fn("connectors.classroom.storeWork")(function* ({
@@ -405,7 +409,7 @@ const storeWork = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const found = yield* reader
-      .table("connectorLinks")
+      .table(connectorLinksTable)
       .index("by_connectionId_and_courseId", (query) =>
         query.eq("connectionId", connectionId).eq("courseId", courseId)
       )
@@ -415,11 +419,11 @@ const storeWork = FunctionImpl.make(
       return { changed: false };
     }
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(found.value.classId)
       .pipe(Effect.orDie);
     const author = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(found.value.personId)
       .pipe(Effect.orDie);
     const changes = yield* Effect.forEach(works, (work) =>
@@ -430,7 +434,7 @@ const storeWork = FunctionImpl.make(
         }
         const clientKey = workKeyOf(work.workId);
         const stored = yield* reader
-          .table("classroomTasks")
+          .table(classroomTasksTable)
           .index("by_classId_and_clientKey", (query) =>
             query.eq("classId", klass._id).eq("clientKey", clientKey)
           )
@@ -441,7 +445,7 @@ const storeWork = FunctionImpl.make(
             return false;
           }
           yield* writer
-            .table("classroomTasks")
+            .table(classroomTasksTable)
             .patch(stored.value._id, { deadline: work.deadline })
             .pipe(Effect.orDie);
           return true;
@@ -472,7 +476,7 @@ const storeWork = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(canImport),
   Layer.provide(target),
   Layer.provide(preview),

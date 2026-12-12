@@ -10,6 +10,8 @@ import {
   MutationCtx,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
 import { rules } from "@repo/backend/confect/assessment/gate/rules";
 import type { PresenceSession } from "@repo/backend/confect/exams/presence";
 import { PRESENCE_INTERVAL } from "@repo/backend/confect/exams/presence";
@@ -115,7 +117,7 @@ const seatKind = Effect.fn("exams.sittings.presence.kind")(function* (
     return "finished" as const;
   }
   const latest = yield* (yield* DatabaseReader)
-    .table("examSignals")
+    .table(examSignalsTable)
     .index(
       "by_attemptId_and_at",
       (query) => query.eq("attempt", attempt._id),
@@ -140,7 +142,7 @@ export const roomSeats = Effect.fn("exams.sittings.presence.seats")(
   function* () {
     const sitting = yield* Sitting;
     const attempts = yield* (yield* DatabaseReader)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .index("by_sittingId", (query) => query.eq("sitting", sitting._id))
       .take(ROOM_SEATS)
       .pipe(Effect.orDie);

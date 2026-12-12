@@ -6,6 +6,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { cohortAuthority } from "@repo/backend/confect/tenancy/authority";
 import {
@@ -33,7 +35,7 @@ type NewCohort = Pick<TenantCohortsDoc, "grade" | "name">;
 export const gradeTaught = Effect.fn("tenancy.write.cohort.gradeTaught")(
   function* (unitId: TenantPeriodsDoc["unitId"], grade: number) {
     const unit = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(unitId)
       .pipe(Effect.orDie);
     if (!Arr.contains(gradesOf(unit.level), grade)) {
@@ -52,7 +54,7 @@ export const checkCohort = Effect.fn("tenancy.write.cohort.check")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const taken = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .index("by_periodId_and_nameKey", (query) =>
       query.eq("periodId", period._id).eq("nameKey", cohortNameKey(cohort.name))
     )
@@ -62,7 +64,7 @@ export const checkCohort = Effect.fn("tenancy.write.cohort.check")(function* (
     return yield* new CohortNameTaken();
   }
   const existing = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .index("by_periodId_and_grade_and_nameKey", (query) =>
       query.eq("periodId", period._id)
     )
@@ -84,7 +86,7 @@ export const insertCohort = Effect.fn("tenancy.write.cohort.insert")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const cohortId = yield* (yield* DatabaseWriter)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .insert({
       grade: cohort.grade,
       name: cohort.name,
@@ -96,7 +98,7 @@ export const insertCohort = Effect.fn("tenancy.write.cohort.insert")(function* (
     })
     .pipe(Effect.orDie);
   const row = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(cohortId)
     .pipe(Effect.orDie);
   yield* cohortAuthority.record(actor, row, { type: "cohort.created" });

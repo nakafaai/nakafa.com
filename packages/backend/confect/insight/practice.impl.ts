@@ -1,10 +1,13 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightSharesTable from "@repo/backend/confect/_generated/tables/insightShares";
 import {
   isShared,
   practiceOf,
@@ -23,7 +26,7 @@ const shareOf = Effect.fn("insight.practice.share")(function* (
   topic: typeof PracticeTopic.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("insightShares")
+    .table(insightSharesTable)
     .index("by_personId_and_topic", (query) =>
       query
         .eq("personId", personId)
@@ -37,7 +40,6 @@ const shareOf = Effect.fn("insight.practice.share")(function* (
 
 /** The viewer's own practice by topic, with whether they share each one. */
 const topics = FunctionImpl.make(
-  databaseSchema,
   spec,
   "topics",
   Effect.fn("insight.practice.topics")(function* () {
@@ -53,7 +55,6 @@ const topics = FunctionImpl.make(
 
 /** Shares a topic with the viewer's school. Sharing it twice changes nothing. */
 const share = FunctionImpl.make(
-  databaseSchema,
   spec,
   "share",
   Effect.fn("insight.practice.shareTopic")(function* (args) {
@@ -63,7 +64,7 @@ const share = FunctionImpl.make(
       return null;
     }
     yield* (yield* DatabaseWriter)
-      .table("insightShares")
+      .table(insightSharesTable)
       .insert({
         ...Struct.omit(args, ["slug"]),
         personId: person._id,
@@ -77,7 +78,6 @@ const share = FunctionImpl.make(
 
 /** Takes a topic back. It leaves the teacher's screen at once, and stopping twice changes nothing. */
 const stop = FunctionImpl.make(
-  databaseSchema,
   spec,
   "stop",
   Effect.fn("insight.practice.stop")(function* (args) {
@@ -85,7 +85,7 @@ const stop = FunctionImpl.make(
     const found = yield* shareOf(person._id, args);
     if (Option.isSome(found)) {
       yield* (yield* DatabaseWriter)
-        .table("insightShares")
+        .table(insightSharesTable)
         .delete(found.value._id)
         .pipe(Effect.orDie);
     }
@@ -93,7 +93,7 @@ const stop = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(topics),
   Layer.provide(share),
   Layer.provide(stop),

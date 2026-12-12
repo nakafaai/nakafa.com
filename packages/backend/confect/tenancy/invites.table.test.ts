@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
 import { Email, INVITE_TERM } from "@repo/backend/confect/tenancy/schema";
 import {
   invitePerson,
@@ -88,7 +90,7 @@ describe("tenancy/invites list and revoke", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantGrants").insert({
+            writer.table(tenantGrantsTable).insert({
               grantedBy: { kind: "system" },
               personId: fixture.invited,
               role: { key: "teacher", kind: "builtin" },
@@ -124,7 +126,7 @@ describe("tenancy/invites list and revoke", () => {
       const made = yield* fixture.run(invitePerson(fixture.tenants.nf, guru));
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantInvites").delete(made.inviteId)
+          writer.table(tenantInvitesTable).delete(made.inviteId)
         )
       );
       const missing = yield* fixture

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import schoolLoginsTable from "@repo/backend/confect/_generated/tables/schoolLogins";
 import { required } from "@repo/backend/confect/acceptance/lookup";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { DEVICE, nf, PASSWORD, redeemOn } from "@repo/backend/test/identity";
@@ -49,7 +50,7 @@ describe("identity seed card", () => {
           Effect.gen(function* () {
             const login = yield* required(
               yield* (yield* DatabaseReader)
-                .table("schoolLogins")
+                .table(schoolLoginsTable)
                 .index("by_tenantId_and_name", (query) =>
                   query
                     .eq("tenantId", fixture.tenants.nf)

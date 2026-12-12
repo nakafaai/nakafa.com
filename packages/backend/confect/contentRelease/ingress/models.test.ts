@@ -1,5 +1,5 @@
 import { RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { afterEach, assert, describe, expect, it } from "@effect/vitest";
@@ -155,7 +155,7 @@ describe("contentRelease/ingress/models", () => {
           Effect.provide(
             Layer.provideMerge(
               modelBuildCoordinatorLayer,
-              RegisteredFunction.actionLayer(confectSchema, ctx)
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
             )
           )
         )
@@ -179,7 +179,7 @@ describe("contentRelease/ingress/models", () => {
             Effect.provide(
               Layer.provideMerge(
                 modelBuildCoordinatorLayer,
-                RegisteredFunction.actionLayer(confectSchema, ctx)
+                RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
               )
             )
           )

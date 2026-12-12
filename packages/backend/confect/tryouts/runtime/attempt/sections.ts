@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import { TryoutRuntimeError } from "@repo/backend/confect/tryouts/runtime/error";
 import { Array as Arr, Effect, HashSet, Option } from "effect";
 
@@ -11,7 +12,7 @@ export const loadAttemptSections = Effect.fn(
 )(function* (attempt: TryoutAttempt) {
   const database = yield* DatabaseReader;
   const sections = yield* database
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .index("by_tryoutAttemptId_and_sectionOrder", (query) =>
       query.eq("tryoutAttemptId", attempt._id)
     )

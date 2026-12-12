@@ -3,6 +3,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
 import { resultAuthority } from "@repo/backend/confect/exams/results/authority";
 import { SittingNotClosed } from "@repo/backend/confect/exams/results/errors";
@@ -26,7 +27,7 @@ export const release = Effect.fn("exams.results.release")(function* () {
   }
   const now = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("examSittings")
+    .table(examSittingsTable)
     .patch(sitting._id, {
       resultsReleasedAt: now,
       resultsReleasedBy: member.person._id,

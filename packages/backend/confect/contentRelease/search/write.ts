@@ -6,6 +6,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import {
   ensureDocumentSize,
   SEARCH_DOCUMENT_LIMIT,
@@ -42,7 +43,7 @@ const loadSearchEntry = Effect.fn("contentRelease.loadSearchEntry")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("contentIndex")
+    .table(contentIndexTable)
     .get("by_slot_and_contentKey_and_appLocale", slot, contentKey, appLocale)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -112,12 +113,12 @@ export const writeSearchEntry = Effect.fn("contentRelease.writeSearchEntry")(
     );
     if (existing) {
       yield* writer
-        .table("contentIndex")
+        .table(contentIndexTable)
         .replace(existing._id, entry)
         .pipe(Effect.orDie);
       return;
     }
-    yield* writer.table("contentIndex").insert(entry).pipe(Effect.orDie);
+    yield* writer.table(contentIndexTable).insert(entry).pipe(Effect.orDie);
   }
 );
 
@@ -131,7 +132,7 @@ export const deleteSearchEntry = Effect.fn("contentRelease.deleteSearchEntry")(
     const writer = yield* DatabaseWriter;
     const existing = yield* loadSearchEntry(slot, contentKey, appLocale);
     if (existing) {
-      yield* writer.table("contentIndex").delete(existing._id);
+      yield* writer.table(contentIndexTable).delete(existing._id);
     }
   }
 );

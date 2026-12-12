@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomThreadsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { isArchived, onShelf } from "@repo/backend/confect/classroom/archive";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
@@ -56,7 +60,7 @@ const threadView = Effect.fn("classroom.forum.threads.view")(function* (
   thread: ClassroomThreadsDoc
 ) {
   const opening = yield* (yield* DatabaseReader)
-    .table("classroomMessages")
+    .table(classroomMessagesTable)
     .index("by_channelId_and_clientKey", (query) =>
       query.eq("channelId", thread.channelId).eq("clientKey", thread.clientKey)
     )
@@ -76,7 +80,6 @@ const threadView = Effect.fn("classroom.forum.threads.view")(function* (
  * The read is indexed by class and bounded by the page size.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.forum.threads.list")(function* ({
@@ -85,7 +88,7 @@ const list = FunctionImpl.make(
   }) {
     const row = yield* Class;
     const found = yield* (yield* DatabaseReader)
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .index(
         "by_classId_and_number",
         (query) => query.eq("classId", row._id),
@@ -114,7 +117,6 @@ const list = FunctionImpl.make(
  * opened and writes nothing.
  */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("classroom.forum.threads.open")(function* ({
@@ -130,7 +132,7 @@ const open = FunctionImpl.make(
     yield* refuseArchived(channel);
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index("by_channelId_and_clientKey", (query) =>
         query.eq("channelId", channel._id).eq("clientKey", clientKey)
       )
@@ -145,7 +147,7 @@ const open = FunctionImpl.make(
       }
       return yield* threadView(
         yield* reader
-          .table("classroomThreads")
+          .table(classroomThreadsTable)
           .get(sent.value.startsThreadId)
           .pipe(Effect.orDie)
       );
@@ -159,7 +161,7 @@ const open = FunctionImpl.make(
     const createdAt = yield* Clock.currentTimeMillis;
     const writer = yield* DatabaseWriter;
     const threadId = yield* writer
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .insert({
         ...fields,
         authorId: principal.person._id,
@@ -173,7 +175,7 @@ const open = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const messageId = yield* writer
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .insert({
         ...fields,
         authorId: principal.person._id,
@@ -200,7 +202,10 @@ const open = FunctionImpl.make(
       createdAt
     );
     return yield* threadView(
-      yield* reader.table("classroomThreads").get(threadId).pipe(Effect.orDie)
+      yield* reader
+        .table(classroomThreadsTable)
+        .get(threadId)
+        .pipe(Effect.orDie)
     );
   })
 );
@@ -211,7 +216,6 @@ const open = FunctionImpl.make(
  * forum. Anyone else who writes in the class meets it as a missing object.
  */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("classroom.forum.threads.rename")(function* ({ number, title }) {
@@ -229,7 +233,7 @@ const rename = FunctionImpl.make(
       title
     ).pipe(Effect.orDie);
     yield* (yield* DatabaseWriter)
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .patch(thread._id, { sealedTitle })
       .pipe(Effect.orDie);
     return null;
@@ -238,7 +242,6 @@ const rename = FunctionImpl.make(
 
 /** One discussion of the class by its number. */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("classroom.forum.threads.get")(function* ({ number }) {
@@ -252,7 +255,6 @@ const get = FunctionImpl.make(
  * bounded by the page size.
  */
 const replies = FunctionImpl.make(
-  databaseSchema,
   spec,
   "replies",
   Effect.fn("classroom.forum.threads.replies")(function* ({
@@ -261,7 +263,7 @@ const replies = FunctionImpl.make(
   }) {
     const thread = yield* classThread(number, "forum.read");
     const found = yield* (yield* DatabaseReader)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index("by_threadId", (query) => query.eq("threadId", thread._id), "desc")
       .paginate(paginationOpts)
       .pipe(Effect.orDie);
@@ -276,7 +278,6 @@ const replies = FunctionImpl.make(
  * nothing.
  */
 const reply = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reply",
   Effect.fn("classroom.forum.threads.reply")(function* ({
@@ -292,7 +293,7 @@ const reply = FunctionImpl.make(
     yield* channelOpen(thread.channelId);
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index("by_channelId_and_clientKey", (query) =>
         query.eq("channelId", thread.channelId).eq("clientKey", clientKey)
       )
@@ -316,7 +317,7 @@ const reply = FunctionImpl.make(
     const createdAt = yield* Clock.currentTimeMillis;
     const writer = yield* DatabaseWriter;
     const messageId = yield* writer
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .insert({
         ...fields,
         authorId: person._id,
@@ -334,7 +335,7 @@ const reply = FunctionImpl.make(
       .pipe(Effect.orDie);
     yield* noticeMentions(messageId, row, createdAt, checked);
     yield* writer
-      .table("classroomThreads")
+      .table(classroomThreadsTable)
       .replace(
         thread._id,
         Struct.assign(Struct.omit(thread, ["_creationTime", "_id"]), {
@@ -354,12 +355,15 @@ const reply = FunctionImpl.make(
       createdAt
     );
     return yield* messageView(
-      yield* reader.table("classroomMessages").get(messageId).pipe(Effect.orDie)
+      yield* reader
+        .table(classroomMessagesTable)
+        .get(messageId)
+        .pipe(Effect.orDie)
     );
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(start),
   Layer.provide(open),

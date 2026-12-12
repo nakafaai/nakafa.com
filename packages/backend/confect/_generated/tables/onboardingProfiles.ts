@@ -1,3 +1,15 @@
-import unnamed from "../../tables/onboardingProfiles";
+import onboardingProfilesTable from "../../tables/onboardingProfiles";
 
-export default unnamed("onboardingProfiles");
+/**
+ * Table handle for `onboardingProfiles`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default onboardingProfilesTable("onboardingProfiles");

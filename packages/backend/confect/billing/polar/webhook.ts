@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { findAccountByProviderCustomer } from "@repo/backend/confect/billing/accounts";
 import type { BillingOfferKey } from "@repo/backend/confect/billing/catalog";
 import { endSubscriptionGrant } from "@repo/backend/confect/billing/end";
@@ -61,7 +62,7 @@ const applySchoolState = Effect.fn("billing.polar.applySchool")(function* (
   const tenant = Option.isNone(tenantId)
     ? null
     : yield* (yield* DatabaseReader)
-        .table("tenants")
+        .table(tenantsTable)
         .get(tenantId.value)
         .pipe(
           Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

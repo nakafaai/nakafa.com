@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { nf } from "@repo/backend/test/editor";
 import { examRows } from "@repo/backend/test/exams";
 import { keyedSchool, sittingRow } from "@repo/backend/test/sittings";
@@ -51,12 +53,12 @@ describe("exams seed load", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const exam = yield* reader
-              .table("exams")
+              .table(examsTable)
               .get(made.examId)
               .pipe(Effect.orDie);
             expect(exam.title).toBe("Ujian Beban");
             return yield* Effect.forEach(exam.questions, (id) =>
-              reader.table("examQuestions").get(id).pipe(Effect.orDie)
+              reader.table(examQuestionsTable).get(id).pipe(Effect.orDie)
             );
           })
         );

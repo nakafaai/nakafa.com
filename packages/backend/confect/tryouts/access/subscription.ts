@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import type { TryoutStartScope } from "@repo/backend/confect/tryouts/start/spec";
 import { toTryoutStartError } from "@repo/backend/confect/tryouts/start/spec";
@@ -44,7 +45,7 @@ export const loadActiveProSubscription = Effect.fn(
         continue;
       }
       const subscriptions = yield* database
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .index("by_accountId_and_status", (query) =>
           query.eq("accountId", account.value._id).eq("status", "active")
         )

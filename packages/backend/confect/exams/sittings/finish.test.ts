@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
 import {
@@ -28,7 +29,7 @@ const journal = (fixture: SittingFixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("journalEntries")
+        .table(journalEntriesTable)
         .index("by_creation_time")
         .take(100)
         .pipe(Effect.orDie)

@@ -5,6 +5,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { loginAddress } from "@repo/backend/confect/identity/address";
 import {
   actedAt,
@@ -39,25 +45,25 @@ const foundedRows = (slug: string) =>
   Effect.gen(function* () {
     const reader = yield* DatabaseReader;
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get("by_slug", slugOf(slug))
       .pipe(Effect.orDie);
     const people = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id)
       )
       .take(10);
     const units = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_creation_time")
       .take(100);
     const periods = yield* reader
-      .table("tenantPeriods")
+      .table(tenantPeriodsTable)
       .index("by_creation_time")
       .take(100);
     const entries = yield* reader
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index("by_creation_time")
       .take(500);
     return {
@@ -204,7 +210,7 @@ describe("tenancy/start", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             yield* (yield* DatabaseWriter)
-              .table("users")
+              .table(usersTable)
               .patch(founder.userId, { name: " \t\r\n " })
               .pipe(Effect.orDie);
           })
@@ -256,7 +262,7 @@ describe("tenancy/start", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             yield* (yield* DatabaseWriter)
-              .table("users")
+              .table(usersTable)
               .patch(founder.userId, { name: "Bu\tSari\r\n Wulandari\u0007" })
               .pipe(Effect.orDie);
           })
@@ -350,7 +356,7 @@ describe("tenancy/start", () => {
             const writer = yield* DatabaseWriter;
             yield* Effect.forEach(rows.people, (person) =>
               writer
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .patch(person._id, { status: "removed" })
                 .pipe(Effect.orDie)
             );

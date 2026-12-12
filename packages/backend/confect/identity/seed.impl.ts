@@ -1,11 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { seedCard } from "@repo/backend/confect/identity/seed/card";
 import spec from "@repo/backend/confect/identity/seed.spec";
 import { Effect, Layer } from "effect";
 
 const card = FunctionImpl.make(
-  databaseSchema,
   spec,
   "card",
   Effect.fn("identity.seed.card.function")(function* (args) {
@@ -14,7 +15,7 @@ const card = FunctionImpl.make(
 );
 
 /** Implements the acceptance seed of `seed.spec.ts`. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(card),
   GroupImpl.finalize
 );

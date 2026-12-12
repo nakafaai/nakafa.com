@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import spec from "@repo/backend/confect/connectors/forms.spec";
 import { readForm } from "@repo/backend/confect/connectors/google/forms";
@@ -11,7 +13,6 @@ import { Array as Arr, Effect, Layer, Option } from "effect";
 
 /** The questions of one picked form, as many as one placement takes. */
 const questions = FunctionImpl.make(
-  databaseSchema,
   spec,
   "questions",
   Effect.fn("connectors.forms.questions")(function* ({ formId }) {
@@ -27,7 +28,7 @@ const questions = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(questions),
   Layer.provide(session),
   GroupImpl.finalize

@@ -4,6 +4,8 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import welcomeEmailIntentsTable from "@repo/backend/confect/_generated/tables/welcomeEmailIntents";
 import { EMAIL_FROM, sendMail } from "@repo/backend/confect/emails/client";
 import { unsubscribePost } from "@repo/backend/confect/emails/unsubscribe/token";
 import { toWelcomeIntentError } from "@repo/backend/confect/emails/welcome/impl";
@@ -25,7 +27,7 @@ export const enqueueRenderedWelcomeProgram = Effect.fn(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const intent = yield* database
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .get(intentId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -35,14 +37,14 @@ export const enqueueRenderedWelcomeProgram = Effect.fn(
       return null;
     }
     const user = yield* database
-      .table("users")
+      .table(usersTable)
       .get(intent.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
         Effect.orDie
       );
     if (!user || user.deletedAt !== undefined) {
-      yield* writer.table("welcomeEmailIntents").delete(intent._id);
+      yield* writer.table(welcomeEmailIntentsTable).delete(intent._id);
       return null;
     }
     const componentEmailId = yield* sendMail(
@@ -56,7 +58,7 @@ export const enqueueRenderedWelcomeProgram = Effect.fn(
       yield* unsubscribePost({ _tag: "Account", userId: intent.userId })
     ).pipe(Effect.mapError(toWelcomeIntentError));
     yield* writer
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .replace(intent._id, {
         componentEmailId,
         phase: "enqueued",

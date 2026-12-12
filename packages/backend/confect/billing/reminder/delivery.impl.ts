@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   MutationRunner,
   QueryRunner,
@@ -10,7 +12,6 @@ import spec from "@repo/backend/confect/billing/reminder/delivery.spec";
 import { Effect, Layer } from "effect";
 
 const deliver = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deliver",
   Effect.fn("billing.reminder.delivery.deliver")(function* ({
@@ -33,7 +34,7 @@ const deliver = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(deliver),
   GroupImpl.finalize
 );

@@ -1,4 +1,5 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { sittingAuthority } from "@repo/backend/confect/exams/sittings/authority";
 import { changeableRoom } from "@repo/backend/confect/exams/sittings/change";
 import { cancelPending } from "@repo/backend/confect/exams/sittings/timers";
@@ -14,7 +15,7 @@ export const cancelRoom = Effect.fn("exams.sittings.cancel")(function* () {
   const { member, sitting } = yield* changeableRoom();
   yield* Effect.forEach(sitting.jobs, (job) => cancelPending(job));
   yield* (yield* DatabaseWriter)
-    .table("examSittings")
+    .table(examSittingsTable)
     .delete(sitting._id)
     .pipe(Effect.orDie);
   yield* sittingAuthority.record(personActor(member.person), sitting, {

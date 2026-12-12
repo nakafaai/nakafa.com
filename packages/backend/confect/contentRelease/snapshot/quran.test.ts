@@ -5,7 +5,8 @@ import {
   Sha256HashSchema,
 } from "@nakafa/aksara-contracts/ids";
 import { canonicalizeContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { QURAN_SEARCH_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/quran/limits";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
@@ -29,7 +30,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -42,7 +46,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -83,7 +90,10 @@ describe("contentRelease/snapshot/quran", () => {
           Effect.runPromiseWith(runtimeServices)(
             stageTestRow(snapshotId, 0, source, rowJson).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -95,7 +105,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 1, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -117,7 +130,10 @@ describe("contentRelease/snapshot/quran", () => {
           Effect.runPromiseWith(runtimeServices)(
             stageTestRow(snapshotId, 0, source, rowJson).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -140,7 +156,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -177,7 +196,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -199,7 +221,10 @@ describe("contentRelease/snapshot/quran", () => {
           Effect.runPromiseWith(runtimeServices)(
             stageTestRow(snapshotId, 0, source, rowJson).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -211,7 +236,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -238,7 +266,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -264,7 +295,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -290,7 +324,10 @@ describe("contentRelease/snapshot/quran", () => {
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(snapshotId, 0, source, rowJson).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

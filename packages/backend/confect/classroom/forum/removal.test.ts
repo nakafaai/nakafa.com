@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomReadsTable from "@repo/backend/confect/_generated/tables/classroomReads";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
 import {
   denied,
   firstPage,
@@ -52,7 +55,10 @@ const topic = Effect.gen(function* () {
 
 /** How many rows of a forum table the school holds. */
 const rowsOf = (
-  table: "classroomMessages" | "classroomReads" | "classroomThreads"
+  table:
+    | typeof classroomMessagesTable
+    | typeof classroomReadsTable
+    | typeof classroomThreadsTable
 ) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
@@ -221,7 +227,7 @@ describe("classroom/forum channel archive and removal", () => {
             }),
           { discard: true }
         );
-        const before = yield* fixture.run(rowsOf("classroomMessages"));
+        const before = yield* fixture.run(rowsOf(classroomMessagesTable));
         expect(before).toBeGreaterThan(64);
 
         expect(yield* teacher.mutation(remove, scope)).toBeNull();
@@ -248,9 +254,9 @@ describe("classroom/forum channel archive and removal", () => {
         yield* Effect.promise(() =>
           fixture.convex.finishAllScheduledFunctions(vi.runAllTimers)
         );
-        expect(yield* fixture.run(rowsOf("classroomMessages"))).toBe(0);
-        expect(yield* fixture.run(rowsOf("classroomThreads"))).toBe(0);
-        expect(yield* fixture.run(rowsOf("classroomReads"))).toBe(0);
+        expect(yield* fixture.run(rowsOf(classroomMessagesTable))).toBe(0);
+        expect(yield* fixture.run(rowsOf(classroomThreadsTable))).toBe(0);
+        expect(yield* fixture.run(rowsOf(classroomReadsTable))).toBe(0);
 
         const next = yield* teacher.mutation(add, {
           classId: scope.classId,

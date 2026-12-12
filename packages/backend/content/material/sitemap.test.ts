@@ -4,7 +4,8 @@ import {
 } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { CONTENT_BUCKET_LIMIT } from "@repo/backend/confect/contentRelease/bucket";
 import { MATERIAL_SITEMAP_BUCKET_LIMIT } from "@repo/backend/confect/contentRelease/material/limits";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -38,7 +39,10 @@ describe("contentRelease/material/sitemap", () => {
           ["en"]
         ).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -59,7 +63,7 @@ describe("contentRelease/material/sitemap", () => {
               Effect.provide(
                 Layer.provideMerge(
                   materialLayer,
-                  ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                 )
               )
             )
@@ -77,7 +81,7 @@ describe("contentRelease/material/sitemap", () => {
           Effect.provide(
             Layer.provideMerge(
               materialLayer,
-              ConfectDatabaseReader.layer(confectSchema, ctx.db)
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
             )
           )
         )
@@ -137,7 +141,10 @@ describe("contentRelease/material/sitemap", () => {
       Effect.runPromise(
         activateMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -170,7 +177,10 @@ describe("contentRelease/material/sitemap", () => {
           Effect.runPromiseWith(runtimeServices)(
             activateMaterialCatalog().pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -196,7 +206,7 @@ describe("contentRelease/material/sitemap", () => {
                 Effect.provide(
                   Layer.provideMerge(
                     materialLayer,
-                    ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                   )
                 )
               )
@@ -217,7 +227,7 @@ describe("contentRelease/material/sitemap", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -236,7 +246,7 @@ describe("contentRelease/material/sitemap", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -254,7 +264,10 @@ describe("contentRelease/material/sitemap", () => {
         Effect.runPromise(
           activateMaterialCatalog([first, second]).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -265,7 +278,7 @@ describe("contentRelease/material/sitemap", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -285,7 +298,7 @@ describe("contentRelease/material/sitemap", () => {
                 Effect.provide(
                   Layer.provideMerge(
                     materialLayer,
-                    ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                   )
                 )
               )
@@ -315,7 +328,10 @@ describe("contentRelease/material/sitemap", () => {
       Effect.runPromise(
         activateMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -335,7 +351,7 @@ describe("contentRelease/material/sitemap", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )

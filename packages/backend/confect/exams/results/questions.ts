@@ -5,6 +5,10 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { Verdict } from "@repo/backend/confect/assessment/verdict";
 import { questionView } from "@repo/backend/confect/exams/question";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
@@ -45,7 +49,7 @@ const resultRow = Effect.fn("exams.results.questions.answer")(function* (
   row: ExamResultsDoc
 ) {
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(row.person)
     .pipe(Effect.orDie);
   return answerRow(row, person);
@@ -79,7 +83,7 @@ const resultPage = Effect.fn("exams.results.questions.rows")(function* (
   verdict: Verdict | undefined
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examResults")
+    .table(examResultsTable)
     .index("by_sittingId_and_questionId_and_verdict", (query) => {
       const ofQuestion = query
         .eq("sitting", sittingId)
@@ -150,14 +154,14 @@ export const questionStats = Effect.fn("exams.results.questions.stats")(
     const sitting = yield* ResultSitting;
     const reader = yield* DatabaseReader;
     const exam = yield* reader
-      .table("exams")
+      .table(examsTable)
       .get(sitting.examId)
       .pipe(Effect.orDie);
     if (!Arr.contains(exam.questions, args.questionId)) {
       return yield* new QuestionNotInExam();
     }
     const question = yield* reader
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .get(args.questionId)
       .pipe(Effect.orDie);
     const view = yield* questionView(question);

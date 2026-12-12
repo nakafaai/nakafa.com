@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
 import { operatorAccount } from "@repo/backend/test/operators";
 import {
   actedAt,
@@ -55,7 +56,7 @@ describe("operators/expiry visit", () => {
         yield* fixture.finishScheduled();
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantVisits").get(visit.id)
+            reader.table(tenantVisitsTable).get(visit.id)
           )
         );
         // The clock of a fake-timer run moves past the term, so only the outcome is fixed.
@@ -96,7 +97,7 @@ describe("operators/expiry visit", () => {
         expect(yield* fixture.run(journal)).toEqual(before);
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantVisits").get(visit.id)
+            reader.table(tenantVisitsTable).get(visit.id)
           )
         );
         expect(stored.state).toMatchObject({ reason: "left", status: "ended" });
@@ -117,7 +118,7 @@ describe("operators/expiry sweep", () => {
         yield* fixture.internal.mutation(sweep, {});
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantVisits").get(visit.id)
+            reader.table(tenantVisitsTable).get(visit.id)
           )
         );
         expect(stored.state).toEqual({
@@ -147,7 +148,7 @@ describe("operators/expiry sweep", () => {
         const read = (id: typeof visit.id) =>
           fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
-              reader.table("tenantVisits").get(id)
+              reader.table(tenantVisitsTable).get(id)
             )
           );
         expect((yield* read(visit.id)).state.status).toBe("approved");

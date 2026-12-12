@@ -3,6 +3,10 @@ import {
   DatabaseReader,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { Action } from "@repo/backend/confect/access/catalog";
 import { PAGE_LIMIT } from "@repo/backend/confect/integrations/api";
 import type { Forbidden } from "@repo/backend/confect/integrations/reads.spec";
@@ -24,11 +28,11 @@ export const clientRead = Effect.fn("integrations.reads.client")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const client = yield* reader
-    .table("integrationClients")
+    .table(integrationClientsTable)
     .get(clientId)
     .pipe(Effect.orDie);
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(client.tenantId)
     .pipe(Effect.orDie);
   return { client, tenant };
@@ -82,7 +86,7 @@ export const periodsFor = Effect.fn("integrations.reads.periods")(function* (
   const units = Arr.flatten(
     yield* Effect.forEach(UnitStatus.literals, (status) =>
       reader
-        .table("tenantUnits")
+        .table(tenantUnitsTable)
         .index("by_tenantId_and_status", (query) =>
           query.eq("tenantId", read.tenant._id).eq("status", status)
         )
@@ -93,7 +97,7 @@ export const periodsFor = Effect.fn("integrations.reads.periods")(function* (
   const periods = Arr.flatten(
     yield* Effect.forEach(units, (unit) =>
       reader
-        .table("tenantPeriods")
+        .table(tenantPeriodsTable)
         .index(
           "by_unitId_and_start",
           (query) => query.eq("unitId", unit._id),
@@ -118,7 +122,7 @@ export const periodFor = Effect.fn("integrations.reads.period")(function* (
     return Option.none();
   }
   const period = yield* (yield* DatabaseReader)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(id.value)
     .pipe(Effect.option);
   if (Option.isNone(period)) {

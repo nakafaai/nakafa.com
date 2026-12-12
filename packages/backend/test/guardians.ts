@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
 import { Nisn } from "@repo/backend/confect/roster/schema";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { createTenantKey } from "@repo/backend/confect/vault/keys";
@@ -76,6 +77,6 @@ export const linkRow = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("guardianLinks").get(linkId).pipe(Effect.orDie)
+      reader.table(guardianLinksTable).get(linkId).pipe(Effect.orDie)
     )
   );

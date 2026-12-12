@@ -2,8 +2,10 @@ import { Ref } from "@confect/core";
 import { RegisteredConvexFunction } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
+import ninaMemoriesTable from "@repo/backend/confect/_generated/tables/ninaMemories";
 import { setNinaMemoryCleared } from "@repo/backend/confect/learningPreferences/impl";
 import { syncKeys, wordKey } from "@repo/backend/confect/nina/memory/keys";
 import {
@@ -50,7 +52,9 @@ function run<A, E>(
   return Effect.runPromise(
     effect.pipe(
       Effect.orDie,
-      Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+      )
     )
   );
 }
@@ -99,18 +103,20 @@ export function insertMemory(
     ctx,
     Effect.gen(function* () {
       const keys = yield* ensureLearnerKeys(userId);
-      const id = yield* (yield* DatabaseWriter).table("ninaMemories").insert({
-        author,
-        confirmedAt,
-        ...(kind === undefined ? {} : { kind }),
-        text: yield* sealText(keys, MEMORY_FIELD, text),
-        ...(title === undefined
-          ? {}
-          : { title: yield* sealText(keys, TITLE_FIELD, title) }),
-        ...(topics === undefined ? {} : { topics: [...topics] }),
-        userId,
-        ...(validUntil === undefined ? {} : { validUntil }),
-      });
+      const id = yield* (yield* DatabaseWriter)
+        .table(ninaMemoriesTable)
+        .insert({
+          author,
+          confirmedAt,
+          ...(kind === undefined ? {} : { kind }),
+          text: yield* sealText(keys, MEMORY_FIELD, text),
+          ...(title === undefined
+            ? {}
+            : { title: yield* sealText(keys, TITLE_FIELD, title) }),
+          ...(topics === undefined ? {} : { topics: [...topics] }),
+          userId,
+          ...(validUntil === undefined ? {} : { validUntil }),
+        });
       yield* syncKeys(keys, id, { confirmedAt, text, title, topics });
       return id;
     })
@@ -316,7 +322,9 @@ export function deleteAccountBatch(
   return f.t.run((ctx) =>
     Effect.runPromise(
       deleteBatch(userId).pipe(
-        Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+        Effect.provide(
+          RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+        )
       )
     )
   );

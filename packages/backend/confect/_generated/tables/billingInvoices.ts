@@ -1,3 +1,15 @@
-import unnamed from "../../tables/billingInvoices";
+import billingInvoicesTable from "../../tables/billingInvoices";
 
-export default unnamed("billingInvoices");
+/**
+ * Table handle for `billingInvoices`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default billingInvoicesTable("billingInvoices");

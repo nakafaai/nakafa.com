@@ -2,6 +2,7 @@
 
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import billingEventsTable from "@repo/backend/confect/_generated/tables/billingEvents";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { encodeJsonText } from "@repo/utilities/json";
 import { DateTime, Effect, Option, Schema } from "effect";
@@ -96,7 +97,7 @@ const storedDelivery = Effect.fn("routes.polar.test.storedDelivery")(function* (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const found = yield* reader
-        .table("billingEvents")
+        .table(billingEventsTable)
         .index("by_rail_and_key", (query) =>
           query.eq("rail", "polar").eq("key", key)
         )
@@ -146,7 +147,7 @@ describe("routes/polar", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const rows = yield* reader
-              .table("billingEvents")
+              .table(billingEventsTable)
               .index("by_receivedAt")
               .take(10)
               .pipe(Effect.orDie);

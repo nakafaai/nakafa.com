@@ -11,8 +11,12 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import examAnswers from "@repo/backend/confect/_generated/tables/examAnswers";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
 import examAttempts from "@repo/backend/confect/_generated/tables/examAttempts";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
 import examQuestions from "@repo/backend/confect/_generated/tables/examQuestions";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import tenantPeople from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { make } from "@repo/backend/confect/assessment/gate/admit";
 import { Version } from "@repo/backend/confect/assessment/gate/rules";
@@ -75,7 +79,7 @@ const readAttempt = Effect.fn("exams.sittings.gate.attempt")(function* (
   attemptId: ExamAttemptsDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .get(attemptId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
 });
@@ -87,11 +91,11 @@ const loadAnswering = Effect.fn("exams.sittings.gate.answering")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const question = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
   const stored = yield* reader
-    .table("examAnswers")
+    .table(examAnswersTable)
     .index("by_attemptId_and_questionId", (query) =>
       query.eq("attempt", attempt._id).eq("question", questionId)
     )
@@ -167,7 +171,7 @@ export const sectionOf = Effect.fn("exams.sittings.gate.section")(function* (
     return Option.none<Candidate<Sectioned, SittingLocked, never>>();
   }
   const sitting = yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(row.value.sitting)
     .pipe(Effect.orDie);
   if (yield* sittingLocked(sitting)) {
@@ -218,13 +222,13 @@ const storeAnswer = Effect.fn("exams.sittings.gate.answer.store")(function* (
   const writer = yield* DatabaseWriter;
   if (Option.isSome(live.stored)) {
     yield* writer
-      .table("examAnswers")
+      .table(examAnswersTable)
       .patch(live.stored.value._id, { answeredAt: now, response, version })
       .pipe(Effect.orDie);
     return;
   }
   yield* writer
-    .table("examAnswers")
+    .table(examAnswersTable)
     .insert({
       answeredAt: now,
       attempt: live.attempt._id,
@@ -246,7 +250,7 @@ const storeFinish = Effect.fn("exams.sittings.gate.finish.store")(function* (
     yield* cancelPending(attempt.closeJob);
   }
   yield* (yield* DatabaseWriter)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .patch(attempt._id, { state: "submitted", submittedAt: now })
     .pipe(Effect.orDie);
   yield* recordResults(attempt, sitting);

@@ -5,6 +5,13 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { partsOf } from "@repo/backend/confect/notifications/detail";
 import { isSchoolRow } from "@repo/backend/confect/notifications/schema";
 import { IBU } from "@repo/backend/test/guardians";
@@ -41,7 +48,7 @@ const rowsOf = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("notifications")
+        .table(notificationsTable)
         .index("by_recipientPersonId_and_createdAt", (query) =>
           query.eq("recipientPersonId", personId)
         )
@@ -73,14 +80,14 @@ const verifiedGuardian = (fixture: Fixture, status: "active" | "removed") =>
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const guardianPersonId = yield* writer.table("tenantPeople").insert({
+      const guardianPersonId = yield* writer.table(tenantPeopleTable).insert({
         account: { state: "unclaimed" },
         kind: "member",
         name: "Ibu Raka",
         status,
         tenantId: fixture.tenants.nf,
       });
-      yield* writer.table("guardianLinks").insert({
+      yield* writer.table(guardianLinksTable).insert({
         email: IBU,
         expiresAt: TENANCY_NOW + 1,
         guardianPersonId,
@@ -120,10 +127,10 @@ describe("notifications/sittings", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const person = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.student.personId);
             const tenant = yield* reader
-              .table("tenants")
+              .table(tenantsTable)
               .get(fixture.tenants.nf);
             return yield* partsOf(
               Arr.getUnsafe(Arr.filter(rows, isSchoolRow), 0),
@@ -147,17 +154,17 @@ describe("notifications/sittings", () => {
         // Once the sitting closes, its row shows no sitting.
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examSittings").patch(made.id, { state: "closed" })
+            writer.table(examSittingsTable).patch(made.id, { state: "closed" })
           ).pipe(Effect.orDie)
         );
         const closed = yield* fixture.run(
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const person = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.student.personId);
             const tenant = yield* reader
-              .table("tenants")
+              .table(tenantsTable)
               .get(fixture.tenants.nf);
             return yield* partsOf(
               Arr.getUnsafe(Arr.filter(rows, isSchoolRow), 0),
@@ -185,17 +192,19 @@ describe("notifications/sittings", () => {
             if (cohortId === null) {
               return yield* Effect.die("the test sitting is of a cohort");
             }
-            const cohort = yield* reader.table("tenantCohorts").get(cohortId);
+            const cohort = yield* reader
+              .table(tenantCohortsTable)
+              .get(cohortId);
             yield* Effect.forEach(Arr.range(1, 100), (index) =>
               Effect.gen(function* () {
-                const personId = yield* writer.table("tenantPeople").insert({
+                const personId = yield* writer.table(tenantPeopleTable).insert({
                   account: { state: "unclaimed" },
                   kind: "member",
                   name: `Siswa ${index}`,
                   status: "active",
                   tenantId: fixture.tenants.nf,
                 });
-                yield* writer.table("tenantCohortMembers").insert({
+                yield* writer.table(tenantCohortMembersTable).insert({
                   cohortId,
                   periodId: cohort.periodId,
                   personId,
@@ -212,7 +221,7 @@ describe("notifications/sittings", () => {
         });
         const written = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("notifications").index("by_creation_time").take(200)
+            reader.table(notificationsTable).index("by_creation_time").take(200)
           ).pipe(Effect.orDie)
         );
         expect(written.length).toBeGreaterThanOrEqual(100);
@@ -246,10 +255,10 @@ describe("notifications/sittings", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const person = yield* reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(guardianPersonId);
             const tenant = yield* reader
-              .table("tenants")
+              .table(tenantsTable)
               .get(fixture.tenants.nf);
             return yield* partsOf(
               Arr.getUnsafe(Arr.filter(rows, isSchoolRow), 0),
@@ -286,7 +295,7 @@ describe("notifications/sittings", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examSittings").delete(made.id)
+            writer.table(examSittingsTable).delete(made.id)
           ).pipe(Effect.orDie)
         );
         yield* fixture.internal.mutation(run, {

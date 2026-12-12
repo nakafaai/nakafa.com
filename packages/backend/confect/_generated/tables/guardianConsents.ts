@@ -1,3 +1,15 @@
-import unnamed from "../../tables/guardianConsents";
+import guardianConsentsTable from "../../tables/guardianConsents";
 
-export default unnamed("guardianConsents");
+/**
+ * Table handle for `guardianConsents`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default guardianConsentsTable("guardianConsents");

@@ -6,6 +6,8 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   EDITOR_LIMIT,
   PRESENCE_INTERVAL,
@@ -96,7 +98,7 @@ describe("exams/presence", () => {
         const examId = yield* sharedExam(fixture);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("users").patch(fixture.users.admin.userId, {
+            writer.table(usersTable).patch(fixture.users.admin.userId, {
               image: "https://example.com/admin.png",
               picture: "photo",
             })
@@ -165,7 +167,7 @@ describe("exams/presence", () => {
         ]);
         yield* fixture.run(
           Effect.gen(function* () {
-            const people = (yield* DatabaseWriter).table("tenantPeople");
+            const people = (yield* DatabaseWriter).table(tenantPeopleTable);
             yield* people.patch(fixture.people.admin.personId, {
               account: { state: "unclaimed" },
             });
@@ -193,7 +195,7 @@ describe("exams/presence", () => {
               Arr.makeBy(EDITOR_LIMIT + 1, (index) => index),
               (index) =>
                 Effect.gen(function* () {
-                  const userId = yield* writer.table("users").insert({
+                  const userId = yield* writer.table(usersTable).insert({
                     credits: 0,
                     creditsResetAt: 0,
                     email: `editor-${index}@example.com`,
@@ -201,18 +203,20 @@ describe("exams/presence", () => {
                     name: `Editor ${index}`,
                     plan: "free",
                   });
-                  const personId = yield* writer.table("tenantPeople").insert({
-                    account: {
-                      claimedAt: TENANCY_NOW,
-                      method: "invite",
-                      state: "claimed",
-                      userId,
-                    },
-                    kind: "member",
-                    name: `Editor ${index}`,
-                    status: "active",
-                    tenantId: fixture.tenants.nf,
-                  });
+                  const personId = yield* writer
+                    .table(tenantPeopleTable)
+                    .insert({
+                      account: {
+                        claimedAt: TENANCY_NOW,
+                        method: "invite",
+                        state: "claimed",
+                        userId,
+                      },
+                      kind: "member",
+                      name: `Editor ${index}`,
+                      status: "active",
+                      tenantId: fixture.tenants.nf,
+                    });
                   yield* Effect.promise(() =>
                     ctx.runMutation(components.presence.public.heartbeat, {
                       interval: Duration.toMillis(PRESENCE_INTERVAL),

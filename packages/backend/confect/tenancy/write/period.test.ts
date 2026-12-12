@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import {
   archivePeriod,
   reactivatePeriod,
@@ -31,7 +32,7 @@ const readPeriod = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantPeriods").get(periodId)
+      reader.table(tenantPeriodsTable).get(periodId)
     )
   );
 

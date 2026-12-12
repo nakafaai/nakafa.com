@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { summarizeWaits } from "@repo/backend/confect/nina/waits";
 import spec from "@repo/backend/confect/nina/waits.spec";
 import { Effect, Layer } from "effect";
@@ -10,12 +13,11 @@ import { Effect, Layer } from "effect";
  * more than `count`, and summarizes the waits they stored.
  */
 const summary = FunctionImpl.make(
-  schema,
   spec,
   "summary",
   Effect.fn("nina.waits.summary")(function* ({ count }) {
     const turns = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index("by_creation_time", "desc")
       .take(count)
       .pipe(Effect.orDie);
@@ -23,7 +25,7 @@ const summary = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(summary),
   GroupImpl.finalize
 );

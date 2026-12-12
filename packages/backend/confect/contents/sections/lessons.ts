@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadSearchOwner } from "@repo/backend/confect/contentRelease/search/owner";
 import { loadSearchArtifact } from "@repo/backend/confect/contentRelease/search/sync";
@@ -74,7 +75,7 @@ export const readLessons = Effect.fn("contents.sections.readLessons")(
     }
     const database = yield* DatabaseReader;
     const page = yield* database
-      .table("contentIndex")
+      .table(contentIndexTable)
       .index("by_slot_and_appLocale_and_family_and_publicPath", (index) =>
         index.eq("slot", owner.slot)
       )

@@ -12,6 +12,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import { writeMaterial } from "@repo/backend/confect/contentRelease/material/write";
 import { INITIAL_MODEL_SLOT } from "@repo/backend/confect/contentRelease/models/slot";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
@@ -144,8 +145,10 @@ export const advanceMaterialCatalog = Effect.fn("TestMaterial.advanceCatalog")(
         status: "completed",
       })
     );
-    const state = yield* reader.table("contentState").get("by_key", "primary");
-    yield* writer.table("contentState").patch(state._id, {
+    const state = yield* reader
+      .table(contentStateTable)
+      .get("by_key", "primary");
+    yield* writer.table(contentStateTable).patch(state._id, {
       activeManifestHash: FOLLOWING_MATERIAL_IDENTITY.manifestHash,
       activeReleaseId: FOLLOWING_MATERIAL_IDENTITY.releaseId,
       activeSequence: FOLLOWING_MATERIAL_IDENTITY.sequence,

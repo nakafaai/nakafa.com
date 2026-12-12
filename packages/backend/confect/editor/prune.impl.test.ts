@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
 import {
   batchText,
   clientRows,
@@ -148,7 +149,7 @@ describe("editor/prune sweep", () => {
         const [snapshot] = yield* fixture.run(snapshotRows);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("editorSnapshots").delete(snapshot._id)
+            writer.table(editorSnapshotsTable).delete(snapshot._id)
           )
         );
         vi.setSystemTime(TENANCY_NOW + LONG_AGO);

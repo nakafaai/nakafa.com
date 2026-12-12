@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import {
   drainSeals,
   recordSealFailure,
@@ -16,7 +19,6 @@ import { Array as Arr, Effect, Layer } from "effect";
 
 /** One page of a thread's messages, opened for the owner of the thread (`readThread`). */
 const thread = FunctionImpl.make(
-  schema,
   spec,
   "thread",
   Effect.fn("nina.sealed.threadPage")(function* (args) {
@@ -27,7 +29,6 @@ const thread = FunctionImpl.make(
 
 /** One message of a thread, opened for its owner, or null (`readMessage`). */
 const message = FunctionImpl.make(
-  schema,
   spec,
   "message",
   Effect.fn("nina.sealed.messageRow")(function* ({ messageId, owner }) {
@@ -38,7 +39,6 @@ const message = FunctionImpl.make(
 
 /** Seals the rows of one settled turn, or leaves it alone, and says what it cost (`sealTurn`). */
 const seal = FunctionImpl.make(
-  schema,
   spec,
   "seal",
   Effect.fn("nina.sealed.sealTurn")(function* ({ turnId }) {
@@ -48,13 +48,12 @@ const seal = FunctionImpl.make(
 
 /** One page of the turns the drain may still seal, oldest first (`sealed/drain.ts`). */
 const candidates = FunctionImpl.make(
-  schema,
   spec,
   "candidates",
   Effect.fn("nina.sealed.candidates")(function* ({ cursor, numItems }) {
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index("by_phase_and_sealedAt_and_sealHold", (query) =>
         query
           .eq("phase", "settled")
@@ -73,7 +72,6 @@ const candidates = FunctionImpl.make(
 
 /** Seals the settled turns within a byte budget, from an action (`sealed/drain.ts`). */
 const drain = FunctionImpl.make(
-  schema,
   spec,
   "drain",
   Effect.fn("nina.sealed.drain.run")(function* ({ budget }) {
@@ -83,7 +81,6 @@ const drain = FunctionImpl.make(
 
 /** Counts one failed seal on its turn and holds the turn after `SEAL_TRIES` (`sealed/drain.ts`). */
 const recordFailure = FunctionImpl.make(
-  schema,
   spec,
   "recordFailure",
   Effect.fn("nina.sealed.recordFailure")(function* ({ turnId }) {
@@ -91,7 +88,7 @@ const recordFailure = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(thread),
   Layer.provide(message),
   Layer.provide(seal),

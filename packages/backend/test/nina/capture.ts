@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import { expect } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import ninaTurns from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { noteText } from "@repo/backend/confect/nina/judgment/note";
 import { captureMemory } from "@repo/backend/confect/nina/memory/capture";
@@ -149,7 +149,7 @@ export async function createCapturingTest(
         }).pipe(
           Effect.provide([
             GatewayIsolated,
-            RegisteredFunction.actionLayer(schema, ctx),
+            RegisteredFunction.actionLayer<typeof schema>(ctx),
             Logger.layer([
               Logger.formatStructured.pipe(
                 Logger.map(({ message }) =>

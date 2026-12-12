@@ -9,7 +9,8 @@ import {
 import { LearningProgramSchema } from "@nakafa/aksara-contracts/program/spec";
 import type { ContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
 import { canonicalizeContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { READ_MODEL_DOCUMENT_LIMIT } from "@repo/backend/confect/contentRelease/document";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import schema from "@repo/backend/convex/schema";
@@ -51,7 +52,9 @@ describe("contentRelease/snapshot/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 stageTestRow(data.snapshotId, 0, program, programJson).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -64,7 +67,9 @@ describe("contentRelease/snapshot/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 stageTestRow(data.snapshotId, 0, program, programJson).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -82,7 +87,9 @@ describe("contentRelease/snapshot/program", () => {
                   canonicalizeContentSnapshotRow(curriculum)
                 ).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )
@@ -109,7 +116,10 @@ describe("contentRelease/snapshot/program", () => {
               canonicalizeContentSnapshotRow(source)
             ).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -137,7 +147,10 @@ describe("contentRelease/snapshot/program", () => {
                 canonicalizeContentSnapshotRow(duplicate)
               ).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -202,7 +215,10 @@ describe("contentRelease/snapshot/program", () => {
                 canonicalizeContentSnapshotRow(oversizedProgramRow)
               ).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -222,7 +238,10 @@ describe("contentRelease/snapshot/program", () => {
                 canonicalizeContentSnapshotRow(oversizedCurriculumRow)
               ).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -260,7 +279,10 @@ it.live.each(["cross-table", "index", "identity", "json", "hash"] as const)(
               json
             ).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -294,7 +316,10 @@ it.live.each(["cross-table", "index", "identity", "json", "hash"] as const)(
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(data.snapshotId, 0, program, json).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -319,7 +344,10 @@ it.live.each(["index", "path", "node", "json", "hash", "bucket"] as const)(
           Effect.runPromiseWith(runtimeServices)(
             stageTestRow(data.snapshotId, 0, curriculum, json).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -329,7 +357,10 @@ it.live.each(["index", "path", "node", "json", "hash", "bucket"] as const)(
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(data.snapshotId, 0, curriculum, json).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -368,7 +399,10 @@ it.live.each(["index", "path", "node", "json", "hash", "bucket"] as const)(
             Effect.runPromiseWith(runtimeServices)(
               stageTestRow(data.snapshotId, 0, curriculum, json).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

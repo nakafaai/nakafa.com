@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Effect, Option } from "effect";
 
@@ -147,7 +150,7 @@ describe("access/grants assign", () => {
         expect(yield* owner.mutation(assign, request)).toBe(grantId);
         const entries = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("journalEntries").index("by_creation_time").take(10)
+            reader.table(journalEntriesTable).index("by_creation_time").take(10)
           )
         );
         expect(entries).toMatchObject([
@@ -233,7 +236,7 @@ describe("access/grants assign", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, { status: "suspended" })
         )
       );
@@ -349,11 +352,11 @@ describe("access/grants revoke", () => {
           const reader = yield* DatabaseReader;
           return {
             entries: yield* reader
-              .table("journalEntries")
+              .table(journalEntriesTable)
               .index("by_creation_time")
               .take(10),
             grant: yield* reader
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .get(fixture.people.teacher.grantId),
           };
         })
@@ -399,7 +402,7 @@ describe("access/grants revoke", () => {
         const fixture = yield* tenancyFixture;
         const archived = yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantGrants").insert({
+            writer.table(tenantGrantsTable).insert({
               grantedBy: { kind: "system" },
               personId: fixture.people.student.personId,
               role: { key: "student", kind: "builtin" },
@@ -416,13 +419,13 @@ describe("access/grants revoke", () => {
         ).toBeNull();
         const ended = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantGrants").get(archived)
+            reader.table(tenantGrantsTable).get(archived)
           )
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenants")
+              .table(tenantsTable)
               .patch(fixture.tenants.nf, { status: "suspended" })
           )
         );
@@ -452,7 +455,7 @@ describe("access/grants revoke", () => {
         const grant = yield* fixture.run(
           Effect.gen(function* () {
             return yield* (yield* DatabaseReader)
-              .table("tenantGrants")
+              .table(tenantGrantsTable)
               .get(fixture.people.admin.grantId);
           })
         );

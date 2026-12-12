@@ -1,6 +1,9 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import noticePreferencesTable from "@repo/backend/confect/_generated/tables/noticePreferences";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { resend } from "@repo/backend/confect/emails/client";
 import { loginAddress } from "@repo/backend/confect/identity/address";
 import {
@@ -32,7 +35,7 @@ const unreachable = (fixture: Effect.Success<typeof keyedFixture>) =>
   fixture.run(
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
-      const userId = yield* writer.table("users").insert({
+      const userId = yield* writer.table(usersTable).insert({
         credits: 0,
         creditsResetAt: 0,
         email: loginAddress("raka"),
@@ -40,7 +43,7 @@ const unreachable = (fixture: Effect.Success<typeof keyedFixture>) =>
         name: "Raka",
         plan: "free",
       });
-      const carded = yield* writer.table("tenantPeople").insert({
+      const carded = yield* writer.table(tenantPeopleTable).insert({
         account: {
           claimedAt: TENANCY_NOW,
           method: "invite",
@@ -52,7 +55,7 @@ const unreachable = (fixture: Effect.Success<typeof keyedFixture>) =>
         status: "active",
         tenantId: fixture.tenants.nf,
       });
-      const unclaimed = yield* writer.table("tenantPeople").insert({
+      const unclaimed = yield* writer.table(tenantPeopleTable).insert({
         account: { state: "unclaimed" },
         kind: "member",
         name: "Sari",
@@ -179,7 +182,7 @@ describe("emails/notice/internal", () => {
         });
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("noticePreferences").insert({
+            writer.table(noticePreferencesTable).insert({
               channel: "email",
               kind: "classAnnouncement",
               personId: fixture.people.student.personId,

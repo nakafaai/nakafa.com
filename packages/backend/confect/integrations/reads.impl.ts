@@ -1,6 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { eventOf, isPublished } from "@repo/backend/confect/integrations/hook";
 import {
   clientRead,
@@ -23,7 +30,6 @@ const PAGE = "page";
 
 /** The periods of the client's school that its scope covers, on one page. */
 const periods = FunctionImpl.make(
-  databaseSchema,
   spec,
   "periods",
   Effect.fn("integrations.reads.periods.function")(function* ({ clientId }) {
@@ -49,7 +55,6 @@ const periods = FunctionImpl.make(
 
 /** The cohorts of one period that the client may read, a page at a time, in name order. */
 const cohorts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cohorts",
   Effect.fn("integrations.reads.cohorts.function")(function* ({
@@ -64,7 +69,7 @@ const cohorts = FunctionImpl.make(
       return FORBIDDEN;
     }
     const result = yield* (yield* DatabaseReader)
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .index("by_periodId_and_nameKey", (query) =>
         query.eq("periodId", found.value._id)
       )
@@ -89,7 +94,6 @@ const cohorts = FunctionImpl.make(
 
 /** The member Persons of the client's school with one status, a page at a time, with no email. */
 const people = FunctionImpl.make(
-  databaseSchema,
   spec,
   "people",
   Effect.fn("integrations.reads.people.function")(function* ({
@@ -103,7 +107,7 @@ const people = FunctionImpl.make(
       return FORBIDDEN;
     }
     const result = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", read.tenant._id).eq("status", status)
       )
@@ -127,7 +131,6 @@ const people = FunctionImpl.make(
 
 /** The placements of one period that the client may read, a page at a time. */
 const placements = FunctionImpl.make(
-  databaseSchema,
   spec,
   "placements",
   Effect.fn("integrations.reads.placements.function")(function* ({
@@ -142,7 +145,7 @@ const placements = FunctionImpl.make(
       return FORBIDDEN;
     }
     const result = yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_periodId_and_personId", (query) =>
         query.eq("periodId", found.value._id)
       )
@@ -166,7 +169,6 @@ const placements = FunctionImpl.make(
  * client, whose scope may cover some units of the period's classes.
  */
 const grades = FunctionImpl.make(
-  databaseSchema,
   spec,
   "grades",
   Effect.fn("integrations.reads.grades.function")(function* ({
@@ -181,7 +183,7 @@ const grades = FunctionImpl.make(
       return FORBIDDEN;
     }
     const result = yield* (yield* DatabaseReader)
-      .table("classGrades")
+      .table(classGradesTable)
       .index("by_periodId_and_state", (query) =>
         query.eq("periodId", found.value._id).eq("state", "released")
       )
@@ -212,7 +214,6 @@ const grades = FunctionImpl.make(
  * read, so a client follows `next` until it is null.
  */
 const changes = FunctionImpl.make(
-  databaseSchema,
   spec,
   "changes",
   Effect.fn("integrations.reads.changes.function")(function* ({
@@ -222,7 +223,7 @@ const changes = FunctionImpl.make(
   }) {
     const read = yield* clientRead(clientId);
     const result = yield* (yield* DatabaseReader)
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .index("by_owner_tenantId", (query) =>
         query.eq("owner.tenantId", read.tenant._id)
       )
@@ -240,7 +241,7 @@ const changes = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(periods),
   Layer.provide(cohorts),
   Layer.provide(people),

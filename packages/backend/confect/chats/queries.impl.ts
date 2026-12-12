@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { QueryCtx as QueryCtxService } from "@repo/backend/confect/_generated/services";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { readChat } from "@repo/backend/confect/chats/access/read";
@@ -11,7 +13,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const getOwnChats = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getOwnChats",
   Effect.fn("chats.queries.getOwnChats")(function* (args) {
@@ -28,7 +29,6 @@ const getOwnChats = FunctionImpl.make(
 );
 /** The title of a chat for its owner; a chat id alone gives no title. */
 const getChatTitle = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getChatTitle",
   Effect.fn("chats.queries.getChatTitle")(function* (args) {
@@ -52,7 +52,6 @@ const getChatTitle = FunctionImpl.make(
  * gets none, and so does the owner of a chat that is not shared.
  */
 const getShareToken = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getShareToken",
   Effect.fn("chats.queries.getShareToken")(function* (args) {
@@ -67,7 +66,7 @@ const getShareToken = FunctionImpl.make(
     return yield* openShareToken(share);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getOwnChats),
   Layer.provide(getChatTitle),
   Layer.provide(getShareToken),

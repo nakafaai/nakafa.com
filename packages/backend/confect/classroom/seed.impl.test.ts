@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import { teacherAssignment } from "@repo/backend/confect/classroom/teacher";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
@@ -34,7 +35,7 @@ const readClass = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("classes").get(classId).pipe(Effect.orDie)
+      reader.table(classesTable).get(classId).pipe(Effect.orDie)
     )
   );
 

@@ -1,6 +1,10 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { CLASS_LIMIT } from "@repo/backend/confect/classroom/class";
 import {
   classOf,
@@ -169,7 +173,7 @@ describe("classroom/teachers assign", () => {
             Effect.forEach(
               Arr.makeBy(CLASS_LIMIT, (index) => index),
               () =>
-                writer.table("classTeachers").insert({
+                writer.table(classTeachersTable).insert({
                   classId: other.id,
                   createdAt: 0,
                   periodId: term.id,
@@ -364,7 +368,7 @@ describe("classroom/teachers read", () => {
         const foreignClass = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Asing",
               start: "2026-07-13",
@@ -372,7 +376,7 @@ describe("classroom/teachers read", () => {
               tenantId: fixture.tenants.other,
               unitId: fixture.units.sd,
             });
-            const cohortId = yield* writer.table("tenantCohorts").insert({
+            const cohortId = yield* writer.table(tenantCohortsTable).insert({
               grade: 1,
               name: "1A",
               nameKey: "1a",
@@ -381,7 +385,7 @@ describe("classroom/teachers read", () => {
               tenantId: fixture.tenants.other,
               unitId: fixture.units.sd,
             });
-            return yield* writer.table("classes").insert({
+            return yield* writer.table(classesTable).insert({
               cohortId,
               createdAt: 0,
               name: "Asing 1A",

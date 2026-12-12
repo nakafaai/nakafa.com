@@ -3,8 +3,9 @@ import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
 import { vWorkflowId } from "@convex-dev/workflow";
 import { vResultValidator } from "@convex-dev/workpool";
 import privacyInternal from "@repo/backend/confect/_generated/refs/privacy.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
 import { Scheduler } from "@repo/backend/confect/_generated/services";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { internalMutation } from "@repo/backend/confect/functions";
 import { WORKFLOW_RECOVERY_DELAY_MS } from "@repo/backend/confect/privacy/recovery";
 import {
@@ -58,7 +59,10 @@ export const handleCleanupComplete = internalMutation({
       return null;
     }).pipe(
       Effect.provide(
-        RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+        RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+          tableNames,
+          ctx
+        )
       ),
       RegisteredFunction.runHandlerPromise(PrivacyCleanupError, {
         scheduler: new EffectScheduler.MixedScheduler("sync"),

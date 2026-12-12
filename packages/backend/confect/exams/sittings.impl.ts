@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Sitting } from "@repo/backend/confect/exams/sittings/access";
 import { answer } from "@repo/backend/confect/exams/sittings/answer";
 import { sittingAccess } from "@repo/backend/confect/exams/sittings/authority";
@@ -34,7 +36,6 @@ import session from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const enterFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enter",
   Effect.fn("exams.sittings.enter.function")(function* (args) {
@@ -43,7 +44,6 @@ const enterFunction = FunctionImpl.make(
 );
 
 const signalFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "signal",
   Effect.fn("exams.sittings.signal.function")(function* (args) {
@@ -52,7 +52,6 @@ const signalFunction = FunctionImpl.make(
 );
 
 const mineFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mine",
   Effect.fn("exams.sittings.mine.function")(function* () {
@@ -61,7 +60,6 @@ const mineFunction = FunctionImpl.make(
 );
 
 const expectedFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "expected",
   Effect.fn("exams.sittings.expected.function")(function* (args) {
@@ -71,7 +69,6 @@ const expectedFunction = FunctionImpl.make(
 );
 
 const cancelFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cancel",
   Effect.fn("exams.sittings.cancel.function")(function* () {
@@ -80,7 +77,6 @@ const cancelFunction = FunctionImpl.make(
 );
 
 const rescheduleFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reschedule",
   Effect.fn("exams.sittings.reschedule.function")(function* (args) {
@@ -89,7 +85,6 @@ const rescheduleFunction = FunctionImpl.make(
 );
 
 const dashboardFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "dashboard",
   Effect.fn("exams.sittings.dashboard.function")(function* (args) {
@@ -98,7 +93,6 @@ const dashboardFunction = FunctionImpl.make(
 );
 
 const lastAnswerFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lastAnswer",
   Effect.fn("exams.sittings.lastAnswer.function")(function* (args) {
@@ -107,7 +101,6 @@ const lastAnswerFunction = FunctionImpl.make(
 );
 
 const lockFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lock",
   Effect.fn("exams.sittings.lock.function")(function* (args) {
@@ -116,7 +109,6 @@ const lockFunction = FunctionImpl.make(
 );
 
 const unlockFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unlock",
   Effect.fn("exams.sittings.unlock.function")(function* (args) {
@@ -125,7 +117,6 @@ const unlockFunction = FunctionImpl.make(
 );
 
 const addMinutesFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "addMinutes",
   Effect.fn("exams.sittings.addMinutes.function")(function* (args) {
@@ -134,7 +125,6 @@ const addMinutesFunction = FunctionImpl.make(
 );
 
 const allowDeviceFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "allowDevice",
   Effect.fn("exams.sittings.allowDevice.function")(function* (args) {
@@ -143,7 +133,6 @@ const allowDeviceFunction = FunctionImpl.make(
 );
 
 const changeTokenFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "changeToken",
   Effect.fn("exams.sittings.changeToken.function")(function* () {
@@ -152,7 +141,6 @@ const changeTokenFunction = FunctionImpl.make(
 );
 
 const closeFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "close",
   Effect.fn("exams.sittings.close.function")(function* () {
@@ -161,7 +149,6 @@ const closeFunction = FunctionImpl.make(
 );
 
 const studentFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "student",
   Effect.fn("exams.sittings.student.function")(function* (args) {
@@ -170,7 +157,6 @@ const studentFunction = FunctionImpl.make(
 );
 
 const signalsFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "signals",
   Effect.fn("exams.sittings.signals.function")(function* (args) {
@@ -179,7 +165,6 @@ const signalsFunction = FunctionImpl.make(
 );
 
 const paperFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "paper",
   Effect.fn("exams.sittings.paper.function")(function* (args) {
@@ -188,7 +173,6 @@ const paperFunction = FunctionImpl.make(
 );
 
 const savedFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "saved",
   Effect.fn("exams.sittings.saved.function")(function* (args) {
@@ -197,7 +181,6 @@ const savedFunction = FunctionImpl.make(
 );
 
 const promptFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prompt",
   Effect.fn("exams.sittings.prompt.function")(function* (args) {
@@ -206,7 +189,6 @@ const promptFunction = FunctionImpl.make(
 );
 
 const imagesFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "images",
   Effect.fn("exams.sittings.images.function")(function* (args) {
@@ -215,7 +197,6 @@ const imagesFunction = FunctionImpl.make(
 );
 
 const answerFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "answer",
   Effect.fn("exams.sittings.answer.function")(function* (args) {
@@ -224,7 +205,6 @@ const answerFunction = FunctionImpl.make(
 );
 
 const flagFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "flag",
   Effect.fn("exams.sittings.flag.function")(function* (args) {
@@ -233,7 +213,6 @@ const flagFunction = FunctionImpl.make(
 );
 
 const finishFunction = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("exams.sittings.finish.function")(function* (args) {
@@ -245,7 +224,7 @@ const finishFunction = FunctionImpl.make(
  * Implements the sittings group of `sittings.spec.ts`: entry, signals, reads, a room's cancel and new time,
  * the six proctor actions, and the student's paper, answers, and finish.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(enterFunction),
   Layer.provide(signalFunction),
   Layer.provide(mineFunction),

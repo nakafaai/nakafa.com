@@ -1,5 +1,8 @@
 import { ReleaseIdSchema } from "@nakafa/aksara-contracts/ids";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
+import programCatalogTable from "@repo/backend/confect/_generated/tables/programCatalog";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import {
   testEmptyManifest,
@@ -54,15 +57,15 @@ export const makeProgramRuntimeSource = Effect.fn(
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       for (const table of [
-        "programCatalog",
-        "curriculumRoutes",
-        "programBuckets",
+        programCatalogTable,
+        curriculumRoutesTable,
+        programBucketsTable,
       ] as const) {
         const rows = yield* reader
           .table(table)
           .index("by_creation_time")
           .collect();
-        MutableHashMap.set(fixture.source, table, rows);
+        MutableHashMap.set(fixture.source, table.tableName, rows);
       }
     })
   );

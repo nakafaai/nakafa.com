@@ -1,9 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   CHANNEL_LIMIT,
@@ -27,14 +27,13 @@ import { Array as Arr, Clock, Effect } from "effect";
  * refuses an archived class as a write.
  */
 export const add = FunctionImpl.make(
-  databaseSchema,
   spec,
   "add",
   Effect.fn("classroom.forum.channels.add")(function* ({ name }) {
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const channels = yield* reader
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .index("by_classId_and_position", (query) => query.eq("classId", row._id))
       .take(CHANNEL_LIMIT)
       .pipe(Effect.orDie);
@@ -53,7 +52,7 @@ export const add = FunctionImpl.make(
     );
     const now = yield* Clock.currentTimeMillis;
     const channelId = yield* (yield* DatabaseWriter)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .insert({
         classId: row._id,
         createdAt: now,
@@ -64,7 +63,7 @@ export const add = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const created = yield* reader
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .get(channelId)
       .pipe(Effect.orDie);
     return channelView(created, { last: null, unread: false });

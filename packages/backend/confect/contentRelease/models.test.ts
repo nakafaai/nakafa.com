@@ -12,7 +12,8 @@ import {
 } from "@effect/vitest";
 import type { ContentFamily } from "@nakafa/aksara-contracts/content";
 import { PublicationScopeSchema } from "@nakafa/aksara-contracts/release/snapshot/scope";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { abortProgram } from "@repo/backend/confect/contentRelease/abort";
 import {
   readModelStatus,
@@ -177,7 +178,9 @@ describe("contentRelease/models", () => {
       vi.spyOn(ctx.db.system, "get").mockResolvedValueOnce(null);
       return Effect.runPromise(
         readModelStatus(CANDIDATE.releaseId).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
     });
@@ -191,7 +194,10 @@ describe("contentRelease/models", () => {
           releaseId: CANDIDATE.releaseId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -367,7 +373,10 @@ describe("contentRelease/models", () => {
         Effect.runPromise(
           abortProgram(RECOVERY.releaseId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -380,7 +389,10 @@ describe("contentRelease/models", () => {
         Effect.runPromise(
           abortProgram(CANDIDATE.releaseId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )

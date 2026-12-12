@@ -1,11 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { erasePostHogPerson } from "@repo/backend/confect/analytics/erasure/action";
 import spec from "@repo/backend/confect/analytics/erasure/action.spec";
 import { Effect, Layer } from "effect";
 
 const eraseUserAnalytics = FunctionImpl.make(
-  databaseSchema,
   spec,
   "eraseUserAnalytics",
   Effect.fn("analytics.erasure.action.eraseUserAnalytics")(function* (args) {
@@ -13,7 +14,7 @@ const eraseUserAnalytics = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(eraseUserAnalytics),
   GroupImpl.finalize
 );

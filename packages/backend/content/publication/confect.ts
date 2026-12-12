@@ -1,4 +1,6 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
+import contentKeysTable from "@repo/backend/confect/_generated/tables/contentKeys";
 import {
   loadRelease,
   loadRouteBinding,
@@ -40,7 +42,7 @@ export const publicationLayer = Layer.effect(
       artifact: Effect.fn("publication.database.artifact")(
         function* (artifactHash) {
           return yield* database
-            .table("contentArtifacts")
+            .table(contentArtifactsTable)
             .get("by_artifactHash", artifactHash)
             .pipe(
               Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -59,7 +61,7 @@ export const publicationLayer = Layer.effect(
       pageKeys: Effect.fn("publication.database.pageKeys")(
         function* (appLocale, sequence, limit) {
           return yield* database
-            .table("contentKeys")
+            .table(contentKeysTable)
             .index(
               "by_family_and_artifactLocale_and_createdSequence_and_contentKey",
               (index) =>

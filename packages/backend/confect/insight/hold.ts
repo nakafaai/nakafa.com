@@ -1,4 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
 import type { PeriodHolder } from "@repo/backend/confect/tenancy/hold";
 import { Array as Arr, Effect, Option } from "effect";
 
@@ -14,17 +17,17 @@ export const insightHolder: PeriodHolder = {
     const found = yield* Effect.all(
       [
         reader
-          .table("insightMastery")
+          .table(insightMasteryTable)
           .index("by_periodId", (query) => query.eq("periodId", period._id))
           .first()
           .pipe(Effect.map(Option.isSome)),
         reader
-          .table("insightNarratives")
+          .table(insightNarrativesTable)
           .index("by_periodId", (query) => query.eq("periodId", period._id))
           .first()
           .pipe(Effect.map(Option.isSome)),
         reader
-          .table("insightDrafts")
+          .table(insightDraftsTable)
           .index("by_periodId", (query) => query.eq("periodId", period._id))
           .first()
           .pipe(Effect.map(Option.isSome)),

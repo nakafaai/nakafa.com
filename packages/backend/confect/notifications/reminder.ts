@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { scheduleAccountPush } from "@repo/backend/confect/notifications/schedule";
 import type { ReminderRow } from "@repo/backend/confect/notifications/schema";
 import { reminderView } from "@repo/backend/confect/notifications/schema";
@@ -20,7 +22,7 @@ export const noticeReminder = Effect.fn("notifications.reminder.write")(
     push: boolean
   ) {
     const notificationId = yield* (yield* DatabaseWriter)
-      .table("notifications")
+      .table(notificationsTable)
       .insert({
         attemptId,
         changeType: "tryout.reminder",
@@ -42,7 +44,7 @@ export const noticeReminder = Effect.fn("notifications.reminder.write")(
 export const reminderNotice = Effect.fn("notifications.reminder.view")(
   function* (row: ReminderRow) {
     const attempt = yield* (yield* DatabaseReader)
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .get(row.attemptId)
       .pipe(Effect.option);
     return reminderView(

@@ -1,6 +1,7 @@
 import type { MutationServices } from "@confect/server/RegisteredConvexFunction";
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { BillingOfferKey } from "@repo/backend/confect/billing/catalog";
 import { polarProductIdFor } from "@repo/backend/confect/billing/polar/catalog";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -23,7 +24,9 @@ export function runInMutation<A, E>(
   effect: Effect.Effect<A, E, MutationServices<typeof databaseSchema>>
 ) {
   return Effect.runPromise(
-    effect.pipe(Effect.provide(mutationLayer(databaseSchema, ctx)))
+    effect.pipe(
+      Effect.provide(mutationLayer<typeof databaseSchema>(tableNames, ctx))
+    )
   );
 }
 
@@ -33,7 +36,9 @@ export function exitInMutation<A, E>(
   effect: Effect.Effect<A, E, MutationServices<typeof databaseSchema>>
 ) {
   return Effect.runPromiseExit(
-    effect.pipe(Effect.provide(mutationLayer(databaseSchema, ctx)))
+    effect.pipe(
+      Effect.provide(mutationLayer<typeof databaseSchema>(tableNames, ctx))
+    )
   );
 }
 

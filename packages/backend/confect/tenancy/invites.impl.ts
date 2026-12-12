@@ -1,11 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { HOUR, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { startInviteEmail } from "@repo/backend/confect/emails/invite/workflow";
 import member from "@repo/backend/confect/middleware/member.impl";
@@ -67,7 +70,6 @@ const inviteResends = new RateLimiter(components.agentRateLimiter, {
  * of the Person's expired ones in the school's list.
  */
 const invite = FunctionImpl.make(
-  databaseSchema,
   spec,
   "invite",
   Effect.fn("tenancy.invites.invite")(function* ({ email, locale }) {
@@ -80,7 +82,7 @@ const invite = FunctionImpl.make(
       return yield* new InviteDomainRefused();
     }
     const pending = yield* (yield* DatabaseReader)
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index("by_personId_and_state_status", (query) =>
         query.eq("personId", person._id).eq("state.status", "pending")
       )
@@ -109,7 +111,6 @@ const invite = FunctionImpl.make(
  * the Person anew instead, and the expiry date stays where the invite put it.
  */
 const resend = FunctionImpl.make(
-  databaseSchema,
   spec,
   "resend",
   Effect.fn("tenancy.invites.resend")(function* ({ inviteId, locale }) {
@@ -144,7 +145,7 @@ const resend = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(invite),
   Layer.provide(readdress),

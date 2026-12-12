@@ -1,6 +1,7 @@
 import type { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
-import type commentsTable from "@repo/backend/confect/_generated/tables/comments";
+import commentLikesTable from "@repo/backend/confect/_generated/tables/commentLikes";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { Effect } from "effect";
 
 /** A comment as the database holds it. */
@@ -12,7 +13,7 @@ export const findComment = Effect.fn("comments.rows.findComment")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("comments")
+    .table(commentsTable)
     .get(commentId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -25,7 +26,7 @@ export const findCommentLike = Effect.fn("comments.rows.findCommentLike")(
   function* (commentId: Id<"comments">, userId: Id<"users">) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("commentLikes")
+      .table(commentLikesTable)
       .get("by_commentId_and_userId", commentId, userId)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

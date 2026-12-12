@@ -6,6 +6,10 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantDraftsTable from "@repo/backend/confect/_generated/tables/tenantDrafts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { assignRole } from "@repo/backend/confect/access/grant";
 import { countryProfiles } from "@repo/backend/confect/country/registry";
 import { isLoginAddress } from "@repo/backend/confect/identity/address";
@@ -55,7 +59,7 @@ const atSchoolLimit = Effect.fn("tenancy.found.limit")(function* (
   user: UsersDoc
 ) {
   const founded = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .index("by_account_userId_and_kind_and_status", (query) =>
       query
         .eq("account.userId", user._id)
@@ -148,7 +152,7 @@ export const foundSchool = Effect.fn("tenancy.found")(function* (
   const defaults = countryProfiles[args.country];
   const now = yield* Clock.currentTimeMillis;
   const tenantId = yield* writer
-    .table("tenants")
+    .table(tenantsTable)
     .insert({
       country: args.country,
       currency: defaults.currency,
@@ -161,7 +165,7 @@ export const foundSchool = Effect.fn("tenancy.found")(function* (
     .pipe(Effect.orDie);
   yield* createTenantKey(tenantId).pipe(Effect.orDie);
   const ownerId = yield* writer
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .insert({
       account: {
         claimedAt: now,
@@ -176,12 +180,12 @@ export const foundSchool = Effect.fn("tenancy.found")(function* (
     })
     .pipe(Effect.orDie);
   const owner = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(ownerId)
     .pipe(Effect.orDie);
   const actor = personActor(owner);
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(tenantId)
     .pipe(Effect.orDie);
   yield* tenantAuthority.record(actor, tenant, {
@@ -220,11 +224,11 @@ export const foundSchool = Effect.fn("tenancy.found")(function* (
         timeZone,
       });
       const periodId = yield* writer
-        .table("tenantPeriods")
+        .table(tenantPeriodsTable)
         .insert({ ...year, status: "active", tenantId, unitId: unit._id })
         .pipe(Effect.orDie);
       const period = yield* reader
-        .table("tenantPeriods")
+        .table(tenantPeriodsTable)
         .get(periodId)
         .pipe(Effect.orDie);
       yield* periodAuthority.record(actor, period, { type: "period.created" });
@@ -232,13 +236,13 @@ export const foundSchool = Effect.fn("tenancy.found")(function* (
     })
   );
   const draft = yield* reader
-    .table("tenantDrafts")
+    .table(tenantDraftsTable)
     .index("by_userId", (query) => query.eq("userId", user._id))
     .first()
     .pipe(Effect.orDie);
   if (Option.isSome(draft)) {
     yield* writer
-      .table("tenantDrafts")
+      .table(tenantDraftsTable)
       .delete(draft.value._id)
       .pipe(Effect.orDie);
   }

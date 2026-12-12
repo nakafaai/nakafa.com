@@ -1,6 +1,7 @@
 import { ArtifactLocaleSchema } from "@nakafa/aksara-contracts/locale";
 import { familyForProjection } from "@nakafa/aksara-contracts/projection/spec";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentPathsTable from "@repo/backend/confect/_generated/tables/contentPaths";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import {
   loadRouteBinding,
@@ -22,7 +23,7 @@ export const routeProgram = Effect.fn("contentRelease.routeCatalogPage")(
     const database = yield* DatabaseReader;
     const release = yield* catalogRelease(releaseId);
     const stored = yield* database
-      .table("contentPaths")
+      .table(contentPathsTable)
       .index(
         "by_createdSequence_and_appLocale_and_publicPath",
         (query) => query.lte("createdSequence", release.sequence),

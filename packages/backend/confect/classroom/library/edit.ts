@@ -1,10 +1,11 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomStarsTable from "@repo/backend/confect/_generated/tables/classroomStars";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { schoolKeys } from "@repo/backend/confect/classroom/forum/views";
@@ -25,7 +26,7 @@ export const classItem = Effect.fn("classroom.library.item")(function* (
 ) {
   const row = yield* Class;
   const item = yield* (yield* DatabaseReader)
-    .table("classroomLibrary")
+    .table(classroomLibraryTable)
     .get(itemId)
     .pipe(Effect.option);
   if (Option.isNone(item) || item.value.classId !== row._id) {
@@ -42,7 +43,6 @@ export const classItem = Effect.fn("classroom.library.item")(function* (
  * them. A file keeps its bytes and takes no address, so `address` holds a value for a link only.
  */
 export const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("classroom.library.edit")(function* ({
@@ -63,7 +63,7 @@ export const edit = FunctionImpl.make(
       libraryField(item, "sealedTitle"),
       title
     ).pipe(Effect.orDie);
-    const writer = (yield* DatabaseWriter).table("classroomLibrary");
+    const writer = (yield* DatabaseWriter).table(classroomLibraryTable);
     if (item.kind === "file" || address === null) {
       yield* writer.patch(itemId, { ...moved, sealedTitle }).pipe(Effect.orDie);
       return null;
@@ -82,7 +82,6 @@ export const edit = FunctionImpl.make(
 
 /** Moves an item into a folder of the class, or to the top of the library. */
 export const move = FunctionImpl.make(
-  databaseSchema,
   spec,
   "move",
   Effect.fn("classroom.library.move")(function* ({ folderId, itemId }) {
@@ -91,7 +90,7 @@ export const move = FunctionImpl.make(
       yield* classFolder(folderId);
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .patch(itemId, { folderId: folderId ?? undefined })
       .pipe(Effect.orDie);
     return null;
@@ -100,7 +99,6 @@ export const move = FunctionImpl.make(
 
 /** Stars an item or a folder of the class for the reader alone, or takes the star away. A repeat writes nothing. */
 export const star = FunctionImpl.make(
-  databaseSchema,
   spec,
   "star",
   Effect.fn("classroom.library.star")(function* ({ starred, target }) {
@@ -119,7 +117,7 @@ export const star = FunctionImpl.make(
           target.kind === "folder" &&
           found.folderId === target.folderId
     );
-    const writer = (yield* DatabaseWriter).table("classroomStars");
+    const writer = (yield* DatabaseWriter).table(classroomStarsTable);
     if (!starred) {
       yield* Option.match(existing, {
         onNone: () => Effect.void,

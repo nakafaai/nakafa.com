@@ -3,6 +3,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { createDeletedUserTombstone } from "@repo/backend/confect/auth/deletion/tombstone";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { getAppUserByUsername } from "@repo/backend/confect/users/directory";
@@ -37,7 +38,7 @@ describe("auth/deletion/tombstone", () => {
 
             // The deletion applies the tombstone through the same decoded patch.
             yield* writer
-              .table("users")
+              .table(usersTable)
               .patch(userId, createDeletedUserTombstone(userId, NOW))
               .pipe(Effect.orDie);
 

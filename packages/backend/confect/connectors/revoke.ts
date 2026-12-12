@@ -1,11 +1,11 @@
-import { FunctionImpl } from "@confect/server";
 import connectorsInternal from "@repo/backend/confect/_generated/refs/connectors.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import { destroySecret } from "@repo/backend/confect/connectors/connection";
 import { revokeGrant } from "@repo/backend/confect/connectors/google/oauth";
 import { connectionToken } from "@repo/backend/confect/connectors/secret";
@@ -21,12 +21,11 @@ const REVOKE_RETRIES = 3;
  * its token is gone. Only a disconnect that revokes leaves a disconnected connection with a token.
  */
 export const revocable = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revocable",
   Effect.fn("connectors.revoke.token")(function* ({ connectionId }) {
     const row = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .get(connectionId)
       .pipe(Effect.option);
     if (Option.isNone(row) || row.value.status !== "disconnected") {
@@ -42,7 +41,6 @@ export const revocable = FunctionImpl.make(
  * tried again a few times, and the token is destroyed whatever Google answered, so no token outlives its connection.
  */
 export const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("connectors.revoke.run")(function* ({ connectionId }) {
@@ -74,7 +72,6 @@ export const revoke = FunctionImpl.make(
 
 /** Destroys the token of an ended connection once its revoke has run. */
 export const destroy = FunctionImpl.make(
-  databaseSchema,
   spec,
   "destroy",
   Effect.fn("connectors.revoke.destroy")(function* ({ connectionId }) {

@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { archiveUnit } from "@repo/backend/test/exams";
 import {
@@ -301,7 +302,7 @@ describe("tenancy/seed invitation", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("notifications").insert({
+            writer.table(notificationsTable).insert({
               changeType: "person.invited",
               createdAt: invited._creationTime,
               inviteId: seeded.invite,

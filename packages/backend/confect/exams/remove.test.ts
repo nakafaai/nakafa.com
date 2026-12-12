@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
 import { fileRows, makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import { documentRows, nf } from "@repo/backend/test/editor";
 import {
@@ -29,7 +30,7 @@ const { add } = refs.public.exams.questions;
 
 /** Every row of the images, so a test reads what the deletion left. */
 const assetRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("examAssets").index("by_creation_time").take(100)
+  reader.table(examAssetsTable).index("by_creation_time").take(100)
 );
 
 describe("exams/remove", () => {

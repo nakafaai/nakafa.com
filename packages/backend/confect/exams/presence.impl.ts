@@ -1,13 +1,17 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { Presence } from "@convex-dev/presence";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DocumentIds,
   MutationCtx,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { Exam } from "@repo/backend/confect/exams/access";
 import { examAccess } from "@repo/backend/confect/exams/authority";
 import {
@@ -36,14 +40,14 @@ const editorOf = Effect.fn("exams.presence.editor")(function* (userId: string) {
     .parse("tenantPeople", userId)
     .pipe(Effect.flatMap(Effect.fromOption), Effect.orDie);
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   if (person.status !== "active" || person.account.state !== "claimed") {
     return Option.none();
   }
   const user = yield* reader
-    .table("users")
+    .table(usersTable)
     .get(person.account.userId)
     .pipe(Effect.orDie);
   const photo = photoOf(user);
@@ -61,7 +65,6 @@ const editorOf = Effect.fn("exams.presence.editor")(function* (userId: string) {
  * closes the session.
  */
 const join = FunctionImpl.make(
-  databaseSchema,
   spec,
   "join",
   Effect.fn("exams.presence.join")(function* ({ session: sessionId }) {
@@ -88,7 +91,6 @@ const join = FunctionImpl.make(
  * again only when a teacher joins or leaves.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("exams.presence.list")(function* () {
@@ -112,7 +114,6 @@ const list = FunctionImpl.make(
 
 /** Closes the session that the token names. A token that names no session closes nothing. */
 const leave = FunctionImpl.make(
-  databaseSchema,
   spec,
   "leave",
   Effect.fn("exams.presence.leave")(function* ({ token }) {
@@ -125,7 +126,7 @@ const leave = FunctionImpl.make(
 );
 
 /** Implements the presence group of `presence.spec.ts`: joining an exam's room, listing it, and leaving it. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(join),
   Layer.provide(list),
   Layer.provide(leave),

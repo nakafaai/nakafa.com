@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoryPortraitsTable from "@repo/backend/confect/_generated/tables/ninaMemoryPortraits";
 import type { NinaUpkeepCall } from "@repo/backend/confect/nina/contract/usage";
 import { isUnchanged } from "@repo/backend/confect/nina/memory/seen";
 import {
@@ -115,7 +116,7 @@ export const savePortrait = Effect.fn("nina.portrait.keep")(function* (args: {
   const writer = yield* DatabaseWriter;
   if (args.usage !== undefined) {
     yield* writer
-      .table("ninaMemoryPortraits")
+      .table(ninaMemoryPortraitsTable)
       .patch(row._id, {
         usage: {
           calls: (row.usage?.calls ?? 0) + 1,
@@ -138,14 +139,14 @@ export const savePortrait = Effect.fn("nina.portrait.keep")(function* (args: {
     Arr.isReadonlyArrayEmpty(yield* readNewest(userId, 1, clearedAt))
   ) {
     yield* writer
-      .table("ninaMemoryPortraits")
+      .table(ninaMemoryPortraitsTable)
       .delete(row._id)
       .pipe(Effect.orDie);
     return true;
   }
   if (args.text !== undefined || args.reached !== row.through) {
     yield* writer
-      .table("ninaMemoryPortraits")
+      .table(ninaMemoryPortraitsTable)
       .patch(row._id, {
         text,
         through: args.reached,

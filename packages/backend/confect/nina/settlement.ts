@@ -5,6 +5,10 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import creditTransactionsTable from "@repo/backend/confect/_generated/tables/creditTransactions";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { creditsCharged } from "@repo/backend/confect/credits/constants";
 import { activeTurns } from "@repo/backend/confect/nina/capacity";
@@ -54,11 +58,11 @@ export const closeTurn = Effect.fn("nina.settlement.close")(function* (
   // The hold's first usage row may name the pack it drew from, so its metadata keeps that.
   // The turn holds that row, so a missing one is a defect, as the patch below treats it.
   const holdUsage = yield* reader
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .get(turn.transactionId)
     .pipe(Effect.orDie);
   yield* writer
-    .table("creditTransactions")
+    .table(creditTransactionsTable)
     .patch(turn.transactionId, {
       metadata: {
         ...holdUsage.metadata,
@@ -69,7 +73,7 @@ export const closeTurn = Effect.fn("nina.settlement.close")(function* (
     })
     .pipe(Effect.orDie);
   const chat = yield* reader
-    .table("chats")
+    .table(chatsTable)
     .get(turn.chatId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -77,7 +81,7 @@ export const closeTurn = Effect.fn("nina.settlement.close")(function* (
     );
   if (chat?.activeTurnId === turn._id) {
     yield* writer
-      .table("chats")
+      .table(chatsTable)
       .patch(chat._id, { activeTurnId: undefined })
       .pipe(Effect.orDie);
   }
@@ -111,7 +115,7 @@ export const closeTurn = Effect.fn("nina.settlement.close")(function* (
         : { status, finishedAt },
   }).pipe(Effect.orDie);
   yield* writer
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .replace(turn._id, settled)
     .pipe(Effect.orDie);
   // The seal runs at once, as the sweep also seals a turn it finds unsealed (ADR
@@ -218,7 +222,7 @@ export const stopTurn = Effect.fn("nina.settlement.stop")(function* (
   }
   yield* cutOff(turn, "cancelled");
   yield* (yield* DatabaseWriter)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .patch(turn._id, { cancelRequestedAt: yield* Clock.currentTimeMillis })
     .pipe(Effect.orDie);
   yield* (yield* Scheduler).runAfter(
@@ -280,7 +284,7 @@ export const settleStopped = Effect.fn("nina.settlement.stopped")(function* (
   );
   return {
     learner: yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(learner._id)
       .pipe(Effect.orDie),
     open: yield* activeTurns(learner._id),

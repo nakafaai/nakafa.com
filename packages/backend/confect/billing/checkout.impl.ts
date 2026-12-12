@@ -1,9 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import {
@@ -22,13 +26,12 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Clock, Effect, flow, Layer, Option } from "effect";
 
 const openAccount = FunctionImpl.make(
-  databaseSchema,
   spec,
   "openAccount",
   Effect.fn("billing.checkout.openAccount")(function* (args) {
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(args.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -45,7 +48,7 @@ const openAccount = FunctionImpl.make(
     });
     // The account was just ensured, so reading it back always finds the row.
     const account = yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(accountId)
       .pipe(Effect.orDie);
     return {
@@ -59,7 +62,6 @@ const openAccount = FunctionImpl.make(
 );
 
 const recordCustomer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "recordCustomer",
   Effect.fn("billing.checkout.recordCustomer")(function* (args) {
@@ -69,7 +71,6 @@ const recordCustomer = FunctionImpl.make(
 );
 
 const admitCheckout = FunctionImpl.make(
-  databaseSchema,
   spec,
   "admitCheckout",
   Effect.fn("billing.checkout.admit")(function* (args) {
@@ -94,7 +95,7 @@ const admitCheckout = FunctionImpl.make(
       loadUser: Effect.fn("billing.checkout.loadAdmissionUser")(
         function* () {
           return yield* reader
-            .table("users")
+            .table(usersTable)
             .get(args.userId)
             .pipe(
               Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -117,13 +118,12 @@ const admitCheckout = FunctionImpl.make(
  * nothing Polar would not show them.
  */
 const mayAdoptCustomer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mayAdoptCustomer",
   Effect.fn("billing.checkout.mayAdoptCustomer")(function* (args) {
     const reader = yield* DatabaseReader;
     const user = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(args.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -149,7 +149,7 @@ const mayAdoptCustomer = FunctionImpl.make(
       return true;
     }
     const holder = yield* reader
-      .table("users")
+      .table(usersTable)
       .get(holderId.value)
       .pipe(Effect.option);
     return Option.isNone(holder);
@@ -157,7 +157,6 @@ const mayAdoptCustomer = FunctionImpl.make(
 );
 
 const proHolding = FunctionImpl.make(
-  databaseSchema,
   spec,
   "proHolding",
   Effect.fn("billing.checkout.proHoldingQuery")(function* (args) {
@@ -165,7 +164,7 @@ const proHolding = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(openAccount),
   Layer.provide(recordCustomer),
   Layer.provide(admitCheckout),

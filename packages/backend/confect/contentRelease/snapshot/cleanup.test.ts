@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { afterEach, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { compactSnapshots } from "@repo/backend/confect/contentRelease/snapshot/cleanup";
 // biome-ignore lint/performance/noNamespaceImport: Vitest spies on this module namespace to control the owning failure boundary.
 import * as snapshotRows from "@repo/backend/confect/contentRelease/snapshot/rows";
@@ -21,7 +22,7 @@ function runCompactPage(t: TestConvex<typeof schema>) {
   return t.mutation((ctx) =>
     Effect.runPromise(
       compactSnapshots(0).pipe(
-        Effect.provide(mutationLayer(confectSchema, ctx))
+        Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
       )
     )
   );

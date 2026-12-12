@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSetProgressTable from "@repo/backend/confect/_generated/tables/tryoutSetProgress";
 import type { TryoutSetIdentity } from "@repo/backend/confect/tryouts/route";
 import {
   TryoutRuntimeError,
@@ -22,7 +24,7 @@ export const readAttemptStart = Effect.fn("tryouts.runtime.readAttemptStart")(
     const database = yield* DatabaseReader;
     const [activeAttempt, numbered] = yield* Effect.all([
       database
-        .table("tryoutAttempts")
+        .table(tryoutAttemptsTable)
         .index(
           "by_userId_and_set_and_status",
           (index) =>
@@ -37,7 +39,7 @@ export const readAttemptStart = Effect.fn("tryouts.runtime.readAttemptStart")(
         )
         .first(),
       database
-        .table("tryoutAttempts")
+        .table(tryoutAttemptsTable)
         .index(
           "by_userId_and_set_and_attemptNumber",
           (index) =>
@@ -67,7 +69,7 @@ export const readLatestProgressAttempt = Effect.fn(
 )(function* (identity: TryoutSetIdentity, userId: UserId) {
   const database = yield* DatabaseReader;
   const progress = yield* database
-    .table("tryoutSetProgress")
+    .table(tryoutSetProgressTable)
     .get(
       "by_userId_and_set",
       userId,
@@ -84,7 +86,7 @@ export const readLatestProgressAttempt = Effect.fn(
     return null;
   }
   const attempt = yield* database
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(progress.latestAttemptId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -112,7 +114,7 @@ export const readOwnedAttemptById = Effect.fn(
 )(function* (attemptId: Id<"tryoutAttempts">, userId: UserId) {
   const database = yield* DatabaseReader;
   const attempt = yield* database
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .get(attemptId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -193,7 +195,7 @@ export const readNewestAttempts = Effect.fn(
 )(function* (userId: UserId, most: number) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .index(
       "by_userId_and_startedAt",
       (index) => index.eq("userId", userId),
@@ -213,7 +215,7 @@ export const readAttemptHistoryPageBySet = Effect.fn(
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .index(
       "by_userId_and_set_and_startedAt",
       (index) =>

@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
 import { nf } from "@repo/backend/test/editor";
 import type { SittingFixture } from "@repo/backend/test/sittings";
 import {
@@ -36,7 +37,7 @@ const finishedAttempt = Effect.fn("test.integrity.finished")(function* (
   if (stored !== null) {
     yield* fixture.run(
       Effect.flatMap(DatabaseWriter, (writer) =>
-        writer.table("examAttempts").patch(attempt, { integrity: stored })
+        writer.table(examAttemptsTable).patch(attempt, { integrity: stored })
       ).pipe(Effect.orDie)
     );
   }

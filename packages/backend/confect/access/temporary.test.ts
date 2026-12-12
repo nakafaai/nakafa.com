@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { endGrant } from "@repo/backend/confect/access/grant";
 import type { BuiltinRole } from "@repo/backend/confect/access/schema";
 import { assignTemporaryRole } from "@repo/backend/confect/access/temporary";
@@ -24,14 +26,14 @@ const insertPerson = Effect.fn("test.temporary.insertPerson")(function* (
   status: typeof PersonStatus.Type
 ) {
   const reader = yield* DatabaseReader;
-  const id = yield* (yield* DatabaseWriter).table("tenantPeople").insert({
+  const id = yield* (yield* DatabaseWriter).table(tenantPeopleTable).insert({
     account: { state: "unclaimed" },
     kind,
     name: "Staf",
     status,
     tenantId,
   });
-  return yield* reader.table("tenantPeople").get(id);
+  return yield* reader.table(tenantPeopleTable).get(id);
 });
 
 describe("access/temporary assignTemporaryRole", () => {
@@ -50,7 +52,7 @@ describe("access/temporary assignTemporaryRole", () => {
         );
         const member = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(fixture.people.teacher.personId)
+            reader.table(tenantPeopleTable).get(fixture.people.teacher.personId)
           )
         );
         // The refusal's code, since a typed error is not a value the fixture returns.
@@ -91,7 +93,7 @@ describe("access/temporary assignTemporaryRole", () => {
         );
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantGrants").get(grantId)
+            reader.table(tenantGrantsTable).get(grantId)
           )
         );
         expect(stored).toMatchObject({
@@ -134,7 +136,7 @@ describe("access/temporary assignTemporaryRole", () => {
         );
         const grantDoc = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantGrants").get(grantId)
+            reader.table(tenantGrantsTable).get(grantId)
           )
         );
         yield* fixture.run(
@@ -142,7 +144,7 @@ describe("access/temporary assignTemporaryRole", () => {
         );
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantGrants").get(grantId)
+            reader.table(tenantGrantsTable).get(grantId)
           )
         );
         expect(stored.status).toBe("revoked");

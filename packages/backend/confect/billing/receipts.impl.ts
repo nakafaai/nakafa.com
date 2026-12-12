@@ -1,12 +1,17 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import billingPublic from "@repo/backend/confect/_generated/refs/billing";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   ActionRunner,
   DatabaseReader,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingPaymentsTable from "@repo/backend/confect/_generated/tables/billingPayments";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { paymentInvoice } from "@repo/backend/confect/billing/receipts";
@@ -19,13 +24,12 @@ import { Effect, Layer, Option } from "effect";
 
 /** The invoice of one succeeded Xendit payment of the learner, and nothing for any other payment. */
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("billing.receipts.read")(function* ({ locale, paymentId, userId }) {
     const reader = yield* DatabaseReader;
     const payment = yield* reader
-      .table("billingPayments")
+      .table(billingPaymentsTable)
       .get(paymentId)
       .pipe(Effect.option);
     if (
@@ -36,13 +40,16 @@ const read = FunctionImpl.make(
       return null;
     }
     const account = yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(payment.value.accountId)
       .pipe(Effect.orDie);
     if (account.owner.kind !== "personal" || account.owner.userId !== userId) {
       return null;
     }
-    const buyer = yield* reader.table("users").get(userId).pipe(Effect.orDie);
+    const buyer = yield* reader
+      .table(usersTable)
+      .get(userId)
+      .pipe(Effect.orDie);
     return paymentInvoice(payment.value, buyer, locale);
   })
 );
@@ -59,7 +66,6 @@ const drawn = Effect.fn("billing.receipts.drawn")(function* (
 
 /** Draws the invoice of one of the viewer's payments. */
 const download = FunctionImpl.make(
-  databaseSchema,
   spec,
   "download",
   Effect.fn("billing.receipts.download")(function* ({ locale, paymentId }) {
@@ -83,7 +89,6 @@ const download = FunctionImpl.make(
 
 /** Draws one invoice of a school, under the viewer's access to its billing. */
 const school = FunctionImpl.make(
-  databaseSchema,
   spec,
   "school",
   Effect.fn("billing.receipts.school")(function* ({ locale, number, slug }) {
@@ -110,7 +115,7 @@ const school = FunctionImpl.make(
 );
 
 /** The invoices Nakafa issues. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(read),
   Layer.provide(download),
   Layer.provide(school),

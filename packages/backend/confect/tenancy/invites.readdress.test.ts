@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Email, INVITE_TERM } from "@repo/backend/confect/tenancy/schema";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
 import { Array as Arr, Duration, Effect, Schema } from "effect";
@@ -122,10 +123,10 @@ describe("tenancy/invites readdress", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const owner = yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(fixture.people.owner.personId);
             yield* (yield* DatabaseWriter)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.invited, { account: owner.account });
           })
         );

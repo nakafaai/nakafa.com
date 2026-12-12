@@ -7,6 +7,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { MentionRefused } from "@repo/backend/confect/classroom/forum/errors";
 import type { Mention } from "@repo/backend/confect/classroom/forum/mention";
 import { mentionedPeople } from "@repo/backend/confect/classroom/forum/mention";
@@ -43,7 +45,7 @@ export const checkMentions = Effect.fn("classroom.forum.notice.check")(
     const people = yield* Effect.forEach(ids, (id) =>
       Effect.gen(function* () {
         const person = yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(id)
           .pipe(Effect.option);
         if (
@@ -97,7 +99,7 @@ export const noticeMentions = Effect.fn("classroom.forum.notice.write")(
       (mentioned) =>
         Effect.gen(function* () {
           const notificationId = yield* writer
-            .table("notifications")
+            .table(notificationsTable)
             .insert({
               changeType: "forum.mentioned",
               createdAt,

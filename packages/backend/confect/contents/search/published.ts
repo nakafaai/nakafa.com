@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import type { ModelSlot } from "@repo/backend/confect/contentRelease/models/slot";
 import { requireWholeSearchQuery } from "@repo/backend/confect/contentRelease/search/input";
 import type { loadSearchOwner } from "@repo/backend/confect/contentRelease/search/owner";
@@ -163,7 +164,7 @@ const searchFamily = Effect.fn("contents.search.searchSearchFamily")(function* (
   const database = yield* DatabaseReader;
   const exact = route
     ? yield* database
-        .table("contentIndex")
+        .table(contentIndexTable)
         .get(
           "by_slot_and_appLocale_and_family_and_publicPath",
           slot,
@@ -174,7 +175,7 @@ const searchFamily = Effect.fn("contents.search.searchSearchFamily")(function* (
         .pipe(Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)))
     : null;
   const hits = yield* database
-    .table("contentIndex")
+    .table(contentIndexTable)
     .search("search_text_by_slot_and_family_and_appLocale", (index) =>
       index
         .search("text", queryText)
@@ -197,7 +198,7 @@ const browseFamily = Effect.fn("contents.search.browseSearchFamily")(function* (
 ) {
   const database = yield* DatabaseReader;
   const rows = yield* database
-    .table("contentIndex")
+    .table(contentIndexTable)
     .index("by_slot_and_appLocale_and_family_and_publicPath", (index) =>
       index.eq("slot", slot).eq("appLocale", locale).eq("family", family)
     )

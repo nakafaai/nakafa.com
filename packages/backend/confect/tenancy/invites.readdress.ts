@@ -1,5 +1,4 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { personAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -27,7 +26,6 @@ import { Effect } from "effect";
  * nothing.
  */
 export const readdress = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readdress",
   Effect.fn("tenancy.invites.readdress")(function* ({

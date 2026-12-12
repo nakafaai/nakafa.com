@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { LOGO_BYTE_LIMIT } from "@repo/backend/confect/tenancy/schema";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import { journal, slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -17,14 +19,14 @@ const { remove, reserve, set } = refs.public.tenancy.logo;
 
 /** Every file row the bucket holds. */
 const files = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("bucketFiles").index("by_creation_time").take(20)
+  reader.table(bucketFilesTable).index("by_creation_time").take(20)
 );
 
 /** The stored row of the school `nf`. */
 const nfRow = (fixture: Effect.Success<typeof tenancyFixture>) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenants").get(fixture.tenants.nf)
+      reader.table(tenantsTable).get(fixture.tenants.nf)
     ).pipe(Effect.orDie)
   );
 
@@ -103,7 +105,7 @@ describe("tenancy/logo", () => {
         expect(
           yield* fixture.run(
             Effect.flatMap(DatabaseReader, (reader) =>
-              reader.table("bucketFiles").get(first)
+              reader.table(bucketFilesTable).get(first)
             ).pipe(Effect.option, Effect.map(Option.isNone))
           )
         ).toBe(true);

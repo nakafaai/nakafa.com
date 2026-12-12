@@ -6,7 +6,10 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import users from "@repo/backend/confect/_generated/tables/users";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { storedBytes } from "@repo/backend/confect/nina/sealed/bytes";
 import type { SettledTurn } from "@repo/backend/confect/nina/sealed/rows";
 import {
@@ -42,7 +45,7 @@ const hold = Effect.fn("nina.sealed.turn.hold")(function* (
 ) {
   const held = { ...turn, sealHold: reason };
   yield* (yield* DatabaseWriter)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .replace(turn._id, held)
     .pipe(Effect.orDie);
   return storedBytes(held);
@@ -79,7 +82,7 @@ export const sealTurn = Effect.fn("nina.sealed.turn")(function* (
   const ctx = yield* MutationCtx;
   const cost = { bytes: 0 };
   const turn = yield* reader
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .get(turnId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -90,7 +93,7 @@ export const sealTurn = Effect.fn("nina.sealed.turn")(function* (
     return cost.bytes;
   }
   const chat = yield* reader
-    .table("chats")
+    .table(chatsTable)
     .get(turn.chatId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -101,7 +104,7 @@ export const sealTurn = Effect.fn("nina.sealed.turn")(function* (
     return cost.bytes + (yield* hold(turn, "chatDeleted"));
   }
   const user = yield* reader
-    .table("users")
+    .table(usersTable)
     .get(turn.userId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -205,7 +208,10 @@ export const sealTurn = Effect.fn("nina.sealed.turn")(function* (
     ...turn,
     sealedAt: yield* Clock.currentTimeMillis,
   };
-  yield* writer.table("ninaTurns").replace(turn._id, sealed).pipe(Effect.orDie);
+  yield* writer
+    .table(ninaTurnsTable)
+    .replace(turn._id, sealed)
+    .pipe(Effect.orDie);
   cost.bytes += storedBytes(sealed);
   return cost.bytes;
 });

@@ -1,10 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ContentDocumentSchema } from "@nakafa/aksara-contracts/assessment/document";
 import type { Interaction } from "@nakafa/aksara-contracts/assessment/interaction";
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { createDocument } from "@repo/backend/confect/editor/create";
 import { storedDocument } from "@repo/backend/confect/editor/document";
 import { Exam } from "@repo/backend/confect/exams/access";
@@ -49,12 +53,12 @@ const untouchedOnly = (
     }
     const reader = yield* DatabaseReader;
     const question = yield* reader
-      .table("examQuestions")
+      .table(examQuestionsTable)
       .get(only)
       .pipe(Effect.orDie);
     const documents = yield* Effect.forEach(
       [question.prompt, question.rubric, question.explanation],
-      (id) => reader.table("editorDocuments").get(id).pipe(Effect.orDie)
+      (id) => reader.table(editorDocumentsTable).get(id).pipe(Effect.orDie)
     );
     const untouched =
       question.revision === 0 &&
@@ -88,7 +92,6 @@ const importedDocument = Effect.fn("exams.imports.document")(function* (
  * nothing.
  */
 const place = FunctionImpl.make(
-  databaseSchema,
   spec,
   "place",
   Effect.fn("exams.imports.place")(function* ({ questions }) {
@@ -169,7 +172,6 @@ const place = FunctionImpl.make(
  * that names no option of the question is left out. A frozen exam writes nothing.
  */
 const keys = FunctionImpl.make(
-  databaseSchema,
   spec,
   "keys",
   Effect.fn("exams.imports.keys")(function* ({ keys: entries }) {
@@ -213,7 +215,7 @@ const keys = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(place),
   Layer.provide(keys),
   Layer.provide(session),

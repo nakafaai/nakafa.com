@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
 import { Array as Arr, Duration, Effect, Option } from "effect";
 
 /**
@@ -23,7 +24,7 @@ const deletePage = Effect.fn("notifications.purge.page")(function* (
   numItems: number
 ) {
   const rows = yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .index("by_recipientPersonId_and_createdAt", (query) =>
       query.eq("recipientPersonId", personId)
     )
@@ -32,7 +33,8 @@ const deletePage = Effect.fn("notifications.purge.page")(function* (
   const writer = yield* DatabaseWriter;
   yield* Effect.forEach(
     Arr.take(rows, numItems),
-    (row) => writer.table("notifications").delete(row._id).pipe(Effect.orDie),
+    (row) =>
+      writer.table(notificationsTable).delete(row._id).pipe(Effect.orDie),
     { discard: true }
   );
   return rows.length > numItems;
@@ -66,7 +68,7 @@ export const purgeInvite = Effect.fn("notifications.purge.invite")(function* (
   inviteId: GenericId.GenericId<"tenantInvites">
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .get("by_recipientPersonId_and_inviteId", personId, inviteId)
     .pipe(
       Effect.asSome,
@@ -74,6 +76,8 @@ export const purgeInvite = Effect.fn("notifications.purge.invite")(function* (
       Effect.orDie
     );
   if (Option.isSome(row)) {
-    yield* (yield* DatabaseWriter).table("notifications").delete(row.value._id);
+    yield* (yield* DatabaseWriter)
+      .table(notificationsTable)
+      .delete(row.value._id);
   }
 });

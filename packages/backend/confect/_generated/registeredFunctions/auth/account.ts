@@ -1,13 +1,21 @@
 import { ConvexFunctionDefinitions, RegisteredConvexFunction, type RegisteredFunctions } from "@confect/server";
-import databaseSchema from "../../schema";
+import tableNames from "../../tableNames";
 import groupLayer from "../../../auth/account.impl";
 
 const forward = <Ctx, Args, Returns>(handler: (ctx: Ctx, args: Args) => Promise<Returns>) => (ctx: Ctx, args: Args) => handler(ctx, args);
 
-const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../../auth/account.spec")["default"]>(databaseSchema, groupLayer);
+const definitions = ConvexFunctionDefinitions.buildForGroup<typeof import("../../../auth/account.spec")["default"]>(tableNames, groupLayer);
 
+/**
+ * Registration tree consumed by the generated Convex entry point. Implement
+ * handlers with `FunctionImpl.make` from `confect/_generated/server`. To invoke
+ * a function, pass a leaf from `confect/_generated/refs` to a client or runner
+ * rather than importing this tree.
+ *
+ * @internal
+ */
 export default {
 ["createGoogle"]: RegisteredConvexFunction.register({ ...definitions["createGoogle"], handler: forward(definitions["createGoogle"].handler) }),
 ["signInGoogle"]: RegisteredConvexFunction.register({ ...definitions["signInGoogle"], handler: forward(definitions["signInGoogle"].handler) }),
 ["createSchool"]: RegisteredConvexFunction.register({ ...definitions["createSchool"], handler: forward(definitions["createSchool"].handler) }),
-} as RegisteredFunctions.RegisteredFunctionsForGroupSpec<typeof import("../../../auth/account.spec")["default"]>;
+} as RegisteredFunctions.FromGroupSpec<typeof import("../../../auth/account.spec")["default"]>;

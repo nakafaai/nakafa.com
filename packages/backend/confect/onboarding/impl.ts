@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import onboardingProfilesTable from "@repo/backend/confect/_generated/tables/onboardingProfiles";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { activateWelcomeIntent } from "@repo/backend/confect/emails/welcome/impl";
 import { setPreferredCurriculumProgram } from "@repo/backend/confect/learningPreferences/impl";
 import { readCurriculumProgram } from "@repo/backend/confect/learningPreferences/program";
@@ -52,7 +54,7 @@ export const readOnboardingProfileByUserId = Effect.fn(
 )(function* (userId: Id<"users">) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("onboardingProfiles")
+    .table(onboardingProfilesTable)
     .get("by_userId", userId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -91,7 +93,7 @@ export const admitOnboarding = Effect.fn("onboarding.admit")(function* (
   const now = yield* Clock.currentTimeMillis;
   if (profile) {
     yield* writer
-      .table("onboardingProfiles")
+      .table(onboardingProfilesTable)
       .patch(profile._id, {
         admittedAt: now,
       })
@@ -101,7 +103,7 @@ export const admitOnboarding = Effect.fn("onboarding.admit")(function* (
       );
   } else {
     yield* writer
-      .table("onboardingProfiles")
+      .table(onboardingProfilesTable)
       .insert({
         admittedAt: now,
         updatedAt: now,
@@ -136,7 +138,7 @@ export const saveOnboardingAnswer = Effect.fn("onboarding.saveAnswer")(
     };
     if (current) {
       yield* writer
-        .table("onboardingProfiles")
+        .table(onboardingProfilesTable)
         .patch(current._id, values)
         .pipe(
           Effect.mapError(toOnboardingPersistenceError),
@@ -144,7 +146,7 @@ export const saveOnboardingAnswer = Effect.fn("onboarding.saveAnswer")(
         );
     } else {
       yield* writer
-        .table("onboardingProfiles")
+        .table(onboardingProfilesTable)
         .insert({
           ...values,
           userId,
@@ -187,7 +189,7 @@ export const finishOnboarding = Effect.fn("onboarding.finish")(function* (
   }
   const now = yield* Clock.currentTimeMillis;
   yield* writer
-    .table("users")
+    .table(usersTable)
     .patch(userId, {
       role: answers.role,
     })
@@ -202,7 +204,7 @@ export const finishOnboarding = Effect.fn("onboarding.finish")(function* (
   }).pipe(Effect.mapError(toOnboardingPersistenceError));
   if (profile) {
     yield* writer
-      .table("onboardingProfiles")
+      .table(onboardingProfilesTable)
       .patch(profile._id, {
         ...answers,
         admittedAt: profile.admittedAt ?? now,
@@ -216,7 +218,7 @@ export const finishOnboarding = Effect.fn("onboarding.finish")(function* (
       );
   } else {
     yield* writer
-      .table("onboardingProfiles")
+      .table(onboardingProfilesTable)
       .insert({
         ...answers,
         admittedAt: now,

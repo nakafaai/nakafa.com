@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { nf } from "@repo/backend/test/editor";
 import {
   deviceOf,
@@ -124,7 +125,7 @@ describe("exams/sittings student", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("examSittings")
+            .table(examSittingsTable)
             .patch(made.id, { tenantId: fixture.tenants.other })
             .pipe(Effect.orDie)
         )

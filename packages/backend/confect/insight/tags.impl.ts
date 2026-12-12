@@ -1,10 +1,13 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightTagsTable from "@repo/backend/confect/_generated/tables/insightTags";
 import { Exam } from "@repo/backend/confect/exams/access";
 import { examAccess } from "@repo/backend/confect/exams/authority";
 import spec from "@repo/backend/confect/insight/tags.spec";
@@ -16,7 +19,7 @@ import { Array as Arr, Effect, Layer, Option } from "effect";
 const tagOf = (questionId: GenericId.GenericId<"examQuestions">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("insightTags")
+      .table(insightTagsTable)
       .index("by_questionId", (query) => query.eq("questionId", questionId))
       .first()
       .pipe(Effect.orDie)
@@ -24,7 +27,6 @@ const tagOf = (questionId: GenericId.GenericId<"examQuestions">) =>
 
 /** The exam's questions in their order, each with its number and the competency it tells of. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("insight.tags.list")(function* () {
@@ -46,7 +48,6 @@ const list = FunctionImpl.make(
 
 /** Names the competency of one question of the exam, or takes it away. A question of another exam changes nothing. */
 const set = FunctionImpl.make(
-  databaseSchema,
   spec,
   "set",
   Effect.fn("insight.tags.set")(function* ({ competency, questionId }) {
@@ -59,7 +60,7 @@ const set = FunctionImpl.make(
     if (competency === null) {
       if (Option.isSome(tag)) {
         yield* writer
-          .table("insightTags")
+          .table(insightTagsTable)
           .delete(tag.value._id)
           .pipe(Effect.orDie);
       }
@@ -67,20 +68,20 @@ const set = FunctionImpl.make(
     }
     yield* Option.match(tag, {
       onNone: () =>
-        writer.table("insightTags").insert({
+        writer.table(insightTagsTable).insert({
           competency,
           examId: exam._id,
           questionId,
           tenantId: exam.tenantId,
         }),
       onSome: (found) =>
-        writer.table("insightTags").patch(found._id, { competency }),
+        writer.table(insightTagsTable).patch(found._id, { competency }),
     }).pipe(Effect.orDie);
     return null;
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(set),
   Layer.provide(session),

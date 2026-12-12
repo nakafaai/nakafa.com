@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import type {
   ActionCtx,
   QueryRunner,
@@ -72,7 +72,7 @@ export async function runSpecialist<A, E>(
         Effect.provide([
           GatewayIsolated,
           recordingMeter().layer,
-          RegisteredFunction.actionLayer(schema, ctx),
+          RegisteredFunction.actionLayer<typeof schema>(ctx),
         ])
       )
     )

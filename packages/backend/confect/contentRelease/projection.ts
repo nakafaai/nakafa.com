@@ -12,6 +12,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import {
   hashBatch,
   validateStoredBatch,
@@ -122,7 +124,7 @@ const stageProjection = Effect.fn("contentRelease.stageProjection")(function* (
   // Confect patch re-reads the whole row before replacing it, so replace the
   // row loaded above instead of reading it again per staged projection.
   yield* writer
-    .table("contentItems")
+    .table(contentItemsTable)
     .replace(item._id, Struct.omit(projected, ["_id", "_creationTime"]))
     .pipe(Effect.orDie);
 });
@@ -169,7 +171,7 @@ export const stageProjectionProgram = Effect.fn(
     values
   );
   const existing = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index("by_releaseId_and_projectionBatchIndex", (query) =>
       query.eq("releaseId", releaseId).eq("projectionBatchIndex", batchIndex)
     )
@@ -210,7 +212,7 @@ export const stageProjectionProgram = Effect.fn(
     );
   }
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, {
       stagedProjections: release.stagedProjections + values.length,
       updatedAt: yield* Clock.currentTimeMillis,

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { PlanSource } from "@repo/backend/confect/billing/plan";
 import { applyPlanChange } from "@repo/backend/confect/billing/plan";
 import { PlanSyncIoError } from "@repo/backend/confect/billing/spec";
@@ -36,7 +37,7 @@ async function seedUser(t: ReturnType<typeof createBillingTestConvex>) {
       ctx,
       Effect.gen(function* () {
         const reader = yield* DatabaseReader;
-        return yield* reader.table("users").get(userId).pipe(Effect.orDie);
+        return yield* reader.table(usersTable).get(userId).pipe(Effect.orDie);
       })
     )
   );
@@ -155,7 +156,7 @@ describe("billing/plan top-up packs", () => {
         Effect.gen(function* () {
           const reader = yield* DatabaseReader;
           const stored = yield* reader
-            .table("users")
+            .table(usersTable)
             .get(user._id)
             .pipe(Effect.orDie);
           return yield* applyPlanChange(stored, "free", NOW, expired);

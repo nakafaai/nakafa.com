@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   checkHomeroom,
   clearRemovedHomeroom,
@@ -31,7 +33,7 @@ const readCohort = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantCohorts").get(cohortId)
+      reader.table(tenantCohortsTable).get(cohortId)
     )
   );
 
@@ -42,7 +44,7 @@ const readPerson = (
 ) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("tenantPeople").get(personId)
+      reader.table(tenantPeopleTable).get(personId)
     )
   );
 
@@ -103,7 +105,7 @@ describe("tenancy/write assignment", () => {
         const replaced = yield* fixture.run(
           Effect.gen(function* () {
             const person = yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(second)
               .pipe(Effect.orDie);
             const replacing = yield* checkHomeroom(cohort, person);

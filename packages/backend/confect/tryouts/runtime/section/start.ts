@@ -6,6 +6,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import { TryoutAttemptStateError } from "@repo/backend/confect/tryouts/attempt";
 import { chooseStartLanguage } from "@repo/backend/confect/tryouts/language";
 import { loadAttemptSections } from "@repo/backend/confect/tryouts/runtime/attempt/sections";
@@ -91,7 +93,7 @@ export const startSectionAttempt = Effect.fn(
     args.attempt.expiresAt
   );
   const sectionAttemptId = yield* writer
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .insert({
       answeredCount: 0,
       completedAt: null,
@@ -109,7 +111,7 @@ export const startSectionAttempt = Effect.fn(
     })
     .pipe(Effect.orDie);
   yield* writer
-    .table("tryoutAttempts")
+    .table(tryoutAttemptsTable)
     .patch(args.attempt._id, {
       lastActivityAt: args.now,
     })
@@ -133,7 +135,7 @@ export const loadSectionAttempt = Effect.fn(
 )(function* (args: { attemptId: Id<"tryoutAttempts">; sectionKey: string }) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutSectionAttempts")
+    .table(tryoutSectionAttemptsTable)
     .get("by_tryoutAttemptId_and_sectionKey", args.attemptId, args.sectionKey)
     .pipe(
       Effect.catchTags({

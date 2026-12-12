@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
+import articleCategoriesTable from "@repo/backend/confect/_generated/tables/articleCategories";
 import { adjustArticleBucket } from "@repo/backend/confect/contentRelease/article/bucket";
 import { readOrderedArticles } from "@repo/backend/confect/contentRelease/article/order";
 import { articleFields } from "@repo/backend/confect/contentRelease/article/schema";
@@ -39,7 +41,7 @@ export const loadArticle = Effect.fn("contentRelease.loadArticle")(function* (
 ) {
   const database = yield* DatabaseReader;
   const matches = yield* database
-    .table("articleCatalog")
+    .table(articleCatalogTable)
     .index("by_slot_and_contentKey_and_appLocale", (index) =>
       index
         .eq("slot", slot)
@@ -65,7 +67,7 @@ const loadCategory = Effect.fn("contentRelease.loadArticleCategory")(function* (
 ) {
   const database = yield* DatabaseReader;
   const categories = yield* database
-    .table("articleCategories")
+    .table(articleCategoriesTable)
     .index("by_slot_and_appLocale_and_category", (index) =>
       index.eq("slot", slot).eq("appLocale", appLocale).eq("category", category)
     )
@@ -86,7 +88,7 @@ const loadCategoryRoutes = Effect.fn(
 )(function* (slot: ModelSlot, appLocale: AppLocale, route: ArticleRouteSlug) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("articleCategories")
+    .table(articleCategoriesTable)
     .index("by_slot_and_appLocale_and_route", (index) =>
       index.eq("slot", slot).eq("appLocale", appLocale).eq("route", route)
     )
@@ -177,7 +179,7 @@ export const stageCategory = Effect.fn("contentRelease.stageArticleCategory")(
         );
       }
       yield* writer
-        .table("articleCategories")
+        .table(articleCategoriesTable)
         .replace(existing._id, row)
         .pipe(Effect.orDie);
       return;
@@ -189,7 +191,7 @@ export const stageCategory = Effect.fn("contentRelease.stageArticleCategory")(
       "category",
       1
     );
-    yield* writer.table("articleCategories").insert(row).pipe(Effect.orDie);
+    yield* writer.table(articleCategoriesTable).insert(row).pipe(Effect.orDie);
   }
 );
 
@@ -294,6 +296,6 @@ export const reconcileCategory = Effect.fn(
       "category",
       -1
     );
-    yield* writer.table("articleCategories").delete(existing._id);
+    yield* writer.table(articleCategoriesTable).delete(existing._id);
   }
 });

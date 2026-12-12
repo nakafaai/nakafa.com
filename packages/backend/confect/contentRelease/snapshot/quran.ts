@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import quranRowsTable from "@repo/backend/confect/_generated/tables/quranRows";
+import quranSearchTable from "@repo/backend/confect/_generated/tables/quranSearch";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import type {
   QuranDocumentSchema,
@@ -62,21 +64,21 @@ export const stageQuranRow = Effect.fn("contentRelease.stageQuranRow")(
     const [byIndex, byIdentity, searchByIndex, searchByIdentity] =
       yield* Effect.all([
         database
-          .table("quranRows")
+          .table(quranRowsTable)
           .get("by_snapshotId_and_index", snapshotId, index)
           .pipe(
             Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
             Effect.orDie
           ),
         database
-          .table("quranRows")
+          .table(quranRowsTable)
           .get("by_snapshotId_and_identity", snapshotId, document.identity)
           .pipe(
             Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
             Effect.orDie
           ),
         database
-          .table("quranSearch")
+          .table(quranSearchTable)
           .get("by_snapshotId_and_index", snapshotId, index)
           .pipe(
             Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -85,7 +87,7 @@ export const stageQuranRow = Effect.fn("contentRelease.stageQuranRow")(
         searchStored === null
           ? Effect.succeed(null)
           : database
-              .table("quranSearch")
+              .table(quranSearchTable)
               .get(
                 "by_snapshotId_and_identity",
                 snapshotId,
@@ -129,10 +131,10 @@ export const stageQuranRow = Effect.fn("contentRelease.stageQuranRow")(
         `Quran snapshot ${snapshotId} has an orphaned search row.`
       );
     }
-    yield* writer.table("quranRows").insert(stored).pipe(Effect.orDie);
+    yield* writer.table(quranRowsTable).insert(stored).pipe(Effect.orDie);
     if (searchStored !== null) {
       yield* writer
-        .table("quranSearch")
+        .table(quranSearchTable)
         .insert(searchStored)
         .pipe(Effect.orDie);
     }

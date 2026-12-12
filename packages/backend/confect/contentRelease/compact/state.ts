@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentCompactionTable from "@repo/backend/confect/_generated/tables/contentCompaction";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import type { CompactionCycle } from "@repo/backend/confect/contentRelease/compact/cycle";
 import {
   ensureCompactionRow,
@@ -27,7 +29,7 @@ const retainedFloor = Effect.fn("contentRelease.retainedFloor")(function* (
 ) {
   const database = yield* DatabaseReader;
   const page = yield* database
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .index("by_sequence", (query) =>
       query.gte("sequence", from).lt("sequence", ceiling)
     )
@@ -106,7 +108,7 @@ export const ensureCompaction = Effect.fn("contentRelease.ensureCompaction")(
     }
     const now = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("contentCompaction")
+      .table(contentCompactionTable)
       .patch(compaction._id, {
         compactCursor: undefined,
         compactFloor: floor,

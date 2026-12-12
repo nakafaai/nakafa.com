@@ -1,5 +1,6 @@
 import type { ExamAttemptsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
 import { rules } from "@repo/backend/confect/assessment/gate/rules";
 import {
   sectionOf,
@@ -42,7 +43,7 @@ export const signal = Effect.fn("exams.sittings.signal")(function* (args: {
       )
     );
   yield* (yield* DatabaseWriter)
-    .table("examSignals")
+    .table(examSignalsTable)
     .insert({
       at:
         args.kind === "disconnect" && args.since !== undefined

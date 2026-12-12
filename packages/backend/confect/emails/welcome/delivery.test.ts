@@ -5,7 +5,9 @@ import workflowTest from "@convex-dev/workflow/test";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
+import welcomeEmailIntentsTable from "@repo/backend/confect/_generated/tables/welcomeEmailIntents";
 import { resend } from "@repo/backend/confect/emails/client";
 import {
   activateWelcomeIntent,
@@ -64,14 +66,20 @@ async function createActivatedIntent(test: TestConvex<typeof schema>) {
     const intentId = await Effect.runPromise(
       declareWelcomeIntent(userId).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     );
     await Effect.runPromise(
       activateWelcomeIntent(userId, "id").pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     );
@@ -144,12 +152,12 @@ describe("emails/welcome/delivery", () => {
     });
     const firstDelivery = await test.query((ctx) =>
       Effect.runPromise(
-        DatabaseReader.make(databaseSchema, ctx.db)
-          .table("welcomeEmailIntents")
+        DatabaseReader.make<typeof databaseSchema>(ctx.db)
+          .table(welcomeEmailIntentsTable)
           .get(intentId)
           .pipe(
             Effect.orDie,
-            Effect.provide(DatabaseReader.layer(databaseSchema, ctx.db))
+            Effect.provide(DatabaseReader.layer<typeof databaseSchema>(ctx.db))
           )
       )
     );
@@ -268,7 +276,10 @@ describe("emails/welcome/delivery", () => {
       Effect.runPromise(
         removeWelcomeIntent(userId).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -309,7 +320,10 @@ describe("emails/welcome/delivery", () => {
       Effect.runPromise(
         declareWelcomeIntent(userId).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

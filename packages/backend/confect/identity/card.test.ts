@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { CARD_TERM } from "@repo/backend/confect/identity/card";
 import {
@@ -154,7 +155,7 @@ describe("identity/cards enroll", () => {
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
           yield* writer
-            .table("tenantUnits")
+            .table(tenantUnitsTable)
             .patch(fixture.units.sd, { status: "archived" });
           return fixture.units.sd;
         })

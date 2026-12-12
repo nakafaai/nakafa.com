@@ -1,5 +1,4 @@
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Authority } from "@repo/backend/confect/access/policy";
 import { Document, DocumentAccess } from "@repo/backend/confect/editor/access";
 import { documentKind } from "@repo/backend/confect/editor/kinds";
@@ -25,7 +24,6 @@ const documentAuthority = Authority.make(
  * whose ID the named argument holds, and provides that document to the function.
  */
 export const documentAccess = MiddlewareImpl.make(
-  databaseSchema,
   DocumentAccess,
   documentAuthority.middleware(Document)
 );

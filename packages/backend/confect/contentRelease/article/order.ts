@@ -1,6 +1,7 @@
 import { QueryStream } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
 import { ReleaseError } from "@repo/backend/confect/contentRelease/error";
 import type { ModelSlot } from "@repo/backend/confect/contentRelease/models/slot";
 import {
@@ -22,7 +23,7 @@ export const readOrderedArticles = Effect.fn(
   category: string | null,
   limit: number
 ) {
-  const catalog = (yield* DatabaseReader).table("articleCatalog");
+  const catalog = (yield* DatabaseReader).table(articleCatalogTable);
   const query =
     category === null
       ? catalog.index(
@@ -71,7 +72,7 @@ export const paginateArticles = Effect.fn("contentRelease.paginateArticles")(
       });
     }
     const publication = (yield* DatabaseReader)
-      .table("articleCatalog")
+      .table(articleCatalogTable)
       .stream(
         "by_slot_appLocale_category_datePublished_contentKey",
         (index) =>

@@ -1,5 +1,4 @@
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Authority } from "@repo/backend/confect/access/policy";
 import { GrantScope } from "@repo/backend/confect/access/schema";
 import {
@@ -32,7 +31,6 @@ export const integrationAuthority = Authority.make(
  * client whose ID the named argument holds, and provides that client.
  */
 export const integrationAccess = MiddlewareImpl.make(
-  databaseSchema,
   IntegrationAccess,
   integrationAuthority.middleware(Integration)
 );

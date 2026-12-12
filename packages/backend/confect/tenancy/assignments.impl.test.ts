@@ -2,6 +2,7 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantAssignmentsTable from "@repo/backend/confect/_generated/tables/tenantAssignments";
 import {
   grantRole,
   journal,
@@ -358,7 +359,7 @@ describe("tenancy/assignments unassign", () => {
         const rows = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tenantAssignments")
+              .table(tenantAssignmentsTable)
               .index("by_cohortId_and_kind", (query) =>
                 query.eq("cohortId", made.id).eq("kind", "homeroom")
               )

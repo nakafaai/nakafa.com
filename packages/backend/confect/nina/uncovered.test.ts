@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { NINA_BUDGET } from "@repo/backend/confect/nina/budget";
 import { HISTORY_TURNS } from "@repo/backend/confect/nina/fold";
 import type { NinaUncoveredTurn } from "@repo/backend/confect/nina/summaries.spec";
@@ -57,7 +57,7 @@ async function read(
         active?.order ?? 0,
         null,
         later
-      ).pipe(Effect.provide(RegisteredFunction.actionLayer(schema, ctx)))
+      ).pipe(Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx)))
     );
     const queries = Arr.map(runQuery.mock.calls, ([, args]) => args);
     return {
@@ -235,7 +235,7 @@ describe("Nina turns after the summary", () => {
         ).pipe(
           Effect.flip,
           Effect.map((error) => error._tag),
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
         )
       )
     );

@@ -2,6 +2,11 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import gradingSchemesTable from "@repo/backend/confect/_generated/tables/gradingSchemes";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import type { Band } from "@repo/backend/confect/records/scheme";
 import {
   classOf,
@@ -325,7 +330,7 @@ describe("records/grades tenant isolation", () => {
       const foreign = yield* fixture.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          const periodId = yield* writer.table("tenantPeriods").insert({
+          const periodId = yield* writer.table(tenantPeriodsTable).insert({
             end: "2026-12-19",
             name: "Asing",
             start: "2026-07-13",
@@ -333,7 +338,7 @@ describe("records/grades tenant isolation", () => {
             tenantId: fixture.tenants.other,
             unitId: fixture.units.sd,
           });
-          const cohortId = yield* writer.table("tenantCohorts").insert({
+          const cohortId = yield* writer.table(tenantCohortsTable).insert({
             grade: 1,
             name: "1A",
             nameKey: "1a",
@@ -342,7 +347,7 @@ describe("records/grades tenant isolation", () => {
             tenantId: fixture.tenants.other,
             unitId: fixture.units.sd,
           });
-          const classId = yield* writer.table("classes").insert({
+          const classId = yield* writer.table(classesTable).insert({
             cohortId,
             createdAt: 0,
             name: "Asing 1A",
@@ -355,13 +360,13 @@ describe("records/grades tenant isolation", () => {
             unitId: fixture.units.sd,
             updatedAt: 0,
           });
-          const schemeId = yield* writer.table("gradingSchemes").insert({
+          const schemeId = yield* writer.table(gradingSchemesTable).insert({
             bands: [],
             effectiveFrom: 0,
             kktp: 75,
             tenantId: fixture.tenants.other,
           });
-          const gradeId = yield* writer.table("classGrades").insert({
+          const gradeId = yield* writer.table(classGradesTable).insert({
             classId,
             createdAt: 0,
             periodId,

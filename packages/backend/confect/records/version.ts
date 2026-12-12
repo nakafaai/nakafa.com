@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import gradingSchemesTable from "@repo/backend/confect/_generated/tables/gradingSchemes";
 import type {
   GradingScheme,
   gradingSchemeValidator,
@@ -32,7 +33,7 @@ const storeBuiltIn = Effect.fn("records.version.storeBuiltIn")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   const id = yield* (yield* DatabaseWriter)
-    .table("gradingSchemes")
+    .table(gradingSchemesTable)
     .insert({
       bands: DEFAULT_GRADING_SCHEME.bands,
       effectiveFrom: BUILT_IN_EFFECTIVE_FROM,
@@ -49,7 +50,7 @@ const storedInForce = Effect.fn("records.version.stored")(function* (
 ) {
   const now = yield* Clock.currentTimeMillis;
   return yield* (yield* DatabaseReader)
-    .table("gradingSchemes")
+    .table(gradingSchemesTable)
     .index(
       "by_tenantId_and_effectiveFrom",
       (query) => query.eq("tenantId", tenantId).lte("effectiveFrom", now),
@@ -98,7 +99,7 @@ export const newestVersion = Effect.fn("records.version.newest")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("gradingSchemes")
+    .table(gradingSchemesTable)
     .index(
       "by_tenantId_and_effectiveFrom",
       (query) => query.eq("tenantId", tenantId),
@@ -117,7 +118,7 @@ export const schemeOf = Effect.fn("records.version.of")(function* (
   id: GenericId.GenericId<"gradingSchemes">
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("gradingSchemes")
+    .table(gradingSchemesTable)
     .get(id)
     .pipe(Effect.orDie);
   return toScheme(row);

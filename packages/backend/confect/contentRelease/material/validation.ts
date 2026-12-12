@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
 import type { ModelBuildPage } from "@repo/backend/confect/contentRelease/models/spec";
 import {
   MODEL_BUILD_PAGE_BYTES,
@@ -15,7 +16,7 @@ export const validateMaterialModel = Effect.fn(
 )(function* (build: Docs["contentModelBuilds"]) {
   const database = yield* DatabaseReader;
   const page = yield* database
-    .table("materialCatalog")
+    .table(materialCatalogTable)
     .index("by_slot_and_contentKey_and_appLocale", (index) =>
       index.eq("slot", build.slots.materialTargetSlot)
     )

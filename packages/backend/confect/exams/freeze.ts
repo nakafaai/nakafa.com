@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { ExamFrozen } from "@repo/backend/confect/exams/errors";
 import { Clock, Effect, Option } from "effect";
 
@@ -29,7 +31,7 @@ const questionOwning = Effect.fn("exams.freeze.owner")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const prompt = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .index("by_prompt", (query) => query.eq("prompt", documentId))
     .first()
     .pipe(Effect.orDie);
@@ -37,7 +39,7 @@ const questionOwning = Effect.fn("exams.freeze.owner")(function* (
     return prompt;
   }
   const reading = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .index("by_reading", (query) => query.eq("reading", documentId))
     .first()
     .pipe(Effect.orDie);
@@ -45,7 +47,7 @@ const questionOwning = Effect.fn("exams.freeze.owner")(function* (
     return reading;
   }
   const rubric = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .index("by_rubric", (query) => query.eq("rubric", documentId))
     .first()
     .pipe(Effect.orDie);
@@ -53,7 +55,7 @@ const questionOwning = Effect.fn("exams.freeze.owner")(function* (
     return rubric;
   }
   return yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .index("by_explanation", (query) => query.eq("explanation", documentId))
     .first()
     .pipe(Effect.orDie);
@@ -71,7 +73,7 @@ export const requireDocumentUnfrozen = Effect.fn("exams.freeze.document")(
       return;
     }
     const exam = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(question.value.examId)
       .pipe(Effect.orDie);
     yield* requireUnfrozen(exam);
@@ -90,7 +92,7 @@ export const freezeExam = Effect.fn("exams.freeze.exam")(function* (
   }
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .patch(exam._id, { frozenAt: at })
     .pipe(Effect.orDie);
 });

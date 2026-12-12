@@ -4,8 +4,12 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentIndexTable from "@repo/backend/confect/_generated/tables/contentIndex";
 import builds from "@repo/backend/confect/_generated/tables/contentModelBuilds";
+import contentModelBuildsTable from "@repo/backend/confect/_generated/tables/contentModelBuilds";
 import releases from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { MODEL_BUILD_PAGE_ROWS } from "@repo/backend/confect/contentRelease/models/spec";
 import { validateSearchModel } from "@repo/backend/confect/contentRelease/search/validation";
 import { writeSearchEntry } from "@repo/backend/confect/contentRelease/search/write";
@@ -35,7 +39,7 @@ it.effect(
           yield* activateMaterialCatalog(projections);
           for (const projection of projections) {
             const head = yield* reader
-              .table("contentHeads")
+              .table(contentHeadsTable)
               .get(
                 "by_contentKey_and_artifactLocale_and_sequence",
                 projection.contentKey,
@@ -52,15 +56,15 @@ it.effect(
           const build = yield* Effect.promise(() =>
             insertModelBuild(ctx, "searchVerify")
           );
-          yield* writer.table("contentModelBuilds").patch(build._id, {
+          yield* writer.table(contentModelBuildsTable).patch(build._id, {
             releaseId: MATERIAL_IDENTITY.releaseId,
             manifestHash: MATERIAL_IDENTITY.manifestHash,
             sequence: MATERIAL_IDENTITY.sequence,
           });
           return {
-            build: yield* reader.table("contentModelBuilds").get(build._id),
+            build: yield* reader.table(contentModelBuildsTable).get(build._id),
             release: yield* reader
-              .table("contentReleases")
+              .table(contentReleasesTable)
               .get("by_releaseId", MATERIAL_IDENTITY.releaseId),
           };
         }),
@@ -93,7 +97,7 @@ it.effect(
           const reader = yield* DatabaseReader;
           const writer = yield* DatabaseWriter;
           const last = yield* reader
-            .table("contentIndex")
+            .table(contentIndexTable)
             .index(
               "by_slot_and_contentKey_and_appLocale",
               (index) => index.eq("slot", "green"),
@@ -101,7 +105,7 @@ it.effect(
             )
             .first();
           assert(Option.isSome(last));
-          yield* writer.table("contentIndex").patch(last.value._id, {
+          yield* writer.table(contentIndexTable).patch(last.value._id, {
             projectionHash: `sha256:${"f".repeat(64)}`,
           });
           expect(

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/reference.spec";
 import { articleLayer } from "@repo/backend/content/article/confect";
 import { materialLayer } from "@repo/backend/content/material/confect";
@@ -9,7 +11,6 @@ import { Effect, Layer } from "effect";
 
 /** Resolves one current public identity across active signed content families. */
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("contentRelease.reference.read")(function* ({ input }) {
@@ -18,7 +19,7 @@ const read = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(read),
   GroupImpl.finalize
 );

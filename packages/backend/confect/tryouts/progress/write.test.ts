@@ -1,5 +1,6 @@
 import { assert, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { writeTryoutSetProgress } from "@repo/backend/confect/tryouts/progress/write";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
@@ -15,7 +16,7 @@ type ProgressInput = Parameters<typeof writeTryoutSetProgress>[0];
 const readAttempt = (world: TryoutWorld, attemptId: Id<"tryoutAttempts">) =>
   world.run(
     Effect.flatMap(DatabaseReader, (database) =>
-      database.table("tryoutAttempts").get(attemptId)
+      database.table(tryoutAttemptsTable).get(attemptId)
     ).pipe(Effect.orDie)
   );
 

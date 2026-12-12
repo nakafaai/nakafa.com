@@ -1,6 +1,11 @@
 import type { ContentSnapshotManifest } from "@nakafa/aksara-contracts/release/snapshot/data";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import assessmentRowsTable from "@repo/backend/confect/_generated/tables/assessmentRows";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
+import programCatalogTable from "@repo/backend/confect/_generated/tables/programCatalog";
+import quranRowsTable from "@repo/backend/confect/_generated/tables/quranRows";
+import snapshotBatchesTable from "@repo/backend/confect/_generated/tables/snapshotBatches";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadRelease } from "@repo/backend/confect/contentRelease/model";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
@@ -47,7 +52,7 @@ const loadRows = Effect.fn("contentRelease.loadSnapshotRows")(function* (
   if (family === "program") {
     const [catalog, curriculum] = yield* Effect.all([
       database
-        .table("programCatalog")
+        .table(programCatalogTable)
         .index("by_snapshotId_and_index", (range) =>
           range
             .eq("snapshotId", snapshotId)
@@ -57,7 +62,7 @@ const loadRows = Effect.fn("contentRelease.loadSnapshotRows")(function* (
         .take(rowCount + 1)
         .pipe(Effect.orDie),
       database
-        .table("curriculumRoutes")
+        .table(curriculumRoutesTable)
         .index("by_snapshotId_and_index", (range) =>
           range
             .eq("snapshotId", snapshotId)
@@ -76,7 +81,7 @@ const loadRows = Effect.fn("contentRelease.loadSnapshotRows")(function* (
   }
   if (family === "quran") {
     const rows = yield* database
-      .table("quranRows")
+      .table(quranRowsTable)
       .index("by_snapshotId_and_index", (range) =>
         range
           .eq("snapshotId", snapshotId)
@@ -88,7 +93,7 @@ const loadRows = Effect.fn("contentRelease.loadSnapshotRows")(function* (
     return yield* exactRowJson(rows, family, snapshotId, firstIndex, rowCount);
   }
   const rows = yield* database
-    .table("assessmentRows")
+    .table(assessmentRowsTable)
     .index("by_snapshotId_and_index", (range) =>
       range
         .eq("snapshotId", snapshotId)
@@ -133,7 +138,7 @@ export const batchCountProgram = Effect.fn(
 )(function* (releaseId: string, family: SnapshotFamily) {
   const database = yield* DatabaseReader;
   const last = yield* database
-    .table("snapshotBatches")
+    .table(snapshotBatchesTable)
     .index(
       "by_releaseId_and_family_and_batchIndex",
       (query) => query.eq("releaseId", releaseId).eq("family", family),
@@ -180,7 +185,7 @@ export const rowPageProgram = Effect.fn("contentRelease.readSnapshotBatch")(
     let expectedFirstIndex = 0;
     if (afterBatchIndex >= 0) {
       const previousRows = yield* database
-        .table("snapshotBatches")
+        .table(snapshotBatchesTable)
         .index("by_releaseId_and_family_and_batchIndex", (query) =>
           query
             .eq("releaseId", releaseId)
@@ -205,7 +210,7 @@ export const rowPageProgram = Effect.fn("contentRelease.readSnapshotBatch")(
     /** The batch after `index` and the one after that, as the ledger stores them. */
     const following = (index: number) =>
       database
-        .table("snapshotBatches")
+        .table(snapshotBatchesTable)
         .index("by_releaseId_and_family_and_batchIndex", (query) =>
           query
             .eq("releaseId", releaseId)

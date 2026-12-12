@@ -1,3 +1,15 @@
-import unnamed from "../../tables/vaultKeys";
+import vaultKeysTable from "../../tables/vaultKeys";
 
-export default unnamed("vaultKeys");
+/**
+ * Table handle for `vaultKeys`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default vaultKeysTable("vaultKeys");

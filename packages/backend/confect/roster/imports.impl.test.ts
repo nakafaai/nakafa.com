@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import rosterEntriesTable from "@repo/backend/confect/_generated/tables/rosterEntries";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import {
   schoolKeys,
@@ -32,7 +35,7 @@ beforeEach(() => {
 const peopleNamed = (name: string) =>
   Effect.flatMap(DatabaseReader, (reader) =>
     reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_creation_time")
       .take(100)
       .pipe(Effect.map((rows) => Arr.filter(rows, (row) => row.name === name)))
@@ -79,7 +82,7 @@ describe("roster/imports applySourced", () => {
         const entry = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("rosterEntries")
+              .table(rosterEntriesTable)
               .get(
                 "by_personId",
                 people[0]?._id ?? fixture.people.student.personId
@@ -111,7 +114,7 @@ describe("roster/imports applySourced", () => {
           Effect.gen(function* () {
             const keys = yield* schoolKeys(fixture.tenants.nf);
             const row = yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(person?._id ?? fixture.people.student.personId)
               .pipe(Effect.orDie);
             yield* writeRosterEntry(keys, row, NISN);
@@ -142,7 +145,7 @@ describe("roster/imports applySourced", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .patch(person?._id ?? fixture.people.student.personId, {
               status: "removed",
             })
@@ -200,7 +203,7 @@ describe("roster/imports", () => {
         const placements = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tenantCohortMembers")
+              .table(tenantCohortMembersTable)
               .index("by_cohortId_and_personId", (query) =>
                 query.eq("cohortId", x1.id)
               )
@@ -294,7 +297,7 @@ describe("roster/imports", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .patch(fixture.people.student.personId, { status: "removed" })
         )
       );

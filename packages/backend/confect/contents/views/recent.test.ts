@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { MaterialDomainSchema } from "@nakafa/aksara-contracts/material/domain";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { LearningContextStorage } from "@repo/backend/confect/contents/context";
 import {
   createCanonicalLearningContext,
@@ -108,7 +109,10 @@ describe("contents/views/recent", () => {
                 };
               }).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )

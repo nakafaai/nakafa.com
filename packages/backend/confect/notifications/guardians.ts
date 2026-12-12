@@ -1,5 +1,7 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Array as Arr, Effect } from "effect";
 
 /** The guardians of one student a notice reaches: a student has few, and a page holds them all. */
@@ -11,14 +13,17 @@ export const guardiansOf = Effect.fn("notifications.guardians.of")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const links = yield* reader
-    .table("guardianLinks")
+    .table(guardianLinksTable)
     .index("by_studentPersonId_and_state_status", (query) =>
       query.eq("studentPersonId", studentId).eq("state.status", "verified")
     )
     .take(GUARDIAN_LIMIT)
     .pipe(Effect.orDie);
   const people = yield* Effect.forEach(links, (link) =>
-    reader.table("tenantPeople").get(link.guardianPersonId).pipe(Effect.orDie)
+    reader
+      .table(tenantPeopleTable)
+      .get(link.guardianPersonId)
+      .pipe(Effect.orDie)
   );
   return Arr.filter(people, (person) => person.status === "active");
 });

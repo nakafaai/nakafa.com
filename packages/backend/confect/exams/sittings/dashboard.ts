@@ -5,6 +5,11 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAnswersTable from "@repo/backend/confect/_generated/tables/examAnswers";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { resultAuthority } from "@repo/backend/confect/exams/results/authority";
 import { Sitting } from "@repo/backend/confect/exams/sittings/access";
 import { attemptIn } from "@repo/backend/confect/exams/sittings/attempt";
@@ -34,7 +39,7 @@ export const mascotOf = Effect.fn("exams.sittings.dashboard.mascot")(function* (
     return null;
   }
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(person.account.userId)
     .pipe(Effect.orDie);
   return user.mascot;
@@ -64,12 +69,12 @@ const attemptRow = Effect.fn("exams.sittings.dashboard.attempt")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(attempt.person)
     .pipe(Effect.orDie);
   const mascot = yield* mascotOf(person);
   const latest = yield* reader
-    .table("examSignals")
+    .table(examSignalsTable)
     .index(
       "by_attemptId_and_at",
       (query) => query.eq("attempt", attempt._id),
@@ -120,7 +125,7 @@ export const dashboard = Effect.fn("exams.sittings.dashboard")(
     const actions = yield* sittingAuthority.allowed(sitting);
     const resultActions = yield* resultAuthority.allowed(sitting);
     const page = yield* (yield* DatabaseReader)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .index("by_sittingId", (query) => query.eq("sitting", sitting._id))
       .paginate(
         Struct.assign(args.paginationOpts, {
@@ -158,7 +163,7 @@ export const lastAnswer = Effect.fn("exams.sittings.dashboard.lastAnswer")(
     const sitting = yield* Sitting;
     const attempt = yield* attemptIn(sitting, attemptId, "sitting.view");
     const answer = yield* (yield* DatabaseReader)
-      .table("examAnswers")
+      .table(examAnswersTable)
       .index(
         "by_attemptId_and_answeredAt",
         (query) => query.eq("attempt", attempt._id),

@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { ClientPrincipal } from "@repo/backend/confect/access/principal";
 import type { GrantScope } from "@repo/backend/confect/access/schema";
 import type {
@@ -28,7 +30,7 @@ export const clientPrincipal = Effect.fn("test.integrations.clientPrincipal")(
   ) {
     const reader = yield* DatabaseReader;
     const clientId = yield* (yield* DatabaseWriter)
-      .table("integrationClients")
+      .table(integrationClientsTable)
       .insert({
         actions: fields.actions,
         name: "Sinkron Harapan",
@@ -41,10 +43,13 @@ export const clientPrincipal = Effect.fn("test.integrations.clientPrincipal")(
       });
     return yield* Schema.decodeEffect(ClientPrincipal)({
       client: yield* reader
-        .table("integrationClients")
+        .table(integrationClientsTable)
         .get(clientId)
         .pipe(Effect.orDie),
-      tenant: yield* reader.table("tenants").get(tenantId).pipe(Effect.orDie),
+      tenant: yield* reader
+        .table(tenantsTable)
+        .get(tenantId)
+        .pipe(Effect.orDie),
     }).pipe(Effect.orDie);
   }
 );

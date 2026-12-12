@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoryPortraitsTable from "@repo/backend/confect/_generated/tables/ninaMemoryPortraits";
 import { readLearnerKeys } from "@repo/backend/confect/vault/keys";
 import type { VaultField } from "@repo/backend/confect/vault/schema";
 import { openText } from "@repo/backend/confect/vault/text";
@@ -38,7 +39,7 @@ export const readPortraitRow = Effect.fn("nina.portrait.row")(function* (
   userId: UserId
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaMemoryPortraits")
+    .table(ninaMemoryPortraitsTable)
     .get("by_userId", userId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -105,7 +106,7 @@ export const requestPortrait = Effect.fn("nina.portrait.request")(function* ({
   if (paused) {
     if (row !== null && reset) {
       yield* writer
-        .table("ninaMemoryPortraits")
+        .table(ninaMemoryPortraitsTable)
         .patch(row._id, cleared)
         .pipe(Effect.orDie);
     }
@@ -120,12 +121,12 @@ export const requestPortrait = Effect.fn("nina.portrait.request")(function* ({
   }
   if (row === null) {
     yield* writer
-      .table("ninaMemoryPortraits")
+      .table(ninaMemoryPortraitsTable)
       .insert({ scheduledAt: now, through: 0, userId })
       .pipe(Effect.orDie);
   } else {
     yield* writer
-      .table("ninaMemoryPortraits")
+      .table(ninaMemoryPortraitsTable)
       .patch(row._id, { ...cleared, scheduledAt: now })
       .pipe(Effect.orDie);
   }
@@ -148,7 +149,7 @@ export const dropPortrait = Effect.fn("nina.portrait.drop")(function* (
     return false;
   }
   yield* (yield* DatabaseWriter)
-    .table("ninaMemoryPortraits")
+    .table(ninaMemoryPortraitsTable)
     .delete(row._id)
     .pipe(Effect.orDie);
   return true;

@@ -1,5 +1,7 @@
 import type { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import postLikesTable from "@repo/backend/confect/_generated/tables/postLikes";
+import postsTable from "@repo/backend/confect/_generated/tables/posts";
 import { Effect } from "effect";
 
 /** The post with this id, or null once it is deleted. */
@@ -8,7 +10,7 @@ export const findPost = Effect.fn("posts.rows.findPost")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("posts")
+    .table(postsTable)
     .get(postId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -23,7 +25,7 @@ export const findLike = Effect.fn("posts.rows.findLike")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("postLikes")
+    .table(postLikesTable)
     .get("by_postId_and_userId", postId, userId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

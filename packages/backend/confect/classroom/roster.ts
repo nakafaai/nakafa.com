@@ -4,6 +4,10 @@ import type {
   TenantsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { classAuthority } from "@repo/backend/confect/classroom/authority";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -37,7 +41,7 @@ export const classTeachers = Effect.fn("classroom.roster.teachers")(function* (
   row: ClassesDoc
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classTeachers")
+    .table(classTeachersTable)
     .index("by_classId_and_personId", (query) => query.eq("classId", row._id))
     .take(ROSTER_LIMIT)
     .pipe(Effect.orDie);
@@ -53,7 +57,7 @@ export const classRoster = Effect.fn("classroom.roster.read")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const placed = yield* reader
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_cohortId_and_personId", (query) =>
       query.eq("cohortId", row.cohortId)
     )
@@ -61,7 +65,7 @@ export const classRoster = Effect.fn("classroom.roster.read")(function* (
     .pipe(Effect.orDie);
   const teaching = yield* classTeachers(row);
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(row.tenantId)
     .pipe(Effect.orDie);
   const people = yield* Effect.forEach(
@@ -74,7 +78,7 @@ export const classRoster = Effect.fn("classroom.roster.read")(function* (
     (personId) =>
       Effect.gen(function* () {
         const person = yield* reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(personId)
           .pipe(Effect.orDie);
         if (person.status !== "active") {

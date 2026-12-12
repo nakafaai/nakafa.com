@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import creditPoolsTable from "@repo/backend/confect/_generated/tables/creditPools";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { keyedFixture, nf } from "@repo/backend/test/classroom";
 import { provider } from "@repo/backend/test/gateway";
 import { openClass, sat, scored } from "@repo/backend/test/insight";
@@ -40,13 +43,13 @@ const withPool = (fixture: Fixture, ninaSeats: number) =>
     Effect.gen(function* () {
       const writer = yield* DatabaseWriter;
       const tenant = yield* (yield* DatabaseReader)
-        .table("tenants")
+        .table(tenantsTable)
         .get(fixture.tenants.nf);
-      yield* writer.table("tenants").patch(fixture.tenants.nf, {
+      yield* writer.table(tenantsTable).patch(fixture.tenants.nf, {
         policies: { ...tenant.policies, nina: true },
       });
       if (ninaSeats > 0) {
-        yield* writer.table("billingGrants").insert({
+        yield* writer.table(billingGrantsTable).insert({
           ninaSeats,
           product: "school",
           scope: { kind: "tenant" },
@@ -64,7 +67,7 @@ const withPool = (fixture: Fixture, ninaSeats: number) =>
 const poolUsed = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("creditPools").index("by_creation_time").take(5)
+      reader.table(creditPoolsTable).index("by_creation_time").take(5)
     ).pipe(
       Effect.map((rows) => Arr.map(rows, (row) => row.used)),
       Effect.orDie
@@ -205,13 +208,13 @@ describe("insight/drafts", () => {
       yield* fixture.run(
         Effect.gen(function* () {
           const grants = yield* (yield* DatabaseReader)
-            .table("billingGrants")
+            .table(billingGrantsTable)
             .index("by_creation_time")
             .take(5);
           const writer = yield* DatabaseWriter;
           yield* Effect.forEach(
             grants,
-            (grant) => writer.table("billingGrants").delete(grant._id),
+            (grant) => writer.table(billingGrantsTable).delete(grant._id),
             { discard: true }
           );
         }).pipe(Effect.orDie)

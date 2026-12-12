@@ -7,7 +7,8 @@ import {
   RollbackPageSchema,
 } from "@nakafa/aksara-contracts/release/rollback/spec";
 import { RoutePageSchema } from "@nakafa/aksara-contracts/release/route/page";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import contentReleases from "@repo/backend/confect/_generated/tables/contentReleases";
 import type { stageEnvelopeValidator } from "@repo/backend/confect/contentRelease/envelope.spec";
 import { makePublicationReceipt } from "@repo/backend/confect/contentRelease/receipt";
@@ -107,7 +108,10 @@ export const activateAuthenticatedRelease = Effect.fn(
       Effect.runPromiseWith(runtimeServices)(
         storeAuthenticatedRelease(ctx, itemCount, routeCount, release).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

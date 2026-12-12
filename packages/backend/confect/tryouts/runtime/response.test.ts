@@ -2,6 +2,9 @@ import type { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import type databaseSchema from "@repo/backend/confect/_generated/schema";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   loadAttemptResponses,
   loadSectionResponseIndex,
@@ -26,16 +29,18 @@ const seedLoaded = Effect.gen(function* () {
     Effect.gen(function* () {
       const database = yield* DatabaseReader;
       return {
-        attempt: yield* database.table("tryoutAttempts").get(world.attemptId),
+        attempt: yield* database
+          .table(tryoutAttemptsTable)
+          .get(world.attemptId),
         placements: yield* database
-          .table("tryoutAttemptPlacements")
+          .table(tryoutAttemptPlacementsTable)
           .index(
             "by_tryoutAttemptId_and_sectionKey_and_questionOrder",
             (query) => query.eq("tryoutAttemptId", world.attemptId)
           )
           .collect(),
         section: yield* database
-          .table("tryoutSectionAttempts")
+          .table(tryoutSectionAttemptsTable)
           .get(world.sectionAttemptId),
       };
     }).pipe(Effect.orDie)

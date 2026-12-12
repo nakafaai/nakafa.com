@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import integrationDevicesTable from "@repo/backend/confect/_generated/tables/integrationDevices";
 import {
   DEVICE_INTERVAL,
   DEVICE_SECONDS,
@@ -230,7 +231,7 @@ describe("integrations/devices", () => {
       expect(yield* fixture.internal.mutation(devices.sweep, {})).toBeNull();
       const rows = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("integrationDevices").index("by_expiresAt").take(10)
+          reader.table(integrationDevicesTable).index("by_expiresAt").take(10)
         )
       );
       expect(rows).toHaveLength(1);

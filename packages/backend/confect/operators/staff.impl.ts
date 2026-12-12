@@ -1,11 +1,15 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { OperatorsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import operatorsTable from "@repo/backend/confect/_generated/tables/operators";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   AccountNotFound,
   NotOperator,
@@ -28,7 +32,7 @@ const requireAccount = Effect.fn("operators.staff.account")(function* (
   userId: GenericId.GenericId<"users">
 ) {
   yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(
       Effect.catchTags({
@@ -44,7 +48,7 @@ const readOperator = Effect.fn("operators.staff.read")(function* (
 ) {
   return viewOf(
     yield* (yield* DatabaseReader)
-      .table("operators")
+      .table(operatorsTable)
       .get(operatorId)
       .pipe(Effect.orDie)
   );
@@ -56,7 +60,6 @@ const readOperator = Effect.fn("operators.staff.read")(function* (
  * times move to now.
  */
 const grant = FunctionImpl.make(
-  databaseSchema,
   spec,
   "grant",
   Effect.fn("operators.staff.grant")(function* ({ userId }) {
@@ -69,13 +72,13 @@ const grant = FunctionImpl.make(
     const at = yield* Clock.currentTimeMillis;
     if (Option.isNone(found)) {
       const operatorId = yield* writer
-        .table("operators")
+        .table(operatorsTable)
         .insert({ changedAt: at, grantedAt: at, status: "active", userId })
         .pipe(Effect.orDie);
       return yield* readOperator(operatorId);
     }
     yield* writer
-      .table("operators")
+      .table(operatorsTable)
       .patch(found.value._id, {
         changedAt: at,
         grantedAt: at,
@@ -94,7 +97,6 @@ const grant = FunctionImpl.make(
  * revoked row stays for the record.
  */
 const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("operators.staff.revoke")(function* ({ userId }) {
@@ -107,14 +109,14 @@ const revoke = FunctionImpl.make(
     }
     const at = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("operators")
+      .table(operatorsTable)
       .patch(found.value._id, { changedAt: at, status: "revoked" })
       .pipe(Effect.orDie);
     return yield* readOperator(found.value._id);
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(grant),
   Layer.provide(revoke),
   GroupImpl.finalize

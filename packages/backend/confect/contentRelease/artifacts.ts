@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { storeContentArtifact } from "@repo/backend/confect/contentRelease/artifact/store";
 import {
   hashBatch,
@@ -123,7 +125,7 @@ const stageArtifact = Effect.fn("contentRelease.stageArtifact")(function* (
   // Confect patch re-reads the whole row before replacing it, so replace
   // the row loaded above instead of reading it again per staged artifact.
   yield* writer
-    .table("contentItems")
+    .table(contentItemsTable)
     .replace(item._id, {
       ...Struct.omit(item, ["_id", "_creationTime"]),
       artifactBatchHash: batchHash,
@@ -167,7 +169,7 @@ export const stageProgram = Effect.fn("contentRelease.stageArtifactBatch")(
       );
     }
     const existing = yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_releaseId_and_artifactBatchIndex", (query) =>
         query.eq("releaseId", releaseId).eq("artifactBatchIndex", batchIndex)
       )
@@ -212,7 +214,7 @@ export const stageProgram = Effect.fn("contentRelease.stageArtifactBatch")(
       }
     }
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         stagedArtifacts: release.stagedArtifacts + values.length,
         updatedAt: now,

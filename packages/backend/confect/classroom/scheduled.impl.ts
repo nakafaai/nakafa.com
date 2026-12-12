@@ -1,13 +1,18 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomScheduledDoc } from "@repo/backend/confect/_generated/docs";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomScheduledTable from "@repo/backend/confect/_generated/tables/classroomScheduled";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
@@ -57,7 +62,7 @@ const ownScheduled = Effect.fn("classroom.scheduled.own")(function* (
   const { person } = yield* Member;
   const row = yield* Class;
   const found = yield* (yield* DatabaseReader)
-    .table("classroomScheduled")
+    .table(classroomScheduledTable)
     .get(scheduledId)
     .pipe(Effect.option);
   if (
@@ -93,14 +98,13 @@ const releaseJob = Effect.fn("classroom.scheduled.job")(function* (
 
 /** The class's announcements that wait for their time, the soonest first, that the caller wrote. */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.scheduled.list")(function* () {
     const { person } = yield* Member;
     const row = yield* Class;
     const waiting = yield* (yield* DatabaseReader)
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .index("by_classId_and_publishAt", (query) =>
         query.eq("classId", row._id)
       )
@@ -118,7 +122,6 @@ const list = FunctionImpl.make(
  * announcement and writes nothing. A class that holds the most it can refuses another.
  */
 const schedule = FunctionImpl.make(
-  databaseSchema,
   spec,
   "schedule",
   Effect.fn("classroom.scheduled.schedule")(function* ({
@@ -131,7 +134,7 @@ const schedule = FunctionImpl.make(
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .index("by_classId_and_clientKey", (query) =>
         query.eq("classId", row._id).eq("clientKey", clientKey)
       )
@@ -141,7 +144,7 @@ const schedule = FunctionImpl.make(
       return yield* scheduledView(sent.value);
     }
     const waiting = yield* reader
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .index("by_classId_and_publishAt", (query) =>
         query.eq("classId", row._id)
       )
@@ -152,7 +155,7 @@ const schedule = FunctionImpl.make(
     }
     const fields = { classId: row._id, clientKey };
     const scheduledId = yield* (yield* DatabaseWriter)
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .insert({
         ...fields,
         authorId: person._id,
@@ -170,7 +173,7 @@ const schedule = FunctionImpl.make(
       .pipe(Effect.orDie);
     return yield* scheduledView(
       yield* reader
-        .table("classroomScheduled")
+        .table(classroomScheduledTable)
         .get(scheduledId)
         .pipe(Effect.orDie)
     );
@@ -179,7 +182,6 @@ const schedule = FunctionImpl.make(
 
 /** Moves the caller's waiting announcement to a new time, and rewrites it. */
 const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("classroom.scheduled.edit")(function* ({
@@ -201,7 +203,7 @@ const edit = FunctionImpl.make(
       ).pipe(Effect.orDie),
     });
     yield* (yield* DatabaseWriter)
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .replace(found._id, Struct.omit(edited, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     return yield* scheduledView(edited);
@@ -210,14 +212,13 @@ const edit = FunctionImpl.make(
 
 /** Cancels the caller's waiting announcement, which nobody ever read. */
 const cancel = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cancel",
   Effect.fn("classroom.scheduled.cancel")(function* ({ scheduledId }) {
     const found = yield* ownScheduled(scheduledId);
     yield* (yield* Scheduler).cancel(found.jobId);
     yield* (yield* DatabaseWriter)
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .delete(found._id)
       .pipe(Effect.orDie);
     return null;
@@ -226,13 +227,12 @@ const cancel = FunctionImpl.make(
 
 /** Posts an announcement whose time came, as any announcement is posted. One cancelled meanwhile leaves nothing to do. */
 const release = FunctionImpl.make(
-  databaseSchema,
   spec,
   "release",
   Effect.fn("classroom.scheduled.release")(function* ({ classId, clientKey }) {
     const reader = yield* DatabaseReader;
     const found = yield* reader
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .index("by_classId_and_clientKey", (query) =>
         query.eq("classId", classId).eq("clientKey", clientKey)
       )
@@ -241,21 +241,24 @@ const release = FunctionImpl.make(
     if (Option.isNone(found)) {
       return null;
     }
-    const row = yield* reader.table("classes").get(classId).pipe(Effect.orDie);
+    const row = yield* reader
+      .table(classesTable)
+      .get(classId)
+      .pipe(Effect.orDie);
     const author = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(found.value.authorId)
       .pipe(Effect.orDie);
     yield* announce(row, author, found.value);
     yield* (yield* DatabaseWriter)
-      .table("classroomScheduled")
+      .table(classroomScheduledTable)
       .delete(found.value._id)
       .pipe(Effect.orDie);
     return null;
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(schedule),
   Layer.provide(edit),

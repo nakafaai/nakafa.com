@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { tryoutGate } from "@repo/backend/confect/tryouts/gate";
@@ -8,7 +10,6 @@ import { Effect, Layer } from "effect";
 
 /** Saves one answer of the caller's running section through the live-attempt gate. */
 const save = FunctionImpl.make(
-  databaseSchema,
   spec,
   "save",
   Effect.fn("tryouts.mutations.responses.save")(function* (args) {
@@ -20,7 +21,6 @@ const save = FunctionImpl.make(
 
 /** Flags or unflags one question of the caller's running section through the live-attempt gate. */
 const flag = FunctionImpl.make(
-  databaseSchema,
   spec,
   "flag",
   Effect.fn("tryouts.mutations.responses.flag")(function* (args) {
@@ -30,7 +30,7 @@ const flag = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(save),
   Layer.provide(flag),
   Layer.provide(sessionMiddleware),

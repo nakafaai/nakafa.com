@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import type { PlacedQuestion } from "@repo/backend/confect/exams/import";
 import { Effect, Option } from "effect";
@@ -17,7 +18,7 @@ export const figureImages = Effect.fn("exams.figures.images")(function* (
   return yield* Effect.forEach(figures, (figure) =>
     Effect.gen(function* () {
       const asset = yield* reader
-        .table("examAssets")
+        .table(examAssetsTable)
         .get(figure.asset)
         .pipe(Effect.option);
       if (Option.isNone(asset) || asset.value.examId !== examId) {

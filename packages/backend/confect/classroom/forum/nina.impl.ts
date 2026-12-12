@@ -1,10 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ClassesDoc,
   ClassroomMessagesDoc,
 } from "@repo/backend/confect/_generated/docs";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -12,6 +14,14 @@ import {
   QueryRunner,
   VectorSearch,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomThreadsTable from "@repo/backend/confect/_generated/tables/classroomThreads";
+import classTeachersTable from "@repo/backend/confect/_generated/tables/classTeachers";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { nextRepliers } from "@repo/backend/confect/classroom/forum/face";
 import { messageField } from "@repo/backend/confect/classroom/forum/message";
 import type { NinaAsk } from "@repo/backend/confect/classroom/forum/nina";
@@ -64,16 +74,16 @@ const noticeOf = Effect.fn("classroom.forum.nina.notice")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get(klass.tenantId)
     .pipe(Effect.orDie);
   const principal = yield* principalOf(person, tenant);
   const notificationId = yield* (yield* DatabaseWriter)
-    .table("notifications")
+    .table(notificationsTable)
     .insert({
       changeType: "forum.mentioned",
       createdAt: yield* Clock.currentTimeMillis,
@@ -105,7 +115,7 @@ const passOn = Effect.fn("classroom.forum.nina.pass")(function* (
   klass: ClassesDoc
 ) {
   const teachers = yield* (yield* DatabaseReader)
-    .table("classTeachers")
+    .table(classTeachersTable)
     .index("by_classId_and_personId", (query) => query.eq("classId", klass._id))
     .take(TEACHER_LIMIT)
     .pipe(Effect.orDie);
@@ -122,7 +132,7 @@ const holdOf = Effect.fn("classroom.forum.nina.hold")(function* (
   klass: ClassesDoc
 ) {
   const asker = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(question.authorId)
     .pipe(Effect.orDie);
   return yield* schoolHoldOf(asker, klass.tenantId, REPLY_CREDITS);
@@ -135,7 +145,7 @@ const historyOf = Effect.fn("classroom.forum.nina.history")(function* (
   const reader = yield* DatabaseReader;
   const keys = yield* schoolKeys(question.tenantId);
   const rows = yield* reader
-    .table("classroomMessages")
+    .table(classroomMessagesTable)
     .index(
       "by_channelId_and_threadId",
       (query) =>
@@ -156,7 +166,7 @@ const historyOf = Effect.fn("classroom.forum.nina.history")(function* (
   return yield* Effect.forEach(Arr.reverse(shown), ({ row, sealed }) =>
     Effect.gen(function* () {
       const author = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(row.authorId)
         .pipe(Effect.orDie);
       return {
@@ -179,21 +189,20 @@ const openMessage = (
  * gets nothing. A question with no credits behind it goes to the teachers at once.
  */
 const begin = FunctionImpl.make(
-  databaseSchema,
   spec,
   "begin",
   Effect.fn("classroom.forum.nina.begin")(function* ({ messageId }) {
     const reader = yield* DatabaseReader;
     const question = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .get(messageId)
       .pipe(Effect.orDie);
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(question.classId)
       .pipe(Effect.orDie);
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(question.tenantId)
       .pipe(Effect.orDie);
     if (question.sealedText === null || !tenant.policies.nina) {
@@ -206,7 +215,7 @@ const begin = FunctionImpl.make(
     }
     yield* movePool(hold.value.draw, hold.value.userId, REPLY_CREDITS);
     const unit = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .get(klass.unitId)
       .pipe(Effect.orDie);
     const keys = yield* schoolKeys(question.tenantId);
@@ -230,18 +239,17 @@ const begin = FunctionImpl.make(
  * or, with no answer, the question goes to the teachers and the credits come back. A failure invents no reply.
  */
 const finish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "finish",
   Effect.fn("classroom.forum.nina.finish")(function* ({ answer, messageId }) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const question = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .get(messageId)
       .pipe(Effect.orDie);
     const klass = yield* reader
-      .table("classes")
+      .table(classesTable)
       .get(question.classId)
       .pipe(Effect.orDie);
     if (answer === null) {
@@ -258,7 +266,7 @@ const finish = FunctionImpl.make(
       clientKey: `nina-${question._id}`,
     };
     const replyId = yield* writer
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .insert({
         ...fields,
         authorId: question.authorId,
@@ -278,11 +286,11 @@ const finish = FunctionImpl.make(
       .pipe(Effect.orDie);
     if (question.threadId !== undefined) {
       const thread = yield* reader
-        .table("classroomThreads")
+        .table(classroomThreadsTable)
         .get(question.threadId)
         .pipe(Effect.orDie);
       yield* writer
-        .table("classroomThreads")
+        .table(classroomThreadsTable)
         .replace(
           thread._id,
           Struct.assign(Struct.omit(thread, ["_creationTime", "_id"]), {
@@ -344,7 +352,6 @@ const libraryOf = (ask: typeof NinaAsk.Type) =>
 
 /** Runs one reply: the hold and the read, the model outside any transaction, and the settlement. */
 const reply = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reply",
   Effect.fn("classroom.forum.nina.reply")(function* ({ messageId }) {
@@ -377,7 +384,7 @@ const reply = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(begin),
   Layer.provide(finish),
   Layer.provide(reply),

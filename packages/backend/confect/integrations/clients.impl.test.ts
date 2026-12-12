@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
 import {
   journal,
   slugOf,
@@ -29,14 +30,14 @@ const firstPage = { paginationOpts: { cursor: null, numItems: 10 } };
 /** One stored client, read inside the fixture. */
 const stored = (clientId: GenericId.GenericId<"integrationClients">) =>
   Effect.flatMap(DatabaseReader, (reader) =>
-    reader.table("integrationClients").get(clientId).pipe(Effect.orDie)
+    reader.table(integrationClientsTable).get(clientId).pipe(Effect.orDie)
   );
 
 /** Stores `count` active clients of the school directly, so a list has more rows than one page. */
 const seedClients = (tenantId: GenericId.GenericId<"tenants">, count: number) =>
   Effect.flatMap(DatabaseWriter, (writer) =>
     Effect.forEach(Arr.range(1, count), () =>
-      writer.table("integrationClients").insert({
+      writer.table(integrationClientsTable).insert({
         actions: ["person.view"],
         name: "Sinkron Harapan",
         revokedAt: null,

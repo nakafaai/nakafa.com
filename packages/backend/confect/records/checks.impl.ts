@@ -1,11 +1,18 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { MINUTE, RateLimiter } from "@convex-dev/rate-limiter";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import spec from "@repo/backend/confect/records/checks.spec";
 import type { VerifyAnswer } from "@repo/backend/confect/records/report";
 import { Effect, Layer, Option } from "effect";
@@ -35,7 +42,7 @@ const reportAnswer = Effect.fn("records.checks.reportAnswer")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const found = yield* reader
-    .table("reportCards")
+    .table(reportCardsTable)
     .index("by_hash", (query) => query.eq("hash", hash))
     .first()
     .pipe(Effect.orDie);
@@ -47,8 +54,11 @@ const reportAnswer = Effect.fn("records.checks.reportAnswer")(function* (
     return Option.none<typeof VerifyAnswer.Type>();
   }
   const [tenant, period] = yield* Effect.all([
-    reader.table("tenants").get(found.value.tenantId).pipe(Effect.orDie),
-    reader.table("tenantPeriods").get(found.value.periodId).pipe(Effect.orDie),
+    reader.table(tenantsTable).get(found.value.tenantId).pipe(Effect.orDie),
+    reader
+      .table(tenantPeriodsTable)
+      .get(found.value.periodId)
+      .pipe(Effect.orDie),
   ]);
   return Option.some<typeof VerifyAnswer.Type>({
     approvedAt: found.value.approvedAt,
@@ -65,7 +75,7 @@ const letterAnswer = Effect.fn("records.checks.letterAnswer")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const found = yield* reader
-    .table("graduationLetters")
+    .table(graduationLettersTable)
     .index("by_hash", (query) => query.eq("hash", hash))
     .first()
     .pipe(Effect.orDie);
@@ -73,8 +83,11 @@ const letterAnswer = Effect.fn("records.checks.letterAnswer")(function* (
     return Option.none<typeof VerifyAnswer.Type>();
   }
   const [unit, period] = yield* Effect.all([
-    reader.table("tenantUnits").get(found.value.unitId).pipe(Effect.orDie),
-    reader.table("tenantPeriods").get(found.value.periodId).pipe(Effect.orDie),
+    reader.table(tenantUnitsTable).get(found.value.unitId).pipe(Effect.orDie),
+    reader
+      .table(tenantPeriodsTable)
+      .get(found.value.periodId)
+      .pipe(Effect.orDie),
   ]);
   return Option.some<typeof VerifyAnswer.Type>({
     approvedAt: found.value.issuedAt,
@@ -92,7 +105,6 @@ const letterAnswer = Effect.fn("records.checks.letterAnswer")(function* (
  * past the limit, answers unknown.
  */
 const report = FunctionImpl.make(
-  databaseSchema,
   spec,
   "report",
   Effect.fn("records.checks.report")(function* ({ hash }) {
@@ -112,7 +124,7 @@ const report = FunctionImpl.make(
 );
 
 /** The public checks of report card and SKL hashes. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(report),
   GroupImpl.finalize
 );

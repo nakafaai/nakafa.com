@@ -3,6 +3,8 @@ import {
   DatabaseWriter,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import agentClientsTable from "@repo/backend/confect/_generated/tables/agentClients";
+import agentCodesTable from "@repo/backend/confect/_generated/tables/agentCodes";
 import { AgentRefused } from "@repo/backend/confect/auth/grant/schema";
 import { CODE_LIFETIME } from "@repo/backend/confect/auth/grant/token";
 import { requireAuth } from "@repo/backend/confect/auth/session";
@@ -21,7 +23,7 @@ export const readAgentClient = Effect.fn("auth.grant.client")(function* (
     return Option.none();
   }
   return yield* (yield* DatabaseReader)
-    .table("agentClients")
+    .table(agentClientsTable)
     .get(id.value)
     .pipe(Effect.option);
 });
@@ -77,7 +79,7 @@ export const authorizeAgent = Effect.fn("auth.grant.authorize")(
     const { hash, token } = yield* issueToken();
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("agentCodes")
+      .table(agentCodesTable)
       .insert({
         clientId: client.value._id,
         userId: appUser._id,

@@ -1,6 +1,8 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import type { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import progressTable from "@repo/backend/confect/_generated/tables/progress";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { growthOf } from "@repo/backend/confect/progress/level";
 import { profileAccess } from "@repo/backend/confect/users/profile";
 import { Array as Arr, Effect, Option, String as Str } from "effect";
@@ -46,13 +48,13 @@ export const leadersOf = Effect.fn("progress.leaders")(function* (
 ) {
   const database = yield* DatabaseReader;
   const records = yield* database
-    .table("progress")
+    .table(progressTable)
     .index("by_lifetime", (query) => query.gt("lifetime", 0), "desc")
     .take(LEADER_COUNT)
     .pipe(Effect.orDie);
   const rows = yield* Effect.forEach(records, (record) =>
     database
-      .table("users")
+      .table(usersTable)
       .get(record.userId)
       .pipe(
         Effect.flatMap((user) =>

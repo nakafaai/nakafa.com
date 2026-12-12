@@ -3,6 +3,8 @@ import type { ArticleProjection } from "@nakafa/aksara-contracts/projection/arti
 import type { MaterialLessonProjection } from "@nakafa/aksara-contracts/projection/material";
 import { MaterialKeySchema } from "@nakafa/aksara-contracts/projection/material";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
 import { loadRouteBinding } from "@repo/backend/confect/contentRelease/model";
 import { learningGraphIdentityValidator } from "@repo/backend/confect/contents/graph";
 import type { RecordContentViewArgs } from "@repo/backend/confect/contents/views/spec";
@@ -166,7 +168,7 @@ const validateIncomingArticleTarget = Effect.fn(
     }
     const contentKey = binding.contentKey;
     const row = yield* database
-      .table("articleCatalog")
+      .table(articleCatalogTable)
       .get(
         "by_slot_and_contentKey_and_appLocale",
         owner.slot,
@@ -210,7 +212,7 @@ export const hydrateMaterialTarget = Effect.fn(
       );
     }
     const row = yield* database
-      .table("materialCatalog")
+      .table(materialCatalogTable)
       .get(
         "by_slot_and_appLocale_and_assetId",
         owner.slot,

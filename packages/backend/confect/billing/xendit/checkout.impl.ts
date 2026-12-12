@@ -1,10 +1,15 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingCheckoutsTable from "@repo/backend/confect/_generated/tables/billingCheckouts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import {
@@ -28,7 +33,7 @@ const readBuyer = Effect.fn("billing.xendit.checkout.readBuyer")(function* (
   userId: Docs["users"]["_id"]
 ) {
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -44,7 +49,6 @@ const readBuyer = Effect.fn("billing.xendit.checkout.readBuyer")(function* (
 });
 
 const prepare = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prepare",
   Effect.fn("billing.xendit.checkout.prepare")(function* (args) {
@@ -58,12 +62,12 @@ const prepare = FunctionImpl.make(
     });
     // The account was just ensured, so reading it back always finds the row.
     const account = yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .get(accountId)
       .pipe(Effect.orDie);
     const now = yield* Clock.currentTimeMillis;
     const open = yield* reader
-      .table("billingCheckouts")
+      .table(billingCheckoutsTable)
       .index("by_accountId_and_status", (query) =>
         query.eq("accountId", accountId).eq("status", "open")
       )
@@ -94,14 +98,13 @@ const prepare = FunctionImpl.make(
  * plan's subscription starts once its first month is paid.
  */
 const admit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "admit",
   Effect.fn("billing.xendit.checkout.admit")(function* (args) {
     yield* readBuyer(args.userId);
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("billingCheckouts")
+      .table(billingCheckoutsTable)
       .insert({
         accountId: args.accountId,
         offer: args.offer,
@@ -129,7 +132,7 @@ const admit = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(prepare),
   Layer.provide(admit),
   Layer.provide(atomic),

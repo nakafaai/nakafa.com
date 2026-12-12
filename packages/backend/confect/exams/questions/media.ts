@@ -6,6 +6,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAudioTable from "@repo/backend/confect/_generated/tables/examAudio";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import type {
@@ -27,7 +29,7 @@ const requireOwnClip = Effect.fn("exams.question.media.own")(function* (
     return;
   }
   const clip = yield* (yield* DatabaseReader)
-    .table("examAudio")
+    .table(examAudioTable)
     .get(media.asset)
     .pipe(Effect.option);
   if (Option.isNone(clip) || clip.value.examId !== examId) {
@@ -46,7 +48,7 @@ export const setMedia = Effect.fn("exams.question.media")(function* (
   });
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, {
       media: yield* encodeMedia(media),
       updatedAt: at,
@@ -62,7 +64,7 @@ const playable = Effect.fn("exams.question.media.one")(function* (
     return Option.some<typeof PlayableMedia.Type>(item);
   }
   const clip = yield* (yield* DatabaseReader)
-    .table("examAudio")
+    .table(examAudioTable)
     .get(item.asset)
     .pipe(Effect.option);
   if (Option.isNone(clip)) {

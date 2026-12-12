@@ -2,7 +2,8 @@ import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
 import { assert } from "@effect/vitest";
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { runStep } from "@repo/backend/confect/contents/sections/build";
 import type { Source } from "@repo/backend/confect/contents/sections/schema";
 import { sectionScope } from "@repo/backend/confect/contents/sections/schema";
@@ -299,7 +300,10 @@ export async function seedKnowledge(ctx: MutationCtx) {
     }))
   );
   const release = await Effect.runPromise(testRuntimeRelease());
-  const layer = RegisteredConvexFunction.mutationLayer(confectSchema, ctx);
+  const layer = RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+    tableNames,
+    ctx
+  );
   for (const { projection, rawMdx } of lessons) {
     await Effect.runPromise(
       insertMaterialProjection(projection, release, rawMdx).pipe(
@@ -415,8 +419,7 @@ export function knowledgeBuild(
   const layer = (ctx: ActionCtx) =>
     Layer.mergeAll(
       GatewayIsolated,
-      RegisteredFunction.actionLayer(
-        confectSchema,
+      RegisteredFunction.actionLayer<typeof confectSchema>(
         observe === undefined ? ctx : measured(t, ctx, observe)
       )
     );

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import {
   readCurrentTryoutCountry,
@@ -14,7 +16,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const listCurriculumPrograms = FunctionImpl.make(
-  databaseSchema,
   spec,
   "listCurriculumPrograms",
   Effect.fn("learningPreferences.queries.listCurriculumPrograms")(function* ({
@@ -24,7 +25,6 @@ const listCurriculumPrograms = FunctionImpl.make(
   })
 );
 const getCurrent = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCurrent",
   Effect.fn("learningPreferences.queries.getCurrent")(function* ({ locale }) {
@@ -36,7 +36,6 @@ const getCurrent = FunctionImpl.make(
   })
 );
 const getCurrentTryout = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getCurrentTryout",
   Effect.fn("learningPreferences.queries.getCurrentTryout")(function* (args) {
@@ -57,7 +56,7 @@ const getCurrentTryout = FunctionImpl.make(
     };
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(listCurriculumPrograms),
   Layer.provide(getCurrent),
   Layer.provide(getCurrentTryout),

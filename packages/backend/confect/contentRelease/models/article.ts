@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import articleBucketsTable from "@repo/backend/confect/_generated/tables/articleBuckets";
+import articleCatalogTable from "@repo/backend/confect/_generated/tables/articleCatalog";
+import articleCategoriesTable from "@repo/backend/confect/_generated/tables/articleCategories";
 import { reconcileModel } from "@repo/backend/confect/contentRelease/models/reconcile";
 import { Effect } from "effect";
 
@@ -14,7 +17,7 @@ export const reconcileArticleModel = Effect.fn(
   const sourceSlot = build.slots.articleBaseSlot;
   const targetSlot = build.slots.articleTargetSlot;
   if (build.phase === "articleCatalog") {
-    const query = (yield* DatabaseReader).table("articleCatalog");
+    const query = (yield* DatabaseReader).table(articleCatalogTable);
     return yield* reconcileModel({
       build,
       source: query.stream("by_slot_and_contentKey_and_appLocale", (index) =>
@@ -28,7 +31,7 @@ export const reconcileArticleModel = Effect.fn(
       position: (row) => [row.contentKey, row.appLocale],
       insert: ({ _creationTime, _id, ...fields }) =>
         writer
-          .table("articleCatalog")
+          .table(articleCatalogTable)
           .insert({
             ...fields,
             slot: targetSlot,
@@ -36,17 +39,17 @@ export const reconcileArticleModel = Effect.fn(
           .pipe(Effect.orDie, Effect.asVoid),
       replace: (target, { _creationTime, _id, ...fields }) =>
         writer
-          .table("articleCatalog")
+          .table(articleCatalogTable)
           .replace(target._id, {
             ...fields,
             slot: targetSlot,
           })
           .pipe(Effect.orDie),
-      remove: (target) => writer.table("articleCatalog").delete(target._id),
+      remove: (target) => writer.table(articleCatalogTable).delete(target._id),
     });
   }
   if (build.phase === "articleCategories") {
-    const query = (yield* DatabaseReader).table("articleCategories");
+    const query = (yield* DatabaseReader).table(articleCategoriesTable);
     return yield* reconcileModel({
       build,
       source: query.stream("by_slot_and_appLocale_and_category", (index) =>
@@ -60,7 +63,7 @@ export const reconcileArticleModel = Effect.fn(
       position: (row) => [row.appLocale, row.category],
       insert: ({ _creationTime, _id, ...fields }) =>
         writer
-          .table("articleCategories")
+          .table(articleCategoriesTable)
           .insert({
             ...fields,
             slot: targetSlot,
@@ -68,16 +71,17 @@ export const reconcileArticleModel = Effect.fn(
           .pipe(Effect.orDie, Effect.asVoid),
       replace: (target, { _creationTime, _id, ...fields }) =>
         writer
-          .table("articleCategories")
+          .table(articleCategoriesTable)
           .replace(target._id, {
             ...fields,
             slot: targetSlot,
           })
           .pipe(Effect.orDie),
-      remove: (target) => writer.table("articleCategories").delete(target._id),
+      remove: (target) =>
+        writer.table(articleCategoriesTable).delete(target._id),
     });
   }
-  const query = (yield* DatabaseReader).table("articleBuckets");
+  const query = (yield* DatabaseReader).table(articleBucketsTable);
   return yield* reconcileModel({
     build,
     source: query.stream("by_slot_and_appLocale_and_bucket", (index) =>
@@ -91,7 +95,7 @@ export const reconcileArticleModel = Effect.fn(
     position: (row) => [row.appLocale, row.bucket],
     insert: ({ _creationTime, _id, ...fields }) =>
       writer
-        .table("articleBuckets")
+        .table(articleBucketsTable)
         .insert({
           ...fields,
           slot: targetSlot,
@@ -99,12 +103,12 @@ export const reconcileArticleModel = Effect.fn(
         .pipe(Effect.orDie, Effect.asVoid),
     replace: (target, { _creationTime, _id, ...fields }) =>
       writer
-        .table("articleBuckets")
+        .table(articleBucketsTable)
         .replace(target._id, {
           ...fields,
           slot: targetSlot,
         })
         .pipe(Effect.orDie),
-    remove: (target) => writer.table("articleBuckets").delete(target._id),
+    remove: (target) => writer.table(articleBucketsTable).delete(target._id),
   });
 });

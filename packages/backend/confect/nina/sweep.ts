@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import {
   SETTLE_GRACE,
   START_DEADLINE,
@@ -81,7 +82,7 @@ export const sweepTurns = Effect.fn("nina.sweep")(function* (
     yield* scheduleSeals();
   }
   const page = yield* reader
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .index("by_phase", (q) =>
       q.eq("phase", "active").lt("_creationTime", before)
     )

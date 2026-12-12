@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentArtifactFactsTable from "@repo/backend/confect/_generated/tables/contentArtifactFacts";
+import contentArtifactsTable from "@repo/backend/confect/_generated/tables/contentArtifacts";
 import { loadArtifactFacts } from "@repo/backend/confect/contentRelease/artifact/facts";
 import { hashText } from "@repo/backend/confect/contentRelease/digest";
 import { ensureDocumentSize } from "@repo/backend/confect/contentRelease/document";
@@ -52,7 +54,7 @@ export const storeContentArtifact = Effect.fn(
   // Every stored body has facts, so this lookup finds nothing and reads no
   // document unless a body lost them; a second body would break its hash key.
   const stray = yield* database
-    .table("contentArtifacts")
+    .table(contentArtifactsTable)
     .get("by_artifactHash", artifactHash)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -65,11 +67,11 @@ export const storeContentArtifact = Effect.fn(
     );
   }
   const artifactId = yield* writer
-    .table("contentArtifacts")
+    .table(contentArtifactsTable)
     .insert(body)
     .pipe(Effect.orDie);
   yield* writer
-    .table("contentArtifactFacts")
+    .table(contentArtifactFactsTable)
     .insert({ artifactHash, artifactId, artifactJsonHash, retainUntil })
     .pipe(Effect.orDie);
   return false;

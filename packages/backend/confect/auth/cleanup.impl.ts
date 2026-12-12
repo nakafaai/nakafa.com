@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import authInternal from "@repo/backend/confect/_generated/refs/auth.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { MutationRunner } from "@repo/backend/confect/_generated/services";
 import { drainDeletedUserDataProgram } from "@repo/backend/confect/auth/cleanup";
 import { cleanupDeletedUserProgram } from "@repo/backend/confect/auth/cleanup/impl";
@@ -10,7 +12,6 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Effect, flow, Layer } from "effect";
 
 const cleanupDeletedUser = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanupDeletedUser",
   Effect.fn("auth.cleanup.cleanupDeletedUser")(function* (args) {
@@ -18,7 +19,6 @@ const cleanupDeletedUser = FunctionImpl.make(
   })
 );
 const drainDeletedUserData = FunctionImpl.make(
-  databaseSchema,
   spec,
   "drainDeletedUserData",
   Effect.fn("auth.cleanup.drainDeletedUserData")(function* (args) {
@@ -34,7 +34,7 @@ const drainDeletedUserData = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cleanupDeletedUser),
   Layer.provide(drainDeletedUserData),
   Layer.provide(atomic),

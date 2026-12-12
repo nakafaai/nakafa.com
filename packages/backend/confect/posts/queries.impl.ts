@@ -1,7 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { POST_PAGE_SIZE } from "@repo/backend/client/posts/list";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import postsTable from "@repo/backend/confect/_generated/tables/posts";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import spec from "@repo/backend/confect/posts/queries.spec";
@@ -17,7 +20,6 @@ import { Effect, Layer, Number as Num, Struct } from "effect";
  * signed-out caller has liked nothing.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("posts.queries.list")(function* (args) {
@@ -32,7 +34,7 @@ const list = FunctionImpl.make(
     // size reach the read, because a range end from the caller would widen the
     // page past its size.
     const posts = yield* database
-      .table("posts")
+      .table(postsTable)
       .index("by_authorId", (q) => q.eq("authorId", args.authorId), "desc")
       .paginate({
         cursor: args.paginationOpts.cursor,
@@ -49,7 +51,7 @@ const list = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(sessionMiddleware),
   GroupImpl.finalize

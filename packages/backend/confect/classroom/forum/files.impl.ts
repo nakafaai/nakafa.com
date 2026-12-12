@@ -1,16 +1,20 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomUploadsDoc } from "@repo/backend/confect/_generated/docs";
 import bucketInternal from "@repo/backend/confect/_generated/refs/bucket.server";
 import classroomPublic from "@repo/backend/confect/_generated/refs/classroom";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classroomUploadsTable from "@repo/backend/confect/_generated/tables/classroomUploads";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { deleteFile, reserveUpload } from "@repo/backend/confect/bucket/file";
@@ -54,7 +58,6 @@ const SWEEP_BATCH = 256;
  * length and type.
  */
 const reserve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserve",
   Effect.fn("classroom.forum.files.reserve")(function* ({
@@ -75,7 +78,6 @@ const reserve = FunctionImpl.make(
 
 /** The caller's Person in the school, once the middleware of the function allowed them to write in the class. */
 const canAttach = FunctionImpl.make(
-  databaseSchema,
   spec,
   "canAttach",
   Effect.fn("classroom.forum.files.canAttach")(function* () {
@@ -120,7 +122,6 @@ const storedOf = (fileId: FileId) => inspectFile(fileId, HEAD_BYTES);
  * message; any other is deleted with its small copy, and the refusal names why.
  */
 const register = FunctionImpl.make(
-  databaseSchema,
   spec,
   "register",
   Effect.fn("classroom.forum.files.register")(
@@ -176,7 +177,6 @@ const register = FunctionImpl.make(
 
 /** Stores a registered upload in the class's school, its name sealed with the school key. Its bytes were charged at its reservation. */
 const commit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "commit",
   Effect.fn("classroom.forum.files.commit")(function* ({
@@ -192,11 +192,11 @@ const commit = FunctionImpl.make(
     width,
   }) {
     const row = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .get(classId)
       .pipe(Effect.orDie);
     const id = yield* (yield* DatabaseWriter)
-      .table("classroomUploads")
+      .table(classroomUploadsTable)
       .insert({
         authorId,
         byteSize,
@@ -232,21 +232,20 @@ const dropUpload = Effect.fn("classroom.forum.files.drop")(function* (
     deleteFile
   );
   yield* (yield* DatabaseWriter)
-    .table("classroomUploads")
+    .table(classroomUploadsTable)
     .delete(upload._id)
     .pipe(Effect.orDie);
 });
 
 /** Takes back a file its author has not sent. Another person's upload is refused as a missing object. */
 const withdraw = FunctionImpl.make(
-  databaseSchema,
   spec,
   "withdraw",
   Effect.fn("classroom.forum.files.withdraw")(function* ({ uploadId }) {
     const { person } = yield* Member;
     const row = yield* Class;
     const upload = yield* (yield* DatabaseReader)
-      .table("classroomUploads")
+      .table(classroomUploadsTable)
       .get(uploadId)
       .pipe(Effect.option);
     if (
@@ -263,13 +262,12 @@ const withdraw = FunctionImpl.make(
 
 /** Deletes the uploads that stayed unsent past their lifetime. */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("classroom.forum.files.sweep")(function* () {
     const now = yield* Clock.currentTimeMillis;
     const stale = yield* (yield* DatabaseReader)
-      .table("classroomUploads")
+      .table(classroomUploadsTable)
       .index("by_createdAt", (query) =>
         query.lt("createdAt", now - Duration.toMillis(UNSENT_LIFETIME))
       )
@@ -280,7 +278,7 @@ const sweep = FunctionImpl.make(
   }, Effect.orDie)
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(reserve),
   Layer.provide(canAttach),
   Layer.provide(register),

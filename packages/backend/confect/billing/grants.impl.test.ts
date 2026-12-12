@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { syncSubscriptionGrant } from "@repo/backend/confect/billing/grants";
 import { applySubscriptionState } from "@repo/backend/confect/billing/subscriptions";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -33,7 +35,7 @@ describe("billing/grants.impl", () => {
         const userId = yield* t.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const userId = yield* writer.table("users").insert({
+            const userId = yield* writer.table(usersTable).insert({
               credits: 0,
               creditsResetAt: START,
               email: "grants-impl@example.com",
@@ -41,7 +43,7 @@ describe("billing/grants.impl", () => {
               name: "Grants Impl",
               plan: "free",
             });
-            const accountId = yield* writer.table("billingAccounts").insert({
+            const accountId = yield* writer.table(billingAccountsTable).insert({
               owner: { kind: "personal", userId },
               rail: "polar",
               country: "ID",
@@ -79,7 +81,7 @@ describe("billing/grants.impl", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const user = yield* reader
-              .table("users")
+              .table(usersTable)
               .get(userId)
               .pipe(Effect.orDie);
             return user.plan;

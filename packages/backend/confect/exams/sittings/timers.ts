@@ -1,3 +1,4 @@
+import { Table } from "@confect/server";
 import type {
   ExamAttemptsDoc,
   ExamSittingsDoc,
@@ -58,7 +59,7 @@ export const scheduleAttemptClose = Effect.fn("exams.sittings.timers.attempt")(
 export const cancelPending = Effect.fn("exams.sittings.timers.cancel")(
   function* (jobId: ExamSittingsDoc["jobs"][number]) {
     const job = yield* (yield* DatabaseReader)
-      .table("_scheduled_functions")
+      .table(Table._scheduled_functions)
       .get(jobId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

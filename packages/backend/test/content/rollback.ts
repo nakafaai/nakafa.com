@@ -26,7 +26,7 @@ import { inheritContentSnapshots } from "@nakafa/aksara-contracts/release/snapsh
 import type { RendererDomain } from "@nakafa/aksara-contracts/renderer/domain";
 import type { ContentTreeElement } from "@nakafa/aksara-contracts/tree";
 import { canonicalizeContentTree } from "@nakafa/aksara-contracts/tree";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { rollbackRecord } from "@repo/backend/confect/contentRelease/rollback/state";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
 import type schema from "@repo/backend/convex/schema";
@@ -398,7 +398,9 @@ export function expectedRollbackPage(
         Effect.map((transitions) =>
           Arr.map(transitions, ({ record }) => record)
         ),
-        Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+        Effect.provide(
+          ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+        )
       )
     );
     return perRowCanonicalPage(afterIndex, total, records);

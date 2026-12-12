@@ -1,6 +1,6 @@
 import { RegisteredFunction } from "@confect/server";
 import type { ContentDeliveryClass } from "@nakafa/aksara-contracts/delivery";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { afterEach, describe, expect, it } from "@effect/vitest";
@@ -61,7 +61,9 @@ function runDispatch(t: RuntimeAction, source: string) {
   return t.action((ctx) =>
     Effect.runPromise(
       dispatchProgram(source, byteLength).pipe(
-        Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+        Effect.provide(
+          RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+        )
       )
     )
   );
@@ -285,7 +287,9 @@ describe("contentRelease/runtime/publication/dispatch", () => {
     const mismatch = await t.action((ctx) =>
       Effect.runPromise(
         dispatchProgram(source, 1).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       )
     );
@@ -321,7 +325,9 @@ describe("contentRelease/runtime/publication/dispatch", () => {
           source,
           new TextEncoder().encode(source).byteLength
         ).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+          Effect.provide(
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+          )
         )
       );
     });
@@ -379,7 +385,9 @@ describe("contentRelease/runtime/publication/dispatch", () => {
             source,
             new TextEncoder().encode(source).byteLength
           ).pipe(
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         );
       });

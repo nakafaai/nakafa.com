@@ -1,12 +1,16 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import billingCheckoutsTable from "@repo/backend/confect/_generated/tables/billingCheckouts";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
 import { invoiceSessionRequest } from "@repo/backend/confect/billing/xendit/invoice";
 import spec from "@repo/backend/confect/billing/xendit/invoice.spec";
 import { createSession } from "@repo/backend/confect/billing/xendit/sessions";
@@ -21,7 +25,6 @@ function logFailure(error: { readonly message: string }) {
 
 /** Opens the hosted payment of one open invoice that holds no link yet, and records it. */
 const open = FunctionImpl.make(
-  databaseSchema,
   spec,
   "open",
   Effect.fn("billing.xendit.invoice.open")(
@@ -61,12 +64,11 @@ const open = FunctionImpl.make(
 
 /** The invoice a hosted payment pays, while it is open and holds no link: an invoice that is paid, void or linked needs none. */
 const payable = FunctionImpl.make(
-  databaseSchema,
   spec,
   "payable",
   Effect.fn("billing.xendit.invoice.payable")(function* ({ invoiceId }) {
     const invoice = yield* (yield* DatabaseReader)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .get(invoiceId)
       .pipe(Effect.orDie);
     if (invoice.status !== "open" || invoice.paymentLink !== null) {
@@ -83,13 +85,12 @@ const payable = FunctionImpl.make(
 
 /** Stores the session as the invoice's open checkout and its payment link, so the billing page shows Pay. */
 const record = FunctionImpl.make(
-  databaseSchema,
   spec,
   "record",
   Effect.fn("billing.xendit.invoice.record")(function* (args) {
     const writer = yield* DatabaseWriter;
     yield* writer
-      .table("billingCheckouts")
+      .table(billingCheckoutsTable)
       .insert({
         accountId: args.accountId,
         offer: "school.invoice",
@@ -104,14 +105,14 @@ const record = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     yield* writer
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .patch(args.invoiceId, { paymentLink: args.url })
       .pipe(Effect.orDie);
     return null;
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(open),
   Layer.provide(payable),
   Layer.provide(record),

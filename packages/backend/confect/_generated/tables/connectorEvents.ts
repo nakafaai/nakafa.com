@@ -1,3 +1,15 @@
-import unnamed from "../../tables/connectorEvents";
+import connectorEventsTable from "../../tables/connectorEvents";
 
-export default unnamed("connectorEvents");
+/**
+ * Table handle for `connectorEvents`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default connectorEventsTable("connectorEvents");

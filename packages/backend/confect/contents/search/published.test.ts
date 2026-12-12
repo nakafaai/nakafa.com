@@ -3,7 +3,8 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { loadSearchOwner } from "@repo/backend/confect/contentRelease/search/owner";
 import { readPublishedSearchDocuments } from "@repo/backend/confect/contents/search/published";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
@@ -32,7 +33,9 @@ function readArticles(
   return t.query(async (ctx) => {
     const owner = await Effect.runPromise(
       loadSearchOwner().pipe(
-        Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+        Effect.provide(
+          ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+        )
       )
     );
     if (!owner) {
@@ -51,7 +54,11 @@ function readArticles(
         scanLimit,
         owner,
         ["article"]
-      ).pipe(Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db)))
+      ).pipe(
+        Effect.provide(
+          ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+        )
+      )
     );
   });
 }
@@ -149,7 +156,10 @@ describe("readPublishedSearchDocuments", () => {
       Effect.runPromise(
         activateMaterialCatalog(projections).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -175,7 +185,9 @@ describe("readPublishedSearchDocuments", () => {
     const documents = await t.query(async (ctx) => {
       const owner = await Effect.runPromise(
         loadSearchOwner().pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
       if (!owner) {
@@ -195,7 +207,9 @@ describe("readPublishedSearchDocuments", () => {
           owner,
           ["material"]
         ).pipe(
-          Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+          Effect.provide(
+            ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+          )
         )
       );
     });

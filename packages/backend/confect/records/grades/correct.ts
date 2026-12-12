@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { noticeGradeReleased } from "@repo/backend/confect/notifications/grades";
 import { Grade } from "@repo/backend/confect/records/access";
@@ -18,7 +18,6 @@ import { Clock, Effect, Struct } from "effect";
  * answers as it stands, and so does the value the grade already holds.
  */
 export const correct = FunctionImpl.make(
-  databaseSchema,
   spec,
   "correct",
   Effect.fn("records.grades.correct")(function* ({ value }) {
@@ -33,7 +32,7 @@ export const correct = FunctionImpl.make(
       value,
     });
     yield* (yield* DatabaseWriter)
-      .table("classGrades")
+      .table(classGradesTable)
       .replace(row._id, Struct.omit(corrected, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* gradeAuthority.record(personActor(actor), row, {

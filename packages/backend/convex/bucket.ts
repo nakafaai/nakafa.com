@@ -6,4 +6,3 @@ export const markStored = registeredFunctions.markStored;
 export const removeObjects = registeredFunctions.removeObjects;
 export const reserveStored = registeredFunctions.reserveStored;
 export const sweep = registeredFunctions.sweep;
-export const experimental_reuseContext = true;

@@ -1,8 +1,10 @@
-import { FunctionImpl } from "@confect/server";
 import type { ReportCardsDoc } from "@repo/backend/confect/_generated/docs";
 import { Id } from "@repo/backend/confect/_generated/id";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { ReportHash } from "@repo/backend/confect/records/hash";
@@ -32,14 +34,13 @@ const isLocked = (
  * only: a card before its lock, whose note and grades may still change, stays with the school.
  */
 export const own = FunctionImpl.make(
-  databaseSchema,
   spec,
   "own",
   Effect.fn("records.reports.own")(function* () {
     const { person } = yield* Member;
     const reader = yield* DatabaseReader;
     const rows = yield* reader
-      .table("reportCards")
+      .table(reportCardsTable)
       .index(
         "by_personId_and_state",
         (query) => query.eq("personId", person._id).eq("state", "locked"),
@@ -50,8 +51,8 @@ export const own = FunctionImpl.make(
     const cards = yield* Effect.forEach(Arr.filter(rows, isLocked), (row) =>
       Effect.gen(function* () {
         const [cohort, period, file] = yield* Effect.all([
-          reader.table("tenantCohorts").get(row.cohortId).pipe(Effect.orDie),
-          reader.table("tenantPeriods").get(row.periodId).pipe(Effect.orDie),
+          reader.table(tenantCohortsTable).get(row.cohortId).pipe(Effect.orDie),
+          reader.table(tenantPeriodsTable).get(row.periodId).pipe(Effect.orDie),
           fileAddress(row.fileId).pipe(
             Effect.map((address) => Option.getOrElse(address, () => ""))
           ),

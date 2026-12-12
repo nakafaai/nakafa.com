@@ -1,9 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaSummariesTable from "@repo/backend/confect/_generated/tables/ninaSummaries";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import {
   findChat,
   findSummary,
@@ -16,7 +20,6 @@ import { Array as Arr, Clock, Effect, Layer, Option } from "effect";
 
 /** Reads a chat's summary with its text opened (`readSummary`). */
 const read = FunctionImpl.make(
-  schema,
   spec,
   "read",
   Effect.fn("nina.summaries.read")(function* ({ chatId }) {
@@ -29,12 +32,11 @@ const read = FunctionImpl.make(
  * reading back, so it reads only the turns it folds.
  */
 const anchor = FunctionImpl.make(
-  schema,
   spec,
   "anchor",
   Effect.fn("nina.summaries.anchor")(function* ({ chatId, order }) {
     const turn = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .get("by_chatId_and_order", chatId, order)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -46,7 +48,6 @@ const anchor = FunctionImpl.make(
 
 /** Lists the newest complete turns the summary does not cover (`listUncovered`). */
 const uncovered = FunctionImpl.make(
-  schema,
   spec,
   "uncovered",
   Effect.fn("nina.summaries.uncovered")(function* (args) {
@@ -64,14 +65,13 @@ const uncovered = FunctionImpl.make(
  * stopped.
  */
 const asked = FunctionImpl.make(
-  schema,
   spec,
   "asked",
   Effect.fn("nina.summaries.asked")(function* ({ before, chatId, questions }) {
     const reader = yield* DatabaseReader;
     const newest = yield* Effect.forEach(questions, (question) =>
       reader
-        .table("ninaTurns")
+        .table(ninaTurnsTable)
         .index(
           "by_chatId_and_retryOf_and_state_status_and_order",
           (index) =>
@@ -102,7 +102,6 @@ const asked = FunctionImpl.make(
  * that has no summary has no row to count it in, because a row holds text.
  */
 const save = FunctionImpl.make(
-  schema,
   spec,
   "save",
   Effect.fn("nina.summaries.save")(function* ({
@@ -128,7 +127,7 @@ const save = FunctionImpl.make(
     ) {
       if (existing) {
         yield* writer
-          .table("ninaSummaries")
+          .table(ninaSummariesTable)
           .patch(existing._id, { usage })
           .pipe(Effect.orDie);
       }
@@ -138,20 +137,20 @@ const save = FunctionImpl.make(
     const updatedAt = yield* Clock.currentTimeMillis;
     if (existing) {
       yield* writer
-        .table("ninaSummaries")
+        .table(ninaSummariesTable)
         .patch(existing._id, { text: sealed, throughOrder, updatedAt, usage })
         .pipe(Effect.orDie);
       return null;
     }
     yield* writer
-      .table("ninaSummaries")
+      .table(ninaSummariesTable)
       .insert({ chatId, text: sealed, throughOrder, updatedAt, usage })
       .pipe(Effect.orDie);
     return null;
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(anchor),
   Layer.provide(read),
   Layer.provide(save),

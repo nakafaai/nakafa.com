@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { createDocument } from "@repo/backend/confect/editor/create";
 import { storedDocument } from "@repo/backend/confect/editor/document";
@@ -56,7 +58,7 @@ export const placeQuestion = Effect.fn("exams.question.place")(function* (
   const writer = yield* DatabaseWriter;
   const at = yield* Clock.currentTimeMillis;
   const questionId = yield* writer
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .insert({
       answers: fields.answers,
       examId: exam._id,
@@ -75,7 +77,7 @@ export const placeQuestion = Effect.fn("exams.question.place")(function* (
     })
     .pipe(Effect.orDie);
   yield* writer
-    .table("exams")
+    .table(examsTable)
     .patch(exam._id, {
       questions: placeAt(exam.questions, questionId, position.value),
     })

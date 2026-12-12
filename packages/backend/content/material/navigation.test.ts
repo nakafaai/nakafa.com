@@ -5,7 +5,8 @@ import {
 import { assert, describe, expect, it } from "@effect/vitest";
 import { ACTIVE_APP_LOCALE_CODES } from "@nakafa/aksara-contracts/locale";
 import { canonicalizeMaterialProjection } from "@nakafa/aksara-contracts/projection/material";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { materialLayer } from "@repo/backend/content/material/confect";
 import { readMaterialNavigation } from "@repo/backend/content/material/navigation";
@@ -42,7 +43,10 @@ describe("material navigation reuse", () => {
         Effect.runPromise(
           activateMaterialCatalog(projections).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -54,7 +58,7 @@ describe("material navigation reuse", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -74,7 +78,7 @@ describe("material navigation reuse", () => {
             Effect.provide(
               Layer.provideMerge(
                 materialLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -114,7 +118,10 @@ describe("material navigation reuse", () => {
       Effect.runPromise(
         activateMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -135,7 +142,10 @@ describe("material navigation reuse", () => {
       Effect.runPromise(
         activateMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -153,7 +163,10 @@ describe("material navigation reuse", () => {
       Effect.runPromise(
         advanceMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -178,7 +191,10 @@ describe("material navigation reuse", () => {
       Effect.runPromise(
         activateMaterialCatalog().pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )

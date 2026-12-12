@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
@@ -11,14 +14,13 @@ import { UsernameRejected } from "@repo/backend/confect/users/username";
 import { Effect, Layer, Result, Struct } from "effect";
 
 const updateUserRole = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateUserRole",
   Effect.fn("users.mutations.updateUserRole")(function* (args) {
     const writer = yield* DatabaseWriter;
     const user = yield* requireAuth();
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user.appUser._id, {
         role: args.role,
       })
@@ -27,14 +29,13 @@ const updateUserRole = FunctionImpl.make(
   })
 );
 const updateUserName = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateUserName",
   Effect.fn("users.mutations.updateUserName")(function* (args) {
     const writer = yield* DatabaseWriter;
     const user = yield* requireAuth();
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user.appUser._id, {
         name: args.name,
       })
@@ -51,7 +52,6 @@ const updateUserName = FunctionImpl.make(
  * as it is.
  */
 const updateUsername = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateUsername",
   Effect.fn("users.mutations.updateUsername")(function* (args) {
@@ -62,7 +62,7 @@ const updateUsername = FunctionImpl.make(
       return yield* new UsernameRejected({ reason: inspected.failure });
     }
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user.appUser._id, { username: inspected.success })
       .pipe(Effect.orDie);
     return null;
@@ -71,7 +71,6 @@ const updateUsername = FunctionImpl.make(
 
 /** Stores the caller's bio, or clears it when the text holds nothing. */
 const updateBio = FunctionImpl.make(
-  databaseSchema,
   spec,
   "updateBio",
   Effect.fn("users.mutations.updateBio")(function* (args) {
@@ -79,7 +78,7 @@ const updateBio = FunctionImpl.make(
     const user = yield* requireAuth();
     const bio = yield* Effect.fromResult(readBio(args.bio));
     yield* writer
-      .table("users")
+      .table(usersTable)
       .patch(user.appUser._id, { bio: bio === "" ? undefined : bio })
       .pipe(Effect.orDie);
     return null;
@@ -92,14 +91,13 @@ const updateBio = FunctionImpl.make(
  * again before it writes.
  */
 const setMascot = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setMascot",
   Effect.fn("users.mutations.setMascot")(function* (args) {
     const writer = yield* DatabaseWriter;
     const user = yield* requireAuth();
     yield* writer
-      .table("users")
+      .table(usersTable)
       .replace(user.appUser._id, {
         ...Struct.omit(user.appUser, ["_id", "_creationTime"]),
         mascot: args.mascot,
@@ -115,14 +113,13 @@ const setMascot = FunctionImpl.make(
  * row again. A photo the account no longer holds shows its animal instead.
  */
 const setPicture = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setPicture",
   Effect.fn("users.mutations.setPicture")(function* (args) {
     const writer = yield* DatabaseWriter;
     const user = yield* requireAuth();
     yield* writer
-      .table("users")
+      .table(usersTable)
       .replace(user.appUser._id, {
         ...Struct.omit(user.appUser, ["_id", "_creationTime"]),
         picture: args.picture,
@@ -131,7 +128,7 @@ const setPicture = FunctionImpl.make(
     return null;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(updateUserRole),
   Layer.provide(updateUserName),
   Layer.provide(updateUsername),

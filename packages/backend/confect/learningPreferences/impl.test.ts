@@ -3,7 +3,8 @@ import {
   RegisteredConvexFunction,
 } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   readCurrentTryoutCountry,
   readLearningPreferenceByUserId,
@@ -33,7 +34,10 @@ describe("learningPreferences/impl", () => {
             userId,
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -42,7 +46,10 @@ describe("learningPreferences/impl", () => {
         await Effect.runPromise(
           readLearningPreferenceByUserId(userId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -62,7 +69,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -74,7 +84,10 @@ describe("learningPreferences/impl", () => {
             userId,
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -83,7 +96,10 @@ describe("learningPreferences/impl", () => {
         await Effect.runPromise(
           readLearningPreferenceByUserId(userId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -97,7 +113,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -109,7 +128,10 @@ describe("learningPreferences/impl", () => {
             userId,
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -118,7 +140,10 @@ describe("learningPreferences/impl", () => {
         await Effect.runPromise(
           readLearningPreferenceByUserId(userId).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -134,7 +159,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -145,7 +173,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -156,7 +187,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -167,14 +201,20 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
       const row = await Effect.runPromise(
         readLearningPreferenceByUserId(userId).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -202,7 +242,9 @@ describe("learningPreferences/impl", () => {
             locale: "id",
             userId,
           }).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, _ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
+            )
           )
         )
       )
@@ -215,7 +257,10 @@ describe("learningPreferences/impl", () => {
           userId,
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, _ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              _ctx
+            )
           )
         )
       )
@@ -227,7 +272,9 @@ describe("learningPreferences/impl", () => {
             locale: "id",
             userId,
           }).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, _ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
+            )
           )
         )
       )
@@ -272,7 +319,10 @@ describe("learningPreferences/impl", () => {
             Effect.flip,
             Effect.orDie,
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         );

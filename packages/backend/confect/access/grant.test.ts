@@ -4,6 +4,12 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { GrantRejected } from "@repo/backend/confect/access/errors";
 import {
   assignRole,
@@ -38,7 +44,7 @@ const code = Effect.match({
 const tenant = Effect.fn("test.grant.tenant")(function* () {
   const writer = yield* DatabaseWriter;
   const reader = yield* DatabaseReader;
-  const tenantId = yield* writer.table("tenants").insert({
+  const tenantId = yield* writer.table(tenantsTable).insert({
     country: "ID",
     currency: "IDR",
     kind: "school",
@@ -48,7 +54,7 @@ const tenant = Effect.fn("test.grant.tenant")(function* () {
     status: "active",
   });
   const claimedAccount = Effect.fn(function* () {
-    const userId = yield* writer.table("users").insert({
+    const userId = yield* writer.table(usersTable).insert({
       credits: 0,
       creditsResetAt: 0,
       email: "person@example.com",
@@ -67,21 +73,21 @@ const tenant = Effect.fn("test.grant.tenant")(function* () {
     claimed: boolean,
     status: typeof PersonStatus.Type
   ) {
-    const id = yield* writer.table("tenantPeople").insert({
+    const id = yield* writer.table(tenantPeopleTable).insert({
       account: claimed ? yield* claimedAccount() : { state: "unclaimed" },
       kind: "member",
       name: "Person",
       status,
       tenantId,
     });
-    return yield* reader.table("tenantPeople").get(id);
+    return yield* reader.table(tenantPeopleTable).get(id);
   });
   const grant = Effect.fn(function* (
     personId: GenericId.GenericId<"tenantPeople">,
     role: BuiltinRole,
     scope: GrantScope
   ) {
-    const id = yield* writer.table("tenantGrants").insert({
+    const id = yield* writer.table(tenantGrantsTable).insert({
       grantedBy: system,
       personId,
       role: { key: role, kind: "builtin" },
@@ -90,10 +96,10 @@ const tenant = Effect.fn("test.grant.tenant")(function* () {
       tenantId,
       term: { kind: "standing" },
     });
-    return yield* reader.table("tenantGrants").get(id);
+    return yield* reader.table(tenantGrantsTable).get(id);
   });
   const unit = Effect.fn(function* () {
-    const unitId = yield* writer.table("tenantUnits").insert({
+    const unitId = yield* writer.table(tenantUnitsTable).insert({
       contentLanguage: "id",
       level: "sd",
       name: "SD",
@@ -105,7 +111,7 @@ const tenant = Effect.fn("test.grant.tenant")(function* () {
   });
   /** Gives the school a School grant of Pro's accounts that runs until 2099, as a paid plan does. */
   const paid = Effect.fn(function* () {
-    yield* writer.table("billingGrants").insert({
+    yield* writer.table(billingGrantsTable).insert({
       product: "school",
       tenantId,
       scope: { kind: "tenant" },
@@ -259,7 +265,7 @@ describe("access/grant endGrant", () => {
                 Effect.gen(function* () {
                   const ended = yield* grant(holder._id, "teacher", tenantWide);
                   yield* endGrant(system, ended, holder, reason);
-                  return (yield* reader.table("tenantGrants").get(ended._id))
+                  return (yield* reader.table(tenantGrantsTable).get(ended._id))
                     .status;
                 })
             );

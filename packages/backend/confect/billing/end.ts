@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
 import { scheduleProjection } from "@repo/backend/confect/billing/grants";
 import type { Space } from "@repo/backend/confect/space";
 import { Effect, Option } from "effect";
@@ -29,7 +30,7 @@ export const endSubscriptionGrant = Effect.fn("billing.grants.endSubscription")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const existing = yield* reader
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .index("by_source_subscriptionId", (query) =>
         query.eq("source.subscriptionId", subscriptionId)
       )
@@ -39,7 +40,7 @@ export const endSubscriptionGrant = Effect.fn("billing.grants.endSubscription")(
       return null;
     }
     yield* writer
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .patch(existing.value._id, { validTo: endsAt })
       .pipe(Effect.orDie);
     yield* scheduleProjection(ownerOfGrant(existing.value));

@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import curriculumRoutesTable from "@repo/backend/confect/_generated/tables/curriculumRoutes";
 import { makeMaterialProjection } from "@repo/backend/test/content/material";
 import { insertMaterialProjection } from "@repo/backend/test/material/catalog";
 import { Effect, Schema } from "effect";
@@ -70,7 +71,7 @@ export const insertCurriculumRoutes = Effect.fn(
       Effect.gen(function* () {
         const record = yield* makeCurriculumSnapshotRow(route);
         const row = record.row;
-        yield* writer.table("curriculumRoutes").insert({
+        yield* writer.table(curriculumRoutesTable).insert({
           appLocale: row.appLocale,
           index: 10 + offset,
           level: row.level,
@@ -125,9 +126,9 @@ export const tamperCurriculumRoute = Effect.fn(
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const row = yield* reader
-    .table("curriculumRoutes")
+    .table(curriculumRoutesTable)
     .get("by_snapshotId_and_index", snapshotId, 2);
   yield* writer
-    .table("curriculumRoutes")
+    .table(curriculumRoutesTable)
     .patch(row._id, { programKey: "tampered-program" });
 });

@@ -2,6 +2,7 @@ import { ActiveAppLocaleSchema } from "@nakafa/aksara-contracts/locale";
 import { LearningProgramKeySchema } from "@nakafa/aksara-contracts/program/spec";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { readCurrentCurriculumProgram } from "@repo/backend/confect/learningPreferences/program";
 import { openNinaLearningSession } from "@repo/backend/confect/nina/contract/pack";
 import type {
@@ -45,7 +46,7 @@ export const resolveNinaContext = Effect.fn("nina.context.resolve")(
     const url = `${SITE_ORIGIN}/${locale}${slug ? `/${slug}` : ""}`;
     const previous = chatId
       ? yield* (yield* DatabaseReader)
-          .table("ninaTurns")
+          .table(ninaTurnsTable)
           .index(
             "by_chatId_and_order",
             (index) => index.eq("chatId", chatId),

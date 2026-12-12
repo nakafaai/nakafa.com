@@ -1,5 +1,8 @@
 import type { ContentSnapshotKind } from "@nakafa/aksara-contracts/release/snapshot/scope";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import practiceSessionsTable from "@repo/backend/confect/_generated/tables/practiceSessions";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import {
   loadRelease,
   loadState,
@@ -16,7 +19,7 @@ const hasLearnerReference = Effect.fn("contentRelease.hasLearnerReference")(
   function* (snapshotId: string) {
     const database = yield* DatabaseReader;
     const attempt = yield* database
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .index("by_assessmentSnapshotId", (query) =>
         query.eq("assessmentSnapshotId", snapshotId)
       )
@@ -26,7 +29,7 @@ const hasLearnerReference = Effect.fn("contentRelease.hasLearnerReference")(
       return true;
     }
     const session = yield* database
-      .table("practiceSessions")
+      .table(practiceSessionsTable)
       .index("by_assessmentSnapshotId", (query) =>
         query.eq("assessmentSnapshotId", snapshotId)
       )
@@ -42,7 +45,7 @@ const protectedReleases = Effect.fn("contentRelease.protectedSnapshotReleases")(
     const database = yield* DatabaseReader;
     const state = yield* loadState();
     const completed = yield* database
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .index(
         "by_status_and_sequence",
         (query) => query.eq("status", "completed"),

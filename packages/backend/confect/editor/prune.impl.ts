@@ -1,11 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import editorInternal from "@repo/backend/confect/_generated/refs/editor.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
 import {
   isPrunable,
   PRUNE_PAGE_STEPS,
@@ -30,7 +33,6 @@ import {
  * the snapshot does not cover yet, such as a step after the snapshot, stays in the log.
  */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("editor.prune.sweep")(function* ({ cursor }) {
@@ -38,7 +40,7 @@ const sweep = FunctionImpl.make(
     const writer = yield* DatabaseWriter;
     const now = yield* Clock.currentTimeMillis;
     const page = yield* reader
-      .table("editorSteps")
+      .table(editorStepsTable)
       .index("by_creation_time")
       .paginate({ cursor, numItems: PRUNE_PAGE_STEPS })
       .pipe(Effect.orDie);
@@ -60,7 +62,7 @@ const sweep = FunctionImpl.make(
     );
     yield* Effect.forEach(
       prunable,
-      (step) => writer.table("editorSteps").delete(step._id),
+      (step) => writer.table(editorStepsTable).delete(step._id),
       { discard: true }
     );
     const scheduler = yield* Scheduler;
@@ -94,7 +96,7 @@ const sweep = FunctionImpl.make(
 );
 
 /** Implements the prune group of `prune.spec.ts`: the internal sweep of the step log. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(sweep),
   GroupImpl.finalize
 );

@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import type { QuestionTag } from "@repo/backend/confect/insight/schema";
 import {
   forumClass,
@@ -159,7 +162,7 @@ describe("insight", () => {
       const elsewhere = yield* keyedExam(fixture, "Ujian Lain");
       const exam = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("exams").get(elsewhere).pipe(Effect.orDie)
+          reader.table(examsTable).get(elsewhere).pipe(Effect.orDie)
         )
       );
       const teacher = fixture.as("teacher");
@@ -192,13 +195,13 @@ describe("insight", () => {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
             const old = yield* reader
-              .table("tenantPeriods")
+              .table(tenantPeriodsTable)
               .get(forum.periodId);
             const { _creationTime, _id, ...fields } = old;
             const earlier = yield* writer
-              .table("tenantPeriods")
+              .table(tenantPeriodsTable)
               .insert({ ...fields, name: "Genap", status: "archived" });
-            yield* writer.table("insightMastery").insert({
+            yield* writer.table(insightMasteryTable).insert({
               competency: "Lama",
               earned: 1,
               observations: 1,

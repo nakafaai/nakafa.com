@@ -1,7 +1,10 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { revokeGrant } from "@repo/backend/confect/access/grant";
 import member from "@repo/backend/confect/middleware/member.impl";
@@ -44,7 +47,6 @@ const view = (person: TenantPeopleDoc) => ({
  * page filtered after it is read would come back short.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.people.list")(function* ({
@@ -64,7 +66,7 @@ const list = FunctionImpl.make(
       );
       return Struct.assign(found, { page: Arr.map(kept, view) });
     }
-    const people = (yield* DatabaseReader).table("tenantPeople");
+    const people = (yield* DatabaseReader).table(tenantPeopleTable);
     const page = yield* (
       account === undefined
         ? people.index("by_tenantId_and_status", (query) =>
@@ -88,7 +90,6 @@ const list = FunctionImpl.make(
  * `studentsOf`. A Person with a grant in more than one unit is on the page once for each grant.
  */
 const students = FunctionImpl.make(
-  databaseSchema,
   spec,
   "students",
   Effect.fn("tenancy.people.students")(function* ({ paginationOpts, search }) {
@@ -103,7 +104,6 @@ const students = FunctionImpl.make(
  * the Admin may choose as its homeroom teacher or as a subject teacher of its classes.
  */
 const teachers = FunctionImpl.make(
-  databaseSchema,
   spec,
   "teachers",
   Effect.fn("tenancy.people.teachers")(function* ({ paginationOpts, search }) {
@@ -125,7 +125,6 @@ const teachers = FunctionImpl.make(
  * instead. A page can hold fewer students than it read.
  */
 const unplaced = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unplaced",
   Effect.fn("tenancy.people.unplaced")(function* ({ paginationOpts, search }) {
@@ -149,7 +148,6 @@ const unplaced = FunctionImpl.make(
 
 /** Renames one Person. A name already held changes nothing. */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("tenancy.people.rename")(function* ({ name }) {
@@ -166,7 +164,6 @@ const rename = FunctionImpl.make(
  * the school at once, because membership needs an active Person.
  */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("tenancy.people.remove")(function* () {
@@ -179,7 +176,7 @@ const remove = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(students),
   Layer.provide(teachers),

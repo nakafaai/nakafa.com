@@ -1,11 +1,12 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import type {
   TenantInvitesDoc,
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -56,7 +57,7 @@ export const loadInvite = Effect.fnUntraced(function* (
   inviteId: GenericId.GenericId<"tenantInvites">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .get(inviteId)
     .pipe(
       Effect.catchTags({
@@ -72,14 +73,13 @@ export const loadInvite = Effect.fnUntraced(function* (
  * and each group newest first, with the name and the roles of each Person.
  */
 export const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.invites.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .index(
         "by_tenantId_and_state_status",
         (query) =>
@@ -95,7 +95,7 @@ export const list = FunctionImpl.make(
       page.page,
       (invite) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(invite.personId)
           .pipe(
             Effect.orDie,
@@ -109,7 +109,6 @@ export const list = FunctionImpl.make(
 
 /** Revokes a pending invite. An invite that is no longer pending changes nothing. */
 export const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("tenancy.invites.revoke")(function* ({ inviteId }) {

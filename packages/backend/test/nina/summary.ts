@@ -4,7 +4,7 @@ import { createThread, saveMessages } from "@convex-dev/agent";
 import { expect } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import type { NinaHistoryCost } from "@repo/backend/confect/nina/contract/turn";
 import { readInput } from "@repo/backend/confect/nina/input";
 import { refreshSummary } from "@repo/backend/confect/nina/summary";
@@ -210,7 +210,7 @@ export async function createSummaryTest(
         }).pipe(
           Effect.provide([
             GatewayIsolated,
-            RegisteredFunction.actionLayer(schema, counted),
+            RegisteredFunction.actionLayer<typeof schema>(counted),
           ])
         )
       );
@@ -248,7 +248,7 @@ export async function createSummaryTest(
     return t.action((ctx) =>
       Effect.runPromise(
         readInput(settled(order), { context: "", through }).pipe(
-          Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+          Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
         )
       )
     );

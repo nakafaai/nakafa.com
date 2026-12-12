@@ -1,6 +1,7 @@
 import { assert, describe, expect, it } from "@effect/vitest";
 import tryouts from "@repo/backend/confect/_generated/refs/tryouts";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { seedAuthenticatedUser } from "@repo/backend/confect/test.helpers";
 import {
   deleteSetBests,
@@ -45,7 +46,7 @@ const score = (
     Effect.gen(function* () {
       const database = yield* DatabaseReader;
       const attempt = yield* database
-        .table("tryoutAttempts")
+        .table(tryoutAttemptsTable)
         .get(attemptId)
         .pipe(Effect.orDie);
       yield* recordSetBest(attempt, {

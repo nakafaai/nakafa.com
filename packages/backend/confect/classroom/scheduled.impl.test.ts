@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomScheduledTable from "@repo/backend/confect/_generated/tables/classroomScheduled";
 import { SCHEDULED_LIMIT } from "@repo/backend/confect/classroom/posts/scheduled";
 import {
   denied,
@@ -75,7 +76,7 @@ describe("classroom/scheduled", () => {
             yield* fixture.run(
               Effect.flatMap(DatabaseReader, (reader) =>
                 reader
-                  .table("classroomScheduled")
+                  .table(classroomScheduledTable)
                   .index("by_creation_time")
                   .take(5)
               )

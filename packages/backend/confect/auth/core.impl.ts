@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   completeSignInWithGoogle,
   isAuthenticated,
@@ -11,25 +13,15 @@ import {
 import spec from "@repo/backend/confect/auth/core.spec";
 import { Layer } from "effect";
 
-export default GroupImpl.make(schema, spec).pipe(
-  Layer.provide(FunctionImpl.make(schema, spec, "signOut", signOut)),
+export default GroupImpl.make(spec).pipe(
+  Layer.provide(FunctionImpl.make(spec, "signOut", signOut)),
+  Layer.provide(FunctionImpl.make(spec, "refreshSession", refreshSession)),
+  Layer.provide(FunctionImpl.make(spec, "isAuthenticated", isAuthenticated)),
   Layer.provide(
-    FunctionImpl.make(schema, spec, "refreshSession", refreshSession)
-  ),
-  Layer.provide(
-    FunctionImpl.make(schema, spec, "isAuthenticated", isAuthenticated)
-  ),
-  Layer.provide(
-    FunctionImpl.make(
-      schema,
-      spec,
-      "startSignInWithGoogle",
-      startSignInWithGoogle
-    )
+    FunctionImpl.make(spec, "startSignInWithGoogle", startSignInWithGoogle)
   ),
   Layer.provide(
     FunctionImpl.make(
-      schema,
       spec,
       "completeSignInWithGoogle",
       completeSignInWithGoogle
@@ -37,7 +29,6 @@ export default GroupImpl.make(schema, spec).pipe(
   ),
   Layer.provide(
     FunctionImpl.make(
-      schema,
       spec,
       "signInWithUsernamePassword",
       signInWithUsernamePassword

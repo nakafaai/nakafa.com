@@ -2,6 +2,9 @@ import type { GenericId } from "@confect/core";
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { PERSON_PLACEMENT_LIMIT } from "@repo/backend/confect/tenancy/placement";
 import {
   grantRole,
@@ -136,7 +139,7 @@ describe("tenancy/placements place", () => {
             Arr.makeBy(PERSON_PLACEMENT_LIMIT, (index) => index),
             (index) =>
               Effect.gen(function* () {
-                const earlier = yield* writer.table("tenantPeriods").insert({
+                const earlier = yield* writer.table(tenantPeriodsTable).insert({
                   end: "2026-12-19",
                   name: `Lama ${index}`,
                   start: "2026-07-13",
@@ -144,16 +147,18 @@ describe("tenancy/placements place", () => {
                   tenantId: fixture.tenants.nf,
                   unitId: fixture.units.sma,
                 });
-                const cohortId = yield* writer.table("tenantCohorts").insert({
-                  grade: 10,
-                  name: `Lama ${index}`,
-                  nameKey: `lama ${index}`,
-                  periodId: earlier,
-                  status: "archived",
-                  tenantId: fixture.tenants.nf,
-                  unitId: fixture.units.sma,
-                });
-                yield* writer.table("tenantCohortMembers").insert({
+                const cohortId = yield* writer
+                  .table(tenantCohortsTable)
+                  .insert({
+                    grade: 10,
+                    name: `Lama ${index}`,
+                    nameKey: `lama ${index}`,
+                    periodId: earlier,
+                    status: "archived",
+                    tenantId: fixture.tenants.nf,
+                    unitId: fixture.units.sma,
+                  });
+                yield* writer.table(tenantCohortMembersTable).insert({
                   cohortId,
                   periodId: earlier,
                   personId: student,
@@ -310,7 +315,7 @@ describe("tenancy/placements move", () => {
         // A placement written directly, as one made before the student rule.
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantCohortMembers").insert({
+            writer.table(tenantCohortMembersTable).insert({
               cohortId: seventhA.id,
               periodId: period.id,
               personId: teacher,

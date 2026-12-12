@@ -8,6 +8,9 @@ import {
   DocumentIds,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import integrationTokensTable from "@repo/backend/confect/_generated/tables/integrationTokens";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import {
   SCHOOL_HOST_API_PATH,
   SCHOOL_HOST_MCP_PATH,
@@ -93,7 +96,7 @@ export const endClientTokens = Effect.fn("integrations.token.end")(function* (
   clientId: GenericId.GenericId<"integrationClients">
 ) {
   const tokens = yield* (yield* DatabaseReader)
-    .table("integrationTokens")
+    .table(integrationTokensTable)
     .index("by_clientId", (query) => query.eq("clientId", clientId))
     .take(TOKEN_LIMIT)
     .pipe(Effect.orDie);
@@ -101,7 +104,7 @@ export const endClientTokens = Effect.fn("integrations.token.end")(function* (
   yield* Effect.forEach(
     tokens,
     (token) =>
-      writer.table("integrationTokens").delete(token._id).pipe(Effect.orDie),
+      writer.table(integrationTokensTable).delete(token._id).pipe(Effect.orDie),
     { discard: true }
   );
 });
@@ -118,7 +121,7 @@ export const storeToken = Effect.fn("integrations.token.store")(function* (
   const { hash, token } = yield* issueToken();
   const now = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("integrationTokens")
+    .table(integrationTokensTable)
     .insert({
       clientId: client._id,
       expiresAt: now + Duration.toMillis(Duration.seconds(seconds)),
@@ -156,7 +159,7 @@ export const issueAccessToken = Effect.fn("integrations.token.issue")(
     }
     const clientId = parsed.value;
     const client = yield* (yield* DatabaseReader)
-      .table("integrationClients")
+      .table(integrationClientsTable)
       .get(clientId)
       .pipe(Effect.option);
     if (
@@ -177,7 +180,7 @@ export const issueAccessToken = Effect.fn("integrations.token.issue")(
       return invalidClient;
     }
     const tenant = yield* (yield* DatabaseReader)
-      .table("tenants")
+      .table(tenantsTable)
       .get(client.value.tenantId)
       .pipe(Effect.orDie);
     const resource = resourceOf(input.resource, tenant.slug);
@@ -216,7 +219,7 @@ export const checkAccessToken = Effect.fn("integrations.token.check")(
     const reader = yield* DatabaseReader;
     const tokenHash = yield* sha256Hex(input.token);
     const stored = yield* reader
-      .table("integrationTokens")
+      .table(integrationTokensTable)
       .index("by_tokenHash", (query) => query.eq("tokenHash", tokenHash))
       .first()
       .pipe(Effect.orDie);
@@ -229,7 +232,7 @@ export const checkAccessToken = Effect.fn("integrations.token.check")(
       return unauthorized;
     }
     const client = yield* reader
-      .table("integrationClients")
+      .table(integrationClientsTable)
       .get(stored.value.clientId)
       .pipe(Effect.orDie);
     if (client.status !== "active") {
@@ -261,7 +264,7 @@ const SWEEP_LIMIT = 200;
 export const sweepTokens = Effect.fn("integrations.token.sweep")(function* () {
   const now = yield* Clock.currentTimeMillis;
   const expired = yield* (yield* DatabaseReader)
-    .table("integrationTokens")
+    .table(integrationTokensTable)
     .index("by_expiresAt", (query) => query.lte("expiresAt", now))
     .take(SWEEP_LIMIT)
     .pipe(Effect.orDie);
@@ -269,7 +272,7 @@ export const sweepTokens = Effect.fn("integrations.token.sweep")(function* () {
   yield* Effect.forEach(
     expired,
     (token) =>
-      writer.table("integrationTokens").delete(token._id).pipe(Effect.orDie),
+      writer.table(integrationTokensTable).delete(token._id).pipe(Effect.orDie),
     { discard: true }
   );
   return null;

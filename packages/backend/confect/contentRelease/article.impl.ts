@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/article.spec";
 import { articleLayer } from "@repo/backend/content/article/confect";
 import {
@@ -22,7 +24,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const delivery = FunctionImpl.make(
-  databaseSchema,
   spec,
   "delivery",
   Effect.fn("contentRelease.article.delivery")(function* ({
@@ -35,7 +36,6 @@ const delivery = FunctionImpl.make(
   })
 );
 const route = FunctionImpl.make(
-  databaseSchema,
   spec,
   "route",
   Effect.fn("contentRelease.article.route")(function* ({
@@ -51,7 +51,6 @@ const route = FunctionImpl.make(
   })
 );
 const publications = FunctionImpl.make(
-  databaseSchema,
   spec,
   "publications",
   Effect.fn("contentRelease.article.publications")(function* (args) {
@@ -65,7 +64,6 @@ const publications = FunctionImpl.make(
   })
 );
 const categories = FunctionImpl.make(
-  databaseSchema,
   spec,
   "categories",
   Effect.fn("contentRelease.article.categories")(function* (args) {
@@ -78,7 +76,6 @@ const categories = FunctionImpl.make(
   })
 );
 const bucket = FunctionImpl.make(
-  databaseSchema,
   spec,
   "bucket",
   Effect.fn("contentRelease.article.bucket")(function* (args) {
@@ -88,7 +85,6 @@ const bucket = FunctionImpl.make(
   })
 );
 const latest = FunctionImpl.make(
-  databaseSchema,
   spec,
   "latest",
   Effect.fn("contentRelease.article.latest")(function* (args) {
@@ -98,7 +94,6 @@ const latest = FunctionImpl.make(
   })
 );
 const listing = FunctionImpl.make(
-  databaseSchema,
   spec,
   "listing",
   Effect.fn("contentRelease.article.listing")(function* (args) {
@@ -110,7 +105,6 @@ const listing = FunctionImpl.make(
   })
 );
 const sitemapBuckets = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapBuckets",
   Effect.fn("contentRelease.article.sitemapBuckets")(function* ({ appLocale }) {
@@ -120,7 +114,6 @@ const sitemapBuckets = FunctionImpl.make(
   })
 );
 const sitemapPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapPage",
   Effect.fn("contentRelease.article.sitemapPage")(function* ({
@@ -132,7 +125,7 @@ const sitemapPage = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(delivery),
   Layer.provide(route),
   Layer.provide(publications),

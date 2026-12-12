@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import {
   readHistoryPage,
@@ -10,7 +12,6 @@ import { decodeTryoutSetIdentity } from "@repo/backend/confect/tryouts/route";
 import { Effect, Layer } from "effect";
 
 const bySet = FunctionImpl.make(
-  databaseSchema,
   spec,
   "bySet",
   Effect.fn("tryouts.queries.history.bySet")(function* (args) {
@@ -23,14 +24,13 @@ const bySet = FunctionImpl.make(
   })
 );
 const recent = FunctionImpl.make(
-  databaseSchema,
   spec,
   "recent",
   Effect.fn("tryouts.queries.history.recent")(function* ({ locale }) {
     return yield* readRecentAttempts(locale);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(bySet),
   Layer.provide(recent),
   Layer.provide(sessionMiddleware),

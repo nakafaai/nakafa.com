@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import type { ExamsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { questionView } from "@repo/backend/confect/exams/question";
 import { Array as Arr, Effect } from "effect";
@@ -20,7 +21,7 @@ export const questionOf = Effect.fn("exams.question.of")(function* (
     return yield* new AccessDenied({ action: "exam.edit", reason: "resource" });
   }
   return yield* (yield* DatabaseReader)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
 });
@@ -30,7 +31,7 @@ export const readQuestion = Effect.fn("exams.question.read")(function* (
   questionId: GenericId.GenericId<"examQuestions">
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
   return yield* questionView(row);

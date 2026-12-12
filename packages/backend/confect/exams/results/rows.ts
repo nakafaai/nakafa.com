@@ -4,6 +4,7 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
 import { MAX_EXAM_QUESTIONS } from "@repo/backend/confect/exams/exam";
 import { Effect } from "effect";
 
@@ -17,7 +18,7 @@ export const attemptResults = Effect.fn("exams.results.rows.attempt")(
     personId: TenantPeopleDoc["_id"]
   ) {
     return yield* (yield* DatabaseReader)
-      .table("examResults")
+      .table(examResultsTable)
       .index("by_sittingId_and_personId_and_questionId", (query) =>
         query.eq("sitting", sittingId).eq("person", personId)
       )
@@ -37,7 +38,7 @@ export const questionResults = Effect.fn("exams.results.rows.question")(
     limit: number
   ) {
     return yield* (yield* DatabaseReader)
-      .table("examResults")
+      .table(examResultsTable)
       .index("by_sittingId_and_questionId_and_verdict", (query) =>
         query.eq("sitting", sittingId).eq("question", questionId)
       )
@@ -53,7 +54,7 @@ export const personResult = Effect.fn("exams.results.rows.person")(function* (
   questionId: ExamQuestionsDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examResults")
+    .table(examResultsTable)
     .index("by_sittingId_and_personId_and_questionId", (query) =>
       query
         .eq("sitting", sittingId)

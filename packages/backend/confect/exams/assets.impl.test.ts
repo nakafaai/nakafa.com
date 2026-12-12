@@ -4,6 +4,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import examAssetsTable from "@repo/backend/confect/_generated/tables/examAssets";
+import examAudioTable from "@repo/backend/confect/_generated/tables/examAudio";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { MAX_ASSET_READS } from "@repo/backend/confect/exams/asset";
 import { AUDIO_BYTE_LIMIT } from "@repo/backend/confect/exams/media";
 import { fileRows, makeBucket, stubBucket } from "@repo/backend/test/bucket";
@@ -30,12 +34,12 @@ const mp3 = (bytes = 8) =>
 
 /** Every row of the clips, so a test reads what the server stored. */
 const audioRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("examAudio").index("by_creation_time").take(100)
+  reader.table(examAudioTable).index("by_creation_time").take(100)
 );
 
 /** Every row of the images, so a test reads what the server stored. */
 const assetRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("examAssets").index("by_creation_time").take(100)
+  reader.table(examAssetsTable).index("by_creation_time").take(100)
 );
 
 /** A new exam of the fixture's unit, which a test works on. */
@@ -312,12 +316,12 @@ describe("exams/assets", () => {
         ).toHaveLength(3);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("bucketFiles").delete(gone.fileId)
+            writer.table(bucketFilesTable).delete(gone.fileId)
           ).pipe(Effect.orDie)
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("examAssets").delete(rowGone.id).pipe(Effect.orDie)
+            writer.table(examAssetsTable).delete(rowGone.id).pipe(Effect.orDie)
           )
         );
         const read = yield* teacher.query(urls, {
@@ -342,7 +346,7 @@ describe("exams/assets", () => {
         yield* fixture.run(
           Effect.gen(function* () {
             const exam = yield* (yield* DatabaseReader)
-              .table("exams")
+              .table(examsTable)
               .get(made.id)
               .pipe(Effect.orDie);
             const writer = yield* DatabaseWriter;
@@ -350,7 +354,7 @@ describe("exams/assets", () => {
               Arr.makeBy(MAX_ASSET_READS + 1, (index) => index),
               (index) =>
                 writer
-                  .table("bucketFiles")
+                  .table(bucketFilesTable)
                   .insert({
                     byteSize: PNG.byteLength,
                     contentType: "image/png",
@@ -361,7 +365,7 @@ describe("exams/assets", () => {
                   })
                   .pipe(
                     Effect.flatMap((fileId) =>
-                      writer.table("examAssets").insert({
+                      writer.table(examAssetsTable).insert({
                         byteSize: PNG.byteLength,
                         contentType: "image/png",
                         createdAt: TENANCY_NOW,

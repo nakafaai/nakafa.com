@@ -9,6 +9,7 @@ import {
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { PAGE_LIMIT, XLSX_TYPE } from "@repo/backend/confect/integrations/api";
 import {
   encodeCsv,
@@ -150,7 +151,7 @@ describe("school API exports over HTTP", () => {
           Effect.forEach(
             Arr.range(1, PAGE_LIMIT),
             (index) =>
-              writer.table("tenantPeople").insert({
+              writer.table(tenantPeopleTable).insert({
                 account: { state: "unclaimed" },
                 kind: "member",
                 name: `Siswa ${index}`,

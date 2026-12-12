@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
+import connectorStatesTable from "@repo/backend/confect/_generated/tables/connectorStates";
 import { createTenantKey } from "@repo/backend/confect/vault/keys";
 import {
   actedAt,
@@ -56,12 +58,12 @@ const stateOf = (url: string) => new URL(url).searchParams.get("state") ?? "";
 
 /** Every connect that waits for its callback. */
 const states = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("connectorStates").index("by_creation_time").take(10)
+  reader.table(connectorStatesTable).index("by_creation_time").take(10)
 );
 
 /** Every sealed token. */
 const secrets = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("connectorSecrets").index("by_creation_time").take(10)
+  reader.table(connectorSecretsTable).index("by_creation_time").take(10)
 );
 
 describe("connectors/google", () => {

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth, Session } from "@repo/backend/confect/auth/session";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { inspectUsername } from "@repo/backend/confect/users/availability";
@@ -16,7 +18,6 @@ import { Effect, Layer, Result } from "effect";
  * null, the same answer as for a name nobody holds. `shareable` says which it is.
  */
 const getProfileByUsername = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getProfileByUsername",
   Effect.fn("users.queries.getProfileByUsername")(function* (args) {
@@ -51,7 +52,6 @@ const getProfileByUsername = FunctionImpl.make(
  * usernames exist.
  */
 const checkUsername = FunctionImpl.make(
-  databaseSchema,
   spec,
   "checkUsername",
   Effect.fn("users.queries.checkUsername")(function* (args) {
@@ -60,7 +60,7 @@ const checkUsername = FunctionImpl.make(
     return Result.isSuccess(inspected) ? "available" : inspected.failure;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getProfileByUsername),
   Layer.provide(checkUsername),
   Layer.provide(sessionMiddleware),

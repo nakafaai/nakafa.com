@@ -1,5 +1,4 @@
-import { MiddlewareImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { Grant, GrantAccess } from "@repo/backend/confect/access/access";
 import { grant } from "@repo/backend/confect/access/kinds";
 import { Authority } from "@repo/backend/confect/access/policy";
@@ -26,14 +25,12 @@ export const grantAuthority = Authority.make(grant, Authority.load(grant), {
 });
 
 export const grantAccess = MiddlewareImpl.make(
-  databaseSchema,
   GrantAccess,
   grantAuthority.middleware(Grant)
 );
 
 /** Decides a tenant-level action on the member's own tenant. */
 export const tenantAccess = MiddlewareImpl.make(
-  databaseSchema,
   TenantAccess,
   Effect.fn("access.tenant")(function* (effect, { options }) {
     yield* tenantAuthority.check(options.action, (yield* Member).tenant);

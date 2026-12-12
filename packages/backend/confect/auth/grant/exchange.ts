@@ -2,6 +2,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import agentCodesTable from "@repo/backend/confect/_generated/tables/agentCodes";
+import agentGrantsTable from "@repo/backend/confect/_generated/tables/agentGrants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { readAgentClient } from "@repo/backend/confect/auth/grant/authorize";
 import { AgentRefused } from "@repo/backend/confect/auth/grant/schema";
@@ -48,7 +51,7 @@ const isLiveAccount = Effect.fn("auth.grant.live")(function* (
   userId: Id<"users">
 ) {
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(Effect.option);
   return Option.isSome(user) && !isAccountDeletionPending(user.value);
@@ -75,7 +78,7 @@ export const exchangeCode = Effect.fn("auth.grant.exchange")(function* (args: {
   }
   const codeHash = yield* sha256Hex(args.code);
   const code = yield* (yield* DatabaseReader)
-    .table("agentCodes")
+    .table(agentCodesTable)
     .index("by_codeHash", (query) => query.eq("codeHash", codeHash))
     .first()
     .pipe(Effect.orDie);
@@ -83,7 +86,10 @@ export const exchangeCode = Effect.fn("auth.grant.exchange")(function* (args: {
     return invalidGrant();
   }
   const writer = yield* DatabaseWriter;
-  yield* writer.table("agentCodes").delete(code.value._id).pipe(Effect.orDie);
+  yield* writer
+    .table(agentCodesTable)
+    .delete(code.value._id)
+    .pipe(Effect.orDie);
   const now = yield* Clock.currentTimeMillis;
   const holds =
     code.value.clientId === client.value._id &&
@@ -96,7 +102,7 @@ export const exchangeCode = Effect.fn("auth.grant.exchange")(function* (args: {
   }
   const refresh = yield* issueToken();
   const grantId = yield* writer
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .insert({
       clientId: client.value._id,
       userId: code.value.userId,
@@ -118,7 +124,7 @@ export const refreshGrant = Effect.fn("auth.grant.refresh")(function* (args: {
 }) {
   const refreshHash = yield* sha256Hex(args.refreshToken);
   const grant = yield* (yield* DatabaseReader)
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .index("by_refreshHash", (query) => query.eq("refreshHash", refreshHash))
     .first()
     .pipe(Effect.orDie);
@@ -131,14 +137,14 @@ export const refreshGrant = Effect.fn("auth.grant.refresh")(function* (args: {
     grant.value.refreshedAt + Duration.toMillis(GRANT_LIFETIME) <= now;
   if (expired || !(yield* isLiveAccount(grant.value.userId))) {
     yield* writer
-      .table("agentGrants")
+      .table(agentGrantsTable)
       .delete(grant.value._id)
       .pipe(Effect.orDie);
     return invalidGrant();
   }
   const refresh = yield* issueToken();
   yield* writer
-    .table("agentGrants")
+    .table(agentGrantsTable)
     .patch(grant.value._id, { refreshHash: refresh.hash, refreshedAt: now })
     .pipe(Effect.orDie);
   return issued(yield* signAgentToken(grant.value._id), refresh.token);

@@ -10,4 +10,3 @@ export const members = registeredFunctions.members;
 export const overview = registeredFunctions.overview;
 export const remove = registeredFunctions.remove;
 export const restore = registeredFunctions.restore;
-export const experimental_reuseContext = true;

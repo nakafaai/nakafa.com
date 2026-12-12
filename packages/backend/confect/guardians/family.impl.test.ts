@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianConsentsTable from "@repo/backend/confect/_generated/tables/guardianConsents";
 import {
   classOf,
   cohort,
@@ -40,7 +41,7 @@ beforeEach(() => {
 
 /** The ledger rows of the school, oldest first. */
 const ledger = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("guardianConsents").index("by_creation_time").take(20)
+  reader.table(guardianConsentsTable).index("by_creation_time").take(20)
 );
 
 /** A school with a key and Staff, a link to the student, and the guardian signed in. */
@@ -283,11 +284,11 @@ describe("guardians/family withdraw", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             const rows = yield* (yield* DatabaseReader)
-              .table("guardianConsents")
+              .table(guardianConsentsTable)
               .index("by_linkId", (query) => query.eq("linkId", link.id))
               .take(5);
             yield* Effect.forEach(rows, (row) =>
-              writer.table("guardianConsents").delete(row._id)
+              writer.table(guardianConsentsTable).delete(row._id)
             );
           })
         );

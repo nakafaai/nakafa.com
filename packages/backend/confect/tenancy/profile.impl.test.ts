@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { schoolMascot } from "@repo/backend/confect/tenancy/mascot";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import { slugOf, tenancyFixture } from "@repo/backend/test/tenancy";
@@ -53,7 +55,7 @@ describe("tenancy/profile", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("bucketFiles")
+              .table(bucketFilesTable)
               .insert({
                 byteSize: 4,
                 contentType: "image/png",
@@ -65,7 +67,7 @@ describe("tenancy/profile", () => {
               .pipe(
                 Effect.tap((fileId) =>
                   writer
-                    .table("tenants")
+                    .table(tenantsTable)
                     .patch(fixture.tenants.other, { logo: fileId })
                 )
               )

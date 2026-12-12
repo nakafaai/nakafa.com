@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import integrationDevicesTable from "@repo/backend/confect/_generated/tables/integrationDevices";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { integrationAuthority } from "@repo/backend/confect/integrations/authority";
 import { DeviceUnknown } from "@repo/backend/confect/integrations/errors";
 import type {
@@ -77,7 +80,7 @@ export const startDevice = Effect.fn("integrations.device.start")(function* (
   slug: TenantSlug
 ) {
   const tenant = yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .index("by_slug", (query) => query.eq("slug", slug))
     .first()
     .pipe(Effect.orDie);
@@ -92,7 +95,7 @@ export const startDevice = Effect.fn("integrations.device.start")(function* (
   );
   const now = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .insert({
       deviceCodeHash: hash,
       expiresAt: now + Duration.toMillis(Duration.seconds(DEVICE_SECONDS)),
@@ -129,7 +132,7 @@ export const pollDevice = Effect.fn("integrations.device.poll")(function* (
   const expired: typeof DevicePoll.Type = { outcome: "expired" };
   const deviceCodeHash = yield* sha256Hex(deviceCode);
   const found = yield* (yield* DatabaseReader)
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .index("by_deviceCodeHash", (query) =>
       query.eq("deviceCodeHash", deviceCodeHash)
     )
@@ -142,7 +145,7 @@ export const pollDevice = Effect.fn("integrations.device.poll")(function* (
   const writer = yield* DatabaseWriter;
   const now = yield* Clock.currentTimeMillis;
   const remove = writer
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .delete(device._id)
     .pipe(Effect.orDie);
   if (device.expiresAt <= now) {
@@ -156,7 +159,7 @@ export const pollDevice = Effect.fn("integrations.device.poll")(function* (
   }
   if (device.state.status === "authorized") {
     const client = yield* (yield* DatabaseReader)
-      .table("integrationClients")
+      .table(integrationClientsTable)
       .get(device.state.clientId)
       .pipe(Effect.orDie);
     yield* remove;
@@ -175,7 +178,7 @@ export const pollDevice = Effect.fn("integrations.device.poll")(function* (
     now - device.polledAt <
     Duration.toMillis(Duration.seconds(DEVICE_INTERVAL));
   yield* writer
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .replace(device._id, {
       ...Struct.omit(device, ["_creationTime", "_id"]),
       polledAt: now,
@@ -197,7 +200,7 @@ const pendingDevice = Effect.fn("integrations.device.pending")(function* (
     return yield* new DeviceUnknown();
   }
   const found = yield* (yield* DatabaseReader)
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .index("by_tenantId_and_userCode", (query) =>
       query.eq("tenantId", tenantId).eq("userCode", userCode.value)
     )
@@ -227,7 +230,7 @@ export const authorizeDevice = Effect.fn("integrations.device.authorize")(
   ) {
     const device = yield* pendingDevice(client.tenantId, typed);
     yield* (yield* DatabaseWriter)
-      .table("integrationDevices")
+      .table(integrationDevicesTable)
       .replace(device._id, {
         ...Struct.omit(device, ["_creationTime", "_id"]),
         state: { clientId: client._id, status: "authorized" },
@@ -247,7 +250,7 @@ export const denyDevice = Effect.fn("integrations.device.deny")(function* (
 ) {
   const device = yield* pendingDevice(tenantId, typed);
   yield* (yield* DatabaseWriter)
-    .table("integrationDevices")
+    .table(integrationDevicesTable)
     .replace(device._id, {
       ...Struct.omit(device, ["_creationTime", "_id"]),
       state: { status: "denied" },
@@ -260,7 +263,7 @@ export const sweepDevices = Effect.fn("integrations.device.sweep")(
   function* () {
     const now = yield* Clock.currentTimeMillis;
     const expired = yield* (yield* DatabaseReader)
-      .table("integrationDevices")
+      .table(integrationDevicesTable)
       .index("by_expiresAt", (query) => query.lte("expiresAt", now))
       .take(SWEEP_LIMIT)
       .pipe(Effect.orDie);
@@ -269,7 +272,7 @@ export const sweepDevices = Effect.fn("integrations.device.sweep")(
       expired,
       (device) =>
         writer
-          .table("integrationDevices")
+          .table(integrationDevicesTable)
           .delete(device._id)
           .pipe(Effect.orDie),
       { discard: true }

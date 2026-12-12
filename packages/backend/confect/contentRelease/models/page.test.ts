@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { advanceModelPage } from "@repo/backend/confect/contentRelease/models/page";
 import { decodeReleaseJson } from "@repo/backend/confect/contentRelease/parse";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -27,7 +28,7 @@ describe("model page advancement", () => {
           expect(
             yield* Effect.gen(function* () {
               const release = yield* (yield* DatabaseReader)
-                .table("contentReleases")
+                .table(contentReleasesTable)
                 .get("by_releaseId", CANDIDATE.releaseId);
               assert(release);
               const signed = yield* decodeReleaseJson(release.releaseJson);

@@ -12,6 +12,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
 import { api } from "@repo/backend/convex/_generated/api";
@@ -53,7 +56,7 @@ describe("exams seed seats", () => {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
             const unit = yield* reader
-              .table("tenantUnits")
+              .table(tenantUnitsTable)
               .index("by_tenantId_and_status", (query) =>
                 query.eq("tenantId", fixture.tenants.nf).eq("status", "active")
               )
@@ -67,7 +70,7 @@ describe("exams seed seats", () => {
               Arr.makeBy(schoolTiers.free.accounts, (index) => index),
               (index) =>
                 writer
-                  .table("tenantPeople")
+                  .table(tenantPeopleTable)
                   .insert({
                     account: { state: "unclaimed" },
                     kind: "member",
@@ -77,7 +80,7 @@ describe("exams seed seats", () => {
                   })
                   .pipe(
                     Effect.flatMap((personId) =>
-                      writer.table("tenantGrants").insert({
+                      writer.table(tenantGrantsTable).insert({
                         grantedBy: systemActor,
                         personId,
                         role: { key: "student", kind: "builtin" },
@@ -137,7 +140,7 @@ describe("exams seed seats", () => {
         const seated = yield* fixture.run(
           Effect.gen(function* () {
             return yield* (yield* DatabaseReader)
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .index("by_tenantId_and_status", (query) =>
                 query.eq("tenantId", fixture.tenants.nf).eq("status", "active")
               )

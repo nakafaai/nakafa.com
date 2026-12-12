@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   SchoolLoginsDoc,
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import schoolLoginsTable from "@repo/backend/confect/_generated/tables/schoolLogins";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { LoginNameRefused } from "@repo/backend/confect/identity/errors";
 import {
@@ -43,7 +47,6 @@ const PAGE_LIMIT = 100;
  * changes it, and no card code or password is read here.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("identity.logins.list")(function* ({ paginationOpts, search }) {
@@ -63,7 +66,7 @@ const list = FunctionImpl.make(
         people.page,
         (person) =>
           reader
-            .table("schoolLogins")
+            .table(schoolLoginsTable)
             .get("by_personId", person._id)
             .pipe(
               Effect.map((login) => Option.some(row(login, person))),
@@ -75,7 +78,7 @@ const list = FunctionImpl.make(
       return Struct.assign(people, { page: Arr.getSomes(page) });
     }
     const logins = yield* reader
-      .table("schoolLogins")
+      .table(schoolLoginsTable)
       .index("by_tenantId_and_name", (query) =>
         query.eq("tenantId", tenant._id)
       )
@@ -85,7 +88,7 @@ const list = FunctionImpl.make(
       logins.page,
       (login) =>
         reader
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .get(login.personId)
           .pipe(
             Effect.orDie,
@@ -103,7 +106,6 @@ const list = FunctionImpl.make(
  * rename is recorded on the Person. A name the login already holds writes and records nothing.
  */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("identity.logins.renameLogin")(function* ({ loginName }) {
@@ -122,7 +124,7 @@ const rename = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(rename),
   Layer.provide(session),

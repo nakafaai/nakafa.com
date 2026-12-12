@@ -6,7 +6,8 @@ import { describe, expect, it } from "@effect/vitest";
 import { makeProgramSnapshotRow } from "@nakafa/aksara-contracts/program/snapshot/hash";
 import { LearningProgramSchema } from "@nakafa/aksara-contracts/program/spec";
 import { canonicalizeContentSnapshotRow } from "@nakafa/aksara-contracts/release/snapshot/data";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { setPreferredCurriculumProgram } from "@repo/backend/confect/learningPreferences/impl";
 import {
   listCurriculumPrograms,
@@ -42,7 +43,10 @@ describe("learningPreferences/program", () => {
           Effect.runPromiseWith(runtimeServices)(
             activateProgramSnapshot(data).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -60,7 +64,10 @@ describe("learningPreferences/program", () => {
               userId: user.userId,
             }).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           );
@@ -73,7 +80,7 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               readCurrentCurriculumProgram("en", userId).pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                 )
               )
             )
@@ -94,7 +101,10 @@ describe("learningPreferences/program", () => {
           Effect.runPromiseWith(runtimeServices)(
             activateProgramSnapshot(data).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -110,7 +120,10 @@ describe("learningPreferences/program", () => {
               userId: user.userId,
             }).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           );
@@ -122,7 +135,9 @@ describe("learningPreferences/program", () => {
         test.query(async (ctx) => ({
           current: await Effect.runPromiseWith(runtimeServices)(
             readCurrentCurriculumProgram("en", userId).pipe(
-              Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+              Effect.provide(
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+              )
             )
           ),
           metrics: await ctx.meta.getTransactionMetrics(),
@@ -151,7 +166,10 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateProgramSnapshot(data).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -167,7 +185,10 @@ describe("learningPreferences/program", () => {
                 userId: user.userId,
               }).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             );
@@ -193,7 +214,7 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               readCurrentCurriculumProgram("en", userId).pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                 )
               )
             )
@@ -213,7 +234,7 @@ describe("learningPreferences/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 listCurriculumPrograms("en").pipe(
                   Effect.provide(
-                    ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                   )
                 )
               )
@@ -234,7 +255,10 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateProgramSnapshot(data).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -260,7 +284,7 @@ describe("learningPreferences/program", () => {
                 Effect.flip,
                 Effect.orDie,
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                 )
               )
             );
@@ -283,7 +307,10 @@ describe("learningPreferences/program", () => {
                 Effect.flip,
                 Effect.orDie,
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             );
@@ -310,7 +337,10 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateProgramSnapshot(data).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -348,7 +378,7 @@ describe("learningPreferences/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 listCurriculumPrograms("en").pipe(
                   Effect.provide(
-                    ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                   )
                 )
               )
@@ -369,7 +399,7 @@ describe("learningPreferences/program", () => {
           Effect.runPromise(
             listCurriculumPrograms("en").pipe(
               Effect.provide(
-                ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
               )
             )
           )
@@ -389,7 +419,7 @@ describe("learningPreferences/program", () => {
             Effect.runPromise(
               readCurriculumProgram("en", "technical-program-1").pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                 )
               )
             )
@@ -422,7 +452,10 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateProgramSnapshot(data, 16).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -434,7 +467,7 @@ describe("learningPreferences/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 listCurriculumPrograms("en").pipe(
                   Effect.provide(
-                    ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                   )
                 )
               )
@@ -468,7 +501,10 @@ describe("learningPreferences/program", () => {
             Effect.runPromiseWith(runtimeServices)(
               activateProgramSnapshot(data, 16).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -480,7 +516,7 @@ describe("learningPreferences/program", () => {
               Effect.runPromiseWith(runtimeServices)(
                 listCurriculumPrograms("en").pipe(
                   Effect.provide(
-                    ConfectDatabaseReader.layer(confectSchema, _ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(_ctx.db)
                   )
                 )
               )

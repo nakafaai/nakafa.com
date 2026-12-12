@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { CommentWriteError } from "@repo/backend/confect/comments/errors";
 import type { CommentEdit } from "@repo/backend/confect/comments/mutations.spec";
 import type { CommentPhoto } from "@repo/backend/confect/comments/photo";
@@ -75,7 +76,7 @@ export const editOwnComment = Effect.fn("comments.edit")(function* (
   const added = yield* takeUploads(userId, edit.uploads);
   const next = Arr.appendAll(kept, added);
   yield* (yield* DatabaseWriter)
-    .table("comments")
+    .table(commentsTable)
     .replace(comment._id, {
       ...Struct.omit(comment, ["_creationTime", "_id", "photos"]),
       editedAt: yield* Clock.currentTimeMillis,

@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
 import { nf } from "@repo/backend/test/editor";
 import { archiveUnit } from "@repo/backend/test/exams";
@@ -247,7 +250,7 @@ describe("exams/joins join", () => {
       yield* fixture.run(
         Effect.gen(function* () {
           yield* (yield* DatabaseWriter)
-            .table("tenants")
+            .table(tenantsTable)
             .patch(fixture.tenants.nf, {
               policies: {
                 ...NEW_TENANT_POLICIES,
@@ -308,7 +311,7 @@ describe("exams/joins join", () => {
         const placed = yield* fixture.run(
           Effect.gen(function* () {
             return yield* (yield* DatabaseReader)
-              .table("tenantCohortMembers")
+              .table(tenantCohortMembersTable)
               .index("by_cohortId_and_personId", (query) =>
                 query.eq("cohortId", cohortId)
               )
@@ -326,8 +329,10 @@ describe("exams/joins join", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
-            const cohort = yield* reader.table("tenantCohorts").get(cohortId);
-            const otherCohort = yield* writer.table("tenantCohorts").insert({
+            const cohort = yield* reader
+              .table(tenantCohortsTable)
+              .get(cohortId);
+            const otherCohort = yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10B",
               nameKey: "10b",
@@ -336,7 +341,7 @@ describe("exams/joins join", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smp,
             });
-            yield* writer.table("tenantCohortMembers").insert({
+            yield* writer.table(tenantCohortMembersTable).insert({
               cohortId: otherCohort,
               periodId: cohort.periodId,
               personId: otherId,

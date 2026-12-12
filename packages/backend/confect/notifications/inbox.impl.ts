@@ -1,12 +1,17 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import notificationsInternal from "@repo/backend/confect/_generated/refs/notifications.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import session from "@repo/backend/confect/middleware/session.impl";
 import { accountNotice } from "@repo/backend/confect/notifications/account";
@@ -65,7 +70,7 @@ const readAccountRow = Effect.fn("notifications.inbox.readAccount")(function* (
   }
   const readAt = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("notifications")
+    .table(notificationsTable)
     .patch(row._id, { readAt })
     .pipe(Effect.orDie);
   return yield* accountNotice({ ...row, readAt });
@@ -73,14 +78,13 @@ const readAccountRow = Effect.fn("notifications.inbox.readAccount")(function* (
 
 /** Marks one row read. A row of an unheld Person is refused like a missing row. */
 const read = FunctionImpl.make(
-  databaseSchema,
   spec,
   "read",
   Effect.fn("notifications.inbox.read")(function* ({ notificationId }) {
     const { appUser } = yield* requireAuth();
     const reader = yield* DatabaseReader;
     const row = yield* reader
-      .table("notifications")
+      .table(notificationsTable)
       .get(notificationId)
       .pipe(
         Effect.catchTags({
@@ -92,14 +96,14 @@ const read = FunctionImpl.make(
       return yield* readAccountRow(row, appUser._id);
     }
     const person = yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(row.recipientPersonId)
       .pipe(Effect.orDie);
     if (!holds(person, appUser._id)) {
       return yield* new NotificationNotFound();
     }
     const tenant = yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(row.tenantId)
       .pipe(Effect.orDie);
     const profile = yield* tenantProfile(tenant);
@@ -109,7 +113,7 @@ const read = FunctionImpl.make(
     }
     const readAt = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("notifications")
+      .table(notificationsTable)
       .patch(row._id, { readAt })
       .pipe(Effect.orDie);
     return notificationView({ ...row, readAt }, profile, parts);
@@ -123,7 +127,6 @@ const read = FunctionImpl.make(
  * another Person never shows.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("notifications.inbox.list")(function* ({
@@ -152,7 +155,6 @@ const list = FunctionImpl.make(
  * one moment, the request's.
  */
 const readAll = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readAll",
   Effect.fn("notifications.inbox.readAll")(function* ({ personal, slug }) {
@@ -181,7 +183,7 @@ const readAll = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(read),
   Layer.provide(readAll),

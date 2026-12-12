@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
+import classroomPassagesTable from "@repo/backend/confect/_generated/tables/classroomPassages";
 import { schoolAccount } from "@repo/backend/confect/billing/tiers";
 import { MAX_READ_BYTES } from "@repo/backend/confect/classroom/passages";
 import { MAX_CREDITS_PER_RESPONSE } from "@repo/backend/confect/credits/constants";
@@ -82,7 +85,7 @@ const passages = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("classroomPassages")
+        .table(classroomPassagesTable)
         .index("by_tenantId", (query) =>
           query.eq("tenantId", fixture.tenants.nf)
         )
@@ -182,7 +185,7 @@ describe("classroom/passages", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("classroomLibrary")
+            .table(classroomLibraryTable)
             .patch(itemId, { byteSize: MAX_READ_BYTES + 1 })
         ).pipe(Effect.orDie)
       );
@@ -226,7 +229,7 @@ describe("classroom/passages", () => {
         // pool credits hold every read's ceiling together.
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("billingGrants").insert({
+            writer.table(billingGrantsTable).insert({
               product: "school",
               tenantId: fixture.tenants.nf,
               scope: { kind: "tenant" },
@@ -246,23 +249,23 @@ describe("classroom/passages", () => {
           Effect.gen(function* () {
             const reader = yield* DatabaseReader;
             const writer = yield* DatabaseWriter;
-            const item = yield* reader.table("classroomLibrary").get(itemId);
+            const item = yield* reader.table(classroomLibraryTable).get(itemId);
             if (item.kind !== "file") {
               return yield* Effect.die("The published item is a file.");
             }
             const [row] = yield* reader
-              .table("classroomPassages")
+              .table(classroomPassagesTable)
               .index("by_itemId", (query) => query.eq("itemId", itemId))
               .take(1);
             yield* Effect.forEach(
               Arr.range(1, 100),
               (index) =>
                 Effect.all([
-                  writer.table("classroomLibrary").insert({
+                  writer.table(classroomLibraryTable).insert({
                     ...Struct.omit(item, ["_creationTime", "_id"]),
                     clientKey: `salinan-${index}`,
                   }),
-                  writer.table("classroomPassages").insert({
+                  writer.table(classroomPassagesTable).insert({
                     ...Option.fromNullishOr(row).pipe(
                       Option.getOrThrow,
                       Struct.omit(["_creationTime", "_id"])

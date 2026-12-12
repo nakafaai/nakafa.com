@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { nf } from "@repo/backend/test/editor";
 import {
   CLOSES_AT,
@@ -37,7 +42,7 @@ describe("exams/sittings expected", () => {
         });
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantGrants").insert({
+            writer.table(tenantGrantsTable).insert({
               grantedBy: { kind: "system" },
               personId: fixture.invited,
               role: { key: "student", kind: "builtin" },
@@ -85,7 +90,7 @@ describe("exams/sittings expected", () => {
         const cohortId = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -93,7 +98,7 @@ describe("exams/sittings expected", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smp,
             });
-            const cohort = yield* writer.table("tenantCohorts").insert({
+            const cohort = yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10A",
               nameKey: "10a",
@@ -102,7 +107,7 @@ describe("exams/sittings expected", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smp,
             });
-            yield* writer.table("tenantCohortMembers").insert({
+            yield* writer.table(tenantCohortMembersTable).insert({
               cohortId: cohort,
               periodId,
               personId: fixture.people.student.personId,
@@ -148,7 +153,7 @@ describe("exams/sittings expected", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .patch(fixture.people.student.personId, { status: "suspended" })
           )
         );

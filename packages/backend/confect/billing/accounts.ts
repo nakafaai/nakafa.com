@@ -4,6 +4,8 @@ import {
   DatabaseWriter,
   DocumentIds,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { BillingCurrency } from "@repo/backend/confect/billing/catalog";
 import {
@@ -24,7 +26,7 @@ export const findAccount = Effect.fn("billing.accounts.find")(function* (
   const reader = yield* DatabaseReader;
   if (owner.kind === "personal") {
     return yield* reader
-      .table("billingAccounts")
+      .table(billingAccountsTable)
       .index("by_userId_and_rail", (query) =>
         query.eq("owner.userId", owner.userId).eq("rail", rail)
       )
@@ -32,7 +34,7 @@ export const findAccount = Effect.fn("billing.accounts.find")(function* (
       .pipe(Effect.orDie);
   }
   return yield* reader
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .index("by_tenantId_and_rail", (query) =>
       query.eq("owner.tenantId", owner.tenantId).eq("rail", rail)
     )
@@ -46,7 +48,7 @@ export const findAccountByProviderCustomer = Effect.fn(
 )(function* (rail: BillingRail, providerCustomerId: string) {
   const reader = yield* DatabaseReader;
   return yield* reader
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .index("by_rail_and_providerCustomerId", (query) =>
       query.eq("rail", rail).eq("providerCustomerId", providerCustomerId)
     )
@@ -76,7 +78,7 @@ export const ensureAccount = Effect.fn("billing.accounts.ensure")(function* (
   }
   const writer = yield* DatabaseWriter;
   return yield* writer
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .insert({
       owner: input.owner,
       rail: input.rail,
@@ -93,7 +95,7 @@ export const recordProviderCustomer = Effect.fn(
 )(function* (accountId: BillingAccountId, providerCustomerId: string) {
   const writer = yield* DatabaseWriter;
   yield* writer
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .patch(accountId, { providerCustomerId })
     .pipe(Effect.orDie);
 });
@@ -116,7 +118,7 @@ export const linkPolarCustomer = Effect.fn(
   const userId = yield* (yield* DocumentIds).parse("users", input.externalId);
   const user = Option.isNone(userId)
     ? Option.none()
-    : yield* reader.table("users").get(userId.value).pipe(Effect.option);
+    : yield* reader.table(usersTable).get(userId.value).pipe(Effect.option);
   if (Option.isNone(user)) {
     return "noUser" as const;
   }

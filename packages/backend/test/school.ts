@@ -1,5 +1,9 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type {
   BuiltinRole,
   GrantScope,
@@ -48,7 +52,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     unitAdmin: account("unit-admin"),
     visitor: account("visitor"),
   });
-  const nf = yield* writer.table("tenants").insert({
+  const nf = yield* writer.table(tenantsTable).insert({
     country: "ID",
     currency: "IDR",
     kind: "foundation",
@@ -57,7 +61,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     slug: slugOf("nf"),
     status: "active",
   });
-  const other = yield* writer.table("tenants").insert({
+  const other = yield* writer.table(tenantsTable).insert({
     country: "DE",
     currency: "EUR",
     kind: "school",
@@ -67,7 +71,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     status: "active",
   });
   const units = yield* Effect.all({
-    sd: writer.table("tenantUnits").insert({
+    sd: writer.table(tenantUnitsTable).insert({
       contentLanguage: "de",
       level: "sd",
       name: "SD Lain",
@@ -75,7 +79,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
       tenantId: other,
       timeZone: "Europe/Berlin",
     }),
-    sma: writer.table("tenantUnits").insert({
+    sma: writer.table(tenantUnitsTable).insert({
       contentLanguage: "id",
       level: "sma",
       name: "SMA Nakafa",
@@ -83,7 +87,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
       tenantId: nf,
       timeZone: "Asia/Jakarta",
     }),
-    smk: writer.table("tenantUnits").insert({
+    smk: writer.table(tenantUnitsTable).insert({
       contentLanguage: "id",
       level: "smk",
       name: "SMK Nakafa",
@@ -91,7 +95,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
       tenantId: nf,
       timeZone: "Asia/Jakarta",
     }),
-    smp: writer.table("tenantUnits").insert({
+    smp: writer.table(tenantUnitsTable).insert({
       contentLanguage: "id",
       level: "smp",
       name: "SMP Nakafa",
@@ -107,7 +111,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     kind: typeof PersonKind.Type,
     status: typeof PersonStatus.Type
   ) {
-    return yield* writer.table("tenantPeople").insert({
+    return yield* writer.table(tenantPeopleTable).insert({
       account: {
         claimedAt: now,
         method: "invite",
@@ -129,7 +133,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     status: typeof PersonStatus.Type
   ) {
     const personId = yield* claimed(tenantId, userId, name, "member", status);
-    const grantId = yield* writer.table("tenantGrants").insert({
+    const grantId = yield* writer.table(tenantGrantsTable).insert({
       grantedBy: { kind: "system" },
       personId,
       role: { key: role, kind: "builtin" },
@@ -233,7 +237,7 @@ export const seedSchools = Effect.fn("test.tenancy.seed")(function* (
     "operator",
     "active"
   );
-  const invited = yield* writer.table("tenantPeople").insert({
+  const invited = yield* writer.table(tenantPeopleTable).insert({
     account: { state: "unclaimed" },
     kind: "member",
     name: "Invited",

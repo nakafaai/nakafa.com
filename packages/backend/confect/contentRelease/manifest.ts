@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import {
   validateCandidateBase,
   validateExistingSnapshots,
@@ -135,7 +137,7 @@ export const stageProgram = Effect.fn("contentRelease.stageRelease")(function* (
   }
   const state = yield* ensureState();
   const existing = yield* database
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .get("by_releaseId", signed.manifest.releaseId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -198,7 +200,7 @@ export const stageProgram = Effect.fn("contentRelease.stageRelease")(function* (
     updatedAt: now,
   } satisfies WithoutSystemFields<Docs["contentReleases"]>;
   yield* ensureDocumentSize(`Content release ${row.releaseId}`, row);
-  yield* writer.table("contentReleases").insert(row).pipe(Effect.orDie);
+  yield* writer.table(contentReleasesTable).insert(row).pipe(Effect.orDie);
   const slot =
     role === "candidate"
       ? {
@@ -212,7 +214,7 @@ export const stageProgram = Effect.fn("contentRelease.stageRelease")(function* (
           recoverySequence: sequence,
         };
   yield* writer
-    .table("contentState")
+    .table(contentStateTable)
     .patch(state._id, {
       ...slot,
       nextSequence: sequence + 1,

@@ -9,6 +9,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentSnapshotsTable from "@repo/backend/confect/_generated/tables/contentSnapshots";
 import { ensureDocumentSize } from "@repo/backend/confect/contentRelease/document";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadStaged } from "@repo/backend/confect/contentRelease/model";
@@ -68,7 +70,7 @@ const verifySnapshots = Effect.fn("contentRelease.commitSnapshots")(function* (
     }
     const snapshotId = state.resultSnapshotId;
     const snapshot = yield* database
-      .table("contentSnapshots")
+      .table(contentSnapshotsTable)
       .get("by_family_and_snapshotId", family, snapshotId)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -81,7 +83,7 @@ const verifySnapshots = Effect.fn("contentRelease.commitSnapshots")(function* (
       );
     }
     yield* writer
-      .table("contentSnapshots")
+      .table(contentSnapshotsTable)
       .patch(snapshot._id, {
         retainUntil: Math.max(
           snapshot.retainUntil,
@@ -150,7 +152,7 @@ export const commitProgram = Effect.fn("contentRelease.commitProof")(function* (
   });
   yield* verifySnapshots(signed, now);
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, patch)
     .pipe(Effect.orDie);
   return {

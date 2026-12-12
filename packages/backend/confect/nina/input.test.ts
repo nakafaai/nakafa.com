@@ -4,7 +4,7 @@ import { createThread, saveMessage } from "@convex-dev/agent";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import ninaTurns from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { languageModel } from "@repo/backend/confect/gateway/model";
 import { readInput } from "@repo/backend/confect/nina/input";
@@ -48,7 +48,7 @@ async function inputFor(
         Effect.catchTag("NinaGenerationError", (error) =>
           Effect.succeed(error.reason)
         ),
-        Effect.provide(RegisteredFunction.actionLayer(schema, ctx))
+        Effect.provide(RegisteredFunction.actionLayer<typeof schema>(ctx))
       )
     )
   );

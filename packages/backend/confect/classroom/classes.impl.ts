@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
@@ -37,7 +40,6 @@ import { Array as Arr, Clock, Effect, Layer, Option, Struct } from "effect";
  * own name is not taken by the class itself.
  */
 const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("classroom.classes.rename")(function* ({ name }) {
@@ -48,7 +50,7 @@ const rename = FunctionImpl.make(
     }
     const nameKey = classNameKey(name);
     const sameName = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .index("by_cohortId_and_status_and_nameKey", (query) =>
         query
           .eq("cohortId", row.cohortId)
@@ -63,7 +65,7 @@ const rename = FunctionImpl.make(
     const now = yield* Clock.currentTimeMillis;
     const renamed = Struct.assign(row, { name, nameKey, updatedAt: now });
     yield* (yield* DatabaseWriter)
-      .table("classes")
+      .table(classesTable)
       .replace(row._id, Struct.omit(renamed, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), row, {
@@ -75,7 +77,6 @@ const rename = FunctionImpl.make(
 
 /** Archives one active class, which then stays readable and refuses writes. */
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("classroom.classes.archive")(function* () {
@@ -85,7 +86,7 @@ const archive = FunctionImpl.make(
     const now = yield* Clock.currentTimeMillis;
     const archived = Struct.assign(row, { status, updatedAt: now });
     yield* (yield* DatabaseWriter)
-      .table("classes")
+      .table(classesTable)
       .replace(row._id, Struct.omit(archived, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), row, {
@@ -100,13 +101,12 @@ const archive = FunctionImpl.make(
  * classes of one subject sit together.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.classes.list")(function* ({ paginationOpts }) {
     const period = yield* Period;
     const page = yield* (yield* DatabaseReader)
-      .table("classes")
+      .table(classesTable)
       .index("by_periodId_and_subjectKey_and_nameKey", (query) =>
         query.eq("periodId", period._id)
       )
@@ -117,7 +117,7 @@ const list = FunctionImpl.make(
 );
 
 /** The classes of a school: create, rename, correct the subject, archive, list, resolve by address, and the classes a Person teaches or attends. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(create),
   Layer.provide(rename),
   Layer.provide(changeSubject),

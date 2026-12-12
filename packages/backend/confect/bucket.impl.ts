@@ -1,11 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import bucketInternal from "@repo/backend/confect/_generated/refs/bucket.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
 import { deleteFile, reserveFile } from "@repo/backend/confect/bucket/file";
 import { removeObject } from "@repo/backend/confect/bucket/object";
 import spec from "@repo/backend/confect/bucket.spec";
@@ -20,12 +23,11 @@ const SWEEP_BATCH = 64;
 
 /** One file's facts, when its row exists. */
 const file = FunctionImpl.make(
-  databaseSchema,
   spec,
   "file",
   Effect.fn("bucket.file")(function* ({ fileId }) {
     const found = yield* (yield* DatabaseReader)
-      .table("bucketFiles")
+      .table(bucketFilesTable)
       .get(fileId)
       .pipe(Effect.option);
     return Option.match(found, {
@@ -42,17 +44,16 @@ const file = FunctionImpl.make(
 
 /** Marks a file stored once the server saw its bytes or wrote them itself. A file already gone changes nothing. */
 const markStored = FunctionImpl.make(
-  databaseSchema,
   spec,
   "markStored",
   Effect.fn("bucket.markStored")(function* ({ fileId }) {
     const found = yield* (yield* DatabaseReader)
-      .table("bucketFiles")
+      .table(bucketFilesTable)
       .get(fileId)
       .pipe(Effect.option);
     if (Option.isSome(found)) {
       yield* (yield* DatabaseWriter)
-        .table("bucketFiles")
+        .table(bucketFilesTable)
         .patch(fileId, { state: "stored" })
         .pipe(Effect.orDie);
     }
@@ -62,7 +63,6 @@ const markStored = FunctionImpl.make(
 
 /** Reserves a file for bytes the server writes itself. */
 const reserveStored = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserveStored",
   Effect.fn("bucket.reserveStored")(function* (request) {
@@ -72,7 +72,6 @@ const reserveStored = FunctionImpl.make(
 
 /** Deletes a file that an action refused or no longer needs. */
 const discard = FunctionImpl.make(
-  databaseSchema,
   spec,
   "discard",
   Effect.fn("bucket.discard")(function* ({ fileId }) {
@@ -83,7 +82,6 @@ const discard = FunctionImpl.make(
 
 /** Removes objects from the bucket, each retried, so a deleted file leaves no bytes behind. */
 const removeObjects = FunctionImpl.make(
-  databaseSchema,
   spec,
   "removeObjects",
   Effect.fn("bucket.removeObjects")(
@@ -108,13 +106,12 @@ const removeObjects = FunctionImpl.make(
 
 /** The daily sweep: files reserved for an upload that never arrived free their bytes and objects. */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("bucket.sweep")(function* () {
     const now = yield* Clock.currentTimeMillis;
     const stale = yield* (yield* DatabaseReader)
-      .table("bucketFiles")
+      .table(bucketFilesTable)
       .index("by_state_and_createdAt", (query) =>
         query
           .eq("state", "reserved")
@@ -136,7 +133,7 @@ const sweep = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(file),
   Layer.provide(markStored),
   Layer.provide(reserveStored),

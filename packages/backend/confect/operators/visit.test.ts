@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   grantsOf,
   operatorAccount,
@@ -152,7 +153,7 @@ describe("operators/visit end", () => {
         expect(ended.state).toMatchObject({ status: "ended" });
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(person._id)
+            reader.table(tenantPeopleTable).get(person._id)
           )
         );
         expect(stored.status).toBe("removed");

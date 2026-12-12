@@ -7,6 +7,7 @@ import type {
 import { vMessageWithMetadataInternal } from "@convex-dev/agent/validators";
 import { describe, expect, it } from "@effect/vitest";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import type { MessageIdentity } from "@repo/backend/confect/nina/sealed";
 import { openMessage, sealMessage } from "@repo/backend/confect/nina/sealed";
 import {
@@ -465,7 +466,7 @@ describe("sealed message stored form", () => {
   it.effect("opens a sealed message as its stored form was written", () =>
     scenario(
       Effect.gen(function* () {
-        yield* (yield* DatabaseWriter).table("vaultKeys").insert({
+        yield* (yield* DatabaseWriter).table(vaultKeysTable).insert({
           createdAt: 1,
           root: "test",
           userId: goldenUser,

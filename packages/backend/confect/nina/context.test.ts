@@ -2,11 +2,17 @@ import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
 import { PublicPathSchema } from "@nakafa/aksara-contracts/ids";
 import { CurriculumRouteSchema } from "@nakafa/aksara-contracts/program/curriculum";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import learningPreferencesTable from "@repo/backend/confect/_generated/tables/learningPreferences";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { resolveNinaContext } from "@repo/backend/confect/nina/context";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
@@ -34,7 +40,7 @@ import { Effect } from "effect";
 const material = makeMaterialProjection("en", 1, 1);
 const seedUser = Effect.fn("test.nina.context.user")(function* () {
   const writer = yield* DatabaseWriter;
-  const id = yield* writer.table("users").insert({
+  const id = yield* writer.table(usersTable).insert({
     email: "context@example.invalid",
     mascot: MASCOT,
     name: "Learner",
@@ -42,7 +48,7 @@ const seedUser = Effect.fn("test.nina.context.user")(function* () {
     credits: 10,
     creditsResetAt: 0,
   });
-  return yield* (yield* DatabaseReader).table("users").get(id);
+  return yield* (yield* DatabaseReader).table(usersTable).get(id);
 });
 
 function routes(cardTitle?: string) {
@@ -158,7 +164,7 @@ describe("Nina signed learning context", () => {
               yield* activateProgramSnapshot(snapshot);
               yield* insertMaterialProjection(material);
               yield* (yield* DatabaseWriter)
-                .table("learningPreferences")
+                .table(learningPreferencesTable)
                 .insert({
                   userId: user._id,
                   preferredCurriculumProgramKey: "technical-program-1",
@@ -202,14 +208,14 @@ describe("Nina signed learning context", () => {
               user
             );
             const writer = yield* DatabaseWriter;
-            const chatId = yield* writer.table("chats").insert({
+            const chatId = yield* writer.table(chatsTable).insert({
               userId: user._id,
               type: "study",
               visibility: "private",
               updatedAt: 1,
               threadId: "thread",
             });
-            yield* writer.table("ninaTurns").insert({
+            yield* writer.table(ninaTurnsTable).insert({
               phase: "settled",
               chatId,
               userId: user._id,
@@ -269,14 +275,14 @@ describe("Nina signed learning context", () => {
             const user = yield* seedUser();
             yield* activateMaterialCatalog([material]);
             const row = yield* (yield* DatabaseReader)
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index("by_creation_time")
               .first();
             if (row._tag === "None") {
               return yield* Effect.die("Material fixture missing");
             }
             yield* (yield* DatabaseWriter)
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .patch(row.value._id, { projectionJson: "{}" });
             const failure = yield* resolveNinaContext(
               { locale: "en", slug: material.publicPath },
@@ -300,7 +306,12 @@ describe("Nina signed learning context", () => {
             user
           );
         }).pipe(
-          Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+          Effect.provide(
+            RegisteredConvexFunction.mutationLayer<typeof schema>(
+              tableNames,
+              ctx
+            )
+          )
         )
       );
       // Try-out pages have no signed Markdown, so a forced read could only fail.
@@ -314,7 +325,7 @@ describe("Nina signed learning context", () => {
     const f = await createFocusTest();
     const learner = () =>
       Effect.flatMap(DatabaseReader, (database) =>
-        database.table("users").get(f.identity.userId)
+        database.table(usersTable).get(f.identity.userId)
       ).pipe(Effect.orDie);
     await f.expectExit(
       Effect.flatMap(learner(), (user) =>

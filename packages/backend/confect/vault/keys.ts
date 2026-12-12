@@ -3,6 +3,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import connectorKeysTable from "@repo/backend/confect/_generated/tables/connectorKeys";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import { deriveKeys, open, seal } from "@repo/backend/confect/vault/cipher";
 import { readRing } from "@repo/backend/confect/vault/ring";
 import { VaultError } from "@repo/backend/confect/vault/schema";
@@ -58,7 +62,7 @@ export const unwrap = Effect.fn("vault.keys.unwrap")(function* (
 /** Finds the stored key row of one learner. */
 const findKey = Effect.fn("vault.keys.find")(function* (userId: UserId) {
   return yield* (yield* DatabaseReader)
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .get("by_userId", userId)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -71,7 +75,7 @@ const findTenantKey = Effect.fn("vault.keys.findTenant")(function* (
   tenantId: TenantId
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantKeys")
+    .table(tenantKeysTable)
     .index(
       "by_tenantId_and_generation",
       (query) => query.eq("tenantId", tenantId),
@@ -147,7 +151,7 @@ export const ensureLearnerKeys = Effect.fn("vault.keys.ensure")(function* (
   // A write that outlives its account must not give a deleted learner a new
   // key: nothing would ever shred it again.
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -158,7 +162,7 @@ export const ensureLearnerKeys = Effect.fn("vault.keys.ensure")(function* (
   }
   const key = yield* (yield* SecureRandom.SecureRandom).randomBytes(KEY_BYTES);
   yield* (yield* DatabaseWriter)
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .insert({
       createdAt: yield* Clock.currentTimeMillis,
       root: ring.current.id,
@@ -180,7 +184,7 @@ export const createTenantKey = Effect.fn("vault.keys.createTenant")(function* (
   const ring = yield* readRing();
   const key = yield* (yield* SecureRandom.SecureRandom).randomBytes(KEY_BYTES);
   yield* (yield* DatabaseWriter)
-    .table("tenantKeys")
+    .table(tenantKeysTable)
     .insert({
       createdAt: yield* Clock.currentTimeMillis,
       generation: FIRST_GENERATION,
@@ -198,7 +202,7 @@ export const createTenantKey = Effect.fn("vault.keys.createTenant")(function* (
 /** Finds the one row of the connector key, or null while no Google account has been blinded. */
 const findConnectorKey = Effect.fn("vault.keys.findConnector")(function* () {
   return yield* (yield* DatabaseReader)
-    .table("connectorKeys")
+    .table(connectorKeysTable)
     .get("by_key", "primary")
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -234,7 +238,7 @@ export const ensureConnectorKeys = Effect.fn("vault.keys.ensureConnector")(
       KEY_BYTES
     );
     yield* (yield* DatabaseWriter)
-      .table("connectorKeys")
+      .table(connectorKeysTable)
       .insert({
         createdAt: yield* Clock.currentTimeMillis,
         key: "primary",
@@ -260,7 +264,7 @@ export const shredLearnerKeys = Effect.fn("vault.keys.shred")(function* (
     return false;
   }
   yield* (yield* DatabaseWriter)
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .delete(row._id)
     .pipe(Effect.orDie);
   return true;

@@ -6,6 +6,7 @@ import {
 } from "@repo/backend/client/chats/list";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
 import type { ChatVisibility } from "@repo/backend/confect/chats/schema";
 import { openChats } from "@repo/backend/confect/chats/title";
 import type { PaginationOptions } from "convex/server";
@@ -28,7 +29,7 @@ const chatsOf = Effect.fn("chats.list.chatsOf")(function* (
   visibility: ChatVisibility | undefined,
   type: Chat["type"] | undefined
 ) {
-  const chats = (yield* DatabaseReader).table("chats");
+  const chats = (yield* DatabaseReader).table(chatsTable);
   if (visibility && type) {
     return chats.index(
       "by_userId_and_visibility_and_type",

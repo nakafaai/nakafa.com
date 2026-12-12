@@ -4,6 +4,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { freezeExam } from "@repo/backend/confect/exams/freeze";
 import { Sitting } from "@repo/backend/confect/exams/sittings/access";
 import { attemptIn } from "@repo/backend/confect/exams/sittings/attempt";
@@ -40,7 +42,7 @@ const setState = Effect.fn("exams.sittings.proctor.state")(function* (
 ) {
   if (attempt.state !== state) {
     yield* (yield* DatabaseWriter)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .patch(attempt._id, { state })
       .pipe(Effect.orDie);
   }
@@ -128,7 +130,7 @@ export const addMinutes = Effect.fn("exams.sittings.addMinutes")(
     const deadline = attempt.deadline + args.minutes * MINUTE_MS;
     const closeJob = yield* scheduleAttemptClose(attempt._id, deadline);
     yield* (yield* DatabaseWriter)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .patch(attempt._id, { closeJob, deadline })
       .pipe(Effect.orDie);
     yield* sittingAuthority.record(personActor(member.person), sitting, {
@@ -160,7 +162,7 @@ export const allowDevice = Effect.fn("exams.sittings.allowDevice")(
         return yield* new RetiredDevicesFull();
       }
       yield* (yield* DatabaseWriter)
-        .table("examAttempts")
+        .table(examAttemptsTable)
         .patch(attempt._id, {
           deviceId: null,
           retiredDeviceIds: Arr.append(
@@ -194,7 +196,7 @@ export const changeToken = Effect.fn("exams.sittings.changeToken")(
     );
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("examSittings")
+      .table(examSittingsTable)
       .patch(sitting._id, {
         tokenHash: hash,
         tokenIssuedAt: now,
@@ -219,7 +221,7 @@ export const close = Effect.fn("exams.sittings.close")(function* () {
   const scheduler = yield* Scheduler;
   yield* Effect.forEach(sitting.jobs, (job) => cancelPending(job));
   yield* (yield* DatabaseWriter)
-    .table("examSittings")
+    .table(examSittingsTable)
     .patch(sitting._id, { state: "closed" })
     .pipe(Effect.orDie);
   yield* freezeExam(sitting.exam);

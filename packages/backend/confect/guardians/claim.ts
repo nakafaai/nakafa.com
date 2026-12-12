@@ -1,4 +1,7 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isLive } from "@repo/backend/confect/guardians/link";
 import { isLoginAddress } from "@repo/backend/confect/identity/address";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
@@ -25,7 +28,7 @@ export const claimGuardianPersons = Effect.fn("guardians.claim.address")(
     const reader = yield* DatabaseReader;
     const now = yield* Clock.currentTimeMillis;
     const links = yield* reader
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .index("by_email", (query) => query.eq("email", email))
       .take(ADDRESS_LINK_LIMIT)
       .pipe(Effect.orDie);
@@ -40,7 +43,7 @@ export const claimGuardianPersons = Effect.fn("guardians.claim.address")(
       (guardianId) =>
         Effect.gen(function* () {
           const guardian = yield* reader
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(guardianId)
             .pipe(Effect.orDie);
           if (
@@ -73,7 +76,7 @@ export const claimGuardianPersons = Effect.fn("guardians.claim.address")(
 export const claimForAddress = Effect.fn("guardians.claim.forAddress")(
   function* (email: string) {
     const account = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .index("by_email", (query) => query.eq("email", email))
       .first()
       .pipe(Effect.orDie);

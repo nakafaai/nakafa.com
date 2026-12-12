@@ -6,6 +6,8 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import {
   billingOffer,
   billingOfferPrice,
@@ -67,7 +69,7 @@ export const readRenewal = Effect.fn("billing.xendit.renewal.read")(function* (
     return null;
   }
   const account = yield* (yield* DatabaseReader)
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .get(subscription.accountId)
     .pipe(Effect.orDie);
   const amount = billingOfferPrice(subscription.offer, account.currency);
@@ -156,7 +158,7 @@ export const recordRenewal = Effect.fn("billing.xendit.renewal.record")(
       return null;
     }
     yield* (yield* DatabaseWriter)
-      .table("billingSubscriptions")
+      .table(billingSubscriptionsTable)
       .patch(subscriptionId, {
         provider: { ...subscription.provider, planId },
       })

@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingInvoicesTable from "@repo/backend/confect/_generated/tables/billingInvoices";
 import { applyInvoicePaid } from "@repo/backend/confect/billing/school";
 import type { XenditSessionRequest } from "@repo/backend/confect/billing/xendit/contract";
 import { systemActor } from "@repo/backend/confect/tenancy/actor";
@@ -50,14 +51,14 @@ export const applyInvoiceSessionPaid = Effect.fn(
 export const clearInvoiceLink = Effect.fn("billing.xendit.invoice.clearLink")(
   function* (invoiceId: Docs["billingInvoices"]["_id"]) {
     const invoice = yield* (yield* DatabaseReader)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .get(invoiceId)
       .pipe(Effect.orDie);
     if (invoice.status !== "open") {
       return;
     }
     yield* (yield* DatabaseWriter)
-      .table("billingInvoices")
+      .table(billingInvoicesTable)
       .patch(invoiceId, { paymentLink: null })
       .pipe(Effect.orDie);
   }

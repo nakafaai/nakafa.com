@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   blindSourcedId,
   openNisn,
@@ -24,7 +25,7 @@ const student = (
 ) =>
   Effect.gen(function* () {
     const personId = yield* (yield* DatabaseWriter)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .insert({
         account: { state: "unclaimed" },
         kind: "member",
@@ -34,7 +35,7 @@ const student = (
       })
       .pipe(Effect.orDie);
     return yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(personId)
       .pipe(Effect.orDie);
   });

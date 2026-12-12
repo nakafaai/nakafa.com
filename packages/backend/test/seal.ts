@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { sealTitle } from "@repo/backend/confect/chats/title";
 import { sealSummary } from "@repo/backend/confect/nina/summaries/text";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
@@ -29,7 +30,9 @@ export function showsText(stored: ArrayBuffer | undefined, text: string) {
 export function sealedTitle(ctx: MutationCtx, userId: UserId, title: string) {
   return Effect.runPromise(
     sealTitle(userId, title).pipe(
-      Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+      )
     )
   );
 }
@@ -41,7 +44,9 @@ export function sealedTitle(ctx: MutationCtx, userId: UserId, title: string) {
 export function sealedSummary(ctx: MutationCtx, userId: UserId, text: string) {
   return Effect.runPromise(
     sealSummary(userId, text).pipe(
-      Effect.provide(RegisteredConvexFunction.mutationLayer(schema, ctx))
+      Effect.provide(
+        RegisteredConvexFunction.mutationLayer<typeof schema>(tableNames, ctx)
+      )
     )
   );
 }

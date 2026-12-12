@@ -1,5 +1,6 @@
 import type { TenantPeopleDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { pendingInviteOf } from "@repo/backend/confect/tenancy/invite";
 import { Effect, Option } from "effect";
 
@@ -12,7 +13,7 @@ export const emailOf = Effect.fn("tenancy.email.of")(function* (
 ) {
   if (person.account.state === "claimed") {
     const user = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .get(person.account.userId)
       .pipe(
         Effect.asSome,

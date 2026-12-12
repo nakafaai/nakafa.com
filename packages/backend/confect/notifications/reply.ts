@@ -3,6 +3,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import noticePreferencesTable from "@repo/backend/confect/_generated/tables/noticePreferences";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { findComment } from "@repo/backend/confect/comments/rows";
 import { queueReplyMail } from "@repo/backend/confect/notifications/mail";
 import { scheduleAccountPush } from "@repo/backend/confect/notifications/schedule";
@@ -25,7 +29,7 @@ export const noticeReply = Effect.fn("notifications.reply.write")(function* (
   createdAt: number
 ) {
   const notificationId = yield* (yield* DatabaseWriter)
-    .table("notifications")
+    .table(notificationsTable)
     .insert({
       changeType: "comment.replied",
       commentId,
@@ -46,7 +50,7 @@ const actorOf = Effect.fn("notifications.reply.actor")(function* (
     return null;
   }
   const author = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(comment.userId)
     .pipe(Effect.option);
   return Option.match(author, {
@@ -73,13 +77,13 @@ export const purgeReply = Effect.fn("notifications.reply.purge")(function* (
   commentId: GenericId.GenericId<"comments">
 ) {
   const row = yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .index("by_commentId", (query) => query.eq("commentId", commentId))
     .first()
     .pipe(Effect.orDie);
   if (Option.isSome(row)) {
     yield* (yield* DatabaseWriter)
-      .table("notifications")
+      .table(notificationsTable)
       .delete(row.value._id)
       .pipe(Effect.orDie);
   }
@@ -94,21 +98,21 @@ export const cleanupReplyRows = Effect.fn("notifications.reply.cleanup")(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const rows = yield* reader
-      .table("notifications")
+      .table(notificationsTable)
       .index("by_recipientUserId_and_createdAt", (query) =>
         query.eq("recipientUserId", userId)
       )
       .take(CLEANUP_PAGE_SIZE)
       .pipe(Effect.orDie);
     const mails = yield* reader
-      .table("noticeMails")
+      .table(noticeMailsTable)
       .index("by_recipientUserId_and_dueAt", (query) =>
         query.eq("recipientUserId", userId)
       )
       .take(CLEANUP_PAGE_SIZE)
       .pipe(Effect.orDie);
     const choices = yield* reader
-      .table("noticePreferences")
+      .table(noticePreferencesTable)
       .index("by_userId_and_kind_and_channel", (query) =>
         query.eq("userId", userId)
       )
@@ -116,18 +120,20 @@ export const cleanupReplyRows = Effect.fn("notifications.reply.cleanup")(
       .pipe(Effect.orDie);
     yield* Effect.forEach(
       rows,
-      (row) => writer.table("notifications").delete(row._id).pipe(Effect.orDie),
+      (row) =>
+        writer.table(notificationsTable).delete(row._id).pipe(Effect.orDie),
       { discard: true }
     );
     yield* Effect.forEach(
       mails,
-      (row) => writer.table("noticeMails").delete(row._id).pipe(Effect.orDie),
+      (row) =>
+        writer.table(noticeMailsTable).delete(row._id).pipe(Effect.orDie),
       { discard: true }
     );
     yield* Effect.forEach(
       choices,
       (row) =>
-        writer.table("noticePreferences").delete(row._id).pipe(Effect.orDie),
+        writer.table(noticePreferencesTable).delete(row._id).pipe(Effect.orDie),
       { discard: true }
     );
     return !(

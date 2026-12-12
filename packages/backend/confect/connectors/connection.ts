@@ -6,6 +6,10 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorEventsTable from "@repo/backend/confect/_generated/tables/connectorEvents";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Authority } from "@repo/backend/confect/access/policy";
 import {
@@ -76,7 +80,7 @@ const record = Effect.fn("connectors.connection.record")(function* (
     subject: { id: connectionId, kind: "connection" },
   }).pipe(Effect.orDie);
   yield* (yield* DatabaseWriter)
-    .table("journalEntries")
+    .table(journalEntriesTable)
     .insert(entry)
     .pipe(Effect.orDie);
 });
@@ -99,7 +103,7 @@ export const connect = Effect.fn("connectors.connection.connect")(function* (
       ? null
       : yield* blindGoogleAccount(input.googleSubject);
   const connectionId = yield* writer
-    .table("connectorConnections")
+    .table(connectorConnectionsTable)
     .insert({
       connector: input.connector,
       googleAccountKey,
@@ -116,7 +120,7 @@ export const connect = Effect.fn("connectors.connection.connect")(function* (
     input.refreshToken
   ).pipe(Effect.orDie);
   yield* writer
-    .table("connectorSecrets")
+    .table(connectorSecretsTable)
     .insert({ connectionId, refreshToken })
     .pipe(Effect.orDie);
   yield* record(actor, owner, connectionId, {
@@ -134,7 +138,7 @@ export const connect = Effect.fn("connectors.connection.connect")(function* (
 export const destroySecret = Effect.fn("connectors.connection.destroySecret")(
   function* (connectionId: GenericId.GenericId<"connectorConnections">) {
     const secret = yield* (yield* DatabaseReader)
-      .table("connectorSecrets")
+      .table(connectorSecretsTable)
       .index("by_connectionId", (query) =>
         query.eq("connectionId", connectionId)
       )
@@ -142,7 +146,7 @@ export const destroySecret = Effect.fn("connectors.connection.destroySecret")(
       .pipe(Effect.orDie);
     if (Option.isSome(secret)) {
       yield* (yield* DatabaseWriter)
-        .table("connectorSecrets")
+        .table(connectorSecretsTable)
         .delete(secret.value._id)
         .pipe(Effect.orDie);
     }
@@ -160,7 +164,7 @@ const purgeMirror = Effect.fn("connectors.connection.purgeMirror")(function* (
   connectionId: GenericId.GenericId<"connectorConnections">
 ) {
   const events = yield* (yield* DatabaseReader)
-    .table("connectorEvents")
+    .table(connectorEventsTable)
     .index("by_connectionId_and_start", (query) =>
       query.eq("connectionId", connectionId)
     )
@@ -169,7 +173,7 @@ const purgeMirror = Effect.fn("connectors.connection.purgeMirror")(function* (
   const writer = yield* DatabaseWriter;
   yield* Effect.forEach(
     events,
-    (event) => writer.table("connectorEvents").delete(event._id),
+    (event) => writer.table(connectorEventsTable).delete(event._id),
     { discard: true }
   ).pipe(Effect.orDie);
 });
@@ -185,7 +189,7 @@ export const markReconnect = Effect.fn("connectors.connection.reconnect")(
       return;
     }
     yield* (yield* DatabaseWriter)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .patch(row._id, { nextSyncAt: null, status: "reconnect" })
       .pipe(Effect.orDie);
     yield* record(systemActor, row.owner, row._id, {
@@ -217,7 +221,7 @@ export const disconnect = Effect.fn("connectors.connection.disconnect")(
       grant === "revoke" && (yield* isLastGrant(row, row.googleAccountKey));
     yield* purgeMirror(row._id);
     yield* (yield* DatabaseWriter)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .patch(row._id, { nextSyncAt: null, status: "disconnected" })
       .pipe(Effect.orDie);
     yield* record(actor, row.owner, row._id, {

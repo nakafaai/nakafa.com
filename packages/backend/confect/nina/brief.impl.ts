@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import spec from "@repo/backend/confect/nina/brief.spec";
 import { saidOf } from "@repo/backend/confect/nina/memory/said";
 import { recallLearner } from "@repo/backend/confect/nina/memory/turn";
@@ -26,7 +29,6 @@ const CONNECTION_READ = 10;
  * both.
  */
 const read = FunctionImpl.make(
-  schema,
   spec,
   "read",
   Effect.fn("nina.brief.read")(function* ({
@@ -54,7 +56,7 @@ const read = FunctionImpl.make(
       through: summary?.throughOrder ?? null,
     });
     const connected = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index("by_userId_and_status", (query) =>
         query.eq("owner.userId", userId).eq("status", "active")
       )
@@ -69,7 +71,7 @@ const read = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(schema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(read),
   GroupImpl.finalize
 );

@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import classroomFileUseTable from "@repo/backend/confect/_generated/tables/classroomFileUse";
+import classroomUploadsTable from "@repo/backend/confect/_generated/tables/classroomUploads";
 import {
   fileRows,
   makeBucket,
@@ -66,11 +69,11 @@ const stored = Effect.gen(function* () {
   const reader = yield* DatabaseReader;
   return {
     uploads: yield* reader
-      .table("classroomUploads")
+      .table(classroomUploadsTable)
       .index("by_creation_time")
       .take(16),
     use: yield* reader
-      .table("classroomFileUse")
+      .table(classroomFileUseTable)
       .index("by_creation_time")
       .first(),
   };
@@ -226,7 +229,7 @@ describe("classroom/forum files", () => {
       });
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("bucketFiles").delete(fileId)
+          writer.table(bucketFilesTable).delete(fileId)
         ).pipe(Effect.orDie)
       );
       const listed = yield* fixture.as("student").query(page, {

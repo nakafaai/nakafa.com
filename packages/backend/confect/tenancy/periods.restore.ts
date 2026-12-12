@@ -1,5 +1,4 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { personActor } from "@repo/backend/confect/tenancy/actor";
 import { periodAuthority } from "@repo/backend/confect/tenancy/authority";
@@ -17,7 +16,6 @@ import { Effect, Struct } from "effect";
  * changes nothing.
  */
 export const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("tenancy.periods.restore")(function* ({ periodId }) {

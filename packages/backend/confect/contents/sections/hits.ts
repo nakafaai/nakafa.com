@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentSectionsTable from "@repo/backend/confect/_generated/tables/contentSections";
 import {
   fuseRanks,
   placeOf,
@@ -36,7 +37,7 @@ const inLocale = Effect.fn("contents.sections.inLocale")(function* (
     return section;
   }
   const counterpart = yield* (yield* DatabaseReader)
-    .table("contentSections")
+    .table(contentSectionsTable)
     .get(
       "by_appLocale_and_contentKey_and_ordinal",
       locale,
@@ -107,7 +108,7 @@ export const resolveHits = Effect.fn("contents.sections.resolveHits")(
     ) {
       return { kind: "empty" as const };
     }
-    const table = (yield* DatabaseReader).table("contentSections");
+    const table = (yield* DatabaseReader).table(contentSectionsTable);
     const terms = textQuery(input.query);
     const byWords =
       terms === ""

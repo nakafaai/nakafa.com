@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import ninaFilesTable from "@repo/backend/confect/_generated/tables/ninaFiles";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import {
   consumeAttachments,
   requirePromptLimit,
@@ -70,7 +72,7 @@ export const preparePrompt = Effect.fn("nina.prompt.prepare")(function* (
     return yield* retryUnavailable();
   }
   const original = yield* (yield* DatabaseReader)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .get("by_chatId_and_order", chat._id, input.order)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -103,7 +105,7 @@ export const preparePrompt = Effect.fn("nina.prompt.prepare")(function* (
     catch: retryUnavailable,
   });
   const sent = yield* (yield* DatabaseReader)
-    .table("ninaFiles")
+    .table(ninaFilesTable)
     .index("by_messageId", (query) =>
       query.eq("messageId", original.promptMessageId)
     )

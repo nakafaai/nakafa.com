@@ -1,5 +1,5 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { getUnknownErrorMessage } from "@repo/backend/confect/failure";
 // @vitest-environment node
 
@@ -9,6 +9,7 @@ import {
   ReleaseIdSchema,
 } from "@nakafa/aksara-contracts/ids";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { advancePublication } from "@repo/backend/confect/contentRelease/ingress/lifecycle";
 import { encodeRendererJson } from "@repo/backend/confect/contentRelease/wire";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -93,7 +94,9 @@ const runLifecycle = Effect.fn("test.contentRelease.runLifecycle")(function* <
               ContentVerificationKeyResolver,
               TEST_KEY_RESOLVER
             ),
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       ),
@@ -252,7 +255,10 @@ describe("content release lifecycle ingress", () => {
           Effect.runPromiseWith(runtimeServices)(
             markProofFailed(ctx).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -285,7 +291,10 @@ describe("content release lifecycle ingress", () => {
                 encodeRendererJson(TEST_PROOF_RENDERER)
               ).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -325,7 +334,10 @@ describe("content release lifecycle ingress", () => {
                 encodeRendererJson(testProofRenderer("h1"))
               ).pipe(
                 Effect.provide(
-                  RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                  RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                    tableNames,
+                    ctx
+                  )
                 )
               )
             )
@@ -374,7 +386,10 @@ describe("content release lifecycle ingress", () => {
           Effect.runPromiseWith(runtimeServices)(
             insertActivationPair(ctx, pair.candidate, pair.recovery).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )

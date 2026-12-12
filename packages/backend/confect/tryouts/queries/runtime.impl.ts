@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import spec from "@repo/backend/confect/tryouts/queries/runtime.spec";
 import { readSectionAttemptState } from "@repo/backend/confect/tryouts/runtime/section/state";
@@ -7,7 +9,6 @@ import { readSetAttemptState } from "@repo/backend/confect/tryouts/runtime/set/s
 import { Effect, Layer } from "effect";
 
 const getSetAttemptState = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getSetAttemptState",
   Effect.fn("tryouts.queries.runtime.getSetAttemptState")(function* (args) {
@@ -15,14 +16,13 @@ const getSetAttemptState = FunctionImpl.make(
   })
 );
 const getSectionAttemptState = FunctionImpl.make(
-  databaseSchema,
   spec,
   "getSectionAttemptState",
   Effect.fn("tryouts.queries.runtime.getSectionAttemptState")(function* (args) {
     return yield* readSectionAttemptState(args);
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(getSetAttemptState),
   Layer.provide(getSectionAttemptState),
   Layer.provide(sessionMiddleware),

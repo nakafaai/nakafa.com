@@ -1,14 +1,18 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ClassroomMessagesDoc,
   ClassroomTalliesDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import classroomTalliesTable from "@repo/backend/confect/_generated/tables/classroomTallies";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import {
   MessageHidden,
@@ -42,7 +46,7 @@ const tallyOf = Effect.fn("classroom.forum.tallies.of")(function* (
   messageId: GenericId.GenericId<"classroomMessages">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classroomTallies")
+    .table(classroomTalliesTable)
     .index("by_messageId", (query) => query.eq("messageId", messageId))
     .first()
     .pipe(Effect.orDie);
@@ -59,7 +63,7 @@ const placeTallies = Effect.fn("classroom.forum.tallies.place")(function* (
     threadId: GenericId.GenericId<"classroomThreads"> | undefined
   ) =>
     reader
-      .table("classroomTallies")
+      .table(classroomTalliesTable)
       .index("by_channelId_and_threadId_and_messageAt", (query) =>
         query
           .eq("channelId", channelId)
@@ -76,7 +80,7 @@ const placeTallies = Effect.fn("classroom.forum.tallies.place")(function* (
           const thread = yield* classThread(number, "forum.read");
           const replies = yield* tallies(thread.channelId, thread._id);
           const opening = yield* reader
-            .table("classroomMessages")
+            .table(classroomMessagesTable)
             .index("by_channelId_and_clientKey", (query) =>
               query
                 .eq("channelId", thread.channelId)
@@ -101,7 +105,6 @@ const placeTallies = Effect.fn("classroom.forum.tallies.place")(function* (
  * without the page of messages when a class reacts.
  */
 const since = FunctionImpl.make(
-  databaseSchema,
   spec,
   "since",
   Effect.fn("classroom.forum.tallies.since")(function* ({
@@ -120,7 +123,7 @@ const writeTally = Effect.fn("classroom.forum.tallies.write")(function* (
   current: Option.Option<ClassroomTalliesDoc>,
   change: Pick<ClassroomTalliesDoc, "reactions" | "votes">
 ) {
-  const writer = (yield* DatabaseWriter).table("classroomTallies");
+  const writer = (yield* DatabaseWriter).table(classroomTalliesTable);
   const empty =
     Arr.isReadonlyArrayEmpty(change.reactions) &&
     Arr.isReadonlyArrayEmpty(change.votes);
@@ -149,7 +152,6 @@ const writeTally = Effect.fn("classroom.forum.tallies.write")(function* (
 
 /** Gives an emoji to a message, or takes it back when the viewer gave it. */
 const react = FunctionImpl.make(
-  databaseSchema,
   spec,
   "react",
   Effect.fn("classroom.forum.tallies.react")(function* ({ emoji, messageId }) {
@@ -188,7 +190,6 @@ const react = FunctionImpl.make(
  * one choice, is refused.
  */
 const vote = FunctionImpl.make(
-  databaseSchema,
   spec,
   "vote",
   Effect.fn("classroom.forum.tallies.vote")(function* ({ messageId, options }) {
@@ -228,7 +229,7 @@ const vote = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(since),
   Layer.provide(react),
   Layer.provide(vote),

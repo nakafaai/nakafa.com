@@ -8,6 +8,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   firstActiveUnit,
   required,
@@ -89,7 +93,7 @@ const seatCrowd = Effect.fn("exams.seed.crowd")(function* (crowd: {
     Arr.makeBy(crowd.count, (index) => index + 1),
     (seat) =>
       writer
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .insert({
           account: { state: "unclaimed" },
           kind: "member",
@@ -99,7 +103,7 @@ const seatCrowd = Effect.fn("exams.seed.crowd")(function* (crowd: {
         })
         .pipe(
           Effect.flatMap((person) =>
-            writer.table("examAttempts").insert({
+            writer.table(examAttemptsTable).insert({
               deadline: crowd.deadline,
               deviceId: null,
               person,
@@ -128,7 +132,7 @@ export const ownerUserId = Effect.fn("exams.seed.owner")(function* (
     "The school has no Owner."
   );
   const owner = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(grant.personId)
     .pipe(Effect.orDie);
   if (owner.account.state !== "claimed") {
@@ -203,7 +207,7 @@ export const seedSitting = Effect.fn("exams.seed.sitting")(function* (args: {
   const unit = yield* firstActiveUnit(tenant._id);
   const user = yield* required(
     yield* reader
-      .table("users")
+      .table(usersTable)
       .index("by_email", (query) => query.eq("email", args.email))
       .first()
       .pipe(Effect.orDie),
@@ -211,7 +215,7 @@ export const seedSitting = Effect.fn("exams.seed.sitting")(function* (args: {
   );
   const learner = yield* required(
     yield* reader
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .index("by_tenantId_and_account_userId", (query) =>
         query.eq("tenantId", tenant._id).eq("account.userId", user._id)
       )
@@ -226,7 +230,7 @@ export const seedSitting = Effect.fn("exams.seed.sitting")(function* (args: {
   const now = yield* Clock.currentTimeMillis;
   const scope: GrantScope = { kind: "unit", unitId: unit._id };
   const examId = yield* (yield* DatabaseWriter)
-    .table("exams")
+    .table(examsTable)
     .insert({
       createdAt: now,
       createdBy: yield* ownerUserId(tenant._id),
@@ -261,18 +265,18 @@ export const seedSitting = Effect.fn("exams.seed.sitting")(function* (args: {
   const lastWritten =
     args.essay === true || args.templates === true
       ? yield* seedEssay(
-          yield* reader.table("exams").get(examId).pipe(Effect.orDie),
+          yield* reader.table(examsTable).get(examId).pipe(Effect.orDie),
           written
         )
       : written;
   if (args.prose === true) {
     yield* seedQuestion(
-      yield* reader.table("exams").get(examId).pipe(Effect.orDie),
+      yield* reader.table(examsTable).get(examId).pipe(Effect.orDie),
       lastWritten,
       PROSE_PROMPT
     );
   }
-  const exam = yield* reader.table("exams").get(examId).pipe(Effect.orDie);
+  const exam = yield* reader.table(examsTable).get(examId).pipe(Effect.orDie);
   const made = yield* createSitting({
     actor: systemActor,
     closesAt: now + SITTING_LENGTH_MS,

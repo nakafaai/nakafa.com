@@ -1,11 +1,13 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl } from "@confect/server";
 import type {
   ClassesDoc,
   TenantGrantsDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { CLASS_LIMIT, classView } from "@repo/backend/confect/classroom/class";
 import spec from "@repo/backend/confect/classroom/classes.spec";
 import { attendsUnit } from "@repo/backend/confect/classroom/student";
@@ -27,7 +29,7 @@ export const activePeriodsOf = Effect.fn("classroom.classes.activePeriods")(
   function* (tenantId: GenericId.GenericId<"tenants">) {
     const reader = yield* DatabaseReader;
     const units = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenantId).eq("status", "active")
       )
@@ -35,7 +37,7 @@ export const activePeriodsOf = Effect.fn("classroom.classes.activePeriods")(
       .pipe(Effect.orDie);
     const periods = yield* Effect.forEach(units, (unit) =>
       reader
-        .table("tenantPeriods")
+        .table(tenantPeriodsTable)
         .index("by_unitId_and_status", (query) =>
           query.eq("unitId", unit._id).eq("status", "active")
         )
@@ -51,7 +53,7 @@ const activeIn = Effect.fnUntraced(function* (
   cohortId: GenericId.GenericId<"tenantCohorts">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classes")
+    .table(classesTable)
     .index("by_cohortId_and_status_and_nameKey", (query) =>
       query.eq("cohortId", cohortId).eq("status", "active")
     )
@@ -78,7 +80,7 @@ const mineIn = Effect.fn("classroom.classes.mineIn")(function* (
   });
   const taught = yield* Effect.forEach(
     yield* teachingIn(personId, periodId),
-    (row) => reader.table("classes").get(row.classId).pipe(Effect.orDie),
+    (row) => reader.table(classesTable).get(row.classId).pipe(Effect.orDie),
     { concurrency: "unbounded" }
   );
   return [
@@ -97,7 +99,6 @@ const mineIn = Effect.fn("classroom.classes.mineIn")(function* (
  * the order is total.
  */
 export const mine = FunctionImpl.make(
-  databaseSchema,
   spec,
   "mine",
   Effect.fn("classroom.classes.mine")(function* () {

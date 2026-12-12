@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
 import type { Email } from "@repo/backend/confect/tenancy/schema";
 import { Duration, Effect, Option } from "effect";
 
@@ -36,7 +37,7 @@ export const claimAfterVerification = Effect.fn(
   "tenancy.claims.afterVerification"
 )(function* (userId: GenericId.GenericId<"users">, address: string) {
   const waiting = yield* (yield* DatabaseReader)
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .index("by_channel_email_and_state_status", (query) =>
       query.eq("channel.email", address).eq("state.status", "pending")
     )

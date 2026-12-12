@@ -1,10 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   TenantGrantsDoc,
   UsersDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { actionsOpenTo } from "@repo/backend/confect/access/catalog";
 import { grantView } from "@repo/backend/confect/access/grant";
@@ -61,14 +64,13 @@ const reachOf = (grants: readonly TenantGrantsDoc[]) =>
  * page can bring one back.
  */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("tenancy.viewer.get")(function* () {
     const { grants, person, tenant } = yield* Member;
     const { appUser } = yield* requireAuth();
     const rows = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id)
       )
@@ -101,7 +103,7 @@ const get = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(get),
   Layer.provide(session),
   Layer.provide(member),

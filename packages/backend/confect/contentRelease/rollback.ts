@@ -18,6 +18,8 @@ import {
 } from "@nakafa/aksara-contracts/release/route/page";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
 import {
   ReleaseError,
   releaseFail,
@@ -96,7 +98,7 @@ export const rollbackProgram = Effect.fn("contentRelease.prepareRollback")(
       );
     }
     const rowPage = yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_releaseId_and_index", (query) =>
         query
           .eq("releaseId", request.rollbackOf)
@@ -206,7 +208,7 @@ export const routeProgram = Effect.fn("contentRelease.prepareRouteRollback")(
       );
     }
     const rows = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index("by_releaseId_and_index", (query) =>
         query
           .eq("releaseId", request.rollbackOf)

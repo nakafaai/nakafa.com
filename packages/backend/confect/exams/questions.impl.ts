@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { Exam } from "@repo/backend/confect/exams/access";
 import { examAccess } from "@repo/backend/confect/exams/authority";
 import { requireUnfrozen } from "@repo/backend/confect/exams/freeze";
@@ -26,7 +28,6 @@ import { Effect, Layer } from "effect";
 
 /** Adds a new question after one of the exam's questions, or last, and returns it. */
 const add = FunctionImpl.make(
-  databaseSchema,
   spec,
   "add",
   Effect.fn("exams.questions.add")(function* ({ after }) {
@@ -39,7 +40,6 @@ const add = FunctionImpl.make(
 
 /** Copies a question of the exam right after the original, and returns the copy. */
 const copy = FunctionImpl.make(
-  databaseSchema,
   spec,
   "copy",
   Effect.fn("exams.questions.copy")(function* ({ questionId }) {
@@ -53,7 +53,6 @@ const copy = FunctionImpl.make(
 
 /** Removes a question of the exam, unless it is the last one, and returns the order that is left. */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("exams.questions.remove")(function* ({ questionId }) {
@@ -66,7 +65,6 @@ const remove = FunctionImpl.make(
 
 /** Moves a question of the exam to an index of its order, and returns the order after the move. */
 const move = FunctionImpl.make(
-  databaseSchema,
   spec,
   "move",
   Effect.fn("exams.questions.move")(function* ({ index, questionId }) {
@@ -79,7 +77,6 @@ const move = FunctionImpl.make(
 
 /** Sets the points of a question of the exam, and returns the question. */
 const points = FunctionImpl.make(
-  databaseSchema,
   spec,
   "points",
   Effect.fn("exams.questions.points")(function* ({ points, questionId }) {
@@ -93,7 +90,6 @@ const points = FunctionImpl.make(
 
 /** Sets the media of a question of the exam, and returns the question. */
 const media = FunctionImpl.make(
-  databaseSchema,
   spec,
   "media",
   Effect.fn("exams.questions.media")(function* ({ media, questionId }) {
@@ -107,7 +103,6 @@ const media = FunctionImpl.make(
 
 /** Gives a question of the exam a reading or takes it away, and returns the question. */
 const reading = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reading",
   Effect.fn("exams.questions.reading")(function* ({ questionId, source }) {
@@ -121,7 +116,6 @@ const reading = FunctionImpl.make(
 
 /** Sets the rule that scores a question of the exam, and returns the question. */
 const scoring = FunctionImpl.make(
-  databaseSchema,
   spec,
   "scoring",
   Effect.fn("exams.questions.scoring")(function* ({ questionId, scoring }) {
@@ -135,7 +129,6 @@ const scoring = FunctionImpl.make(
 
 /** Saves the answers and the key of a question at the revision the editor saw, and returns the question. */
 const answer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "answer",
   Effect.fn("exams.questions.answer")(function* ({
@@ -154,7 +147,6 @@ const answer = FunctionImpl.make(
 
 /** Gives a question of the exam another template at the revision the editor saw, and returns the question. */
 const template = FunctionImpl.make(
-  databaseSchema,
   spec,
   "template",
   Effect.fn("exams.questions.template")(function* ({
@@ -172,7 +164,7 @@ const template = FunctionImpl.make(
 );
 
 /** Implements the questions group of `questions.spec.ts`: add, copy, remove, move, answer, points, media, reading, scoring, and template. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(add),
   Layer.provide(copy),
   Layer.provide(remove),

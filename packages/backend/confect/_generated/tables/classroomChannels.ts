@@ -1,3 +1,15 @@
-import unnamed from "../../tables/classroomChannels";
+import classroomChannelsTable from "../../tables/classroomChannels";
 
-export default unnamed("classroomChannels");
+/**
+ * Table handle for `classroomChannels`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default classroomChannelsTable("classroomChannels");

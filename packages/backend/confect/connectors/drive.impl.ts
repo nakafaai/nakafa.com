@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import spec from "@repo/backend/confect/connectors/drive.spec";
 import { readPickerKeys } from "@repo/backend/confect/connectors/google/client";
@@ -14,7 +17,6 @@ const CONNECTION_READ = 10;
 
 /** A fresh Picker token of the signed-in account's Drive connection with the Picker's keys, or none without a connection. */
 const pickerToken = FunctionImpl.make(
-  databaseSchema,
   spec,
   "pickerToken",
   Effect.fn("connectors.drive.pickerToken")(function* () {
@@ -30,12 +32,11 @@ const pickerToken = FunctionImpl.make(
 
 /** The account's active Drive connection and its refresh token, opened with the account's key. */
 const ownTarget = FunctionImpl.make(
-  databaseSchema,
   spec,
   "ownTarget",
   Effect.fn("connectors.drive.ownTarget")(function* ({ userId }) {
     const connections = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index("by_userId_and_status", (query) =>
         query.eq("owner.userId", userId).eq("status", "active")
       )
@@ -59,7 +60,7 @@ const ownTarget = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(pickerToken),
   Layer.provide(ownTarget),
   Layer.provide(session),

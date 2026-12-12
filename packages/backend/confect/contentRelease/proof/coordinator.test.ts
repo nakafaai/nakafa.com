@@ -2,7 +2,7 @@ import {
   DatabaseReader as ConfectDatabaseReader,
   RegisteredConvexFunction,
 } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { loadRelease } from "@repo/backend/confect/contentRelease/model";
 import { Effect, Schema } from "effect";
 // @vitest-environment node
@@ -11,6 +11,7 @@ import workflowTest from "@convex-dev/workflow/test";
 import { afterEach, assert, describe, expect, it } from "@effect/vitest";
 import { ReleaseIdSchema } from "@nakafa/aksara-contracts/ids";
 import { RendererManifestEnvelopeSchema } from "@nakafa/aksara-contracts/renderer/contract";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { cleanupProofWorkflow } from "@repo/backend/confect/contentRelease/proof/coordinator";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { workflow } from "@repo/backend/confect/workflow";
@@ -58,7 +59,7 @@ describe("contentRelease/proof/coordinator", () => {
             Effect.runPromiseWith(runtimeServices)(
               loadRelease(releaseId).pipe(
                 Effect.provide(
-                  ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                  ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                 )
               )
             )
@@ -70,7 +71,9 @@ describe("contentRelease/proof/coordinator", () => {
               Effect.runPromiseWith(runtimeServices)(
                 cleanupProofWorkflow(workflowId).pipe(
                   Effect.provide(
-                    RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                    RegisteredConvexFunction.mutationLayer<
+                      typeof confectSchema
+                    >(tableNames, ctx)
                   )
                 )
               )

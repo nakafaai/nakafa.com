@@ -1,7 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ExamSittingsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Exam } from "@repo/backend/confect/exams/access";
 import { examAccess } from "@repo/backend/confect/exams/authority";
 import { examSummary } from "@repo/backend/confect/exams/exam";
@@ -28,14 +33,14 @@ const roomOf = Effect.fn("exams.rooms.room")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const unit = yield* reader
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(row.unitId)
     .pipe(Effect.orDie);
   if (row.cohortId === null) {
     return roomRow(row, unit.name, unit.timeZone, canChange);
   }
   const cohort = yield* reader
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .get(row.cohortId)
     .pipe(Effect.orDie);
   return roomRow(row, cohort.name, unit.timeZone, canChange);
@@ -53,7 +58,7 @@ const searchedRooms = Effect.fn("exams.rooms.searched")(function* (
   options: PaginationOptions
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .search("search_room", (index) => {
       const room = index.search("room", search).eq("examId", examId);
       return state === undefined ? room : room.eq("state", state);
@@ -73,7 +78,6 @@ const searchedRooms = Effect.fn("exams.rooms.searched")(function* (
  * make. A page asks for at most `ROOM_PAGE_LIMIT` rooms, and a larger request is clamped.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("exams.rooms.list")(function* ({ paginationOpts, search, state }) {
@@ -84,7 +88,7 @@ const list = FunctionImpl.make(
       "tenant.manage"
     );
     const rooms = (yield* DatabaseReader)
-      .table("examSittings")
+      .table(examSittingsTable)
       .index("by_examId_and_opensAt", (query) => query.eq("examId", exam._id));
     const options = Struct.assign(paginationOpts, {
       numItems: Num.clamp(paginationOpts.numItems, {
@@ -124,7 +128,6 @@ const list = FunctionImpl.make(
 
 /** The summary of the exam whose rooms the list shows, for the page's header. */
 const exam = FunctionImpl.make(
-  databaseSchema,
   spec,
   "exam",
   Effect.fn("exams.rooms.exam")(function* () {
@@ -133,7 +136,7 @@ const exam = FunctionImpl.make(
 );
 
 /** Implements the rooms group of `rooms.spec.ts`: the list of an exam's rooms, and the exam's summary. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(exam),
   Layer.provide(session),

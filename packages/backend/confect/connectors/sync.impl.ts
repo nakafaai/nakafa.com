@@ -1,7 +1,9 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import connectorsInternal from "@repo/backend/confect/_generated/refs/connectors.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
@@ -9,6 +11,8 @@ import {
   QueryRunner,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import connectorEventsTable from "@repo/backend/confect/_generated/tables/connectorEvents";
 import { markReconnect } from "@repo/backend/confect/connectors/connection";
 import { upcomingEvents } from "@repo/backend/confect/connectors/google/calendar";
 import { courseWork } from "@repo/backend/confect/connectors/google/classroom";
@@ -77,13 +81,12 @@ const ownerKey = (owner: Space) =>
  * run, spread apart. A connection with no due time is never taken.
  */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("connectors.sync.sweep")(function* () {
     const now = yield* Clock.currentTimeMillis;
     const due = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index("by_status_and_nextSyncAt", (query) =>
         query.eq("status", "active").gte("nextSyncAt", 0).lte("nextSyncAt", now)
       )
@@ -99,7 +102,7 @@ const sweep = FunctionImpl.make(
       picked,
       (row, index) =>
         writer
-          .table("connectorConnections")
+          .table(connectorConnectionsTable)
           .patch(row._id, { nextSyncAt: now + Duration.toMillis(SYNC_LEASE) })
           .pipe(
             Effect.andThen(
@@ -122,13 +125,12 @@ const sweep = FunctionImpl.make(
  * to reconnect has none.
  */
 const target = FunctionImpl.make(
-  databaseSchema,
   spec,
   "target",
   Effect.fn("connectors.sync.target")(function* ({ connectionId }) {
     const reader = yield* DatabaseReader;
     const row = yield* reader
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .get(connectionId)
       .pipe(Effect.option);
     if (Option.isNone(row) || row.value.status !== "active") {
@@ -198,7 +200,6 @@ const syncCalendar = Effect.fn("connectors.sync.calendar")(function* (
  * other failure of Google leaves the lease to bring the sync back later.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("connectors.sync.run")(function* ({ connectionId }) {
@@ -245,7 +246,6 @@ const run = FunctionImpl.make(
  * while the run read keeps no event.
  */
 const storeEvents = FunctionImpl.make(
-  databaseSchema,
   spec,
   "storeEvents",
   Effect.fn("connectors.sync.storeEvents")(function* ({
@@ -255,7 +255,7 @@ const storeEvents = FunctionImpl.make(
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const row = yield* reader
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .get(connectionId)
       .pipe(Effect.orDie);
     if (row.status !== "active" || row.owner.kind !== "personal") {
@@ -263,7 +263,7 @@ const storeEvents = FunctionImpl.make(
     }
     const userId = row.owner.userId;
     const stored = yield* reader
-      .table("connectorEvents")
+      .table(connectorEventsTable)
       .index("by_connectionId_and_start", (query) =>
         query.eq("connectionId", connectionId)
       )
@@ -279,7 +279,7 @@ const storeEvents = FunctionImpl.make(
       Arr.join(Arr.map(events, shape), "|");
     yield* Effect.forEach(
       stored,
-      (event) => writer.table("connectorEvents").delete(event._id),
+      (event) => writer.table(connectorEventsTable).delete(event._id),
       { discard: true }
     ).pipe(Effect.orDie);
     const keys = yield* ensureLearnerKeys(userId).pipe(Effect.orDie);
@@ -292,7 +292,7 @@ const storeEvents = FunctionImpl.make(
           event.title
         ).pipe(
           Effect.flatMap((sealedTitle) =>
-            writer.table("connectorEvents").insert({
+            writer.table(connectorEventsTable).insert({
               allDay: event.allDay,
               connectionId,
               end: event.end,
@@ -307,7 +307,7 @@ const storeEvents = FunctionImpl.make(
     ).pipe(Effect.orDie);
     const now = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .patch(connectionId, {
         lastSyncedAt: now,
         nextSyncAt: now + Duration.toMillis(nextInterval(changed)),
@@ -319,13 +319,12 @@ const storeEvents = FunctionImpl.make(
 
 /** Sets the next sync of a connection after a run: sooner when its source changed, later when it did not. */
 const settle = FunctionImpl.make(
-  databaseSchema,
   spec,
   "settle",
   Effect.fn("connectors.sync.settle")(function* ({ changed, connectionId }) {
     const now = yield* Clock.currentTimeMillis;
     yield* (yield* DatabaseWriter)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .patch(connectionId, {
         lastSyncedAt: now,
         nextSyncAt: now + Duration.toMillis(nextInterval(changed)),
@@ -337,12 +336,11 @@ const settle = FunctionImpl.make(
 
 /** Moves a connection whose token Google refused to `reconnect`. */
 const reconnect = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reconnect",
   Effect.fn("connectors.sync.reconnect")(function* ({ connectionId }) {
     const row = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .get(connectionId)
       .pipe(Effect.orDie);
     yield* markReconnect(row);
@@ -350,7 +348,7 @@ const reconnect = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(sweep),
   Layer.provide(target),
   Layer.provide(run),

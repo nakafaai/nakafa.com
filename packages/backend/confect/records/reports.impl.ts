@@ -1,5 +1,4 @@
-import { GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { GroupImpl } from "@repo/backend/confect/_generated/server";
 import member from "@repo/backend/confect/middleware/member.impl";
 import session from "@repo/backend/confect/middleware/session.impl";
 import { reportAccess } from "@repo/backend/confect/records/authority";
@@ -20,7 +19,7 @@ import { cohortAccess } from "@repo/backend/confect/tenancy/authority";
 import { Layer } from "effect";
 
 /** The report cards of a cohort: the homeroom teacher writes and hands them in, the principal approves them, and a student reads their own locked ones. */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(cohorts),
   Layer.provide(own),
   Layer.provide(sheet),

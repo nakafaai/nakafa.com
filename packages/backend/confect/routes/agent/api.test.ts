@@ -1,10 +1,11 @@
 import { RegisteredConvexFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { Effect } from "effect";
 // @vitest-environment node
 
 import { describe, expect, it } from "@effect/vitest";
 import { NAKAFA_API_EDGE_CONTRACT } from "@repo/backend/agent/edge";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { deriveMaterialTopicReference } from "@repo/backend/confect/contentRelease/material/topic";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import {
@@ -311,7 +312,10 @@ describe("public agent API routes", () => {
       Effect.runPromise(
         activateMaterialCatalog([material], ["en"]).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       )
@@ -342,7 +346,10 @@ describe("public agent API routes", () => {
           Effect.runPromiseWith(runtimeServices)(
             activateMaterialCatalog([material], ["en"]).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )

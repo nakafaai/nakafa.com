@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
 import contentCompactionTable from "@repo/backend/confect/_generated/tables/contentCompaction";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import {
   compactionPhaseValidator,
@@ -89,7 +90,7 @@ export const readCycle = Effect.fn("contentRelease.readCompactionCycle")(
 const loadCompaction = Effect.fn("contentRelease.loadCompaction")(function* () {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("contentCompaction")
+    .table(contentCompactionTable)
     .get("by_key", "primary")
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -108,10 +109,13 @@ export const ensureCompactionRow = Effect.fn(
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const id = yield* writer
-    .table("contentCompaction")
+    .table(contentCompactionTable)
     .insert({ compactedFloor: 0, key: "primary" })
     .pipe(Effect.orDie);
-  return yield* database.table("contentCompaction").get(id).pipe(Effect.orDie);
+  return yield* database
+    .table(contentCompactionTable)
+    .get(id)
+    .pipe(Effect.orDie);
 });
 
 /**
@@ -128,7 +132,7 @@ export const isCompactionIdle = Effect.fn("contentRelease.isCompactionIdle")(
     }
     const database = yield* DatabaseReader;
     const oldest = yield* database
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .index("by_sequence", (query) => query.gte("sequence", compactedFloor))
       .first()
       .pipe(Effect.map(Option.getOrNull), Effect.orDie);

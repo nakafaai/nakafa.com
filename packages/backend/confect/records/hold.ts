@@ -1,4 +1,8 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import graduationLettersTable from "@repo/backend/confect/_generated/tables/graduationLetters";
+import graduationsTable from "@repo/backend/confect/_generated/tables/graduations";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
 import type {
   CohortHolder,
   PeriodHolder,
@@ -10,7 +14,7 @@ export const reportsHolder: CohortHolder = {
   hold: "reports",
   holds: Effect.fn("records.hold.reports")(function* (cohort) {
     const found = yield* (yield* DatabaseReader)
-      .table("reportCards")
+      .table(reportCardsTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", cohort._id)
       )
@@ -26,7 +30,7 @@ export const lettersHolder: CohortHolder = {
   hold: "letters",
   holds: Effect.fn("records.hold.letters")(function* (cohort) {
     const found = yield* (yield* DatabaseReader)
-      .table("graduationLetters")
+      .table(graduationLettersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", cohort._id)
       )
@@ -42,7 +46,7 @@ export const gradesHolder: PeriodHolder = {
   hold: "grades",
   holds: Effect.fn("records.hold.grades")(function* (period) {
     const found = yield* (yield* DatabaseReader)
-      .table("classGrades")
+      .table(classGradesTable)
       .index("by_periodId_and_state", (query) =>
         query.eq("periodId", period._id)
       )
@@ -58,7 +62,7 @@ export const graduationsHolder: PeriodHolder = {
   hold: "graduations",
   holds: Effect.fn("records.hold.graduations")(function* (period) {
     const found = yield* (yield* DatabaseReader)
-      .table("graduations")
+      .table(graduationsTable)
       .index("by_periodId", (query) => query.eq("periodId", period._id))
       .first()
       .pipe(Effect.orDie);

@@ -5,6 +5,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomReadsTable from "@repo/backend/confect/_generated/tables/classroomReads";
 import { Effect, Option, Schema, Struct } from "effect";
 
 /** One place of a class's forum: a channel, or one discussion of it. */
@@ -19,7 +20,7 @@ export const readMark = Effect.fn("classroom.forum.mark.read")(function* (
   place: typeof Place.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classroomReads")
+    .table(classroomReadsTable)
     .index("by_personId_and_channelId_and_threadId", (query) =>
       query
         .eq("personId", personId)
@@ -41,7 +42,7 @@ export const moveMark = Effect.fn("classroom.forum.mark.move")(function* (
   place: typeof Place.Type,
   at: number
 ) {
-  const writer = (yield* DatabaseWriter).table("classroomReads");
+  const writer = (yield* DatabaseWriter).table(classroomReadsTable);
   const mark = yield* readMark(personId, place);
   if (Option.isNone(mark)) {
     yield* writer

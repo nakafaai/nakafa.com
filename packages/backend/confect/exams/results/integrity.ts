@@ -1,5 +1,8 @@
 import type { ExamAttemptsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSignalsTable from "@repo/backend/confect/_generated/tables/examSignals";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { ResultSitting } from "@repo/backend/confect/exams/results/access";
 import type { IntegrityRow } from "@repo/backend/confect/exams/results/contract";
 import { Array as Arr, Effect, Option, Order, Record as Rec } from "effect";
@@ -28,7 +31,7 @@ const reportRow = Effect.fn("exams.results.integrity.row")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const signals = yield* reader
-    .table("examSignals")
+    .table(examSignalsTable)
     .index("by_attemptId_and_at", (query) => query.eq("attempt", attempt._id))
     .take(ATTEMPT_SIGNALS)
     .pipe(Effect.orDie);
@@ -49,7 +52,7 @@ const reportRow = Effect.fn("exams.results.integrity.row")(function* (
     return Option.none();
   }
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(attempt.person)
     .pipe(Effect.orDie);
   return Option.some({
@@ -70,7 +73,7 @@ export const integrityReport = Effect.fn("exams.results.integrity")(
   function* () {
     const sitting = yield* ResultSitting;
     const attempts = yield* (yield* DatabaseReader)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .index("by_sittingId_and_state_and_deadline", (query) =>
         query.eq("sitting", sitting._id).eq("state", "submitted")
       )

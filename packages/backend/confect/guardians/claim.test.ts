@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import {
   claimForAddress,
   claimGuardianPersons,
@@ -38,9 +41,9 @@ const guardianAccount = (
   fixture.run(
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
-      const link = yield* reader.table("guardianLinks").get(linkId);
+      const link = yield* reader.table(guardianLinksTable).get(linkId);
       const guardian = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(link.guardianPersonId);
       return guardian.account;
     })
@@ -99,7 +102,7 @@ describe("guardians/claim", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("users")
+              .table(usersTable)
               .patch(guardian.userId, { deletedAt: TENANCY_NOW })
           )
         );

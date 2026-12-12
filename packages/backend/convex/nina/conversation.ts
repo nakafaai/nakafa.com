@@ -2,4 +2,3 @@ import registeredFunctions from "../../confect/_generated/registeredFunctions/ni
 
 export const get = registeredFunctions.get;
 export const turns = registeredFunctions.turns;
-export const experimental_reuseContext = true;

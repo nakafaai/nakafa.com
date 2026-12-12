@@ -6,6 +6,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
 import { Array as Arr, Duration, Effect } from "effect";
 
 /**
@@ -27,7 +28,7 @@ const markPage = Effect.fn("notifications.read.page")(function* (
     ),
     (row) =>
       writer
-        .table("notifications")
+        .table(notificationsTable)
         .patch(row._id, { readAt })
         .pipe(Effect.orDie),
     { discard: true }
@@ -48,7 +49,7 @@ export const markPersonRead = Effect.fn("notifications.read.person")(function* (
   readAt: number
 ) {
   const page = yield* (yield* DatabaseReader)
-    .table("notifications")
+    .table(notificationsTable)
     .index("by_recipientPersonId_and_createdAt", (query) =>
       query.eq("recipientPersonId", personId)
     )
@@ -72,7 +73,7 @@ export const markAccountRead = Effect.fn("notifications.read.account")(
     readAt: number
   ) {
     const page = yield* (yield* DatabaseReader)
-      .table("notifications")
+      .table(notificationsTable)
       .index("by_recipientUserId_and_createdAt", (query) =>
         query.eq("recipientUserId", userId)
       )

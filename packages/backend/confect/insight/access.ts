@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { Effect, Option } from "effect";
@@ -10,7 +11,7 @@ export const requireStudent = Effect.fn("insight.access.student")(function* (
 ) {
   const row = yield* Class;
   const member = yield* (yield* DatabaseReader)
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_cohortId_and_personId", (query) =>
       query.eq("cohortId", row.cohortId).eq("personId", personId)
     )

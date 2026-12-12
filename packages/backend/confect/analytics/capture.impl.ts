@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { components } from "@repo/backend/confect/_generated/components";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { ActionCtx as ActionCtxService } from "@repo/backend/confect/_generated/services";
 import { toProductAnalyticsCaptureError } from "@repo/backend/confect/analytics/capture";
 import spec from "@repo/backend/confect/analytics/capture.spec";
@@ -13,7 +15,6 @@ import { Effect, flow, Layer } from "effect";
  * location, so the event joins no account and no other event.
  */
 const deliverProductEvent = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deliverProductEvent",
   Effect.fn("analytics.capture.deliverProductEvent")(function* (args) {
@@ -40,7 +41,7 @@ const deliverProductEvent = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(deliverProductEvent),
   GroupImpl.finalize
 );

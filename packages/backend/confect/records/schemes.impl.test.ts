@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import gradingSchemesTable from "@repo/backend/confect/_generated/tables/gradingSchemes";
 import {
   classOf,
   cohort,
@@ -235,7 +236,7 @@ describe("records/schemes amend and remove", () => {
       const fixture = yield* tenancyFixture;
       const foreign = yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("gradingSchemes").insert({
+          writer.table(gradingSchemesTable).insert({
             bands: [],
             effectiveFrom: 1,
             kktp: 70,

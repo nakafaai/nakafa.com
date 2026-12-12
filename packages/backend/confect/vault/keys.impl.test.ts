@@ -2,6 +2,9 @@ import { describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantKeysTable from "@repo/backend/confect/_generated/tables/tenantKeys";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import vaultKeysTable from "@repo/backend/confect/_generated/tables/vaultKeys";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import {
   readLearnerKeys,
@@ -26,7 +29,7 @@ const { current, retired } = TEST_ROOT_KEYS;
 
 const roots = Effect.fn("test.vault.rotation.roots")(function* () {
   const rows = yield* (yield* DatabaseReader)
-    .table("vaultKeys")
+    .table(vaultKeysTable)
     .index("by_creation_time")
     .collect();
   return Arr.map(rows, (row) => row.root);
@@ -34,7 +37,7 @@ const roots = Effect.fn("test.vault.rotation.roots")(function* () {
 
 const schoolRoots = Effect.fn("test.vault.rotation.schoolRoots")(function* () {
   const rows = yield* (yield* DatabaseReader)
-    .table("tenantKeys")
+    .table(tenantKeysTable)
     .index("by_creation_time")
     .collect();
   return Arr.map(rows, (row) => row.root);
@@ -73,7 +76,7 @@ describe("vault root key rotation through the registered function", () => {
                 withRoots(current)
               );
               const user = yield* (yield* DatabaseReader)
-                .table("users")
+                .table(usersTable)
                 .get(userId);
               expect(yield* openText(keys, memory, sealed)).toBe(user.name);
             }

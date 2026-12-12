@@ -5,7 +5,8 @@ import {
   canonicalizeMaterialProjection,
   MaterialLessonProjectionSchema,
 } from "@nakafa/aksara-contracts/projection/material";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { materialLayer } from "@repo/backend/content/material/confect";
 import { readMaterialModel } from "@repo/backend/content/material/read";
@@ -34,7 +35,7 @@ const activateCatalog = (
   projections?: Parameters<typeof activateMaterialCatalog>[0]
 ) =>
   activateMaterialCatalog(projections).pipe(
-    Effect.provide(mutationLayer(confectSchema, ctx))
+    Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
   );
 
 /** Builds one material model read through the production layers for a query. */
@@ -47,7 +48,7 @@ const readModel = (
     Effect.provide(
       Layer.provideMerge(
         materialLayer,
-        ConfectDatabaseReader.layer(confectSchema, ctx.db)
+        ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
       )
     )
   );

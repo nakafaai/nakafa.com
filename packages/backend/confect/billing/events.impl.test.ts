@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import billingEventsTable from "@repo/backend/confect/_generated/tables/billingEvents";
 import { BILLING_EVENT_RETENTION_MS } from "@repo/backend/confect/billing/events";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { Effect } from "effect";
@@ -37,7 +38,7 @@ describe("billing/events.impl", () => {
       yield* t.run(
         Effect.gen(function* () {
           const writer = yield* DatabaseWriter;
-          yield* writer.table("billingEvents").insert({
+          yield* writer.table(billingEventsTable).insert({
             ...delivery,
             key: "expired",
             processedAt: NOW - BILLING_EVENT_RETENTION_MS - 1,

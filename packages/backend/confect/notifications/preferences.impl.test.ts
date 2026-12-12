@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import noticeMailsTable from "@repo/backend/confect/_generated/tables/noticeMails";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { queueMail } from "@repo/backend/confect/notifications/mail";
 import {
   forumClass,
@@ -24,7 +26,7 @@ const mailed = (fixture: Fixture) =>
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const person = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.student.personId);
       yield* queueMail(
         "taskMissed",
@@ -34,7 +36,7 @@ const mailed = (fixture: Fixture) =>
         Option.none()
       );
       const rows = yield* reader
-        .table("noticeMails")
+        .table(noticeMailsTable)
         .index("by_creation_time")
         .take(5);
       return rows.length;

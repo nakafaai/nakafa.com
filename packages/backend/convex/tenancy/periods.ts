@@ -7,4 +7,3 @@ export const list = registeredFunctions.list;
 export const open = registeredFunctions.open;
 export const remove = registeredFunctions.remove;
 export const restore = registeredFunctions.restore;
-export const experimental_reuseContext = true;

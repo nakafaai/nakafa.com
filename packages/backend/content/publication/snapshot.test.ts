@@ -8,7 +8,8 @@ import {
   inheritContentSnapshots,
   replaceContentSnapshot,
 } from "@nakafa/aksara-contracts/release/snapshot/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { encodeSnapshotJson } from "@repo/backend/confect/contentRelease/wire";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
@@ -45,7 +46,10 @@ async function activateProgram(
     Effect.runPromise(
       stageProgramSnapshot(data).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     )
@@ -86,7 +90,7 @@ describe("contentRelease/runtime/snapshot", () => {
             Effect.provide(
               Layer.provideMerge(
                 publicationLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -100,7 +104,7 @@ describe("contentRelease/runtime/snapshot", () => {
             Effect.provide(
               Layer.provideMerge(
                 publicationLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -122,7 +126,7 @@ describe("contentRelease/runtime/snapshot", () => {
             Effect.provide(
               Layer.provideMerge(
                 publicationLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -142,7 +146,7 @@ describe("contentRelease/runtime/snapshot", () => {
             Effect.provide(
               Layer.provideMerge(
                 publicationLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )
@@ -166,7 +170,7 @@ describe("contentRelease/runtime/snapshot", () => {
                   Effect.provide(
                     Layer.provideMerge(
                       publicationLayer,
-                      ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                      ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                     )
                   )
                 )
@@ -186,7 +190,7 @@ describe("contentRelease/runtime/snapshot", () => {
                   Effect.provide(
                     Layer.provideMerge(
                       publicationLayer,
-                      ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                      ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                     )
                   )
                 )
@@ -230,7 +234,7 @@ describe("contentRelease/runtime/snapshot", () => {
                 Effect.provide(
                   Layer.provideMerge(
                     publicationLayer,
-                    ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                    ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
                   )
                 )
               )
@@ -295,7 +299,7 @@ describe("contentRelease/runtime/snapshot", () => {
             Effect.provide(
               Layer.provideMerge(
                 publicationLayer,
-                ConfectDatabaseReader.layer(confectSchema, ctx.db)
+                ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
               )
             )
           )

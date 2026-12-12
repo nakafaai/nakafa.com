@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightDraftsTable from "@repo/backend/confect/_generated/tables/insightDrafts";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightNarrativesTable from "@repo/backend/confect/_generated/tables/insightNarratives";
 import {
   forumClass,
   keyedFixture,
@@ -33,7 +36,7 @@ const standings = (
       Effect.forEach(
         Arr.range(1, count),
         (index) =>
-          writer.table("insightMastery").insert({
+          writer.table(insightMasteryTable).insert({
             competency: `Kompetensi ${index}`,
             earned: 1,
             observations: 1,
@@ -58,15 +61,15 @@ const kept = (
     Effect.gen(function* () {
       const reader = yield* DatabaseReader;
       const mastery = yield* reader
-        .table("insightMastery")
+        .table(insightMasteryTable)
         .index("by_periodId", (query) => query.eq("periodId", periodId))
         .take(300);
       const written = yield* reader
-        .table("insightNarratives")
+        .table(insightNarrativesTable)
         .index("by_periodId", (query) => query.eq("periodId", periodId))
         .take(10);
       const drafts = yield* reader
-        .table("insightDrafts")
+        .table(insightDraftsTable)
         .index("by_periodId", (query) => query.eq("periodId", periodId))
         .take(10);
       return mastery.length + written.length + drafts.length;
@@ -106,7 +109,7 @@ describe("insight/retention", () => {
       });
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("insightDrafts").insert({
+          writer.table(insightDraftsTable).insert({
             askedBy: fixture.people.teacher.personId,
             classId: forum.classId,
             periodId: term.id,

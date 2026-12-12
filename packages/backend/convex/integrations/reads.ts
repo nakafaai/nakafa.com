@@ -6,4 +6,3 @@ export const grades = registeredFunctions.grades;
 export const people = registeredFunctions.people;
 export const periods = registeredFunctions.periods;
 export const placements = registeredFunctions.placements;
-export const experimental_reuseContext = true;

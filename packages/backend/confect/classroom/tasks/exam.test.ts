@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import {
   firstPage,
   forumClass,
@@ -74,8 +76,11 @@ describe("classroom/tasks/exam", () => {
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all([
-              reader.table("classes").get(forum.classId),
-              reader.table("examSittings").index("by_creation_time").take(10),
+              reader.table(classesTable).get(forum.classId),
+              reader
+                .table(examSittingsTable)
+                .index("by_creation_time")
+                .take(10),
             ])
           )
         );

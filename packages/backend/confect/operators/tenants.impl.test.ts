@@ -5,6 +5,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { operatorAccount } from "@repo/backend/test/operators";
@@ -195,7 +198,7 @@ describe("operators/tenants suspend", () => {
         const gone = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const tenantId = yield* writer.table("tenants").insert({
+            const tenantId = yield* writer.table(tenantsTable).insert({
               country: "ID",
               currency: "IDR",
               kind: "school",
@@ -204,7 +207,7 @@ describe("operators/tenants suspend", () => {
               slug: slugOf("lenyap"),
               status: "active",
             });
-            yield* writer.table("tenants").delete(tenantId);
+            yield* writer.table(tenantsTable).delete(tenantId);
             return tenantId;
           })
         );
@@ -265,7 +268,7 @@ describe("operators/tenants replaceOwner", () => {
         expect(yield* fixture.run(journal)).toEqual(before);
         const owner = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(opened.owner)
+            reader.table(tenantPeopleTable).get(opened.owner)
           )
         );
         expect(owner).toMatchObject({
@@ -296,13 +299,13 @@ describe("operators/tenants replaceOwner", () => {
           Effect.flatMap(DatabaseReader, (reader) =>
             Effect.all({
               invites: reader
-                .table("tenantInvites")
+                .table(tenantInvitesTable)
                 .index("by_tenantId_and_state_status", (query) =>
                   query.eq("tenantId", opened.tenant)
                 )
                 .take(10),
               people: reader
-                .table("tenantPeople")
+                .table(tenantPeopleTable)
                 .index("by_tenantId_and_status", (query) =>
                   query.eq("tenantId", opened.tenant)
                 )
@@ -379,7 +382,7 @@ describe("operators/tenants replaceOwner", () => {
         );
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenants").patch(opened.tenant, {
+            writer.table(tenantsTable).patch(opened.tenant, {
               policies: {
                 emailDomains: ["domain.example.test"],
                 nina: false,
@@ -398,7 +401,7 @@ describe("operators/tenants replaceOwner", () => {
         expect(denial).toMatchObject({ _tag: "InviteDomainRefused" });
         const stillOwner = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(opened.owner)
+            reader.table(tenantPeopleTable).get(opened.owner)
           )
         );
         expect(stillOwner.status).toBe("active");

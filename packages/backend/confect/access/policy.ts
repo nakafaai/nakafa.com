@@ -4,6 +4,23 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
+import classGradesTable from "@repo/backend/confect/_generated/tables/classGrades";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import reportCardsTable from "@repo/backend/confect/_generated/tables/reportCards";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import tenantVisitsTable from "@repo/backend/confect/_generated/tables/tenantVisits";
 import type { kinds } from "@repo/backend/confect/access/catalog";
 import { entries } from "@repo/backend/confect/access/catalog";
 import type { Placement } from "@repo/backend/confect/access/decision";
@@ -36,7 +53,7 @@ export const activeGrants = Effect.fn("access.grants.active")(function* (
   personId: GenericId.GenericId<"tenantPeople">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .index("by_personId_and_status", (query) =>
       query.eq("personId", personId).eq("status", "active")
     )
@@ -44,11 +61,35 @@ export const activeGrants = Effect.fn("access.grants.active")(function* (
     .pipe(Effect.orDie);
 });
 
+/**
+ * The table handle of each kind's subjects. A kind names its table, and a read
+ * takes the handle, so a subject loads from its own table without loading the
+ * definition of any other; a kind whose table has no handle here fails to compile.
+ */
+const subjectTables = {
+  classGrades: classGradesTable,
+  classes: classesTable,
+  connectorConnections: connectorConnectionsTable,
+  editorDocuments: editorDocumentsTable,
+  examSittings: examSittingsTable,
+  exams: examsTable,
+  guardianLinks: guardianLinksTable,
+  integrationClients: integrationClientsTable,
+  reportCards: reportCardsTable,
+  tenantCohorts: tenantCohortsTable,
+  tenantGrants: tenantGrantsTable,
+  tenantPeople: tenantPeopleTable,
+  tenantPeriods: tenantPeriodsTable,
+  tenantUnits: tenantUnitsTable,
+  tenantVisits: tenantVisitsTable,
+  tenants: tenantsTable,
+} satisfies Record.ReadonlyRecord<(typeof kinds)[number]["table"], unknown>;
+
 /** Loads one subject of a kind by ID; a missing document is `None`, never an error. */
 const load = <const K extends (typeof kinds)[number]>(kind: K) =>
   Effect.fn("access.load")(function* (id: GenericId.GenericId<K["table"]>) {
     return yield* (yield* DatabaseReader)
-      .table(Struct.get(kind, "table"))
+      .table(Struct.get(subjectTables, Struct.get(kind, "table")))
       .get(id)
       .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   });
@@ -299,7 +340,7 @@ const make = <
       subject: { id: row._id, kind: name },
     }).pipe(Effect.orDie);
     return yield* (yield* DatabaseWriter)
-      .table("journalEntries")
+      .table(journalEntriesTable)
       .insert(entry)
       .pipe(Effect.orDie);
   });

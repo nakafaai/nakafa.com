@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import billingPaymentsTable from "@repo/backend/confect/_generated/tables/billingPayments";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import type { billingPaymentValidator } from "@repo/backend/confect/billing/schema";
 import { BillingRail } from "@repo/backend/confect/billing/schema";
@@ -40,7 +41,7 @@ export const recordPayment = Effect.fn("billing.payments.record")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const existing = yield* reader
-    .table("billingPayments")
+    .table(billingPaymentsTable)
     .index("by_rail_and_providerPaymentId", (query) =>
       query
         .eq("rail", payment.rail)
@@ -51,7 +52,7 @@ export const recordPayment = Effect.fn("billing.payments.record")(function* (
   const writer = yield* DatabaseWriter;
   if (Option.isNone(existing)) {
     const paymentId = yield* writer
-      .table("billingPayments")
+      .table(billingPaymentsTable)
       .insert(payment)
       .pipe(Effect.orDie);
     return { kind: "recorded", paymentId } satisfies PaymentRecorded;
@@ -64,7 +65,7 @@ export const recordPayment = Effect.fn("billing.payments.record")(function* (
   }
   // The time the money arrived is kept as first stored; only the state moves.
   yield* writer
-    .table("billingPayments")
+    .table(billingPaymentsTable)
     .replace(existing.value._id, {
       ...payment,
       paidAt: existing.value.paidAt,
@@ -97,7 +98,7 @@ export const hasPersonalPayment = Effect.fn("billing.payments.hasPersonal")(
       yield* personalAccounts(userId),
       (account) =>
         reader
-          .table("billingPayments")
+          .table(billingPaymentsTable)
           .index("by_accountId_and_paidAt", (query) =>
             query.eq("accountId", account._id)
           )
@@ -120,7 +121,7 @@ export const readRecentPayments = Effect.fn("billing.payments.readRecent")(
       yield* personalAccounts(userId),
       (account) =>
         reader
-          .table("billingPayments")
+          .table(billingPaymentsTable)
           .index(
             "by_accountId_and_paidAt",
             (query) => query.eq("accountId", account._id),

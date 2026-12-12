@@ -1,7 +1,9 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import rosterPublic from "@repo/backend/confect/_generated/refs/roster";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { QueryRunner } from "@repo/backend/confect/_generated/services";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { requireAuth } from "@repo/backend/confect/auth/session";
@@ -50,7 +52,6 @@ const linesFrom = (
 
 /** Every student of the period, read a page at a time under the caller's access. */
 const lines = FunctionImpl.make(
-  databaseSchema,
   spec,
   "lines",
   Effect.fn("roster.exports.lines")(function* (args) {
@@ -59,7 +60,7 @@ const lines = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(lines),
   Layer.provide(session),
   GroupImpl.finalize

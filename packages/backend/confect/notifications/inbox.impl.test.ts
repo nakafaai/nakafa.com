@@ -1,6 +1,8 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { HELD_SCHOOL_LIMIT } from "@repo/backend/confect/notifications/held";
 import type { NotificationView } from "@repo/backend/confect/notifications/schema";
 import {
@@ -144,7 +146,7 @@ describe("notifications/inbox list", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             Effect.all([
-              writer.table("notifications").insert({
+              writer.table(notificationsTable).insert({
                 changeType: "person.invited",
                 createdAt: NOW,
                 inviteId: made.id,
@@ -153,7 +155,7 @@ describe("notifications/inbox list", () => {
                 subject: { id: anaNf, kind: "person" },
                 tenantId: fixture.tenants.nf,
               }),
-              writer.table("notifications").insert({
+              writer.table(notificationsTable).insert({
                 changeType: "person.invited",
                 createdAt: NOW,
                 inviteId: made.id,
@@ -208,7 +210,7 @@ describe("notifications/inbox list", () => {
             Effect.forEach(
               Arr.makeBy(3, (index) => index),
               () =>
-                writer.table("notifications").insert({
+                writer.table(notificationsTable).insert({
                   changeType: "person.invited",
                   createdAt: NOW,
                   inviteId: made.id,
@@ -383,7 +385,7 @@ describe("notifications/inbox read", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("tenantPeople").patch(anaNf, {
+          writer.table(tenantPeopleTable).patch(anaNf, {
             account: { state: "unclaimed" },
           })
         )
@@ -444,7 +446,7 @@ describe("notifications/inbox read", () => {
       );
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("notifications").delete(row._id)
+          writer.table(notificationsTable).delete(row._id)
         )
       );
       const refused = yield* fixture

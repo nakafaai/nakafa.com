@@ -5,6 +5,10 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import billingPaymentsTable from "@repo/backend/confect/_generated/tables/billingPayments";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
 import { endSubscriptionGrant } from "@repo/backend/confect/billing/end";
 import { scheduleProjection } from "@repo/backend/confect/billing/grants";
 import { readSubscription } from "@repo/backend/confect/billing/subscriptions";
@@ -29,7 +33,7 @@ const endPass = Effect.fn("billing.xendit.refund.pass")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const account = yield* reader
-    .table("billingAccounts")
+    .table(billingAccountsTable)
     .get(payment.accountId)
     .pipe(Effect.orDie);
   if (account.owner.kind !== "personal") {
@@ -37,7 +41,7 @@ const endPass = Effect.fn("billing.xendit.refund.pass")(function* (
   }
   const { userId } = account.owner;
   const grants = yield* reader
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .index("by_userId_and_validTo", (query) =>
       query.eq("userId", userId).gt("validTo", endsAt)
     )
@@ -51,7 +55,7 @@ const endPass = Effect.fn("billing.xendit.refund.pass")(function* (
     return;
   }
   yield* (yield* DatabaseWriter)
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .patch(grant.value._id, {
       validTo: Math.max(endsAt, grant.value.validFrom),
     })
@@ -80,7 +84,7 @@ const endPlan = Effect.fn("billing.xendit.refund.plan")(function* (
     return;
   }
   yield* (yield* DatabaseWriter)
-    .table("billingSubscriptions")
+    .table(billingSubscriptionsTable)
     .patch(subscriptionId, {
       cancelAtPeriodEnd: true,
       currentPeriodEnd: endsAt,
@@ -117,7 +121,7 @@ export const applyRefund = Effect.fn("billing.xendit.refund.apply")(function* (
   }
   const refund = decoded.value;
   const stored = yield* (yield* DatabaseReader)
-    .table("billingPayments")
+    .table(billingPaymentsTable)
     .index("by_rail_and_providerPaymentId", (query) =>
       query.eq("rail", "xendit").eq("providerPaymentId", refund.payment_id)
     )
@@ -140,7 +144,7 @@ export const applyRefund = Effect.fn("billing.xendit.refund.apply")(function* (
   }
   const refundedAt = DateTime.toEpochMillis(refund.updated);
   yield* (yield* DatabaseWriter)
-    .table("billingPayments")
+    .table(billingPaymentsTable)
     .patch(payment._id, { status: "refunded", providerUpdatedAt: refundedAt })
     .pipe(Effect.orDie);
   yield* Match.value(payment).pipe(

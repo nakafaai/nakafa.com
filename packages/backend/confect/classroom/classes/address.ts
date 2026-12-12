@@ -1,6 +1,7 @@
 import type { GenericId } from "@confect/core";
 import type { ClassesDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classesTable from "@repo/backend/confect/_generated/tables/classes";
 import { placeClass } from "@repo/backend/confect/classroom/authority";
 import { CLASS_ADDRESS_LIMIT } from "@repo/backend/confect/classroom/class";
 import { ClassAmbiguous } from "@repo/backend/confect/classroom/errors";
@@ -20,7 +21,7 @@ export const holdersOf = Effect.fn("classroom.classes.holders")(function* (
   classSlug: string
 ) {
   const holders = yield* (yield* DatabaseReader)
-    .table("classes")
+    .table(classesTable)
     .index("by_tenantId_and_slug", (query) =>
       query.eq("tenantId", tenantId).eq("slug", classSlug)
     )
@@ -57,7 +58,7 @@ const blocks = Effect.fnUntraced(function* (
  */
 const isFree = Effect.fnUntraced(function* (place: Place, slug: string) {
   const taken = yield* (yield* DatabaseReader)
-    .table("classes")
+    .table(classesTable)
     .index("by_periodId_and_slug", (query) =>
       query.eq("periodId", place.periodId).eq("slug", slug)
     )

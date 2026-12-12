@@ -1,5 +1,4 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import {
   createLearnerCheckout,
@@ -25,7 +24,6 @@ import { Effect } from "effect";
  * buys it through Xendit without a card, as they buy a pass.
  */
 export const generateTopupCheckoutLink = FunctionImpl.make(
-  databaseSchema,
   spec,
   "generateTopupCheckoutLink",
   Effect.fn("billing.sessions.generateTopupCheckoutLink")(function* (args) {

@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { storedDocument } from "@repo/backend/confect/editor/document";
 import {
   insertStep,
@@ -48,7 +50,7 @@ const promptDocumentOf = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .get(questionId)
         .pipe(
           Effect.map((question) => question.prompt),
@@ -106,7 +108,7 @@ describe("exams/sittings prompt", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("examQuestions")
+              .table(examQuestionsTable)
               .patch(questionId, { reading })
               .pipe(Effect.orDie)
           )
@@ -165,7 +167,7 @@ describe("exams/sittings prompt", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("editorDocuments")
+              .table(editorDocumentsTable)
               .patch(document, { head: 300 })
               .pipe(Effect.orDie)
           )

@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { readsSubject } from "@repo/backend/confect/integrations/subject";
 import type { Fixture } from "@repo/backend/test/hooks";
 import { seeded } from "@repo/backend/test/hooks";
@@ -26,11 +28,11 @@ describe("readsSubject", () => {
       Effect.gen(function* () {
         const reader = yield* DatabaseReader;
         const client = yield* reader
-          .table("integrationClients")
+          .table(integrationClientsTable)
           .get(clientId)
           .pipe(Effect.orDie);
         const tenant = yield* reader
-          .table("tenants")
+          .table(tenantsTable)
           .get(client.tenantId)
           .pipe(Effect.orDie);
         return { client, tenant };

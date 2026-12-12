@@ -5,6 +5,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import {
   CLOSES_AT,
   keyedExam,
@@ -32,7 +34,7 @@ const roomsOf = (
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
       reader
-        .table("examSittings")
+        .table(examSittingsTable)
         .index("by_examId_and_opensAt", (query) => query.eq("examId", examId))
         .take(10)
         .pipe(Effect.orDie)
@@ -164,7 +166,7 @@ describe("exams/sittings cancel", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("tenantUnits")
+              .table(tenantUnitsTable)
               .patch(fixture.units.smp, { status: "archived" })
           )
         );
@@ -193,7 +195,7 @@ describe("exams/sittings cancel", () => {
       });
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("examSittings").patch(made.id, { state: "open" })
+          writer.table(examSittingsTable).patch(made.id, { state: "open" })
         )
       );
       const refused = yield* fixture

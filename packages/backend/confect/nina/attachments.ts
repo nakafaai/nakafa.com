@@ -9,6 +9,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import ninaUploadsTable from "@repo/backend/confect/_generated/tables/ninaUploads";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import {
   countMessageTokens,
@@ -34,7 +36,7 @@ const readEntry = Effect.fn("nina.attachments.entry")(function* (
   fileId: GenericId.GenericId<"bucketFiles">
 ) {
   const file = yield* (yield* DatabaseReader)
-    .table("bucketFiles")
+    .table(bucketFilesTable)
     .get(fileId)
     .pipe(Effect.mapError(readFailure));
   return {
@@ -141,7 +143,7 @@ export const consumeAttachments = Effect.fn("nina.attachments.consume")(
       uploadIds,
       Effect.fn("nina.attachments.resolve")(function* (uploadId) {
         const upload = yield* reader
-          .table("ninaUploads")
+          .table(ninaUploadsTable)
           .get(uploadId)
           .pipe(
             Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -174,7 +176,7 @@ export const consumeAttachments = Effect.fn("nina.attachments.consume")(
     });
     yield* requireDocumentLimit(files);
     yield* Effect.forEach(files, (file) =>
-      writer.table("ninaUploads").delete(file.uploadId).pipe(Effect.orDie)
+      writer.table(ninaUploadsTable).delete(file.uploadId).pipe(Effect.orDie)
     );
     return {
       fileIds: Arr.map(files, (file) => file.fileId),

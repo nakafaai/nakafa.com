@@ -1,6 +1,6 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
 import { archiveMark } from "@repo/backend/confect/classroom/archive";
 import spec from "@repo/backend/confect/classroom/forum/channels.spec";
 import { ChannelFixed } from "@repo/backend/confect/classroom/forum/errors";
@@ -13,7 +13,6 @@ import { Effect } from "effect";
  * Admin or a subject teacher of the class, and refuses an archived class as a write.
  */
 export const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("classroom.forum.channels.archive")(function* ({
@@ -25,7 +24,7 @@ export const archive = FunctionImpl.make(
       return yield* new ChannelFixed();
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .patch(channelId, { archivedAt: yield* archiveMark(archived) })
       .pipe(Effect.orDie);
     return null;

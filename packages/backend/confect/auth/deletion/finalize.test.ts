@@ -3,7 +3,8 @@ import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { afterEach, describe, expect, it } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
 import refs from "@repo/backend/confect/_generated/refs";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { ACCOUNT_DELETION_TRANSACTION_BATCH_SIZE } from "@repo/backend/confect/auth/deletion/constants";
 import { finalizeAccountDeletion } from "@repo/backend/confect/auth/deletion/finalize";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
@@ -30,7 +31,7 @@ function finalize(t: TestConvex<typeof schema>, userId: Id<"users">) {
   return t.mutation((ctx) =>
     Effect.runPromise(
       finalizeAccountDeletion(userId).pipe(
-        Effect.provide(mutationLayer(confectSchema, ctx))
+        Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
       )
     )
   );
@@ -263,7 +264,7 @@ describe("auth/deletion/finalize", () => {
         );
         return Effect.runPromise(
           finalizeAccountDeletion(userId).pipe(
-            Effect.provide(mutationLayer(confectSchema, ctx))
+            Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
           )
         );
       })

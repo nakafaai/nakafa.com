@@ -1,6 +1,8 @@
 import type { GenericId } from "@confect/core";
 import type { TenantsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { openVisitOf, viewOf } from "@repo/backend/confect/operators/visit";
 import { TenantNotFound } from "@repo/backend/confect/tenancy/errors";
 import { UNIT_LIMIT } from "@repo/backend/confect/tenancy/schema";
@@ -11,7 +13,7 @@ export const loadTenant = Effect.fn("operators.directory.tenant")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenants")
+    .table(tenantsTable)
     .get(tenantId)
     .pipe(
       Effect.catchTags({
@@ -31,7 +33,7 @@ export const rowOf = Effect.fn("operators.directory.row")(function* (
   operatorId: GenericId.GenericId<"operators">
 ) {
   const units = yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .index("by_tenantId_and_status", (query) =>
       query.eq("tenantId", tenant._id)
     )

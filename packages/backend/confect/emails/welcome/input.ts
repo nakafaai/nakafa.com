@@ -1,5 +1,7 @@
 import type { ActiveAppLocaleCode } from "@nakafa/aksara-contracts/locale";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import welcomeEmailIntentsTable from "@repo/backend/confect/_generated/tables/welcomeEmailIntents";
 import type { PageCatalogInput } from "@repo/backend/confect/emails/legal";
 import { resolveLegalLinks } from "@repo/backend/confect/emails/legal";
 import { unsubscribePage } from "@repo/backend/confect/emails/unsubscribe/token";
@@ -31,7 +33,7 @@ export const readWelcomeIntentInput = Effect.fn(
   function* (intentId: Id<"welcomeEmailIntents">) {
     const database = yield* DatabaseReader;
     const intent = yield* database
-      .table("welcomeEmailIntents")
+      .table(welcomeEmailIntentsTable)
       .get(intentId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -41,7 +43,7 @@ export const readWelcomeIntentInput = Effect.fn(
       return null;
     }
     const user = yield* database
-      .table("users")
+      .table(usersTable)
       .get(intent.userId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

@@ -1,10 +1,14 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Id } from "@repo/backend/confect/_generated/id";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import commentReportsTable from "@repo/backend/confect/_generated/tables/commentReports";
+import commentsTable from "@repo/backend/confect/_generated/tables/comments";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { editOwnComment } from "@repo/backend/confect/comments/edit";
 import { CommentWriteError } from "@repo/backend/confect/comments/errors";
@@ -49,7 +53,6 @@ const readOwnComment = Effect.fn("comments.mutations.readOwnComment")(
 );
 
 const addComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "addComment",
   Effect.fn("comments.mutations.addComment")(function* (args) {
@@ -61,7 +64,6 @@ const addComment = FunctionImpl.make(
 
 /** Changes a learner's own comment: its Markdown, the photos it keeps, and the new photos it adds. */
 const editComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "editComment",
   Effect.fn("comments.mutations.editComment")(function* (args) {
@@ -73,7 +75,6 @@ const editComment = FunctionImpl.make(
 );
 
 const likeComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "likeComment",
   Effect.fn("comments.mutations.likeComment")(function* (args) {
@@ -86,7 +87,6 @@ const likeComment = FunctionImpl.make(
 );
 
 const unlikeComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unlikeComment",
   Effect.fn("comments.mutations.unlikeComment")(function* (args) {
@@ -103,7 +103,6 @@ const unlikeComment = FunctionImpl.make(
  * nothing. A learner cannot report their own comment, which they edit or delete instead.
  */
 const reportComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reportComment",
   Effect.fn("comments.mutations.reportComment")(function* (args) {
@@ -116,7 +115,7 @@ const reportComment = FunctionImpl.make(
       });
     }
     const existing = yield* (yield* DatabaseReader)
-      .table("commentReports")
+      .table(commentReportsTable)
       .get("by_commentId_and_userId", comment._id, user.appUser._id)
       .pipe(
         Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -127,7 +126,7 @@ const reportComment = FunctionImpl.make(
     }
     yield* spendCommentWrite("commentReport", user.appUser._id);
     yield* (yield* DatabaseWriter)
-      .table("commentReports")
+      .table(commentReportsTable)
       .insert({
         commentId: comment._id,
         createdAt: yield* Clock.currentTimeMillis,
@@ -144,18 +143,17 @@ const reportComment = FunctionImpl.make(
  * reports, and its replies with it when it is top-level.
  */
 const deleteComment = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deleteComment",
   Effect.fn("comments.mutations.deleteComment")(function* (args) {
     const user = yield* requireAuth();
     const comment = yield* readOwnComment(args.commentId, user.appUser._id);
-    yield* (yield* DatabaseWriter).table("comments").delete(comment._id);
+    yield* (yield* DatabaseWriter).table(commentsTable).delete(comment._id);
     return null;
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(addComment),
   Layer.provide(editComment),
   Layer.provide(likeComment),

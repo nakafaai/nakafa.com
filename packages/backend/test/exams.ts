@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import type { makeBucket } from "@repo/backend/test/bucket";
 import { uploadReserved } from "@repo/backend/test/bucket";
 import { nf } from "@repo/backend/test/editor";
@@ -12,12 +15,12 @@ import { Array as Arr, Effect } from "effect";
 
 /** Every exam row, for a test that expects none or one. */
 export const examRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("exams").index("by_creation_time").take(100)
+  reader.table(examsTable).index("by_creation_time").take(100)
 );
 
 /** Every question row, for a test that counts them. A full exam holds 200. */
 export const questionRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("examQuestions").index("by_creation_time").take(300)
+  reader.table(examQuestionsTable).index("by_creation_time").take(300)
 );
 
 /** The fixture the exam tests seed. */
@@ -98,7 +101,7 @@ export const archiveUnit = Effect.fn("test.exams.archiveUnit")(function* (
   unitId: GenericId.GenericId<"tenantUnits">
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .patch(unitId, { status: "archived" })
     .pipe(Effect.orDie);
 });
@@ -116,14 +119,14 @@ export const fillExam = Effect.fn("test.exams.fill")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const first = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(questionId)
     .pipe(Effect.orDie);
   const extra = yield* Effect.forEach(
     Arr.makeBy(count - 1, () => first),
     (row) =>
       writer
-        .table("examQuestions")
+        .table(examQuestionsTable)
         .insert({
           answers: row.answers,
           examId,
@@ -140,7 +143,7 @@ export const fillExam = Effect.fn("test.exams.fill")(function* (
         .pipe(Effect.orDie)
   );
   yield* writer
-    .table("exams")
+    .table(examsTable)
     .patch(examId, { questions: [questionId, ...extra] })
     .pipe(Effect.orDie);
 });

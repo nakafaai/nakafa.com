@@ -3,6 +3,7 @@ import type {
   ExamSittingsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
 import { rules } from "@repo/backend/confect/assessment/gate/rules";
 import { FoldPending } from "@repo/backend/confect/editor/errors";
 import { decodedSteps, foldedText } from "@repo/backend/confect/editor/result";
@@ -65,7 +66,7 @@ export const prompt = Effect.fn("exams.sittings.prompt")(function* (args: {
 export const currentPrompt = Effect.fn("exams.sittings.prompt.current")(
   function* (documentId: ExamQuestionsDoc["prompt"]) {
     const promptDocument = yield* (yield* DatabaseReader)
-      .table("editorDocuments")
+      .table(editorDocumentsTable)
       .get(documentId)
       .pipe(Effect.orDie);
     const snapshot = yield* snapshotOf(documentId);

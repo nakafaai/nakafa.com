@@ -1,6 +1,7 @@
 import { Ref } from "@confect/core";
 import { RegisteredConvexFunction } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import type databaseSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { MutationCtx } from "@repo/backend/convex/_generated/server";
 import type schema from "@repo/backend/convex/schema";
 import type { FunctionReference } from "convex/server";
@@ -22,7 +23,10 @@ export const inMutation =
     Effect.runPromise(
       program(ctx).pipe(
         Effect.provide(
-          RegisteredConvexFunction.mutationLayer(databaseSchema, ctx)
+          RegisteredConvexFunction.mutationLayer<typeof databaseSchema>(
+            tableNames,
+            ctx
+          )
         )
       )
     );

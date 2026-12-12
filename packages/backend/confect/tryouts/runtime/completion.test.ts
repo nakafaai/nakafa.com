@@ -1,5 +1,7 @@
 import { assert, describe, expect, it } from "@effect/vitest";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSectionAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutSectionAttempts";
 import {
   readSectionCompletion,
   requireFinalSectionAttempts,
@@ -27,9 +29,11 @@ const seedRunning = Effect.gen(function* () {
   return yield* world.run(
     Effect.gen(function* () {
       const database = yield* DatabaseReader;
-      const sections = database.table("tryoutSectionAttempts");
+      const sections = database.table(tryoutSectionAttemptsTable);
       return {
-        attempt: yield* database.table("tryoutAttempts").get(world.attemptId),
+        attempt: yield* database
+          .table(tryoutAttemptsTable)
+          .get(world.attemptId),
         other: yield* sections.get(otherId),
         section: yield* sections.get(world.sectionAttemptId),
       };

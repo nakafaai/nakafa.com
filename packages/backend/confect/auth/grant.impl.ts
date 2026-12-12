@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import schema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   listAgents,
   revokeAgent,
@@ -18,11 +20,10 @@ import spec from "@repo/backend/confect/auth/grant.spec";
 import session from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
-export default GroupImpl.make(schema, spec).pipe(
-  Layer.provide(FunctionImpl.make(schema, spec, "register", registerAgent)),
+export default GroupImpl.make(spec).pipe(
+  Layer.provide(FunctionImpl.make(spec, "register", registerAgent)),
   Layer.provide(
     FunctionImpl.make(
-      schema,
       spec,
       "describe",
       Effect.fn("auth.grant.describeQuery")(function* ({ clientId }) {
@@ -30,12 +31,12 @@ export default GroupImpl.make(schema, spec).pipe(
       })
     )
   ),
-  Layer.provide(FunctionImpl.make(schema, spec, "authorize", authorizeAgent)),
-  Layer.provide(FunctionImpl.make(schema, spec, "exchange", exchangeCode)),
-  Layer.provide(FunctionImpl.make(schema, spec, "refresh", refreshGrant)),
-  Layer.provide(FunctionImpl.make(schema, spec, "list", listAgents)),
-  Layer.provide(FunctionImpl.make(schema, spec, "revoke", revokeAgent)),
-  Layer.provide(FunctionImpl.make(schema, spec, "sweep", sweepAgents)),
+  Layer.provide(FunctionImpl.make(spec, "authorize", authorizeAgent)),
+  Layer.provide(FunctionImpl.make(spec, "exchange", exchangeCode)),
+  Layer.provide(FunctionImpl.make(spec, "refresh", refreshGrant)),
+  Layer.provide(FunctionImpl.make(spec, "list", listAgents)),
+  Layer.provide(FunctionImpl.make(spec, "revoke", revokeAgent)),
+  Layer.provide(FunctionImpl.make(spec, "sweep", sweepAgents)),
   Layer.provide(session),
   GroupImpl.finalize
 );

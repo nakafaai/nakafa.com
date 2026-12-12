@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
 import {
   hashBatch,
   validateStoredBatch,
@@ -99,7 +101,7 @@ export const stageItemProgram = Effect.fn("contentRelease.stageItemBatch")(
       );
     }
     const existing = yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_releaseId_and_itemBatchIndex", (query) =>
         query.eq("releaseId", releaseId).eq("itemBatchIndex", batchIndex)
       )
@@ -144,7 +146,7 @@ export const stageItemProgram = Effect.fn("contentRelease.stageItemBatch")(
       });
     }
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         stagedDeletes: release.stagedDeletes + batchDeletes,
         stagedItems: release.stagedItems + items.length,

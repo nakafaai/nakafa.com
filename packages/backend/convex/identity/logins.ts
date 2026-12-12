@@ -2,4 +2,3 @@ import registeredFunctions from "../../confect/_generated/registeredFunctions/id
 
 export const list = registeredFunctions.list;
 export const rename = registeredFunctions.rename;
-export const experimental_reuseContext = true;

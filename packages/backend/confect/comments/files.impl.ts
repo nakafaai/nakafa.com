@@ -1,13 +1,16 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import bucketInternal from "@repo/backend/confect/_generated/refs/bucket.server";
 import commentsInternal from "@repo/backend/confect/_generated/refs/comments.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
 } from "@repo/backend/confect/_generated/services";
+import commentUploadsTable from "@repo/backend/confect/_generated/tables/commentUploads";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { reserveUpload } from "@repo/backend/confect/bucket/file";
 import { inspectFile } from "@repo/backend/confect/bucket/stored";
@@ -54,7 +57,6 @@ const tooLarge = () =>
  * limit is refused, and any other answers the R2 address it is uploaded to, which binds its length and type.
  */
 const reserve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserve",
   Effect.fn("comments.files.reserve")(function* ({ byteSize, contentType }) {
@@ -82,7 +84,6 @@ const discardAll = (files: readonly FileId[]) =>
  * any other is deleted with its small copy, and the refusal names why.
  */
 const register = FunctionImpl.make(
-  databaseSchema,
   spec,
   "register",
   Effect.fn("comments.files.register")(
@@ -137,7 +138,6 @@ const register = FunctionImpl.make(
 
 /** Stores a registered photo for its learner. Its bytes were charged at its reservation. */
 const commit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "commit",
   Effect.fn("comments.files.commit")(function* ({
@@ -148,7 +148,7 @@ const commit = FunctionImpl.make(
     width,
   }) {
     return yield* (yield* DatabaseWriter)
-      .table("commentUploads")
+      .table(commentUploadsTable)
       .insert({
         createdAt: yield* Clock.currentTimeMillis,
         fileId,
@@ -163,13 +163,12 @@ const commit = FunctionImpl.make(
 
 /** Takes back a photo its learner has not posted. Another learner's photo is refused as a gone one. */
 const withdraw = FunctionImpl.make(
-  databaseSchema,
   spec,
   "withdraw",
   Effect.fn("comments.files.withdraw")(function* ({ uploadId }) {
     const user = yield* requireAuth();
     const upload = yield* (yield* DatabaseReader)
-      .table("commentUploads")
+      .table(commentUploadsTable)
       .get(uploadId)
       .pipe(Effect.option);
     if (Option.isNone(upload) || upload.value.userId !== user.appUser._id) {
@@ -185,13 +184,12 @@ const withdraw = FunctionImpl.make(
 
 /** Deletes the photos that stayed unposted past their lifetime. */
 const sweep = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sweep",
   Effect.fn("comments.files.sweep")(function* () {
     const now = yield* Clock.currentTimeMillis;
     const stale = yield* (yield* DatabaseReader)
-      .table("commentUploads")
+      .table(commentUploadsTable)
       .index("by_createdAt", (query) =>
         query.lt("createdAt", now - Duration.toMillis(UNPOSTED_LIFETIME))
       )
@@ -202,7 +200,7 @@ const sweep = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(reserve),
   Layer.provide(register),
   Layer.provide(commit),

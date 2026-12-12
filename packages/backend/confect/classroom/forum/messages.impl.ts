@@ -1,9 +1,12 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   classAccess,
@@ -50,7 +53,6 @@ import { Array as Arr, Clock, Effect, Layer, Option, Struct } from "effect";
  * discussions. The read is indexed by channel and bounded by the page size.
  */
 const page = FunctionImpl.make(
-  databaseSchema,
   spec,
   "page",
   Effect.fn("classroom.forum.messages.page")(function* ({
@@ -59,7 +61,7 @@ const page = FunctionImpl.make(
   }) {
     yield* classChannel(channelId, "forum.read");
     const found = yield* (yield* DatabaseReader)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index(
         "by_channelId_and_threadId",
         (query) => query.eq("channelId", channelId).eq("threadId", undefined),
@@ -79,7 +81,6 @@ const page = FunctionImpl.make(
  * retry after a lost answer never posts twice.
  */
 const send = FunctionImpl.make(
-  databaseSchema,
   spec,
   "send",
   Effect.fn("classroom.forum.messages.send")(function* ({
@@ -96,7 +97,7 @@ const send = FunctionImpl.make(
     yield* refuseArchived(channel);
     const reader = yield* DatabaseReader;
     const sent = yield* reader
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .index("by_channelId_and_clientKey", (query) =>
         query.eq("channelId", channel._id).eq("clientKey", clientKey)
       )
@@ -120,7 +121,7 @@ const send = FunctionImpl.make(
     const files = yield* takeUploads(attachments);
     const createdAt = yield* Clock.currentTimeMillis;
     const messageId = yield* (yield* DatabaseWriter)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .insert({
         ...fields,
         authorId: person._id,
@@ -140,7 +141,10 @@ const send = FunctionImpl.make(
       createdAt
     );
     return yield* messageView(
-      yield* reader.table("classroomMessages").get(messageId).pipe(Effect.orDie)
+      yield* reader
+        .table(classroomMessagesTable)
+        .get(messageId)
+        .pipe(Effect.orDie)
     );
   })
 );
@@ -150,7 +154,6 @@ const send = FunctionImpl.make(
  * change, and a message a teacher hid keeps no text to change.
  */
 const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("classroom.forum.messages.edit")(function* ({ messageId, text }) {
@@ -173,7 +176,7 @@ const edit = FunctionImpl.make(
       ).pipe(Effect.orDie),
     });
     yield* (yield* DatabaseWriter)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .replace(message._id, Struct.omit(edited, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     return yield* messageView(edited);
@@ -185,7 +188,6 @@ const edit = FunctionImpl.make(
  * place in the channel stays, and the journal records the hide without the text.
  */
 const hide = FunctionImpl.make(
-  databaseSchema,
   spec,
   "hide",
   Effect.fn("classroom.forum.messages.hide")(function* ({ messageId }) {
@@ -204,7 +206,7 @@ const hide = FunctionImpl.make(
       }
     );
     yield* (yield* DatabaseWriter)
-      .table("classroomMessages")
+      .table(classroomMessagesTable)
       .replace(message._id, Struct.omit(hidden, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     yield* classAuthority.record(personActor(person), row, {
@@ -215,7 +217,7 @@ const hide = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(page),
   Layer.provide(send),
   Layer.provide(edit),

@@ -1,13 +1,21 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import billingInternal from "@repo/backend/confect/_generated/refs/billing.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   MutationRunner,
   QueryRunner,
 } from "@repo/backend/confect/_generated/services";
+import billingAccountsTable from "@repo/backend/confect/_generated/tables/billingAccounts";
+import billingCheckoutsTable from "@repo/backend/confect/_generated/tables/billingCheckouts";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import billingPaymentsTable from "@repo/backend/confect/_generated/tables/billingPayments";
+import billingSubscriptionsTable from "@repo/backend/confect/_generated/tables/billingSubscriptions";
+import creditLotsTable from "@repo/backend/confect/_generated/tables/creditLots";
 import { findAccount } from "@repo/backend/confect/billing/accounts";
 import type {
   DeletionAccount,
@@ -57,7 +65,6 @@ const personalAccounts = Effect.fn("billing.deletion.personalAccounts")(
 );
 
 const readAccounts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readAccounts",
   Effect.fn("billing.deletion.readAccounts")(function* (args) {
@@ -75,7 +82,6 @@ const readAccounts = FunctionImpl.make(
 
 /** The subscriptions of one batch of a deleted user's personal accounts, with each Xendit plan they bill through. */
 const readSubscriptions = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readSubscriptions",
   Effect.fn("billing.deletion.readSubscriptions")(function* (args) {
@@ -83,7 +89,7 @@ const readSubscriptions = FunctionImpl.make(
     const accounts = yield* personalAccounts(args.userId);
     const rows = yield* Effect.forEach(accounts, (account) =>
       reader
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .index("by_accountId_and_status", (query) =>
           query.eq("accountId", account._id)
         )
@@ -109,33 +115,35 @@ const readSubscriptions = FunctionImpl.make(
  * until its Xendit plan is turned off. Returns whether rows remain.
  */
 const deleteRows = FunctionImpl.make(
-  databaseSchema,
   spec,
   "deleteRows",
   Effect.fn("billing.deletion.deleteRows")(function* (args) {
     const reader = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const grants = yield* reader
-      .table("billingGrants")
+      .table(billingGrantsTable)
       .index("by_userId_and_validTo", (query) =>
         query.eq("userId", args.userId)
       )
       .take(DELETION_BATCH)
       .pipe(Effect.orDie);
     for (const grant of grants) {
-      yield* writer.table("billingGrants").delete(grant._id).pipe(Effect.orDie);
+      yield* writer
+        .table(billingGrantsTable)
+        .delete(grant._id)
+        .pipe(Effect.orDie);
     }
     let remaining = grants.length === DELETION_BATCH;
     // The top-up packs of a deleted learner go with the learner, before their payments do.
     const lots = yield* reader
-      .table("creditLots")
+      .table(creditLotsTable)
       .index("by_userId_and_state_and_expiresAt", (query) =>
         query.eq("userId", args.userId)
       )
       .take(DELETION_BATCH)
       .pipe(Effect.orDie);
     for (const lot of lots) {
-      yield* writer.table("creditLots").delete(lot._id).pipe(Effect.orDie);
+      yield* writer.table(creditLotsTable).delete(lot._id).pipe(Effect.orDie);
     }
     remaining = remaining || lots.length === DELETION_BATCH;
     const accountIds = Arr.map(
@@ -144,7 +152,7 @@ const deleteRows = FunctionImpl.make(
     );
     for (const subscriptionId of args.subscriptionIds) {
       const subscription = yield* reader
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .get(subscriptionId)
         .pipe(
           Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -155,14 +163,14 @@ const deleteRows = FunctionImpl.make(
         Arr.contains(accountIds, subscription.accountId)
       ) {
         yield* writer
-          .table("billingSubscriptions")
+          .table(billingSubscriptionsTable)
           .delete(subscription._id)
           .pipe(Effect.orDie);
       }
     }
     for (const accountId of accountIds) {
       const payments = yield* reader
-        .table("billingPayments")
+        .table(billingPaymentsTable)
         .index("by_accountId_and_paidAt", (query) =>
           query.eq("accountId", accountId)
         )
@@ -170,12 +178,12 @@ const deleteRows = FunctionImpl.make(
         .pipe(Effect.orDie);
       for (const payment of payments) {
         yield* writer
-          .table("billingPayments")
+          .table(billingPaymentsTable)
           .delete(payment._id)
           .pipe(Effect.orDie);
       }
       const checkouts = yield* reader
-        .table("billingCheckouts")
+        .table(billingCheckoutsTable)
         .index("by_accountId_and_status", (query) =>
           query.eq("accountId", accountId)
         )
@@ -183,12 +191,12 @@ const deleteRows = FunctionImpl.make(
         .pipe(Effect.orDie);
       for (const checkout of checkouts) {
         yield* writer
-          .table("billingCheckouts")
+          .table(billingCheckoutsTable)
           .delete(checkout._id)
           .pipe(Effect.orDie);
       }
       const subscriptions = yield* reader
-        .table("billingSubscriptions")
+        .table(billingSubscriptionsTable)
         .index("by_accountId_and_status", (query) =>
           query.eq("accountId", accountId)
         )
@@ -203,7 +211,7 @@ const deleteRows = FunctionImpl.make(
         continue;
       }
       yield* writer
-        .table("billingAccounts")
+        .table(billingAccountsTable)
         .delete(accountId)
         .pipe(Effect.orDie);
     }
@@ -217,7 +225,6 @@ const deleteRows = FunctionImpl.make(
  * external ID, when no account links one, so a customer Nakafa never stored is erased too.
  */
 const cleanupDeletedUserBilling = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cleanupDeletedUserBilling",
   Effect.fn("billing.deletion.cleanupDeletedUserBilling")(function* (args) {
@@ -275,7 +282,7 @@ const cleanupDeletedUserBilling = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(readAccounts),
   Layer.provide(readSubscriptions),
   Layer.provide(deleteRows),

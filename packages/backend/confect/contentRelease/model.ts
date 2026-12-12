@@ -3,6 +3,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import {
   ReleaseError,
   releaseFail,
@@ -27,7 +32,7 @@ export type ReleaseRole = typeof releaseRoleValidator.Type;
 export const loadState = Effect.fn("contentRelease.loadState")(function* () {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("contentState")
+    .table(contentStateTable)
     .get("by_key", "primary")
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -46,7 +51,7 @@ export const ensureState = Effect.fn("contentRelease.ensureState")(
     }
     const now = yield* Clock.currentTimeMillis;
     const id = yield* writer
-      .table("contentState")
+      .table(contentStateTable)
       .insert({
         articleSlot: INITIAL_MODEL_SLOT,
         key: "primary",
@@ -56,7 +61,7 @@ export const ensureState = Effect.fn("contentRelease.ensureState")(
         updatedAt: now,
       })
       .pipe(Effect.orDie);
-    return yield* database.table("contentState").get(id).pipe(Effect.orDie);
+    return yield* database.table(contentStateTable).get(id).pipe(Effect.orDie);
   }
 );
 
@@ -65,7 +70,7 @@ export const loadRelease = Effect.fn("contentRelease.loadRelease")(function* (
   releaseId: string
 ) {
   return yield* (yield* DatabaseReader)
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .get("by_releaseId", releaseId)
     .pipe(
       Effect.catchTags({
@@ -125,7 +130,7 @@ export const loadVersion = Effect.fn("contentRelease.loadVersion")(function* (
 ) {
   const database = yield* DatabaseReader;
   const rows = yield* database
-    .table("contentHeads")
+    .table(contentHeadsTable)
     .index(
       "by_contentKey_and_artifactLocale_and_sequence",
       (query) =>
@@ -155,7 +160,7 @@ export const loadExactVersion = Effect.fn("contentRelease.loadExactVersion")(
   ) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("contentHeads")
+      .table(contentHeadsTable)
       .get(
         "by_contentKey_and_artifactLocale_and_sequence",
         contentKey,
@@ -174,7 +179,7 @@ export const loadRouteBinding = Effect.fn("contentRelease.loadRouteBinding")(
   function* (appLocale: AppLocale, publicPath: string, sequence: number) {
     const database = yield* DatabaseReader;
     const rows = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index(
         "by_appLocale_and_publicPath_and_sequence_and_index",
         (query) =>
@@ -203,7 +208,7 @@ export const loadItem = Effect.fn("contentRelease.loadItem")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .get("by_releaseId_and_index", releaseId, index)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -216,7 +221,7 @@ export const loadReleaseItems = Effect.fn("contentRelease.loadReleaseItems")(
   function* (releaseId: string, afterIndex: number) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .index("by_releaseId_and_index", (index) =>
         index.eq("releaseId", releaseId).gt("index", afterIndex)
       )
@@ -239,7 +244,7 @@ export const loadIdentityItem = Effect.fn("contentRelease.loadIdentityItem")(
   ) {
     const database = yield* DatabaseReader;
     return yield* database
-      .table("contentItems")
+      .table(contentItemsTable)
       .get(
         "by_releaseId_and_contentKey_and_artifactLocale",
         releaseId,

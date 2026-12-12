@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomPostsTable from "@repo/backend/confect/_generated/tables/classroomPosts";
 import { PIN_LIMIT } from "@repo/backend/confect/classroom/posts/schema";
 import {
   denied,
@@ -75,7 +76,7 @@ describe("classroom/posts", () => {
         expect(forAdmin.page).toHaveLength(2);
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("classroomPosts").get(first.id)
+            reader.table(classroomPostsTable).get(first.id)
           )
         );
         expect(encodeJsonText(stored.sealedText)).not.toContain("Ulangan");

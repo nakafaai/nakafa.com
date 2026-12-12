@@ -1,4 +1,5 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { sittingAuthority } from "@repo/backend/confect/exams/sittings/authority";
 import { changeableRoom } from "@repo/backend/confect/exams/sittings/change";
 import {
@@ -32,7 +33,7 @@ export const rescheduleRoom = Effect.fn("exams.sittings.reschedule")(
       unitId: sitting.unitId,
     });
     yield* (yield* DatabaseWriter)
-      .table("examSittings")
+      .table(examSittingsTable)
       .patch(sitting._id, {
         closesAt: args.closesAt,
         jobs,

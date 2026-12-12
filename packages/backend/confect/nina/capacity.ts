@@ -1,5 +1,6 @@
 import type { Docs, NinaTurnsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { NinaCreditError } from "@repo/backend/confect/nina/credits/schema";
 import { TURN_DEADLINE } from "@repo/backend/confect/nina/deadline";
 import { Array as Arr, Clock, Duration, Effect } from "effect";
@@ -16,7 +17,7 @@ export const activeTurns = Effect.fn("nina.capacity.active")(function* (
   userId: Docs["users"]["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaTurns")
+    .table(ninaTurnsTable)
     .index(
       "by_userId_and_phase",
       (q) => q.eq("userId", userId).eq("phase", "active"),

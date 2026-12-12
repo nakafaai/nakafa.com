@@ -4,6 +4,9 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
 import { Email, INVITE_TERM } from "@repo/backend/confect/tenancy/schema";
 import {
@@ -96,7 +99,7 @@ describe("tenancy/invites invite", () => {
         const fixture = yield* tenancyFixture;
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenants").patch(fixture.tenants.nf, {
+            writer.table(tenantsTable).patch(fixture.tenants.nf, {
               policies: {
                 ...NEW_TENANT_POLICIES,
                 emailDomains: ["harapan.example.test"],
@@ -151,7 +154,7 @@ describe("tenancy/invites invite", () => {
         });
         const after = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(fixture.invited)
+            reader.table(tenantPeopleTable).get(fixture.invited)
           )
         );
         expect(after.account).toMatchObject({
@@ -265,7 +268,7 @@ describe("tenancy/invites resend and expiry", () => {
         const second = yield* inviteInvited(fixture);
         const stored = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantInvites").get(first.id)
+            reader.table(tenantInvitesTable).get(first.id)
           )
         );
         // The new invite takes the expired one's place in the list, and the journal keeps that it expired.
@@ -308,7 +311,7 @@ describe("tenancy/invites resend and expiry", () => {
         });
         const after = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(fixture.invited)
+            reader.table(tenantPeopleTable).get(fixture.invited)
           )
         );
         expect(after.account).toMatchObject({
@@ -339,7 +342,7 @@ describe("tenancy/invites resend and expiry", () => {
         const made = yield* inviteInvited(fixture);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("tenantPeople").patch(made.personId, {
+            writer.table(tenantPeopleTable).patch(made.personId, {
               account: {
                 claimedAt: NOW,
                 method: "invite",

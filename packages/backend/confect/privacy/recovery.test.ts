@@ -1,5 +1,5 @@
 import { RegisteredConvexFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { MASCOT_CODE } from "@repo/backend/test/mascot";
 // @vitest-environment node
 
@@ -12,6 +12,7 @@ import {
   it,
 } from "@effect/vitest";
 import { components } from "@repo/backend/confect/_generated/components";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   cleanupWorkflowStorageProgram,
   retryCleanupWorkflowProgram,
@@ -274,7 +275,10 @@ describe("privacy workflow recovery", () => {
               cleanupSource.accountDeletion
             ).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           );

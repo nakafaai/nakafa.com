@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   enqueuePassReminder,
   readPassReminderInput,
@@ -8,7 +10,6 @@ import spec from "@repo/backend/confect/billing/reminder/internal.spec";
 import { Effect, Layer } from "effect";
 
 const readInput = FunctionImpl.make(
-  databaseSchema,
   spec,
   "readInput",
   Effect.fn("billing.reminder.internal.readInput")(function* (args) {
@@ -17,7 +18,6 @@ const readInput = FunctionImpl.make(
 );
 
 const enqueue = FunctionImpl.make(
-  databaseSchema,
   spec,
   "enqueue",
   Effect.fn("billing.reminder.internal.enqueue")(function* ({
@@ -28,7 +28,7 @@ const enqueue = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(readInput),
   Layer.provide(enqueue),
   GroupImpl.finalize

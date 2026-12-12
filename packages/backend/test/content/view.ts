@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { RecordContentViewArgs } from "@repo/backend/confect/contents/views/spec";
 import type { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import { seedAuthenticatedUser } from "@repo/backend/confect/test.helpers";
@@ -64,7 +65,7 @@ export function makeMaterialViewArgs(deviceId?: string): RecordContentViewArgs {
 export async function insertContentViewMaterial(ctx: MutationCtx) {
   await Effect.runPromise(
     activateMaterialCatalog([FUNCTION_MATERIAL]).pipe(
-      Effect.provide(mutationLayer(confectSchema, ctx))
+      Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
     )
   );
   return { contentId: FUNCTION_MATERIAL.graph.assetId };

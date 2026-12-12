@@ -1,4 +1,6 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import materialBucketsTable from "@repo/backend/confect/_generated/tables/materialBuckets";
+import materialCatalogTable from "@repo/backend/confect/_generated/tables/materialCatalog";
 import { MaterialSource } from "@repo/backend/content/material/source";
 import { publicationLayer } from "@repo/backend/content/publication/confect";
 import { Effect, Layer, Option } from "effect";
@@ -14,7 +16,7 @@ export const materialLayer = Layer.merge(
         material: Effect.fn("material.database.identity")(
           function* (slot, contentKey, appLocale) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .get(
                 "by_slot_and_contentKey_and_appLocale",
                 slot,
@@ -33,7 +35,7 @@ export const materialLayer = Layer.merge(
         byPublicPath: Effect.fn("material.database.byPublicPath")(
           function* (slot, appLocale, publicPath) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index("by_slot_and_appLocale_and_publicPath", (index) =>
                 index
                   .eq("slot", slot)
@@ -47,7 +49,7 @@ export const materialLayer = Layer.merge(
         byAssetId: Effect.fn("material.database.byAssetId")(
           function* (slot, appLocale, assetId) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index("by_slot_and_appLocale_and_assetId", (index) =>
                 index
                   .eq("slot", slot)
@@ -61,7 +63,7 @@ export const materialLayer = Layer.merge(
         topicByPublicPath: Effect.fn("material.database.topicByPublicPath")(
           function* (slot, appLocale, publicPath) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index(
                 "by_slot_and_appLocale_and_parentPath_and_order_and_publicPath",
                 (index) =>
@@ -81,7 +83,7 @@ export const materialLayer = Layer.merge(
         topicByAssetId: Effect.fn("material.database.topicByAssetId")(
           function* (slot, appLocale, assetId) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index(
                 "by_slot_and_appLocale_and_topicAssetId_and_assetId",
                 (index) =>
@@ -101,7 +103,7 @@ export const materialLayer = Layer.merge(
         latest: Effect.fn("material.database.latest")(
           function* (slot, appLocale, limit) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index(
                 "by_slot_and_appLocale_and_datePublished_and_contentKey",
                 (index) =>
@@ -122,7 +124,7 @@ export const materialLayer = Layer.merge(
           limit
         ) {
           const count = yield* database
-            .table("materialBuckets")
+            .table(materialBucketsTable)
             .get("by_slot_and_appLocale_and_bucket", slot, appLocale, bucket)
             .pipe(
               Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null))
@@ -134,7 +136,7 @@ export const materialLayer = Layer.merge(
             };
           }
           const materials = yield* database
-            .table("materialCatalog")
+            .table(materialCatalogTable)
             .index("by_slot_and_appLocale_and_bucket_and_publicPath", (index) =>
               index
                 .eq("slot", slot)
@@ -150,7 +152,7 @@ export const materialLayer = Layer.merge(
         buckets: Effect.fn("material.database.buckets")(
           function* (slot, appLocale, limit) {
             return yield* database
-              .table("materialBuckets")
+              .table(materialBucketsTable)
               .index("by_slot_and_appLocale_and_bucket", (index) =>
                 index.eq("slot", slot).eq("appLocale", appLocale)
               )
@@ -161,7 +163,7 @@ export const materialLayer = Layer.merge(
         siblings: Effect.fn("material.database.siblings")(
           function* (slot, appLocale, materialKey, limit) {
             return yield* database
-              .table("materialCatalog")
+              .table(materialCatalogTable)
               .index(
                 "by_slot_and_appLocale_and_materialKey_and_order_and_publicPath",
                 (index) =>

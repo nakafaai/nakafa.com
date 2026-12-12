@@ -1,7 +1,8 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
 import { ContentFamilySchema } from "@nakafa/aksara-contracts/content";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { abortProgram } from "@repo/backend/confect/contentRelease/abort";
 import { ROLLBACK_RETENTION_MS } from "@repo/backend/confect/contentRelease/spec";
 import { convexModules } from "@repo/backend/confect/test.setup";
@@ -26,7 +27,12 @@ import { DateTime, Effect } from "effect";
 /** Runs one server-cursor abort page at the native Convex test boundary. */
 function abort(ctx: MutationCtx, releaseId = ABORT_RELEASE_ID) {
   return abortProgram(releaseId).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 describe("contentRelease/abort", () => {

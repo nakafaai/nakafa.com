@@ -5,6 +5,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { practiceOf } from "@repo/backend/confect/insight/practice";
 import {
   forumClass,
@@ -59,7 +60,7 @@ const practiced = (
   fixture.run(
     Effect.gen(function* () {
       const student = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.student.personId);
       if (student.account.state !== "claimed") {
         return yield* Effect.die("The student has an account.");
@@ -141,7 +142,7 @@ describe("insight/practice", () => {
       const found = yield* fixture.run(
         Effect.gen(function* () {
           const personId = yield* (yield* DatabaseWriter)
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .insert({
               account: { state: "unclaimed" },
               kind: "member",
@@ -150,7 +151,7 @@ describe("insight/practice", () => {
               tenantId: fixture.tenants.nf,
             });
           const person = yield* (yield* DatabaseReader)
-            .table("tenantPeople")
+            .table(tenantPeopleTable)
             .get(personId);
           return yield* practiceOf(person);
         }).pipe(Effect.orDie)

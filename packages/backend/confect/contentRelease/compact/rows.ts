@@ -3,6 +3,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
+import contentItemsTable from "@repo/backend/confect/_generated/tables/contentItems";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import snapshotBatchesTable from "@repo/backend/confect/_generated/tables/snapshotBatches";
 import { compactArtifacts } from "@repo/backend/confect/contentRelease/compact/artifacts";
 import {
   loadRouteBinding,
@@ -57,7 +62,7 @@ const compactHead = Effect.fn("contentRelease.compactHead")(function* (
   let deleted = 0;
   const artifacts = MutableHashSet.empty<string>();
   if (anchor._id !== row._id) {
-    yield* writer.table("contentHeads").delete(row._id);
+    yield* writer.table(contentHeadsTable).delete(row._id);
     if (row.artifactHash) {
       MutableHashSet.add(artifacts, row.artifactHash);
     }
@@ -69,7 +74,7 @@ const compactHead = Effect.fn("contentRelease.compactHead")(function* (
     row.sequence - 1
   );
   if (prior && prior.sequence < from) {
-    yield* writer.table("contentHeads").delete(prior._id);
+    yield* writer.table(contentHeadsTable).delete(prior._id);
     if (prior.artifactHash) {
       MutableHashSet.add(artifacts, prior.artifactHash);
     }
@@ -94,7 +99,7 @@ const compactBinding = Effect.fn("contentRelease.compactBinding")(function* (
   ).pipe(Effect.flatMap(flow(Effect.fromNullishOr, Effect.orDie)));
   let deleted = 0;
   if (anchor._id !== row._id) {
-    yield* writer.table("contentBindings").delete(row._id);
+    yield* writer.table(contentBindingsTable).delete(row._id);
     deleted += 1;
   }
   const prior = yield* loadRouteBinding(
@@ -103,7 +108,7 @@ const compactBinding = Effect.fn("contentRelease.compactBinding")(function* (
     row.sequence - 1
   );
   if (prior && prior.sequence < from) {
-    yield* writer.table("contentBindings").delete(prior._id);
+    yield* writer.table(contentBindingsTable).delete(prior._id);
     deleted += 1;
   }
   return deleted;
@@ -117,7 +122,7 @@ const compactHeads = Effect.fn("contentRelease.compactHeads")(function* (
 ) {
   const database = yield* DatabaseReader;
   const page = yield* database
-    .table("contentHeads")
+    .table(contentHeadsTable)
     .index("by_sequence", (query) =>
       query.gte("sequence", from).lte("sequence", floor)
     )
@@ -145,7 +150,7 @@ const compactBindings = Effect.fn("contentRelease.compactBindings")(function* (
 ) {
   const database = yield* DatabaseReader;
   const page = yield* database
-    .table("contentBindings")
+    .table(contentBindingsTable)
     .index("by_sequence", (query) =>
       query.gte("sequence", from).lte("sequence", floor)
     )
@@ -174,7 +179,7 @@ const compactItems = Effect.fn("contentRelease.compactItems")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const page = yield* database
-    .table("contentItems")
+    .table(contentItemsTable)
     .index("by_sequence", (query) =>
       query.gte("sequence", from).lt("sequence", floor)
     )
@@ -184,7 +189,7 @@ const compactItems = Effect.fn("contentRelease.compactItems")(function* (
     })
     .pipe(Effect.orDie);
   for (const row of page.page) {
-    yield* writer.table("contentItems").delete(row._id);
+    yield* writer.table(contentItemsTable).delete(row._id);
   }
   yield* retainOrphanedArtifacts(
     Arr.flatMap(page.page, ({ artifactHash }) =>
@@ -204,7 +209,7 @@ const compactBatches = Effect.fn("contentRelease.compactSnapshotBatches")(
     const database = yield* DatabaseReader;
     const writer = yield* DatabaseWriter;
     const page = yield* database
-      .table("snapshotBatches")
+      .table(snapshotBatchesTable)
       .index("by_sequence_and_family_and_batchIndex", (query) =>
         query.gte("sequence", from).lt("sequence", floor)
       )
@@ -214,7 +219,7 @@ const compactBatches = Effect.fn("contentRelease.compactSnapshotBatches")(
       })
       .pipe(Effect.orDie);
     for (const row of page.page) {
-      yield* writer.table("snapshotBatches").delete(row._id);
+      yield* writer.table(snapshotBatchesTable).delete(row._id);
     }
     return {
       cursor: page.isDone ? null : page.continueCursor,
@@ -233,7 +238,7 @@ const compactReleases = Effect.fn("contentRelease.compactReleases")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const page = yield* database
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .index("by_sequence", (query) =>
       query.gte("sequence", from).lt("sequence", floor)
     )
@@ -243,7 +248,7 @@ const compactReleases = Effect.fn("contentRelease.compactReleases")(function* (
     })
     .pipe(Effect.orDie);
   for (const row of page.page) {
-    yield* writer.table("contentReleases").delete(row._id);
+    yield* writer.table(contentReleasesTable).delete(row._id);
   }
   return {
     cursor: page.isDone ? null : page.continueCursor,

@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   batchCountProgram,
   manifestProgram,
@@ -9,7 +11,6 @@ import spec from "@repo/backend/confect/contentRelease/snapshot/read.spec";
 import { Effect, Layer } from "effect";
 
 const manifest = FunctionImpl.make(
-  databaseSchema,
   spec,
   "manifest",
   Effect.fn("contentRelease.snapshot.read.manifest")(function* (args) {
@@ -17,7 +18,6 @@ const manifest = FunctionImpl.make(
   })
 );
 const batchCount = FunctionImpl.make(
-  databaseSchema,
   spec,
   "batchCount",
   Effect.fn("contentRelease.snapshot.read.batchCount")(function* (args) {
@@ -25,7 +25,6 @@ const batchCount = FunctionImpl.make(
   })
 );
 const rows = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rows",
   Effect.fn("contentRelease.snapshot.read.rows")(function* (args) {
@@ -38,7 +37,7 @@ const rows = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(batchCount),
   Layer.provide(manifest),
   Layer.provide(rows),

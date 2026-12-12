@@ -6,6 +6,7 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
 import { StorageFull } from "@repo/backend/confect/bucket/errors";
 import { fileValidator } from "@repo/backend/confect/bucket/row";
 import { objectAddress } from "@repo/backend/confect/bucket/sign";
@@ -56,7 +57,7 @@ export const reserveFile = Effect.fn("bucket.file.reserve")(function* (
   }
   const objectKey = `${folder}/${yield* randomUuid}`;
   const fileId = yield* (yield* DatabaseWriter)
-    .table("bucketFiles")
+    .table(bucketFilesTable)
     .insert({
       byteSize: request.byteSize,
       contentType: request.contentType,
@@ -96,7 +97,7 @@ export const deleteFile = Effect.fn("bucket.file.delete")(function* (
   fileId: GenericId.GenericId<"bucketFiles">
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("bucketFiles")
+    .table(bucketFilesTable)
     .get(fileId)
     .pipe(Effect.option);
   if (Option.isNone(found)) {
@@ -108,7 +109,7 @@ export const deleteFile = Effect.fn("bucket.file.delete")(function* (
   }
   yield* refundBucket(file.byteSize);
   yield* (yield* DatabaseWriter)
-    .table("bucketFiles")
+    .table(bucketFilesTable)
     .delete(fileId)
     .pipe(Effect.orDie);
   yield* (yield* Scheduler).runAfter(
@@ -126,7 +127,7 @@ export const fileAddress = Effect.fn("bucket.file.address")(function* (
   fileId: GenericId.GenericId<"bucketFiles">
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("bucketFiles")
+    .table(bucketFilesTable)
     .get(fileId)
     .pipe(Effect.option);
   if (Option.isNone(found) || found.value.state !== "stored") {

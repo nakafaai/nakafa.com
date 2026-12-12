@@ -2,8 +2,9 @@ import { Ref } from "@confect/core";
 import { RegisteredFunction } from "@confect/server";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import refs from "@repo/backend/confect/_generated/refs";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import ninaMemoryPortraitsTable from "@repo/backend/confect/_generated/tables/ninaMemoryPortraits";
 import { buildPortrait } from "@repo/backend/confect/nina/portrait/build";
 import {
   PORTRAIT_DELAY,
@@ -160,7 +161,7 @@ export async function createPortraitTest() {
     f.execute(
       Effect.gen(function* () {
         const keys = yield* ensureLearnerKeys(userId);
-        yield* (yield* DatabaseWriter).table("ninaMemoryPortraits").insert({
+        yield* (yield* DatabaseWriter).table(ninaMemoryPortraitsTable).insert({
           ...(builtAt === undefined ? {} : { builtAt }),
           scheduledAt,
           through,
@@ -180,7 +181,7 @@ export async function createPortraitTest() {
         buildPortrait(userId).pipe(
           Effect.provide([
             GatewayIsolated,
-            RegisteredFunction.actionLayer(schema, ctx),
+            RegisteredFunction.actionLayer<typeof schema>(ctx),
             Logger.layer([
               Logger.formatStructured.pipe(
                 Logger.map(({ message }) =>

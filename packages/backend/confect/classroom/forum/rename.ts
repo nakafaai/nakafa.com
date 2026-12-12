@@ -1,9 +1,9 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
 import { Class } from "@repo/backend/confect/classroom/access";
 import {
   CHANNEL_LIMIT,
@@ -24,7 +24,6 @@ import { Array as Arr, Effect } from "effect";
  * an Admin or a subject teacher of the class, and refuses an archived class as a write.
  */
 export const rename = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rename",
   Effect.fn("classroom.forum.channels.rename")(function* ({ channelId, name }) {
@@ -34,7 +33,7 @@ export const rename = FunctionImpl.make(
       return yield* new ChannelFixed();
     }
     const channels = yield* (yield* DatabaseReader)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .index("by_classId_and_position", (query) => query.eq("classId", row._id))
       .take(CHANNEL_LIMIT)
       .pipe(Effect.orDie);
@@ -47,7 +46,7 @@ export const rename = FunctionImpl.make(
       return yield* new ChannelNameTaken();
     }
     yield* (yield* DatabaseWriter)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .patch(channelId, { name })
       .pipe(Effect.orDie);
     return null;

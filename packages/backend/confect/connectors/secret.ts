@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorSecretsTable from "@repo/backend/confect/_generated/tables/connectorSecrets";
 import { Space } from "@repo/backend/confect/space";
 import {
   ensureLearnerKeys,
@@ -68,7 +69,7 @@ export const connectionToken = Effect.fn("connectors.secret.token")(
     readonly owner: Space;
   }) {
     const secret = yield* (yield* DatabaseReader)
-      .table("connectorSecrets")
+      .table(connectorSecretsTable)
       .index("by_connectionId", (query) =>
         query.eq("connectionId", connection._id)
       )

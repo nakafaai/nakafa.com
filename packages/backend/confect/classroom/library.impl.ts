@@ -1,10 +1,13 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomLibraryTable from "@repo/backend/confect/_generated/tables/classroomLibrary";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { classAccess } from "@repo/backend/confect/classroom/authority";
 import type { ClientKey } from "@repo/backend/confect/classroom/forum/message";
@@ -51,7 +54,7 @@ const sentWith = Effect.fn("classroom.library.sentWith")(function* (
   clientKey: typeof ClientKey.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("classroomLibrary")
+    .table(classroomLibraryTable)
     .index("by_classId_and_clientKey", (query) =>
       query.eq("classId", classId).eq("clientKey", clientKey)
     )
@@ -65,7 +68,6 @@ const sentWith = Effect.fn("classroom.library.sentWith")(function* (
  * nothing.
  */
 const addLink = FunctionImpl.make(
-  databaseSchema,
   spec,
   "addLink",
   Effect.fn("classroom.library.addLink")(function* ({
@@ -83,7 +85,7 @@ const addLink = FunctionImpl.make(
     const keys = yield* schoolKeys(row.tenantId);
     const fields = { classId: row._id, clientKey };
     const itemId = yield* (yield* DatabaseWriter)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .insert({
         ...fields,
         ...(yield* itemPlace(row._id, folderId)),
@@ -104,14 +106,14 @@ const addLink = FunctionImpl.make(
       })
       .pipe(Effect.orDie);
     const item = yield* (yield* DatabaseReader)
-      .table("classroomLibrary")
+      .table(classroomLibraryTable)
       .get(itemId)
       .pipe(Effect.orDie);
     return Arr.getUnsafe(yield* libraryViews([item]), 0);
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec)
+export default GroupImpl.make(spec)
   .pipe(
     Layer.provide(list),
     Layer.provide(trashed),

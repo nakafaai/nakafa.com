@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import type { TryoutStatus } from "@repo/backend/confect/tryouts/status";
 import { Effect } from "effect";
 
@@ -54,7 +55,7 @@ export const readTryoutSectionContentAccess = Effect.fn(
     };
   }
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(attempt.userId)
     .pipe(
       // Every caller read the attempt through its owner, and owner cleanup deletes the attempt.

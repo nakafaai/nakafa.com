@@ -2,6 +2,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import progressTable from "@repo/backend/confect/_generated/tables/progress";
 import { EMPTY_TALLY } from "@repo/backend/confect/progress/schema";
 import type { Id } from "@repo/backend/convex/_generated/dataModel";
 import { DateTime, Effect, Option } from "effect";
@@ -15,7 +16,7 @@ export const findProgress = Effect.fn("progress.store.find")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("progress")
+    .table(progressTable)
     .index("by_userId", (query) => query.eq("userId", userId))
     .first()
     .pipe(Effect.orDie);
@@ -36,7 +37,7 @@ export const ensureProgress = Effect.fn("progress.store.ensure")(function* (
   const database = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const progressId = yield* writer
-    .table("progress")
+    .table(progressTable)
     .insert({
       lifetime: 0,
       tally: EMPTY_TALLY,
@@ -44,5 +45,8 @@ export const ensureProgress = Effect.fn("progress.store.ensure")(function* (
       userId,
     })
     .pipe(Effect.orDie);
-  return yield* database.table("progress").get(progressId).pipe(Effect.orDie);
+  return yield* database
+    .table(progressTable)
+    .get(progressId)
+    .pipe(Effect.orDie);
 });

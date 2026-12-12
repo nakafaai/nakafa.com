@@ -1,10 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import {
   deleteFile,
@@ -30,7 +34,6 @@ import { Effect, Layer, Option, Struct } from "effect";
  * school's bytes and answers the R2 address it is uploaded to, which binds its length and type.
  */
 const reserve = FunctionImpl.make(
-  databaseSchema,
   spec,
   "reserve",
   Effect.fn("tenancy.logo.reserve")(function* ({ byteSize, contentType }) {
@@ -64,7 +67,6 @@ const shownLogo = Effect.fn("tenancy.logo.shown")(function* (
  * school held before is deleted.
  */
 const set = FunctionImpl.make(
-  databaseSchema,
   spec,
   "set",
   Effect.fn("tenancy.logo.set")(function* ({ fileId }) {
@@ -73,7 +75,7 @@ const set = FunctionImpl.make(
       return yield* shownLogo(fileId);
     }
     const file = yield* (yield* DatabaseReader)
-      .table("bucketFiles")
+      .table(bucketFilesTable)
       .get(fileId)
       .pipe(Effect.option);
     if (Option.isNone(file) || file.value.tenantId !== tenant._id) {
@@ -81,11 +83,11 @@ const set = FunctionImpl.make(
     }
     const writer = yield* DatabaseWriter;
     yield* writer
-      .table("bucketFiles")
+      .table(bucketFilesTable)
       .patch(fileId, { state: "stored" })
       .pipe(Effect.orDie);
     yield* writer
-      .table("tenants")
+      .table(tenantsTable)
       .replace(
         tenant._id,
         Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), {
@@ -105,7 +107,6 @@ const set = FunctionImpl.make(
 
 /** Removes the school's logo and deletes its file. A school with no logo changes nothing. */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("tenancy.logo.remove")(function* () {
@@ -114,7 +115,7 @@ const remove = FunctionImpl.make(
       return {};
     }
     yield* (yield* DatabaseWriter)
-      .table("tenants")
+      .table(tenantsTable)
       .replace(
         tenant._id,
         Struct.omit(tenant, ["_creationTime", "_id", "logo"])
@@ -128,7 +129,7 @@ const remove = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(reserve),
   Layer.provide(set),
   Layer.provide(remove),

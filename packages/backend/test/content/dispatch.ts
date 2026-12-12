@@ -2,7 +2,7 @@ import { RegisteredFunction } from "@confect/server";
 import type { SignedContentRelease } from "@nakafa/aksara-contracts/release";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
 import { PublicationResponseSchema } from "@nakafa/aksara-contracts/transport/response";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { dispatchPublication } from "@repo/backend/confect/contentRelease/ingress/dispatch";
 import type schema from "@repo/backend/convex/schema";
 import {
@@ -43,7 +43,7 @@ export async function sendPublication(
         Effect.provide(
           Layer.provideMerge(
             FetchClient,
-            RegisteredFunction.actionLayer(confectSchema, ctx)
+            RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
           )
         )
       )

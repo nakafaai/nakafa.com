@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
 import { EMAIL_FROM, sendMail } from "@repo/backend/confect/emails/client";
 import { isSuppressed } from "@repo/backend/confect/emails/unsubscribe/apply";
 import { unsubscribePost } from "@repo/backend/confect/emails/unsubscribe/token";
@@ -30,7 +31,7 @@ export const enqueueRenderedInviteProgram = Effect.fn("emails.invite.enqueue")(
   ) {
     const ctx = yield* MutationCtx;
     const invite = yield* (yield* DatabaseReader)
-      .table("tenantInvites")
+      .table(tenantInvitesTable)
       .get(inviteId)
       .pipe(Effect.orDie);
     const now = yield* Clock.currentTimeMillis;

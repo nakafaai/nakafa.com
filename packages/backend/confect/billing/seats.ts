@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
 import { GrantRejected } from "@repo/backend/confect/access/errors";
 import { runningSchoolGrants } from "@repo/backend/confect/billing/school";
 import { schoolTiers } from "@repo/backend/confect/billing/tiers";
@@ -20,7 +21,7 @@ const GRANT_SCAN = 8192;
 export const countAccounts = Effect.fn("billing.seats.countAccounts")(
   function* (tenantId: GenericId.GenericId<"tenants">) {
     const grants = yield* (yield* DatabaseReader)
-      .table("tenantGrants")
+      .table(tenantGrantsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenantId).eq("status", "active")
       )

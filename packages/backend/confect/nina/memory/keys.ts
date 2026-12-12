@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoryKeysTable from "@repo/backend/confect/_generated/tables/ninaMemoryKeys";
 import { wordsOf } from "@repo/backend/confect/nina/memory/words";
 import { MEMORY_TOPIC_LIMIT } from "@repo/backend/confect/nina/memory.spec";
 import type { readLearnerKeys } from "@repo/backend/confect/vault/keys";
@@ -66,7 +67,7 @@ const storedKeys = Effect.fn("nina.memory.keys.stored")(function* (
   memoryId: MemoryId
 ) {
   return yield* (yield* DatabaseReader)
-    .table("ninaMemoryKeys")
+    .table(ninaMemoryKeysTable)
     .index("by_memoryId", (query) => query.eq("memoryId", memoryId))
     .take(MEMORY_KEY_LIMIT)
     .pipe(Effect.orDie);
@@ -78,7 +79,7 @@ const dropKeys = Effect.fn("nina.memory.keys.drop")(function* (
 ) {
   const writer = yield* DatabaseWriter;
   for (const row of rows) {
-    yield* writer.table("ninaMemoryKeys").delete(row._id).pipe(Effect.orDie);
+    yield* writer.table(ninaMemoryKeysTable).delete(row._id).pipe(Effect.orDie);
   }
 });
 
@@ -95,7 +96,7 @@ const insertKeys = Effect.fn("nina.memory.keys.insert")(function* (
   const writer = yield* DatabaseWriter;
   for (const key of keys) {
     yield* writer
-      .table("ninaMemoryKeys")
+      .table(ninaMemoryKeysTable)
       .insert({ confirmedAt, key, memoryId, userId })
       .pipe(Effect.orDie);
   }
@@ -115,7 +116,7 @@ const moveKeys = Effect.fn("nina.memory.keys.move")(function* (
   const behind = Arr.filter(rows, (row) => row.confirmedAt !== confirmedAt);
   for (const row of behind) {
     yield* writer
-      .table("ninaMemoryKeys")
+      .table(ninaMemoryKeysTable)
       .replace(row._id, {
         ...Struct.omit(row, ["_creationTime", "_id"]),
         confirmedAt,
@@ -195,7 +196,7 @@ export const readLinked = Effect.fn("nina.memory.keys.linked")(function* (
   clearedAt: number | undefined
 ) {
   const rows = yield* (yield* DatabaseReader)
-    .table("ninaMemoryKeys")
+    .table(ninaMemoryKeysTable)
     .index(
       "by_userId_and_key_and_confirmedAt",
       (query) => {

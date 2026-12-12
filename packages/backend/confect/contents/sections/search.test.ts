@@ -7,7 +7,7 @@ import {
   expect,
   it,
 } from "@effect/vitest";
-import schema from "@repo/backend/confect/_generated/schema";
+import type schema from "@repo/backend/confect/_generated/schema";
 import { searchSections } from "@repo/backend/confect/contents/sections/search";
 import { createConvexTestWithAuth } from "@repo/backend/confect/test.helpers";
 import type {
@@ -46,7 +46,7 @@ function setup(t: ReturnType<typeof createConvexTestWithAuth>) {
   const layer = (ctx: ActionCtx) =>
     Layer.mergeAll(
       GatewayIsolated,
-      RegisteredFunction.actionLayer(schema, ctx)
+      RegisteredFunction.actionLayer<typeof schema>(ctx)
     );
   const search = (input: Input) =>
     t.action((ctx) =>

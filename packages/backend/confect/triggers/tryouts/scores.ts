@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import { captureProductEvent } from "@repo/backend/confect/analytics/capture";
 import { getUnknownErrorMessage } from "@repo/backend/confect/failure";
 import { readAttemptSetIdentity } from "@repo/backend/confect/tryouts/runtime/lookup";
@@ -36,7 +37,7 @@ export const tryoutScoresHandler = Effect.fn(
     }
     const score = change.newDoc;
     const attempt = yield* database
-      .table("tryoutAttempts")
+      .table(tryoutAttemptsTable)
       .get(score.tryoutAttemptId)
       .pipe(
         Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),

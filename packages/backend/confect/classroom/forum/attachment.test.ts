@@ -2,6 +2,8 @@ import type { GenericId } from "@confect/core";
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
+import classroomFileUseTable from "@repo/backend/confect/_generated/tables/classroomFileUse";
 import { THUMBNAIL_BYTE_LIMIT } from "@repo/backend/confect/classroom/forum/attachment";
 import { SCHOOL_BYTE_LIMIT } from "@repo/backend/confect/classroom/forum/use";
 import { LIBRARY_BYTE_LIMIT } from "@repo/backend/confect/classroom/library/file";
@@ -155,7 +157,7 @@ describe("classroom/forum attachment refusals", () => {
         const gone = yield* uploaded(fixture, forum.classId, PDF);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("bucketFiles").delete(gone)
+            writer.table(bucketFilesTable).delete(gone)
           ).pipe(Effect.orDie)
         );
         const failures = yield* Effect.all([
@@ -223,7 +225,7 @@ describe("classroom/forum attachment refusals", () => {
       const { fixture, forum } = yield* classForum;
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
-          writer.table("classroomFileUse").insert({
+          writer.table(classroomFileUseTable).insert({
             bytes: SCHOOL_BYTE_LIMIT,
             tenantId: fixture.tenants.nf,
           })

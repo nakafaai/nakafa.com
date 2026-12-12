@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/activate.spec";
 import {
   activateCandidate,
@@ -13,7 +15,6 @@ import { startSectionBuild } from "@repo/backend/confect/contents/sections/start
 import { Effect, Layer } from "effect";
 
 const prepare = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prepare",
   Effect.fn("contentRelease.activate.prepare")(function* (args) {
@@ -25,7 +26,6 @@ const prepare = FunctionImpl.make(
   })
 );
 const activate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "activate",
   Effect.fn("contentRelease.activate.activate")(function* (args) {
@@ -44,7 +44,6 @@ const activate = FunctionImpl.make(
   })
 );
 const prepareRecovery = FunctionImpl.make(
-  databaseSchema,
   spec,
   "prepareRecovery",
   Effect.fn("contentRelease.activate.prepareRecovery")(function* (args) {
@@ -56,7 +55,6 @@ const prepareRecovery = FunctionImpl.make(
   })
 );
 const activateRecovery = FunctionImpl.make(
-  databaseSchema,
   spec,
   "activateRecovery",
   Effect.fn("contentRelease.activate.activateRecovery")(function* (args) {
@@ -71,7 +69,7 @@ const activateRecovery = FunctionImpl.make(
     return result;
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(prepare),
   Layer.provide(activate),
   Layer.provide(prepareRecovery),

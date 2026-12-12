@@ -4,6 +4,7 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { personAuthority } from "@repo/backend/confect/tenancy/authority";
 import { PersonName } from "@repo/backend/confect/tenancy/schema";
@@ -41,7 +42,7 @@ export const createPerson = Effect.fn("tenancy.person.create")(function* (
   name: typeof PersonName.Type
 ) {
   const personId = yield* (yield* DatabaseWriter)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .insert({
       account: { state: "unclaimed" },
       kind: "member",
@@ -51,7 +52,7 @@ export const createPerson = Effect.fn("tenancy.person.create")(function* (
     })
     .pipe(Effect.orDie);
   const person = yield* (yield* DatabaseReader)
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   yield* personAuthority.record(actor, person, { type: "person.created" });

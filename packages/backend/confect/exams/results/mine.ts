@@ -3,6 +3,7 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { attemptResults } from "@repo/backend/confect/exams/results/rows";
 import { questionSummary } from "@repo/backend/confect/exams/results/summary";
 import {
@@ -42,7 +43,7 @@ export const mine = Effect.fn("exams.results.mine")(function* (args: {
 export const attemptAnswers = Effect.fn("exams.results.mine.answers")(
   function* (sitting: ExamSittingsDoc, personId: TenantPeopleDoc["_id"]) {
     const exam = yield* (yield* DatabaseReader)
-      .table("exams")
+      .table(examsTable)
       .get(sitting.examId)
       .pipe(Effect.orDie);
     const rows = yield* attemptResults(sitting._id, personId);

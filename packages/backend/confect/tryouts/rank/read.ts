@@ -3,6 +3,9 @@ import {
   DatabaseReader,
   QueryCtx,
 } from "@repo/backend/confect/_generated/services";
+import tryoutScoresTable from "@repo/backend/confect/_generated/tables/tryoutScores";
+import tryoutSetBestsTable from "@repo/backend/confect/_generated/tables/tryoutSetBests";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { leaderIdentityOf } from "@repo/backend/confect/progress/leaders";
 import { setRanks } from "@repo/backend/confect/tryouts/rank/board";
 import type { TryoutSetIdentity } from "@repo/backend/confect/tryouts/route";
@@ -45,7 +48,7 @@ const rowOf = Effect.fn("tryouts.rank.rowOf")(function* (
   viewer: Option.Option<Docs["users"]["_id"]>
 ) {
   const database = yield* DatabaseReader;
-  const user = yield* database.table("users").get(best.userId);
+  const user = yield* database.table(usersTable).get(best.userId);
   const identity = yield* leaderIdentityOf(user, viewer);
   return {
     ...identity,
@@ -85,7 +88,7 @@ const shownScoreOf = Effect.fn("tryouts.rank.shownScoreOf")(function* (
     return Option.none<number>();
   }
   const score = yield* database
-    .table("tryoutScores")
+    .table(tryoutScoresTable)
     .get("by_tryoutAttemptId", attempt._id)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),
@@ -120,7 +123,7 @@ export const readSetBoard = Effect.fn("tryouts.rank.readSetBoard")(function* (
   ]);
   const rows = yield* Effect.forEach(top.page, (item) =>
     database
-      .table("tryoutSetBests")
+      .table(tryoutSetBestsTable)
       .get(item.id)
       .pipe(
         Effect.flatMap((best) => rowOf(best, viewer)),
@@ -135,7 +138,7 @@ export const readSetBoard = Effect.fn("tryouts.rank.readSetBoard")(function* (
     onNone: () => Effect.succeedNone,
     onSome: (userId) =>
       database
-        .table("tryoutSetBests")
+        .table(tryoutSetBestsTable)
         .index("by_userId_and_setIdentity", (query) =>
           query.eq("userId", userId).eq("setIdentity", setIdentity)
         )

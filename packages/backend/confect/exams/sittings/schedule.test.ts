@@ -1,6 +1,11 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { storedDocument } from "@repo/backend/confect/editor/document";
 import { snapshotOf } from "@repo/backend/confect/editor/store";
 import { choiceAnswers, textLabel } from "@repo/backend/confect/exams/blank";
@@ -136,7 +141,7 @@ describe("exams/sittings schedule", () => {
         const cohortId = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -144,7 +149,7 @@ describe("exams/sittings schedule", () => {
               tenantId: fixture.tenants.nf,
               unitId: fixture.units.smp,
             });
-            return yield* writer.table("tenantCohorts").insert({
+            return yield* writer.table(tenantCohortsTable).insert({
               grade: 10,
               name: "10A",
               nameKey: "10a",
@@ -182,15 +187,17 @@ describe("exams/sittings schedule", () => {
               ["planned", "archived"] as const,
               (status) =>
                 Effect.gen(function* () {
-                  const periodId = yield* writer.table("tenantPeriods").insert({
-                    end: "2026-12-19",
-                    name: status,
-                    start: "2026-07-13",
-                    status,
-                    tenantId: fixture.tenants.nf,
-                    unitId: fixture.units.smp,
-                  });
-                  return yield* writer.table("tenantCohorts").insert({
+                  const periodId = yield* writer
+                    .table(tenantPeriodsTable)
+                    .insert({
+                      end: "2026-12-19",
+                      name: status,
+                      start: "2026-07-13",
+                      status,
+                      tenantId: fixture.tenants.nf,
+                      unitId: fixture.units.smp,
+                    });
+                  return yield* writer.table(tenantCohortsTable).insert({
                     grade: 10,
                     name: `10${status}`,
                     nameKey: `10${status}`,
@@ -254,7 +261,7 @@ describe("exams/sittings schedule", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             yield* writer
-              .table("examQuestions")
+              .table(examQuestionsTable)
               .patch(question.id, { answers });
           })
         );
@@ -291,7 +298,7 @@ describe("exams/sittings schedule", () => {
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
             const snapshot = yield* snapshotOf(question.prompt);
-            yield* writer.table("editorSnapshots").patch(snapshot._id, {
+            yield* writer.table(editorSnapshotsTable).patch(snapshot._id, {
               content: yield* storedDocument(EMPTY_PROMPT_TEXT).pipe(
                 Effect.orDie
               ),
@@ -307,7 +314,7 @@ describe("exams/sittings schedule", () => {
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
             writer
-              .table("editorDocuments")
+              .table(editorDocumentsTable)
               .patch(question.prompt, { head: 300 })
               .pipe(Effect.orDie)
           )
@@ -356,7 +363,7 @@ describe("exams/sittings schedule", () => {
         const foreignCohort = yield* fixture.run(
           Effect.gen(function* () {
             const writer = yield* DatabaseWriter;
-            const periodId = yield* writer.table("tenantPeriods").insert({
+            const periodId = yield* writer.table(tenantPeriodsTable).insert({
               end: "2026-12-19",
               name: "Ganjil",
               start: "2026-07-13",
@@ -364,7 +371,7 @@ describe("exams/sittings schedule", () => {
               tenantId: fixture.tenants.other,
               unitId: fixture.units.sd,
             });
-            return yield* writer.table("tenantCohorts").insert({
+            return yield* writer.table(tenantCohortsTable).insert({
               grade: 1,
               name: "1A",
               nameKey: "1a",

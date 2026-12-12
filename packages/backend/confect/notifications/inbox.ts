@@ -7,6 +7,9 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import notificationsTable from "@repo/backend/confect/_generated/tables/notifications";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { ObjectRef } from "@repo/backend/confect/access/catalog";
 import { planRun } from "@repo/backend/confect/journal/cursor";
 import type {
@@ -89,7 +92,7 @@ const writeRow = Effect.fn("notifications.inbox.writeRow")(function* (
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(
       Effect.asSome,
@@ -107,14 +110,14 @@ const writeRow = Effect.fn("notifications.inbox.writeRow")(function* (
     entry.change
   ).pipe(Effect.orDie);
   const stored = yield* reader
-    .table("tenantInvites")
+    .table(tenantInvitesTable)
     .get(invite)
     .pipe(Effect.orDie);
   if (stored.state.status === "revoked") {
     return;
   }
   const existing = yield* reader
-    .table("notifications")
+    .table(notificationsTable)
     .get("by_recipientPersonId_and_inviteId", personId, invite)
     .pipe(
       Effect.asSome,
@@ -123,7 +126,7 @@ const writeRow = Effect.fn("notifications.inbox.writeRow")(function* (
     );
   if (Option.isNone(existing)) {
     yield* writer
-      .table("notifications")
+      .table(notificationsTable)
       .insert({
         changeType: CHANGE,
         createdAt: entry._creationTime,
@@ -143,7 +146,7 @@ const writeRow = Effect.fn("notifications.inbox.writeRow")(function* (
     return;
   }
   yield* writer
-    .table("notifications")
+    .table(notificationsTable)
     .patch(row._id, {
       createdAt: entry._creationTime,
       journalEntryId: entry._id,

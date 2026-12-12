@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import chatsTable from "@repo/backend/confect/_generated/tables/chats";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { shareTokenValidator } from "@repo/backend/confect/chats/schema";
 import {
   findShare,
@@ -30,7 +32,7 @@ const scenario = <A, Failure>(
 
 /** Creates one account and one private chat of it, and loads the chat back. */
 const chatOf = Effect.fn("test.chats.share.chat")(function* (name: string) {
-  const userId = yield* (yield* DatabaseWriter).table("users").insert({
+  const userId = yield* (yield* DatabaseWriter).table(usersTable).insert({
     credits: 0,
     creditsResetAt: 0,
     email: `${name}@example.com`,
@@ -38,14 +40,14 @@ const chatOf = Effect.fn("test.chats.share.chat")(function* (name: string) {
     name,
     plan: "free",
   });
-  const chatId = yield* (yield* DatabaseWriter).table("chats").insert({
+  const chatId = yield* (yield* DatabaseWriter).table(chatsTable).insert({
     threadId: "thread",
     type: "study",
     updatedAt: 0,
     userId,
     visibility: "private",
   });
-  return yield* (yield* DatabaseReader).table("chats").get(chatId);
+  return yield* (yield* DatabaseReader).table(chatsTable).get(chatId);
 });
 
 /** Shares a chat and returns the token its owner reads back. */

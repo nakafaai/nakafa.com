@@ -1,3 +1,15 @@
-import unnamed from "../../tables/noticeMails";
+import noticeMailsTable from "../../tables/noticeMails";
 
-export default unnamed("noticeMails");
+/**
+ * Table handle for `noticeMails`. Pass it to `reader.table` or `writer.table` to
+ * select this table without loading other application tables.
+ *
+ * **Details**
+ *
+ * `Fields` describes the user-defined fields; `Doc` also includes `_id` and
+ * `_creationTime`. Importing the handle does not evaluate its field-schema
+ * callback.
+ *
+ * @category schemas
+ */
+export default noticeMailsTable("noticeMails");

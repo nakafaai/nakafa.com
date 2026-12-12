@@ -1,5 +1,7 @@
 import type { DatabaseReader } from "@repo/backend/confect/_generated/services";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { NEW_TENANT_POLICIES } from "@repo/backend/confect/tenancy/policy";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import {
@@ -22,7 +24,7 @@ export const memory = { field: "text", table: "ninaMemories" };
 export const learner = Effect.fn("test.vault.owner.learner")(function* (
   name: string
 ) {
-  return yield* (yield* DatabaseWriter).table("users").insert({
+  return yield* (yield* DatabaseWriter).table(usersTable).insert({
     credits: 0,
     creditsResetAt: 0,
     email: `${name}@example.com`,
@@ -36,7 +38,7 @@ export const learner = Effect.fn("test.vault.owner.learner")(function* (
 export const school = Effect.fn("test.vault.owner.school")(function* (
   slug: string
 ) {
-  return yield* (yield* DatabaseWriter).table("tenants").insert({
+  return yield* (yield* DatabaseWriter).table(tenantsTable).insert({
     country: "ID",
     currency: "IDR",
     kind: "school",

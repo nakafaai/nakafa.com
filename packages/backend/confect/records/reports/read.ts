@@ -1,6 +1,10 @@
-import { FunctionImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { fileAddress } from "@repo/backend/confect/bucket/file";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
 import { Report } from "@repo/backend/confect/records/access";
@@ -32,14 +36,13 @@ const COHORT_LIMIT = 100;
  * homeroom teacher, the principal, or the Admin. Ordered by unit, then by name.
  */
 export const cohorts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "cohorts",
   Effect.fn("records.reports.cohorts")(function* () {
     const { tenant } = yield* Member;
     const reader = yield* DatabaseReader;
     const units = yield* reader
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id).eq("status", "active")
       )
@@ -48,7 +51,7 @@ export const cohorts = FunctionImpl.make(
     const perUnit = yield* Effect.forEach(units, (unit) =>
       Effect.gen(function* () {
         const active = yield* reader
-          .table("tenantPeriods")
+          .table(tenantPeriodsTable)
           .index("by_unitId_and_status", (query) =>
             query.eq("unitId", unit._id).eq("status", "active")
           )
@@ -58,7 +61,7 @@ export const cohorts = FunctionImpl.make(
           return [];
         }
         const rows = yield* reader
-          .table("tenantCohorts")
+          .table(tenantCohortsTable)
           .index("by_periodId_and_nameKey", (query) =>
             query.eq("periodId", active.value._id)
           )
@@ -90,14 +93,13 @@ export const cohorts = FunctionImpl.make(
  * and what the viewer may do with it.
  */
 export const sheet = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sheet",
   Effect.fn("records.reports.sheet")(function* ({ paginationOpts }) {
     const row = yield* Cohort;
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row._id)
       )
@@ -113,7 +115,7 @@ export const sheet = FunctionImpl.make(
         Effect.gen(function* () {
           const [person, report] = yield* Effect.all([
             reader
-              .table("tenantPeople")
+              .table(tenantPeopleTable)
               .get(placement.personId)
               .pipe(Effect.orDie),
             reportOf(row._id, placement.personId),
@@ -142,13 +144,12 @@ export const sheet = FunctionImpl.make(
  * the address of its PDF.
  */
 export const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("records.reports.get")(function* () {
     const report = yield* Report;
     const person = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(report.personId)
       .pipe(Effect.orDie);
     const subjects =

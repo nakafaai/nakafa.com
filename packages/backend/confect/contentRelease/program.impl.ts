@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import spec from "@repo/backend/confect/contentRelease/program.spec";
 import { readProgramCatalog } from "@repo/backend/content/program/catalog";
 import { programLayer } from "@repo/backend/content/program/confect";
@@ -13,7 +15,6 @@ import {
 import { Effect, Layer } from "effect";
 
 const catalog = FunctionImpl.make(
-  databaseSchema,
   spec,
   "catalog",
   Effect.fn("contentRelease.program.catalog")(function* ({ appLocale }) {
@@ -23,7 +24,6 @@ const catalog = FunctionImpl.make(
   })
 );
 const placements = FunctionImpl.make(
-  databaseSchema,
   spec,
   "placements",
   Effect.fn("contentRelease.program.placements")(function* (args) {
@@ -40,7 +40,6 @@ const placements = FunctionImpl.make(
   })
 );
 const path = FunctionImpl.make(
-  databaseSchema,
   spec,
   "path",
   Effect.fn("contentRelease.program.path")(function* ({
@@ -53,7 +52,6 @@ const path = FunctionImpl.make(
   })
 );
 const route = FunctionImpl.make(
-  databaseSchema,
   spec,
   "route",
   Effect.fn("contentRelease.program.route")(function* ({
@@ -66,7 +64,6 @@ const route = FunctionImpl.make(
   })
 );
 const sitemapBuckets = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapBuckets",
   Effect.fn("contentRelease.program.sitemapBuckets")(function* ({ appLocale }) {
@@ -76,7 +73,6 @@ const sitemapBuckets = FunctionImpl.make(
   })
 );
 const sitemapPage = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sitemapPage",
   Effect.fn("contentRelease.program.sitemapPage")(function* ({
@@ -88,7 +84,7 @@ const sitemapPage = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(catalog),
   Layer.provide(placements),
   Layer.provide(path),

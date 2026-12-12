@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import { ensureProviderCustomer } from "@repo/backend/confect/billing/customer";
 import { generateTopupCheckoutLink } from "@repo/backend/confect/billing/pack";
@@ -10,7 +12,6 @@ import sessionMiddleware from "@repo/backend/confect/middleware/session.impl";
 import { Effect, Layer } from "effect";
 
 const generateCustomerPortalUrl = FunctionImpl.make(
-  databaseSchema,
   spec,
   "generateCustomerPortalUrl",
   Effect.fn("billing.sessions.generateCustomerPortalUrl")(function* () {
@@ -20,7 +21,7 @@ const generateCustomerPortalUrl = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(generateCheckoutLink),
   Layer.provide(generateTopupCheckoutLink),
   Layer.provide(generateCustomerPortalUrl),

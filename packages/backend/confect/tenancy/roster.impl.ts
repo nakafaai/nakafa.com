@@ -1,11 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   TenantGrantsDoc,
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import {
   grantAuthority,
   tenantAccess,
@@ -150,7 +153,6 @@ const removableBy = Effect.fn("tenancy.roster.removable")(function* (
  * members, so a page leaves them out, and a searched page leaves out whoever is not active.
  */
 const members = FunctionImpl.make(
-  databaseSchema,
   spec,
   "members",
   Effect.fn("tenancy.roster.members")(function* ({ paginationOpts, search }) {
@@ -161,7 +163,7 @@ const members = FunctionImpl.make(
     );
     const page = yield* search === undefined
       ? (yield* DatabaseReader)
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .index("by_tenantId_and_status", (query) =>
             query.eq("tenantId", tenant._id).eq("status", "active")
           )
@@ -211,7 +213,6 @@ const inviteePerson = Effect.fn("tenancy.roster.invitee")(function* (
  * same Person again. The role follows the Owner rule of `authorizeOwnerRole`.
  */
 const invite = FunctionImpl.make(
-  databaseSchema,
   spec,
   "invite",
   Effect.fn("tenancy.roster.invite")(function* ({ email, locale, name, role }) {
@@ -236,7 +237,7 @@ const invite = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(members),
   Layer.provide(invite),
   Layer.provide(session),

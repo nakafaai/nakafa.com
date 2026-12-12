@@ -2,6 +2,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentSectionSourcesTable from "@repo/backend/confect/_generated/tables/contentSectionSources";
+import contentSectionsTable from "@repo/backend/confect/_generated/tables/contentSections";
 import { SECTIONS_PER_DOCUMENT } from "@repo/backend/confect/contents/sections/limits";
 import type {
   knownInputValidator,
@@ -23,7 +25,7 @@ const documentRows = Effect.fn("contents.sections.documentRows")(function* (
   key: Pick<typeof knownInputValidator.Type, "appLocale" | "contentKey">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("contentSections")
+    .table(contentSectionsTable)
     .index("by_appLocale_and_contentKey_and_ordinal", (index) =>
       index.eq("appLocale", key.appLocale).eq("contentKey", key.contentKey)
     )
@@ -82,7 +84,7 @@ export const storeDocument = Effect.fn("contents.sections.store")(function* (
   }
   const stored = yield* documentRows(input.source);
   const writer = yield* DatabaseWriter;
-  const table = writer.table("contentSections");
+  const table = writer.table(contentSectionsTable);
   const outcomes = yield* Effect.forEach(
     input.sections,
     ({ embedding, ...draft }) =>
@@ -140,7 +142,7 @@ export const storeDocument = Effect.fn("contents.sections.store")(function* (
     Arr.length(Arr.filter(outcomes, (found) => found.outcome === outcome));
   const missing = count("missing");
   const known = yield* findSource(input.source);
-  const sources = writer.table("contentSectionSources");
+  const sources = writer.table(contentSectionSourcesTable);
   const record: SourceRecord =
     missing > 0 ? { ...input.source, missing } : input.source;
   if (

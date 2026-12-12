@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import connectorConnectionsTable from "@repo/backend/confect/_generated/tables/connectorConnections";
 import { ensureConnectorKeys } from "@repo/backend/confect/vault/keys";
 import { blindConnectorText } from "@repo/backend/confect/vault/text";
 import { Effect } from "effect";
@@ -30,7 +31,7 @@ export const blindGoogleAccount = Effect.fn("connectors.account.blind")(
 export const countActiveGrants = Effect.fn("connectors.account.countGrants")(
   function* (googleAccountKey: string) {
     const connections = yield* (yield* DatabaseReader)
-      .table("connectorConnections")
+      .table(connectorConnectionsTable)
       .index("by_googleAccountKey_and_status", (query) =>
         query.eq("googleAccountKey", googleAccountKey).eq("status", "active")
       )

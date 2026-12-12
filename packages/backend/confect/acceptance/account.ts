@@ -4,6 +4,7 @@ import {
   DatabaseWriter,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { requireAcceptanceSeed } from "@repo/backend/confect/acceptance/seed";
 import { insertAccount } from "@repo/backend/confect/auth/account";
 import { setLoginPassword } from "@repo/backend/confect/identity/account";
@@ -21,7 +22,7 @@ export const seedPasswordAccount = Effect.fn("acceptance.account.seed")(
   function* (input: { readonly email: string; readonly name: string }) {
     yield* requireAcceptanceSeed();
     const held = yield* (yield* DatabaseReader)
-      .table("users")
+      .table(usersTable)
       .index("by_email", (query) => query.eq("email", input.email))
       .first()
       .pipe(Effect.orDie);
@@ -61,7 +62,7 @@ export const seedAccountProfile = Effect.fn("acceptance.account.profile")(
   }) {
     yield* requireAcceptanceSeed();
     yield* (yield* DatabaseWriter)
-      .table("users")
+      .table(usersTable)
       .patch(input.userId, {
         ...(input.image === undefined ? {} : { image: input.image }),
         ...(input.name === undefined ? {} : { name: input.name }),

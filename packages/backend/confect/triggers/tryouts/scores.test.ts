@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { triggers } from "@repo/backend/confect/functions";
 import { convexModules } from "@repo/backend/confect/test.setup";
 import { tryoutScoresHandler } from "@repo/backend/confect/triggers/tryouts/scores";
@@ -125,7 +126,10 @@ describe("triggers/tryouts/scores", () => {
           operation: "insert",
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -167,7 +171,10 @@ describe("triggers/tryouts/scores", () => {
           operation: "update",
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );
@@ -179,7 +186,10 @@ describe("triggers/tryouts/scores", () => {
           operation: "delete",
         }).pipe(
           Effect.provide(
-            RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+            RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+              tableNames,
+              ctx
+            )
           )
         )
       );

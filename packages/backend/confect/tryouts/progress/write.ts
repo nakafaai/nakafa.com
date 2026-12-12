@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
+import tryoutSetProgressTable from "@repo/backend/confect/_generated/tables/tryoutSetProgress";
 import { ensureTryoutProgressWithinReadBudget } from "@repo/backend/confect/tryouts/progress/size";
 import { TryoutProgressError } from "@repo/backend/confect/tryouts/progress/spec";
 import { readAttemptSetIdentity } from "@repo/backend/confect/tryouts/runtime/lookup";
@@ -41,7 +43,7 @@ export const writeTryoutSetProgress = Effect.fn(
     }
     if (current && current.latestAttemptId !== args.attempt._id) {
       const latest = yield* (yield* DatabaseReader)
-        .table("tryoutAttempts")
+        .table(tryoutAttemptsTable)
         .get(current.latestAttemptId)
         .pipe(Effect.orDie);
       if (
@@ -73,14 +75,14 @@ export const writeTryoutSetProgress = Effect.fn(
         ...values,
       });
       yield* writer
-        .table("tryoutSetProgress")
+        .table(tryoutSetProgressTable)
         .patch(current._id, values)
         .pipe(Effect.orDie);
       return current._id;
     }
     yield* ensureTryoutProgressWithinReadBudget(values);
     return yield* writer
-      .table("tryoutSetProgress")
+      .table(tryoutSetProgressTable)
       .insert(values)
       .pipe(Effect.orDie);
   },
@@ -107,7 +109,7 @@ const loadProgress = Effect.fn("tryouts.progress.loadProgress")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("tryoutSetProgress")
+    .table(tryoutSetProgressTable)
     .get(
       "by_userId_and_set",
       attempt.userId,

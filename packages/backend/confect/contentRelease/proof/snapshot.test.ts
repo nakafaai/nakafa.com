@@ -1,5 +1,5 @@
 import { RegisteredConvexFunction, RegisteredFunction } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 // @vitest-environment node
 
 import { assert, describe, expect, it } from "@effect/vitest";
@@ -15,6 +15,7 @@ import {
   invertContentSnapshots,
   replaceContentSnapshot,
 } from "@nakafa/aksara-contracts/release/snapshot/spec";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import type { ReleaseRole } from "@repo/backend/confect/contentRelease/model";
 import {
   proveSnapshotFamily,
@@ -119,7 +120,7 @@ describe("contentRelease/proof/snapshot", () => {
                   snapshot.manifest.projectionCount
                 ).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -143,7 +144,10 @@ describe("contentRelease/proof/snapshot", () => {
           Effect.runPromiseWith(runtimeServices)(
             stageProgramSnapshot(data, batchSize).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -160,7 +164,7 @@ describe("contentRelease/proof/snapshot", () => {
                 data.rowJson.length
               ).pipe(
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )
@@ -181,7 +185,7 @@ describe("contentRelease/proof/snapshot", () => {
                 data.rowJson.length - 1
               ).pipe(
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )
@@ -195,7 +199,9 @@ describe("contentRelease/proof/snapshot", () => {
         t.action((ctx) =>
           Effect.runPromiseWith(runtimeServices)(
             proveSnapshotFamily(release, "candidate", "program").pipe(
-              Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+              Effect.provide(
+                RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+              )
             )
           )
         )
@@ -218,7 +224,7 @@ describe("contentRelease/proof/snapshot", () => {
                   proofs
                 ).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -239,7 +245,10 @@ describe("contentRelease/proof/snapshot", () => {
           Effect.runPromiseWith(runtimeServices)(
             stageProgramSnapshot(data).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -271,7 +280,7 @@ describe("contentRelease/proof/snapshot", () => {
             Effect.runPromiseWith(runtimeServices)(
               proveRelease(release, "candidate", 1, data.rowJson.length).pipe(
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )
@@ -334,7 +343,7 @@ describe("contentRelease/proof/snapshot", () => {
               Effect.runPromiseWith(runtimeServices)(
                 proveRelease(rollback, "candidate", 0, 0).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -350,7 +359,7 @@ describe("contentRelease/proof/snapshot", () => {
               Effect.runPromiseWith(runtimeServices)(
                 proveRelease(rollback, "candidate", 1, 0).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -365,7 +374,7 @@ describe("contentRelease/proof/snapshot", () => {
               Effect.runPromiseWith(runtimeServices)(
                 proveRelease(rollback, "recovery", 0, 0).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -388,7 +397,7 @@ describe("contentRelease/proof/snapshot", () => {
                   },
                 ]).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -403,7 +412,7 @@ describe("contentRelease/proof/snapshot", () => {
               Effect.runPromiseWith(runtimeServices)(
                 proveRelease(drift, "recovery", 0, 0).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -445,7 +454,7 @@ describe("contentRelease/proof/snapshot", () => {
               Effect.runPromiseWith(runtimeServices)(
                 proveRelease(release, "candidate", 0, 0).pipe(
                   Effect.provide(
-                    RegisteredFunction.actionLayer(confectSchema, ctx)
+                    RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                   )
                 )
               )
@@ -475,7 +484,7 @@ describe("contentRelease/proof/snapshot", () => {
             Effect.runPromiseWith(runtimeServices)(
               proveRelease(release, "candidate", 0, 0).pipe(
                 Effect.provide(
-                  RegisteredFunction.actionLayer(confectSchema, ctx)
+                  RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
                 )
               )
             )

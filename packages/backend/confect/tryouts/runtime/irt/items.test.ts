@@ -3,6 +3,8 @@ import { assert, describe, expect, it } from "@effect/vitest";
 import { ItemFamilyIdSchema } from "@nakafa/aksara-contracts/assessment/identity";
 import type databaseSchema from "@repo/backend/confect/_generated/schema";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tryoutAttemptPlacementsTable from "@repo/backend/confect/_generated/tables/tryoutAttemptPlacements";
+import tryoutAttemptsTable from "@repo/backend/confect/_generated/tables/tryoutAttempts";
 import {
   loadAttemptIrtSource,
   loadSectionIrtSource,
@@ -26,9 +28,9 @@ const seedScaled = Effect.gen(function* () {
     Effect.gen(function* () {
       const database = yield* DatabaseReader;
       return {
-        attempt: yield* database.table("tryoutAttempts").get(attemptId),
+        attempt: yield* database.table(tryoutAttemptsTable).get(attemptId),
         placements: yield* database
-          .table("tryoutAttemptPlacements")
+          .table(tryoutAttemptPlacementsTable)
           .index(
             "by_tryoutAttemptId_and_sectionKey_and_questionOrder",
             (query) => query.eq("tryoutAttemptId", attemptId)

@@ -3,6 +3,7 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import programBucketsTable from "@repo/backend/confect/_generated/tables/programBuckets";
 import { Confect, confectLayer } from "@repo/backend/confect/test.setup";
 import { programLayer } from "@repo/backend/content/program/confect";
 import { readProgramPartition } from "@repo/backend/content/program/partition";
@@ -17,7 +18,7 @@ const readEnglishBucket = Effect.fn("test.program.readEnglishBucket")(
   function* (snapshotId: string) {
     const reader = yield* DatabaseReader;
     const buckets = yield* reader
-      .table("programBuckets")
+      .table(programBucketsTable)
       .index("by_snapshotId_and_appLocale_and_bucket", (query) =>
         query.eq("snapshotId", snapshotId).eq("appLocale", "en")
       )

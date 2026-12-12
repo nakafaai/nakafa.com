@@ -3,6 +3,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import ninaMemoryPortraitsTable from "@repo/backend/confect/_generated/tables/ninaMemoryPortraits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { openWith, toNote } from "@repo/backend/confect/nina/memory/seal";
 import {
@@ -90,7 +92,7 @@ export const claimPortrait = Effect.fn("nina.portrait.claim")(function* (
   }
   const { clearedAt, paused } = yield* readMemoryState(userId);
   const user = yield* (yield* DatabaseReader)
-    .table("users")
+    .table(usersTable)
     .get(userId)
     .pipe(
       Effect.catchTag("GetByIdFailure", () => Effect.succeed(null)),
@@ -112,7 +114,7 @@ export const claimPortrait = Effect.fn("nina.portrait.claim")(function* (
     Option.getOrElse(() => row.through)
   );
   yield* (yield* DatabaseWriter)
-    .table("ninaMemoryPortraits")
+    .table(ninaMemoryPortraitsTable)
     .patch(row._id, {
       scheduledAt: now,
       ...(Arr.isReadonlyArrayEmpty(lasting) ? {} : { builtAt: now }),

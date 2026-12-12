@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import emailsInternal from "@repo/backend/confect/_generated/refs/emails.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   MutationRunner,
   QueryRunner,
@@ -11,7 +13,6 @@ import { toWelcomeIntentError } from "@repo/backend/confect/emails/welcome/impl"
 import { Effect, flow, Layer } from "effect";
 
 const sendWelcomeEmail = FunctionImpl.make(
-  databaseSchema,
   spec,
   "sendWelcomeEmail",
   Effect.fn("emails.welcome.delivery.sendWelcomeEmail")(function* ({
@@ -37,7 +38,7 @@ const sendWelcomeEmail = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(sendWelcomeEmail),
   GroupImpl.finalize
 );

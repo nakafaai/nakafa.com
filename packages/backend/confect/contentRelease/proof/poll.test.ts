@@ -1,5 +1,5 @@
 import { DatabaseReader as ConfectDatabaseReader } from "@confect/server";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { loadRelease } from "@repo/backend/confect/contentRelease/model";
 import { Effect } from "effect";
 // @vitest-environment node
@@ -277,7 +277,9 @@ describe("contentRelease/proof/poll", () => {
       const stored = await t.query((ctx) =>
         Effect.runPromise(
           loadRelease(releaseId).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       );
@@ -448,7 +450,9 @@ describe("contentRelease/proof/poll", () => {
       const started = await t.query((ctx) =>
         Effect.runPromise(
           loadRelease(releaseId).pipe(
-            Effect.provide(ConfectDatabaseReader.layer(confectSchema, ctx.db))
+            Effect.provide(
+              ConfectDatabaseReader.layer<typeof confectSchema>(ctx.db)
+            )
           )
         )
       );

@@ -7,6 +7,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import guardianConsentsTable from "@repo/backend/confect/_generated/tables/guardianConsents";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
 import {
   guardianLinkAuthority,
   readLinkedPerson,
@@ -61,7 +63,7 @@ export const linksOfAddress = Effect.fn("guardians.link.ofAddress")(function* (
   email: typeof Email.Type
 ) {
   return yield* (yield* DatabaseReader)
-    .table("guardianLinks")
+    .table(guardianLinksTable)
     .index("by_tenantId_and_email", (query) =>
       query.eq("tenantId", tenantId).eq("email", email)
     )
@@ -86,7 +88,7 @@ export const liveLinksOfAddress = Effect.fn("guardians.link.liveOfAddress")(
 export const linksOfGuardian = Effect.fn("guardians.link.ofGuardian")(
   function* (guardianPersonId: GenericId.GenericId<"tenantPeople">) {
     return yield* (yield* DatabaseReader)
-      .table("guardianLinks")
+      .table(guardianLinksTable)
       .index("by_guardianPersonId", (query) =>
         query.eq("guardianPersonId", guardianPersonId)
       )
@@ -147,7 +149,7 @@ export const replaceLink = Effect.fn("guardians.link.replace")(function* (
   next: GuardianLinksDoc
 ) {
   yield* (yield* DatabaseWriter)
-    .table("guardianLinks")
+    .table(guardianLinksTable)
     .replace(next._id, Struct.omit(next, ["_creationTime", "_id"]))
     .pipe(Effect.orDie);
   return next;
@@ -171,7 +173,7 @@ export const grantConsent = Effect.fn("guardians.link.grant")(function* (
 ) {
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("guardianConsents")
+    .table(guardianConsentsTable)
     .insert({
       action: "granted",
       at,
@@ -202,7 +204,7 @@ const grantOf = Effect.fn("guardians.link.grantOf")(function* (
   linkId: GenericId.GenericId<"guardianLinks">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("guardianConsents")
+    .table(guardianConsentsTable)
     .index("by_linkId", (query) => query.eq("linkId", linkId), "desc")
     .first()
     .pipe(
@@ -232,7 +234,7 @@ export const endLink = Effect.fn("guardians.link.end")(function* (
   if (reason === "withdrawn" && wasVerified) {
     const grant = yield* grantOf(link._id);
     yield* (yield* DatabaseWriter)
-      .table("guardianConsents")
+      .table(guardianConsentsTable)
       .insert({
         action: "withdrawn",
         at,

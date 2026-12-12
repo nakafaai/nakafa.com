@@ -3,6 +3,10 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { covers } from "@repo/backend/confect/access/decision";
 import { mascotOf } from "@repo/backend/confect/exams/sittings/dashboard";
 import type { PaginationOptions } from "convex/server";
@@ -36,7 +40,7 @@ const unitStudents = Effect.fn("exams.sittings.expected.unit")(function* (
   paginationOpts: PaginationOptions
 ) {
   const grants = yield* (yield* DatabaseReader)
-    .table("tenantGrants")
+    .table(tenantGrantsTable)
     .index("by_tenantId_and_role_key_and_status", (query) =>
       query
         .eq("tenantId", sitting.tenantId)
@@ -60,7 +64,7 @@ const cohortStudents = Effect.fn("exams.sittings.expected.cohort")(function* (
   paginationOpts: PaginationOptions
 ) {
   const placed = yield* (yield* DatabaseReader)
-    .table("tenantCohortMembers")
+    .table(tenantCohortMembersTable)
     .index("by_cohortId_and_personId", (query) =>
       query.eq("cohortId", cohortId)
     )
@@ -81,14 +85,14 @@ const seatOf = Effect.fn("exams.sittings.expected.seat")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   if (person.kind !== "member" || person.status !== "active") {
     return Option.none();
   }
   const attempt = yield* reader
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .index("by_sittingId_and_personId", (query) =>
       query.eq("sitting", sitting._id).eq("person", person._id)
     )

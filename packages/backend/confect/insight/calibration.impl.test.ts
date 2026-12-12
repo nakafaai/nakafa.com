@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import insightCalibrationsTable from "@repo/backend/confect/_generated/tables/insightCalibrations";
+import insightScoresTable from "@repo/backend/confect/_generated/tables/insightScores";
 import { keyedFixture, nf } from "@repo/backend/test/classroom";
 import { openClass, sat, scored } from "@repo/backend/test/insight";
 import { TENANCY_NOW } from "@repo/backend/test/tenancy";
@@ -26,14 +28,14 @@ const NEXT_MONTH = DateTime.makeUnsafe(TENANCY_NOW).pipe(
 
 const calibrations = Effect.flatMap(DatabaseReader, (reader) =>
   reader
-    .table("insightCalibrations")
+    .table(insightCalibrationsTable)
     .index("by_month")
     .take(5)
     .pipe(Effect.orDie)
 );
 
 const scores = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("insightScores").index("by_at").take(300).pipe(Effect.orDie)
+  reader.table(insightScoresTable).index("by_at").take(300).pipe(Effect.orDie)
 );
 
 describe("insight/calibration", () => {
@@ -62,7 +64,7 @@ describe("insight/calibration", () => {
         yield* fixture.internal.mutation(observe, args);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("insightScores").insert({
+            writer.table(insightScoresTable).insert({
               at: TENANCY_NOW,
               count: 400,
               errors: 100,
@@ -75,7 +77,7 @@ describe("insight/calibration", () => {
         vi.setSystemTime(NEXT_MONTH);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("insightScores").insert({
+            writer.table(insightScoresTable).insert({
               at: NEXT_MONTH,
               count: 1,
               errors: 0,
@@ -118,7 +120,7 @@ describe("insight/calibration", () => {
           Effect.forEach(
             Arr.range(1, 201),
             () =>
-              writer.table("insightScores").insert({
+              writer.table(insightScoresTable).insert({
                 at: TENANCY_NOW,
                 count: 1,
                 errors: 0,

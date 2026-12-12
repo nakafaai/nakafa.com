@@ -1,13 +1,17 @@
 import type { GenericId } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
 import type {
   TenantCohortsDoc,
   TenantPeopleDoc,
   TenantPeriodsDoc,
   TenantUnitsDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantAssignmentsTable from "@repo/backend/confect/_generated/tables/tenantAssignments";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { Authority, activeGrants } from "@repo/backend/confect/access/policy";
 import type { BuiltinRole } from "@repo/backend/confect/access/schema";
 import { GrantScope } from "@repo/backend/confect/access/schema";
@@ -59,7 +63,7 @@ const readUnit = Effect.fnUntraced(function* (
   unitId: GenericId.GenericId<"tenantUnits">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantUnits")
+    .table(tenantUnitsTable)
     .get(unitId)
     .pipe(Effect.orDie);
 });
@@ -113,7 +117,7 @@ const readPeriod = Effect.fnUntraced(function* (
   periodId: GenericId.GenericId<"tenantPeriods">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .get(periodId)
     .pipe(Effect.orDie);
 });
@@ -128,7 +132,7 @@ export const placementOf = Effect.fn("tenancy.authority.placementOf")(
     personId: GenericId.GenericId<"tenantPeople">
   ) {
     return yield* (yield* DatabaseReader)
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .get("by_periodId_and_personId", periodId, personId)
       .pipe(
         Effect.asSome,
@@ -184,7 +188,7 @@ export const homeroomOf = Effect.fn("tenancy.authority.homeroomOf")(function* (
   cohortId: GenericId.GenericId<"tenantCohorts">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("tenantAssignments")
+    .table(tenantAssignmentsTable)
     .get("by_cohortId_and_kind", cohortId, "homeroom")
     .pipe(
       Effect.asSome,
@@ -203,7 +207,7 @@ export const homeroomOfPerson = Effect.fn("tenancy.authority.homeroomOfPerson")(
     personId: GenericId.GenericId<"tenantPeople">
   ) {
     return yield* (yield* DatabaseReader)
-      .table("tenantAssignments")
+      .table(tenantAssignmentsTable)
       .get("by_periodId_and_personId_and_kind", periodId, personId, "homeroom")
       .pipe(
         Effect.asSome,
@@ -233,7 +237,7 @@ export const activeHomeroomOf = Effect.fn("tenancy.authority.activeHomeroomOf")(
       return assignment;
     }
     const teacher = yield* (yield* DatabaseReader)
-      .table("tenantPeople")
+      .table(tenantPeopleTable)
       .get(assignment.value.personId)
       .pipe(Effect.orDie);
     return holdsSlot(teacher) ? assignment : Option.none();
@@ -328,19 +332,16 @@ export const personAuthority = Authority.make(person, Authority.load(person), {
 });
 
 export const personAccess = MiddlewareImpl.make(
-  databaseSchema,
   PersonAccess,
   personAuthority.middleware(Person)
 );
 
 export const periodAccess = MiddlewareImpl.make(
-  databaseSchema,
   PeriodAccess,
   periodAuthority.middleware(Period)
 );
 
 export const cohortAccess = MiddlewareImpl.make(
-  databaseSchema,
   CohortAccess,
   cohortAuthority.middleware(Cohort)
 );

@@ -1,4 +1,7 @@
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import contentModelBuildsTable from "@repo/backend/confect/_generated/tables/contentModelBuilds";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import { completedActivation } from "@repo/backend/confect/contentRelease/activation/complete";
 import {
   modelActivationFields,
@@ -79,7 +82,7 @@ export const activateRecovery = Effect.fn("contentRelease.activateRecovery")(
     const receipt = yield* publicationReceipt(release, signed);
     const now = yield* Clock.currentTimeMillis;
     yield* writer
-      .table("contentReleases")
+      .table(contentReleasesTable)
       .patch(release._id, {
         completedAt: now,
         receiptJson: yield* Schema.encodeEffect(JsonTextSchema)(receipt).pipe(
@@ -92,7 +95,7 @@ export const activateRecovery = Effect.fn("contentRelease.activateRecovery")(
     // The active generation is already current: validateRecovery refuses any
     // other generation, so this activation never changes it.
     yield* writer
-      .table("contentState")
+      .table(contentStateTable)
       .patch(state._id, {
         activeManifestHash: manifestHash,
         activeReleaseId: releaseId,
@@ -104,7 +107,7 @@ export const activateRecovery = Effect.fn("contentRelease.activateRecovery")(
         updatedAt: now,
       })
       .pipe(Effect.orDie);
-    yield* writer.table("contentModelBuilds").delete(build._id);
+    yield* writer.table(contentModelBuildsTable).delete(build._id);
     return {
       kind: "activated",
       receipt,

@@ -5,6 +5,7 @@ import {
   MutationCtx,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { ensurePostHogErasureConfigured } from "@repo/backend/confect/analytics/erasure/action";
 import {
   AccountDeletionUnavailable,
@@ -58,7 +59,7 @@ export const deleteCurrentAccount = Effect.fn("auth.deletion.request")(
       })
     );
     yield* (yield* DatabaseWriter)
-      .table("users")
+      .table(usersTable)
       .patch(userId, { deletedAt: yield* Clock.currentTimeMillis })
       .pipe(Effect.orDie);
     yield* (yield* Scheduler).runAfter(

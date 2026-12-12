@@ -1,10 +1,10 @@
-import { MiddlewareImpl } from "@confect/server";
 import type {
   ExamSittingsDoc,
   ExamsDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { Authority } from "@repo/backend/confect/access/policy";
 import type { SittingWithExam } from "@repo/backend/confect/exams/sittings/access";
 import {
@@ -34,7 +34,7 @@ export const withExam = Effect.fn("exams.sittings.authority.exam")(function* (
   sitting: ExamSittingsDoc
 ) {
   const exam = yield* (yield* DatabaseReader)
-    .table("exams")
+    .table(examsTable)
     .get(sitting.examId)
     .pipe(Effect.orDie);
   return { ...sitting, exam };
@@ -78,7 +78,6 @@ export const sittingAuthority = Authority.make(sittingKind, loadSitting, {
 
 /** Checks a sitting action on the sitting its access spec names, and provides the loaded sitting. */
 export const sittingAccess = MiddlewareImpl.make(
-  databaseSchema,
   SittingAccess,
   sittingAuthority.middleware(Sitting)
 );

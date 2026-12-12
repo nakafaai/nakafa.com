@@ -4,6 +4,7 @@ import type {
 } from "@repo/backend/confect/_generated/docs";
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { Binding } from "@repo/backend/confect/assessment/gate/store";
 import { AttemptState } from "@repo/backend/confect/exams/sittings/schema";
 import { Effect, Option, Schema } from "effect";
@@ -43,7 +44,7 @@ export const readSitting = Effect.fn("exams.sittings.gate.sitting")(function* (
   tenantId: ExamSittingsDoc["tenantId"]
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(sittingId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   return Option.filter(found, (sitting) => sitting.tenantId === tenantId);

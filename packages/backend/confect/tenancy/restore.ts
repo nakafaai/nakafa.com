@@ -1,5 +1,6 @@
 import type { GenericId } from "@confect/core";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
 import type { TenantActor } from "@repo/backend/confect/journal/schema";
 import { cohortAuthority } from "@repo/backend/confect/tenancy/authority";
 import type { CohortStatus } from "@repo/backend/confect/tenancy/cohort";
@@ -24,7 +25,7 @@ export const restoreCohort = Effect.fn("tenancy.cohort.restore")(function* (
   const restored = Struct.assign(cohort, { status });
   yield* cohortAuthority.restorable("cohort.manage", restored);
   yield* (yield* DatabaseWriter)
-    .table("tenantCohorts")
+    .table(tenantCohortsTable)
     .replace(cohort._id, Struct.omit(restored, ["_creationTime", "_id"]))
     .pipe(Effect.orDie);
   yield* cohortAuthority.record(actor, cohort, { type: "cohort.restored" });

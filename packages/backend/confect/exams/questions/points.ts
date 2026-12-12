@@ -1,5 +1,6 @@
 import type { ExamQuestionsDoc } from "@repo/backend/confect/_generated/docs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
 import { ScoringDoesNotFit } from "@repo/backend/confect/exams/errors";
 import type { QuestionPoints } from "@repo/backend/confect/exams/question";
 import { encodeScoring } from "@repo/backend/confect/exams/question";
@@ -22,7 +23,7 @@ export const setPoints = Effect.fn("exams.question.points")(function* (
 ) {
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, { points, updatedAt: at })
     .pipe(Effect.orDie);
 });
@@ -43,7 +44,7 @@ export const setScoring = Effect.fn("exams.question.scoring")(function* (
   const scoring = yield* encodeScoring(rule);
   const at = yield* Clock.currentTimeMillis;
   yield* (yield* DatabaseWriter)
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .patch(question._id, {
       points: scoringPoints(question.points, rule),
       scoring,

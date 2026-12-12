@@ -3,6 +3,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import creditLotsTable from "@repo/backend/confect/_generated/tables/creditLots";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
+import vendorEscrowsTable from "@repo/backend/confect/_generated/tables/vendorEscrows";
+import vendorSpendTable from "@repo/backend/confect/_generated/tables/vendorSpend";
 import {
   CREDIT_UNIT_MICRO_USD,
   getPlanCreditConfig,
@@ -64,10 +68,10 @@ const learnerBudget = Effect.fn("spend.learnerBudget")(function* (
   now: number
 ) {
   const reader = yield* DatabaseReader;
-  const user = yield* reader.table("users").get(userId).pipe(Effect.orDie);
+  const user = yield* reader.table(usersTable).get(userId).pipe(Effect.orDie);
   const plan = getPlanCreditConfig(user.plan);
   const lots = yield* reader
-    .table("creditLots")
+    .table(creditLotsTable)
     .index("by_userId_and_state_and_expiresAt", (query) =>
       query.eq("userId", userId).eq("state", "active").gt("expiresAt", now)
     )
@@ -124,7 +128,7 @@ const monthRows = Effect.fn("spend.monthRows")(function* (
   payer: Payer,
   month: string
 ) {
-  const table = (yield* DatabaseReader).table("vendorSpend");
+  const table = (yield* DatabaseReader).table(vendorSpendTable);
   const query = Match.value(payer).pipe(
     Match.discriminatorsExhaustive("kind")({
       school: ({ tenantId }) =>
@@ -192,7 +196,7 @@ export const holdSpend = Effect.fn("spend.hold")(function* (
     return yield* new SpendRefused({ vendor, budget, used, held: ceiling });
   }
   const escrowId = yield* (yield* DatabaseWriter)
-    .table("vendorEscrows")
+    .table(vendorEscrowsTable)
     .insert({
       payer,
       month,
@@ -218,14 +222,14 @@ export const settleSpend = Effect.fn("spend.settle")(function* (
   spent: number
 ) {
   const escrow = yield* (yield* DatabaseReader)
-    .table("vendorEscrows")
+    .table(vendorEscrowsTable)
     .get(escrowId)
     .pipe(Effect.orDie);
   if (escrow.state.status === "settled") {
     return;
   }
   yield* (yield* DatabaseWriter)
-    .table("vendorEscrows")
+    .table(vendorEscrowsTable)
     .patch(escrowId, { state: { status: "settled", spent } })
     .pipe(Effect.orDie);
 });
@@ -276,7 +280,7 @@ const foldRow = Effect.fn("spend.foldRow")(function* (
   );
   if (Option.isSome(row)) {
     yield* writer
-      .table("vendorSpend")
+      .table(vendorSpendTable)
       .patch(row.value._id, {
         calls: row.value.calls + sum("calls"),
         held: Math.max(0, row.value.held + sum("held")),
@@ -285,7 +289,7 @@ const foldRow = Effect.fn("spend.foldRow")(function* (
       .pipe(Effect.orDie);
   } else {
     yield* writer
-      .table("vendorSpend")
+      .table(vendorSpendTable)
       .insert({
         payer: first.payer,
         month: first.month,
@@ -300,7 +304,7 @@ const foldRow = Effect.fn("spend.foldRow")(function* (
     Arr.zip(escrows, counts),
     ([escrow, count]) =>
       writer
-        .table("vendorEscrows")
+        .table(vendorEscrowsTable)
         .patch(escrow._id, { counted: count.counted })
         .pipe(Effect.orDie),
     { discard: true }
@@ -316,7 +320,7 @@ const foldRow = Effect.fn("spend.foldRow")(function* (
  * fold.
  */
 export const foldSpend = Effect.fn("spend.fold")(function* () {
-  const table = (yield* DatabaseReader).table("vendorEscrows");
+  const table = (yield* DatabaseReader).table(vendorEscrowsTable);
   const fresh = yield* table
     .index("by_counted_and_status", (index) => index.eq("counted", "nothing"))
     .take(FOLD_BATCH)

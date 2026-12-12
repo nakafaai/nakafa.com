@@ -1,6 +1,7 @@
 import { RegisteredConvexFunction } from "@confect/server";
 import { assert, describe, expect, it } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import {
   reconcileCategory,
   stageCategory,
@@ -47,7 +48,12 @@ function claim(ctx: MutationCtx) {
     yield* stageCategory(article, route);
     yield* validateCategoryClaim(article);
   }).pipe(
-    Effect.provide(RegisteredConvexFunction.mutationLayer(confectSchema, ctx))
+    Effect.provide(
+      RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+        tableNames,
+        ctx
+      )
+    )
   );
 }
 describe("contentRelease/article/ownership", () => {
@@ -70,7 +76,10 @@ describe("contentRelease/article/ownership", () => {
           Effect.runPromise(
             reconcileCategory("blue", "en", "politics").pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -91,7 +100,10 @@ describe("contentRelease/article/ownership", () => {
         Effect.runPromise(
           reconcileCategory("blue", "en", "politics").pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -129,7 +141,10 @@ describe("contentRelease/article/ownership", () => {
           Effect.runPromise(
             validateCategoryClaim(articleEntry()).pipe(
               Effect.provide(
-                RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+                RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                  tableNames,
+                  ctx
+                )
               )
             )
           )
@@ -213,7 +228,10 @@ describe("contentRelease/article/ownership", () => {
             return yield* validateCategoryClaim(article);
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )
@@ -235,7 +253,10 @@ describe("contentRelease/article/ownership", () => {
             return yield* validateCategoryClaim(article);
           }).pipe(
             Effect.provide(
-              RegisteredConvexFunction.mutationLayer(confectSchema, ctx)
+              RegisteredConvexFunction.mutationLayer<typeof confectSchema>(
+                tableNames,
+                ctx
+              )
             )
           )
         )

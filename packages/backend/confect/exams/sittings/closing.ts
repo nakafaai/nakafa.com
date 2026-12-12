@@ -8,6 +8,9 @@ import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
 import { isDue } from "@repo/backend/confect/assessment/gate/deadline";
 import { freezeExam } from "@repo/backend/confect/exams/freeze";
 import { recordResults } from "@repo/backend/confect/exams/results/record";
@@ -26,12 +29,12 @@ export const openSitting = Effect.fn("exams.sittings.timers.open")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const sitting = yield* reader
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(sittingId)
     .pipe(Effect.orDie);
   if (sitting.state === "scheduled") {
     yield* (yield* DatabaseWriter)
-      .table("examSittings")
+      .table(examSittingsTable)
       .patch(sitting._id, { state: "open" })
       .pipe(Effect.orDie);
   }
@@ -49,7 +52,7 @@ const openAttempts = Effect.fn("exams.sittings.closing.open")(function* (
   atDeadline: "closesAt" | "now"
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .index("by_sittingId_and_state_and_deadline", (query) => {
       const byState = query.eq("sitting", sitting._id).eq("state", state);
       return atDeadline === "closesAt"
@@ -69,7 +72,7 @@ const closeAttempt = Effect.fn("exams.sittings.closing.attempt")(function* (
   const deadline =
     atDeadline === "now" ? Num.min(attempt.deadline, now) : attempt.deadline;
   yield* (yield* DatabaseWriter)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .patch(attempt._id, { deadline, state: "closing" })
     .pipe(Effect.orDie);
   yield* scheduleSubmit(attempt._id, deadline);
@@ -88,17 +91,17 @@ export const closeDue = Effect.fn("exams.sittings.timers.closeDue")(
   }) {
     const writer = yield* DatabaseWriter;
     const sitting = yield* (yield* DatabaseReader)
-      .table("examSittings")
+      .table(examSittingsTable)
       .get(args.sittingId)
       .pipe(Effect.orDie);
     if (sitting.state !== "closed") {
       yield* writer
-        .table("examSittings")
+        .table(examSittingsTable)
         .patch(sitting._id, { state: "closed" })
         .pipe(Effect.orDie);
       // A finished sitting fixes the paper its students sat (ADR 0031).
       yield* (yield* DatabaseReader)
-        .table("exams")
+        .table(examsTable)
         .get(sitting.examId)
         .pipe(Effect.orDie, Effect.flatMap(freezeExam));
     }
@@ -131,7 +134,7 @@ export const closeDue = Effect.fn("exams.sittings.timers.closeDue")(
 export const closeOneAttempt = Effect.fn("exams.sittings.timers.closeAttempt")(
   function* (args: { attemptId: ExamAttemptsDoc["_id"] }) {
     const attempt = yield* (yield* DatabaseReader)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .get(args.attemptId)
       .pipe(Effect.orDie);
     const now = yield* Clock.currentTimeMillis;
@@ -146,17 +149,17 @@ export const closeOneAttempt = Effect.fn("exams.sittings.timers.closeAttempt")(
 export const submitAttempt = Effect.fn("exams.sittings.timers.submit")(
   function* (args: { attemptId: ExamAttemptsDoc["_id"] }) {
     const attempt = yield* (yield* DatabaseReader)
-      .table("examAttempts")
+      .table(examAttemptsTable)
       .get(args.attemptId)
       .pipe(Effect.orDie);
     if (attempt.state === "closing") {
       const now = yield* Clock.currentTimeMillis;
       yield* (yield* DatabaseWriter)
-        .table("examAttempts")
+        .table(examAttemptsTable)
         .patch(attempt._id, { state: "submitted", submittedAt: now })
         .pipe(Effect.orDie);
       const sitting = yield* (yield* DatabaseReader)
-        .table("examSittings")
+        .table(examSittingsTable)
         .get(attempt.sitting)
         .pipe(Effect.orDie);
       yield* recordResults(attempt, sitting);

@@ -9,6 +9,12 @@ import {
   DatabaseWriter,
   MutationCtx as MutationCtxService,
 } from "@repo/backend/confect/_generated/services";
+import journalEntriesTable from "@repo/backend/confect/_generated/tables/journalEntries";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantInvitesTable from "@repo/backend/confect/_generated/tables/tenantInvites";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import type {
   BuiltinRole,
@@ -78,14 +84,14 @@ export const principal = Effect.fn("test.tenancy.principal")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(personId)
     .pipe(Effect.orDie);
   return {
     grants: yield* activeGrants(personId),
     person,
     tenant: yield* reader
-      .table("tenants")
+      .table(tenantsTable)
       .get(person.tenantId)
       .pipe(Effect.orDie),
   };
@@ -106,14 +112,14 @@ export const invitePerson = Effect.fn("test.tenancy.invitePerson")(function* (
   } = {}
 ) {
   const writer = yield* DatabaseWriter;
-  const personId = yield* writer.table("tenantPeople").insert({
+  const personId = yield* writer.table(tenantPeopleTable).insert({
     account: state.account ?? { state: "unclaimed" },
     kind: "member",
     name: "Invited Person",
     status: state.person ?? "active",
     tenantId,
   });
-  const inviteId = yield* writer.table("tenantInvites").insert({
+  const inviteId = yield* writer.table(tenantInvitesTable).insert({
     channel: { email: address, kind: "email" },
     expiresAt: TENANCY_NOW + Duration.toMillis(INVITE_TERM),
     personId,
@@ -134,7 +140,7 @@ export const claimedMembers = Effect.fn("test.tenancy.claimedMembers")(
       Arr.makeBy(count, (index) => index),
       (index) =>
         Effect.gen(function* () {
-          const userId = yield* writer.table("users").insert({
+          const userId = yield* writer.table(usersTable).insert({
             credits: 0,
             creditsResetAt: 0,
             email: `member-${index}@example.com`,
@@ -142,7 +148,7 @@ export const claimedMembers = Effect.fn("test.tenancy.claimedMembers")(
             name: `Member ${index}`,
             plan: "free",
           });
-          yield* writer.table("tenantPeople").insert({
+          yield* writer.table(tenantPeopleTable).insert({
             account: {
               claimedAt: TENANCY_NOW,
               method: "invite",
@@ -167,7 +173,7 @@ export const grantRole = Effect.fn("test.tenancy.grantRole")(function* (
   role: BuiltinRole,
   scope: GrantScope
 ) {
-  yield* (yield* DatabaseWriter).table("tenantGrants").insert({
+  yield* (yield* DatabaseWriter).table(tenantGrantsTable).insert({
     grantedBy: { kind: "system" },
     personId,
     role: { key: role, kind: "builtin" },
@@ -180,7 +186,7 @@ export const grantRole = Effect.fn("test.tenancy.grantRole")(function* (
 
 /** Every journal entry, oldest first. */
 export const journal = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("journalEntries").index("by_creation_time").take(50)
+  reader.table(journalEntriesTable).index("by_creation_time").take(50)
 );
 
 /** Marks a tenant suspended, the way an operator does. */
@@ -188,7 +194,7 @@ export const suspend = Effect.fn("test.tenancy.suspend")(function* (
   tenantId: GenericId.GenericId<"tenants">
 ) {
   yield* (yield* DatabaseWriter)
-    .table("tenants")
+    .table(tenantsTable)
     .patch(tenantId, { status: "suspended" });
 });
 

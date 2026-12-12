@@ -1,6 +1,9 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import integrationClientsTable from "@repo/backend/confect/_generated/tables/integrationClients";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import { Integration } from "@repo/backend/confect/integrations/access";
 import { integrationAccess } from "@repo/backend/confect/integrations/authority";
@@ -29,13 +32,12 @@ const PAGE_LIMIT = 100;
  * requested size outside one to `PAGE_LIMIT` is clamped into that range.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("integrations.clients.list")(function* ({ paginationOpts }) {
     const { tenant } = yield* Member;
     const page = yield* (yield* DatabaseReader)
-      .table("integrationClients")
+      .table(integrationClientsTable)
       .index("by_tenantId", (query) => query.eq("tenantId", tenant._id), "desc")
       .paginate(
         Struct.assign(paginationOpts, {
@@ -55,7 +57,6 @@ const list = FunctionImpl.make(
  * only then is a secret drawn and returned once.
  */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("integrations.clients.create")(function* ({
@@ -80,7 +81,6 @@ const create = FunctionImpl.make(
  * revoked client.
  */
 const update = FunctionImpl.make(
-  databaseSchema,
   spec,
   "update",
   Effect.fn("integrations.clients.update")(function* ({ actions, name }) {
@@ -97,7 +97,6 @@ const update = FunctionImpl.make(
 
 /** Draws a new secret for an active client. The Integration middleware refuses a revoked one. */
 const rotate = FunctionImpl.make(
-  databaseSchema,
   spec,
   "rotate",
   Effect.fn("integrations.clients.rotate")(function* () {
@@ -111,7 +110,6 @@ const rotate = FunctionImpl.make(
  * retried request succeeds, as an ended grant does.
  */
 const revoke = FunctionImpl.make(
-  databaseSchema,
   spec,
   "revoke",
   Effect.fn("integrations.clients.revoke")(function* () {
@@ -129,7 +127,7 @@ const revoke = FunctionImpl.make(
  * Implements the clients group of `clients.spec.ts`: list, create, update, rotate,
  * and revoke.
  */
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(create),
   Layer.provide(update),

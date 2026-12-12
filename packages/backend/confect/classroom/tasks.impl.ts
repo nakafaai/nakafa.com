@@ -1,10 +1,16 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { ClassroomSubmissionsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import classroomSubmissionsTable from "@repo/backend/confect/_generated/tables/classroomSubmissions";
+import classroomTasksTable from "@repo/backend/confect/_generated/tables/classroomTasks";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { isArchived, onShelf } from "@repo/backend/confect/classroom/archive";
@@ -49,7 +55,6 @@ import { Array as Arr, Clock, Effect, Layer, Option, Struct } from "effect";
  * work stands so (`standingOf`), so a page can hold fewer tasks than it read.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.tasks.list")(function* ({
@@ -60,7 +65,7 @@ const list = FunctionImpl.make(
     const { person } = yield* Member;
     const row = yield* Class;
     const found = yield* (yield* DatabaseReader)
-      .table("classroomTasks")
+      .table(classroomTasksTable)
       .index("by_classId_and_deadline", (query) => query.eq("classId", row._id))
       .paginate(paginationOpts)
       .pipe(Effect.orDie);
@@ -85,7 +90,6 @@ const list = FunctionImpl.make(
 
 /** One task of the class by its address. */
 const get = FunctionImpl.make(
-  databaseSchema,
   spec,
   "get",
   Effect.fn("classroom.tasks.get")(function* ({ task }) {
@@ -100,7 +104,6 @@ const get = FunctionImpl.make(
  * nothing.
  */
 const publish = FunctionImpl.make(
-  databaseSchema,
   spec,
   "publish",
   Effect.fn("classroom.tasks.publish")(function* (args) {
@@ -121,7 +124,6 @@ const publish = FunctionImpl.make(
 
 /** Edits a task of the class for the teacher (`editTask`), and answers it as the teacher now reads it. */
 const edit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "edit",
   Effect.fn("classroom.tasks.edit.function")(function* (args) {
@@ -133,7 +135,6 @@ const edit = FunctionImpl.make(
 
 /** Archives a task of the class for its teacher, so it leaves the class's list and its students. */
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("classroom.tasks.archive")(function* ({ task }) {
@@ -144,7 +145,6 @@ const archive = FunctionImpl.make(
 
 /** Restores an archived task of the class, with its work and its run as they stood. */
 const restore = FunctionImpl.make(
-  databaseSchema,
   spec,
   "restore",
   Effect.fn("classroom.tasks.restore")(function* ({ task }) {
@@ -155,7 +155,6 @@ const restore = FunctionImpl.make(
 
 /** Deletes a task of the class, the work handed in for it, and its pending deadline notices. */
 const remove = FunctionImpl.make(
-  databaseSchema,
   spec,
   "remove",
   Effect.fn("classroom.tasks.remove.function")(function* ({ task }) {
@@ -171,7 +170,6 @@ const remove = FunctionImpl.make(
  * the task's number of work handed in.
  */
 const submit = FunctionImpl.make(
-  databaseSchema,
   spec,
   "submit",
   Effect.fn("classroom.tasks.submit")(function* ({ task, text }) {
@@ -193,7 +191,7 @@ const submit = FunctionImpl.make(
     const existing = yield* ownSubmission(found);
     if (Option.isSome(existing)) {
       yield* writer
-        .table("classroomSubmissions")
+        .table(classroomSubmissionsTable)
         .replace(
           existing.value._id,
           Struct.assign(Struct.omit(existing.value, ["_creationTime", "_id"]), {
@@ -206,7 +204,7 @@ const submit = FunctionImpl.make(
       return yield* taskView(found);
     }
     yield* writer
-      .table("classroomSubmissions")
+      .table(classroomSubmissionsTable)
       .insert({
         ...fields,
         classId: row._id,
@@ -219,7 +217,7 @@ const submit = FunctionImpl.make(
       .pipe(Effect.orDie);
     const counted = Struct.assign(found, { handedIn: found.handedIn + 1 });
     yield* writer
-      .table("classroomTasks")
+      .table(classroomTasksTable)
       .replace(found._id, Struct.omit(counted, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     return yield* taskView(counted);
@@ -236,7 +234,7 @@ const submissionViews = Effect.fn("classroom.tasks.submissionViews")(function* (
   return yield* Effect.forEach(rows, (submission) =>
     Effect.gen(function* () {
       const person = yield* reader
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(submission.personId);
       return {
         id: submission._id,
@@ -260,7 +258,6 @@ const submissionViews = Effect.fn("classroom.tasks.submissionViews")(function* (
  * hold less work than it read.
  */
 const submissions = FunctionImpl.make(
-  databaseSchema,
   spec,
   "submissions",
   Effect.fn("classroom.tasks.submissions")(function* ({
@@ -269,7 +266,7 @@ const submissions = FunctionImpl.make(
     task,
   }) {
     const found = yield* classTask(task, "task.manage");
-    const table = (yield* DatabaseReader).table("classroomSubmissions");
+    const table = (yield* DatabaseReader).table(classroomSubmissionsTable);
     if (search !== undefined) {
       const people = yield* namedPeople(
         (yield* Class).tenantId,
@@ -304,7 +301,6 @@ const submissions = FunctionImpl.make(
  * students placed in the class's cohort, so a page can hold fewer students than it read.
  */
 const missing = FunctionImpl.make(
-  databaseSchema,
   spec,
   "missing",
   Effect.fn("classroom.tasks.missing")(function* ({ paginationOpts, task }) {
@@ -312,7 +308,7 @@ const missing = FunctionImpl.make(
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const page = yield* reader
-      .table("tenantCohortMembers")
+      .table(tenantCohortMembersTable)
       .index("by_cohortId_and_personId", (query) =>
         query.eq("cohortId", row.cohortId)
       )
@@ -322,9 +318,9 @@ const missing = FunctionImpl.make(
       Arr.dedupe(Arr.map(page.page, (member) => member.personId)),
       (personId) =>
         Effect.gen(function* () {
-          const person = yield* reader.table("tenantPeople").get(personId);
+          const person = yield* reader.table(tenantPeopleTable).get(personId);
           const handedIn = yield* reader
-            .table("classroomSubmissions")
+            .table(classroomSubmissionsTable)
             .index("by_taskId_and_personId", (query) =>
               query.eq("taskId", found._id).eq("personId", personId)
             )
@@ -343,14 +339,13 @@ const missing = FunctionImpl.make(
 
 /** Gives a student's work its points, at most the points its task is worth. */
 const score = FunctionImpl.make(
-  databaseSchema,
   spec,
   "score",
   Effect.fn("classroom.tasks.score")(function* ({ points, submissionId }) {
     const row = yield* Class;
     const reader = yield* DatabaseReader;
     const submission = yield* reader
-      .table("classroomSubmissions")
+      .table(classroomSubmissionsTable)
       .get(submissionId)
       .pipe(Effect.option);
     if (Option.isNone(submission) || submission.value.classId !== row._id) {
@@ -360,7 +355,7 @@ const score = FunctionImpl.make(
       });
     }
     const task = yield* reader
-      .table("classroomTasks")
+      .table(classroomTasksTable)
       .get(submission.value.taskId)
       .pipe(Effect.orDie);
     if (points > task.points) {
@@ -368,14 +363,14 @@ const score = FunctionImpl.make(
     }
     const scored = Struct.assign(submission.value, { score: points });
     yield* (yield* DatabaseWriter)
-      .table("classroomSubmissions")
+      .table(classroomSubmissionsTable)
       .replace(scored._id, Struct.omit(scored, ["_creationTime", "_id"]))
       .pipe(Effect.orDie);
     return Arr.getUnsafe(yield* submissionViews([scored]), 0);
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(get),
   Layer.provide(publish),

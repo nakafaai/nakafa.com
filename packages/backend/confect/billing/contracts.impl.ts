@@ -1,5 +1,7 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   issueContractInvoice,
   recordInvoiceTransfer,
@@ -12,7 +14,6 @@ import atomic from "@repo/backend/confect/middleware/atomic.impl";
 import { Effect, Layer } from "effect";
 
 const recordContract = FunctionImpl.make(
-  databaseSchema,
   spec,
   "recordSchoolContract",
   Effect.fn("billing.contracts.impl.recordSchoolContract")(function* (args) {
@@ -21,7 +22,6 @@ const recordContract = FunctionImpl.make(
 );
 
 const recordPilot = FunctionImpl.make(
-  databaseSchema,
   spec,
   "recordSchoolPilot",
   Effect.fn("billing.contracts.impl.recordSchoolPilot")(function* (args) {
@@ -34,7 +34,6 @@ const recordPilot = FunctionImpl.make(
  * Xendit takes Indonesia. A contract bills seats for the school year it covers.
  */
 const issueInvoice = FunctionImpl.make(
-  databaseSchema,
   spec,
   "issueContractInvoice",
   Effect.fn("billing.contracts.impl.issueContractInvoice")(function* (args) {
@@ -48,7 +47,6 @@ const issueInvoice = FunctionImpl.make(
 );
 
 const recordTransfer = FunctionImpl.make(
-  databaseSchema,
   spec,
   "recordInvoiceTransfer",
   Effect.fn("billing.contracts.impl.recordInvoiceTransfer")(function* (args) {
@@ -56,7 +54,7 @@ const recordTransfer = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(recordContract),
   Layer.provide(recordPilot),
   Layer.provide(issueInvoice),

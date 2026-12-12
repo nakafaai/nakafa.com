@@ -2,6 +2,7 @@ import { QuranSearchRowSchema } from "@nakafa/aksara-contracts/quran/snapshot/ro
 import { QuranSurahNumberSchema } from "@nakafa/aksara-contracts/quran/spec";
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import quranSearchTable from "@repo/backend/confect/_generated/tables/quranSearch";
 import { quranSearchIdentity } from "@repo/backend/confect/contentRelease/quran/facts";
 import { QURAN_SEARCH_RESULT_LIMIT } from "@repo/backend/confect/contentRelease/quran/limits";
 import { validateSearchQuery } from "@repo/backend/confect/contentRelease/search/input";
@@ -205,7 +206,7 @@ const browseQuranRows = Effect.fn("contents.search.browseQuranRows")(function* (
 ) {
   const database = yield* DatabaseReader;
   return yield* database
-    .table("quranSearch")
+    .table(quranSearchTable)
     .index("by_snapshotId_and_appLocale_and_index", (index) =>
       index.eq("snapshotId", snapshotId).eq("appLocale", appLocale)
     )

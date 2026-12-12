@@ -1,6 +1,7 @@
 import { mutationLayer } from "@confect/server/RegisteredConvexFunction";
 import { assert } from "@effect/vitest";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
+import tableNames from "@repo/backend/confect/_generated/tableNames";
 import { ensureCompaction } from "@repo/backend/confect/contentRelease/compact/state";
 import { ROLLBACK_RETENTION_MS } from "@repo/backend/confect/contentRelease/spec";
 import type { Doc } from "@repo/backend/convex/_generated/dataModel";
@@ -262,7 +263,9 @@ export async function seedExpiredSnapshotBacklog(ctx: MutationCtx) {
 export function compact(t: TestConvex<typeof schema>) {
   return t.mutation((ctx) =>
     Effect.runPromise(
-      ensureCompaction().pipe(Effect.provide(mutationLayer(confectSchema, ctx)))
+      ensureCompaction().pipe(
+        Effect.provide(mutationLayer<typeof confectSchema>(tableNames, ctx))
+      )
     )
   );
 }

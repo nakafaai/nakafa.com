@@ -1,6 +1,7 @@
 import { beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseWriter } from "@repo/backend/confect/_generated/services";
+import guardianLinksTable from "@repo/backend/confect/_generated/tables/guardianLinks";
 import { LINK_TERM } from "@repo/backend/confect/guardians/schema";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import { denied, firstPage, nf } from "@repo/backend/test/classroom";
@@ -39,7 +40,7 @@ describe("guardians/readdress", () => {
         const link = yield* startLink(fixture);
         yield* fixture.run(
           Effect.flatMap(DatabaseWriter, (writer) =>
-            writer.table("guardianLinks").patch(link.id, { mismatches: 2 })
+            writer.table(guardianLinksTable).patch(link.id, { mismatches: 2 })
           )
         );
         vi.setSystemTime(actedAt(30));

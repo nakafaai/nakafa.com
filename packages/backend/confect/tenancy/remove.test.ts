@@ -1,6 +1,9 @@
 import { describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantCohortMembersTable from "@repo/backend/confect/_generated/tables/tenantCohortMembers";
+import tenantGrantsTable from "@repo/backend/confect/_generated/tables/tenantGrants";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Email } from "@repo/backend/confect/tenancy/schema";
 import {
   grantRole,
@@ -102,7 +105,7 @@ describe("tenancy/people rename and remove", () => {
         });
         const grant = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantGrants").get(fixture.people.student.grantId)
+            reader.table(tenantGrantsTable).get(fixture.people.student.grantId)
           )
         );
         expect(grant.status).toBe("revoked");
@@ -119,7 +122,7 @@ describe("tenancy/people rename and remove", () => {
         const placements = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tenantCohortMembers")
+              .table(tenantCohortMembersTable)
               .index("by_personId", (query) =>
                 query.eq("personId", fixture.invited)
               )
@@ -189,7 +192,7 @@ describe("tenancy/people rename and remove", () => {
         });
         const claimed = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
-            reader.table("tenantPeople").get(replacement)
+            reader.table(tenantPeopleTable).get(replacement)
           )
         );
         expect(claimed.account).toMatchObject({
@@ -315,7 +318,7 @@ describe("tenancy/people rename and remove", () => {
         const kept = yield* fixture.run(
           Effect.flatMap(DatabaseReader, (reader) =>
             reader
-              .table("tenantCohortMembers")
+              .table(tenantCohortMembersTable)
               .index("by_personId", (query) =>
                 query.eq("personId", fixture.invited)
               )

@@ -1,7 +1,7 @@
-import { FunctionImpl } from "@confect/server";
 import { NINA_MESSAGES_PAGE_SIZE } from "@repo/backend/client/nina/presentation";
-import schema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import ninaTurnsTable from "@repo/backend/confect/_generated/tables/ninaTurns";
 import { getOptionalAppUserForRead } from "@repo/backend/confect/auth/session";
 import { readChat } from "@repo/backend/confect/chats/access/read";
 import {
@@ -22,7 +22,6 @@ import { Effect, Number as Num, Schema, Struct } from "effect";
  * chat does not read a turn at all.
  */
 export const turns = FunctionImpl.make(
-  schema,
   spec,
   "turns",
   Effect.fn("nina.conversation.turns")(function* ({
@@ -34,7 +33,7 @@ export const turns = FunctionImpl.make(
     const viewerId = viewer?.appUser._id ?? null;
     const chat = yield* readChat(chatId, viewerId, shareToken);
     const page = yield* (yield* DatabaseReader)
-      .table("ninaTurns")
+      .table(ninaTurnsTable)
       .index(
         "by_chatId_and_phase_and_order",
         (index) => index.eq("chatId", chatId).eq("phase", "settled"),

@@ -3,6 +3,11 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import editorClientsTable from "@repo/backend/confect/_generated/tables/editorClients";
+import editorDocumentsTable from "@repo/backend/confect/_generated/tables/editorDocuments";
+import editorSnapshotsTable from "@repo/backend/confect/_generated/tables/editorSnapshots";
+import editorStepsTable from "@repo/backend/confect/_generated/tables/editorSteps";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import type { AccessDenied } from "@repo/backend/confect/access/errors";
 import type { GrantScope } from "@repo/backend/confect/access/schema";
 import type { Batch } from "@repo/backend/confect/editor/batch";
@@ -146,7 +151,7 @@ export const plantStep = Effect.fn("test.editor.plantStep")(function* (
       const version = document.head + 1;
       const text = yield* encodeStep(step).pipe(Effect.orDie);
       yield* writer
-        .table("editorSteps")
+        .table(editorStepsTable)
         .insert({
           author: fixture.users.teacher.userId,
           clientId: "crafted",
@@ -156,7 +161,7 @@ export const plantStep = Effect.fn("test.editor.plantStep")(function* (
         })
         .pipe(Effect.orDie);
       yield* writer
-        .table("editorDocuments")
+        .table(editorDocumentsTable)
         .patch(documentId, { head: version })
         .pipe(Effect.orDie);
     })
@@ -185,29 +190,29 @@ export const documentRowOf = Effect.fn("test.editor.documentRowOf")(function* (
   documentId: GenericId.GenericId<"editorDocuments">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("editorDocuments")
+    .table(editorDocumentsTable)
     .get(documentId)
     .pipe(Effect.orDie);
 });
 
 /** Every document row, for a test that expects none or one. */
 export const documentRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("editorDocuments").index("by_creation_time").take(100)
+  reader.table(editorDocumentsTable).index("by_creation_time").take(100)
 );
 
 /** Every snapshot row, for a test that counts them. */
 export const snapshotRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("editorSnapshots").index("by_creation_time").take(100)
+  reader.table(editorSnapshotsTable).index("by_creation_time").take(100)
 );
 
 /** Every editor-session record, for a test that counts them. */
 export const clientRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("editorClients").index("by_creation_time").take(100)
+  reader.table(editorClientsTable).index("by_creation_time").take(100)
 );
 
 /** Every step row, for a test that counts them. */
 export const stepRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("editorSteps").index("by_creation_time").take(1000)
+  reader.table(editorStepsTable).index("by_creation_time").take(1000)
 );
 
 /**
@@ -224,7 +229,7 @@ export const otherSchoolTeacher = Effect.fn("test.editor.otherSchoolTeacher")(
     yield* fixture.run(
       Effect.gen(function* () {
         const personId = yield* (yield* DatabaseWriter)
-          .table("tenantPeople")
+          .table(tenantPeopleTable)
           .insert({
             account: {
               claimedAt: TENANCY_NOW,

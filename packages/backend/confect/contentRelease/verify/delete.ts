@@ -6,6 +6,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import contentBindingsTable from "@repo/backend/confect/_generated/tables/contentBindings";
+import contentHeadsTable from "@repo/backend/confect/_generated/tables/contentHeads";
 import { releaseFail } from "@repo/backend/confect/contentRelease/error";
 import { loadExactVersion } from "@repo/backend/confect/contentRelease/model";
 import { Effect, Option, Schema } from "effect";
@@ -18,7 +20,7 @@ const checkDeletedRoute = Effect.fn("contentRelease.checkDeletedRoute")(
       head.artifactLocale
     ).pipe(Effect.orDie);
     const owner = yield* database
-      .table("contentBindings")
+      .table(contentBindingsTable)
       .index(
         "by_appLocale_and_publicPath_and_sequence_and_index",
         (query) =>
@@ -86,7 +88,7 @@ export const writeDelete = Effect.fn("contentRelease.writeDelete")(function* (
   }
   yield* checkDeletedRoute(row, head);
   yield* writer
-    .table("contentHeads")
+    .table(contentHeadsTable)
     .insert({
       contentKey: row.contentKey,
       family: change.family,

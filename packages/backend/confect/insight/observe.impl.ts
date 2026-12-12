@@ -1,17 +1,28 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type {
   ExamResultsDoc,
   ExamSittingsDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { Id } from "@repo/backend/confect/_generated/id";
 import insightInternal from "@repo/backend/confect/_generated/refs/insight.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import examQuestionsTable from "@repo/backend/confect/_generated/tables/examQuestions";
+import examResultsTable from "@repo/backend/confect/_generated/tables/examResults";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
+import examsTable from "@repo/backend/confect/_generated/tables/exams";
+import insightMasteryTable from "@repo/backend/confect/_generated/tables/insightMastery";
+import insightScoresTable from "@repo/backend/confect/_generated/tables/insightScores";
+import insightTagsTable from "@repo/backend/confect/_generated/tables/insightTags";
+import tenantCohortsTable from "@repo/backend/confect/_generated/tables/tenantCohorts";
+import tenantPeriodsTable from "@repo/backend/confect/_generated/tables/tenantPeriods";
 import { attemptResults } from "@repo/backend/confect/exams/results/rows";
 import {
   reachedKktp,
@@ -65,13 +76,13 @@ const periodOf = Effect.fn("insight.observe.period")(function* (
   const reader = yield* DatabaseReader;
   if (sitting.cohortId !== null) {
     const cohort = yield* reader
-      .table("tenantCohorts")
+      .table(tenantCohortsTable)
       .get(sitting.cohortId)
       .pipe(Effect.orDie);
     return Option.some(cohort.periodId);
   }
   const active = yield* reader
-    .table("tenantPeriods")
+    .table(tenantPeriodsTable)
     .index("by_unitId_and_status", (query) =>
       query.eq("unitId", sitting.unitId).eq("status", "active")
     )
@@ -89,18 +100,18 @@ const answerOf = Effect.fn("insight.observe.answer")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const tag = yield* reader
-    .table("insightTags")
+    .table(insightTagsTable)
     .index("by_questionId", (query) => query.eq("questionId", result.question))
     .first()
     .pipe(Effect.orDie);
   const question = yield* reader
-    .table("examQuestions")
+    .table(examQuestionsTable)
     .get(result.question)
     .pipe(Effect.orDie);
   const competency = yield* Option.match(tag, {
     onNone: () =>
       reader
-        .table("exams")
+        .table(examsTable)
         .get(question.examId)
         .pipe(
           Effect.map((exam) => exam.title),
@@ -122,7 +133,7 @@ const settle = Effect.fn("insight.observe.settle")(function* (
   answers: readonly (typeof Answer.Type)[]
 ) {
   const standing = yield* (yield* DatabaseReader)
-    .table("insightMastery")
+    .table(insightMasteryTable)
     .index("by_personId_and_periodId_and_competency", (query) =>
       query
         .eq("personId", personId)
@@ -151,7 +162,7 @@ const settle = Effect.fn("insight.observe.settle")(function* (
   const writer = yield* DatabaseWriter;
   yield* Option.match(standing, {
     onNone: () =>
-      writer.table("insightMastery").insert({
+      writer.table(insightMasteryTable).insert({
         ...progress,
         competency,
         earned,
@@ -162,7 +173,7 @@ const settle = Effect.fn("insight.observe.settle")(function* (
         updatedAt: place.now,
       }),
     onSome: (row) =>
-      writer.table("insightMastery").patch(row._id, {
+      writer.table(insightMasteryTable).patch(row._id, {
         ...progress,
         earned: row.earned + earned,
         possible: row.possible + possible,
@@ -207,14 +218,14 @@ const recordTests = Effect.fn("insight.observe.record")(function* (
   const errors = Num.sumAll(Arr.map(tests, (test) => test.error));
   const reached = Arr.filter(tests, (test) => test.reached).length;
   const found = yield* (yield* DatabaseReader)
-    .table("insightScores")
+    .table(insightScoresTable)
     .index("by_sittingId", (query) => query.eq("sittingId", sitting._id))
     .first()
     .pipe(Effect.orDie);
   const writer = yield* DatabaseWriter;
   yield* Option.match(found, {
     onNone: () =>
-      writer.table("insightScores").insert({
+      writer.table(insightScoresTable).insert({
         at,
         count,
         errors,
@@ -223,7 +234,7 @@ const recordTests = Effect.fn("insight.observe.record")(function* (
         tenantId: sitting.tenantId,
       }),
     onSome: (score) =>
-      writer.table("insightScores").patch(score._id, {
+      writer.table(insightScoresTable).patch(score._id, {
         count: score.count + count,
         errors: score.errors + errors,
         reached: score.reached + reached,
@@ -236,13 +247,12 @@ const recordTests = Effect.fn("insight.observe.record")(function* (
  * a student's whole sitting. The next run starts after the last of them.
  */
 const run = FunctionImpl.make(
-  databaseSchema,
   spec,
   "run",
   Effect.fn("insight.observe.run")(function* ({ after, sittingId }) {
     const reader = yield* DatabaseReader;
     const sitting = yield* reader
-      .table("examSittings")
+      .table(examSittingsTable)
       .get(sittingId)
       .pipe(Effect.orDie);
     const periodId = yield* periodOf(sitting);
@@ -250,7 +260,7 @@ const run = FunctionImpl.make(
       return null;
     }
     const page = yield* reader
-      .table("examResults")
+      .table(examResultsTable)
       .index("by_sittingId_and_personId_and_questionId", (query) =>
         after === null
           ? query.eq("sitting", sittingId)
@@ -284,7 +294,7 @@ const run = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(run),
   GroupImpl.finalize
 );

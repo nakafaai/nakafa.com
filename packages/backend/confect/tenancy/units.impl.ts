@@ -1,11 +1,14 @@
 import type { GenericId } from "@confect/core";
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import type { TenantUnitsDoc } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -36,13 +39,12 @@ const viewOf = (unit: TenantUnitsDoc) => ({
  * school holds at most `UNIT_LIMIT` units, so one indexed read holds them all.
  */
 const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("tenancy.units.list")(function* () {
     const { tenant } = yield* Member;
     const units = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id)
       )
@@ -59,7 +61,6 @@ const list = FunctionImpl.make(
  * school past that limit is refused and nothing is written.
  */
 const create = FunctionImpl.make(
-  databaseSchema,
   spec,
   "create",
   Effect.fn("tenancy.units.create")(function* ({
@@ -87,7 +88,6 @@ const create = FunctionImpl.make(
  * value that is already stored writes and records nothing.
  */
 const setNpsn = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setNpsn",
   Effect.fn("tenancy.units.setNpsn")(function* ({ npsn, unitId }) {
@@ -100,7 +100,7 @@ const setNpsn = FunctionImpl.make(
       return npsn;
     }
     const units = yield* (yield* DatabaseReader)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .index("by_tenantId_and_status", (query) =>
         query.eq("tenantId", tenant._id)
       )
@@ -112,7 +112,7 @@ const setNpsn = FunctionImpl.make(
       return yield* new NpsnTaken();
     }
     yield* (yield* DatabaseWriter)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .replace(
         unit._id,
         Struct.assign(Struct.omit(unit, ["_creationTime", "_id"]), { npsn })
@@ -133,7 +133,6 @@ const setNpsn = FunctionImpl.make(
  * stored writes and records nothing.
  */
 const setLocale = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setLocale",
   Effect.fn("tenancy.units.setLocale")(function* ({
@@ -148,7 +147,7 @@ const setLocale = FunctionImpl.make(
       unit.timeZone !== timeZone
     ) {
       yield* (yield* DatabaseWriter)
-        .table("tenantUnits")
+        .table(tenantUnitsTable)
         .replace(
           unit._id,
           Struct.assign(Struct.omit(unit, ["_creationTime", "_id"]), {
@@ -183,7 +182,7 @@ const changeStatus = Effect.fn("tenancy.units.status")(function* (
   const unit = yield* unitAuthority.authorize("unit.view", unitId);
   if (unit.status !== status) {
     yield* (yield* DatabaseWriter)
-      .table("tenantUnits")
+      .table(tenantUnitsTable)
       .replace(
         unit._id,
         Struct.assign(Struct.omit(unit, ["_creationTime", "_id"]), { status })
@@ -201,7 +200,6 @@ const changeStatus = Effect.fn("tenancy.units.status")(function* (
 });
 
 const archive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "archive",
   Effect.fn("tenancy.units.archive")(function* ({ unitId }) {
@@ -210,7 +208,6 @@ const archive = FunctionImpl.make(
 );
 
 const unarchive = FunctionImpl.make(
-  databaseSchema,
   spec,
   "unarchive",
   Effect.fn("tenancy.units.unarchive")(function* ({ unitId }) {
@@ -218,7 +215,7 @@ const unarchive = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(list),
   Layer.provide(create),
   Layer.provide(edit),

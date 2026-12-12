@@ -1,11 +1,12 @@
 import type { MiddlewareSpec } from "@confect/core";
-import { MiddlewareImpl } from "@confect/server";
 import type {
   TenantsDoc,
   UsersDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { MiddlewareImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { activeGrants } from "@repo/backend/confect/access/policy";
 import { requireAuth } from "@repo/backend/confect/auth/session";
 import RequireMember, {
@@ -31,7 +32,7 @@ const resolveMember = Effect.fn("tenancy.member.resolve")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const person = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get("by_tenantId_and_account_userId", tenant._id, userId)
     .pipe(
       Effect.catchTags({
@@ -68,7 +69,7 @@ export const member = Effect.fn("tenancy.member")(function* <E>(
   ).pipe(Effect.orDie);
   const reader = yield* DatabaseReader;
   const tenant = yield* reader
-    .table("tenants")
+    .table(tenantsTable)
     .get("by_slug", slug)
     .pipe(
       Effect.catchTags({
@@ -81,4 +82,4 @@ export const member = Effect.fn("tenancy.member")(function* <E>(
   );
 });
 
-export default MiddlewareImpl.make(databaseSchema, RequireMember, member);
+export default MiddlewareImpl.make(RequireMember, member);

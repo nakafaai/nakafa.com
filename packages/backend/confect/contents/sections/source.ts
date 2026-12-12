@@ -1,4 +1,5 @@
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import contentSectionSourcesTable from "@repo/backend/confect/_generated/tables/contentSectionSources";
 import type { Source } from "@repo/backend/confect/contents/sections/schema";
 import { Effect } from "effect";
 
@@ -7,7 +8,7 @@ export const findSource = Effect.fn("contents.sections.findSource")(function* (
   key: Pick<Source, "appLocale" | "contentKey">
 ) {
   return yield* (yield* DatabaseReader)
-    .table("contentSectionSources")
+    .table(contentSectionSourcesTable)
     .get("by_appLocale_and_contentKey", key.appLocale, key.contentKey)
     .pipe(
       Effect.catchTag("GetByIndexFailure", () => Effect.succeed(null)),

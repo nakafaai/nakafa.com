@@ -47,6 +47,9 @@ import {
   MutationCtx,
   MutationRunner,
 } from "@repo/backend/confect/_generated/services";
+import contentReleasesTable from "@repo/backend/confect/_generated/tables/contentReleases";
+import contentSnapshotsTable from "@repo/backend/confect/_generated/tables/contentSnapshots";
+import contentStateTable from "@repo/backend/confect/_generated/tables/contentState";
 import { prepareSnapshotStage } from "@repo/backend/confect/contentRelease/snapshot/prepare";
 import { encodeSnapshotJson } from "@repo/backend/confect/contentRelease/wire";
 import type {
@@ -304,19 +307,19 @@ export const activateProgramSnapshot = Effect.fn(
   const reader = yield* DatabaseReader;
   const writer = yield* DatabaseWriter;
   const release = yield* reader
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .get("by_releaseId", TEST_RELEASE_ID);
   const snapshot = yield* reader
-    .table("contentSnapshots")
+    .table(contentSnapshotsTable)
     .get("by_family_and_snapshotId", "program", data.snapshotId);
-  const state = yield* reader.table("contentState").get("by_key", "primary");
+  const state = yield* reader.table(contentStateTable).get("by_key", "primary");
   yield* writer
-    .table("contentReleases")
+    .table(contentReleasesTable)
     .patch(release._id, { completedAt: 1, status: "completed" });
   yield* writer
-    .table("contentSnapshots")
+    .table(contentSnapshotsTable)
     .patch(snapshot._id, { verifiedAt: 1 });
-  yield* writer.table("contentState").patch(state._id, {
+  yield* writer.table(contentStateTable).patch(state._id, {
     activeManifestHash: TEST_MANIFEST_HASH,
     activeReleaseId: TEST_RELEASE_ID,
     activeSequence: 1,

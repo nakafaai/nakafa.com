@@ -4,6 +4,8 @@ import type {
   TenantPeopleDoc,
 } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import examAttemptsTable from "@repo/backend/confect/_generated/tables/examAttempts";
+import examSittingsTable from "@repo/backend/confect/_generated/tables/examSittings";
 import { AccessDenied } from "@repo/backend/confect/access/errors";
 import { NotInSitting } from "@repo/backend/confect/exams/sittings/errors";
 import { Effect, Option } from "effect";
@@ -17,7 +19,7 @@ export const sittingOf = Effect.fn("exams.sittings.attempt.sitting")(function* (
   tenantId: ExamSittingsDoc["tenantId"]
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("examSittings")
+    .table(examSittingsTable)
     .get(sittingId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   const row = Option.filter(found, (sitting) => sitting.tenantId === tenantId);
@@ -33,7 +35,7 @@ export const attemptOf = Effect.fn("exams.sittings.attempt.of")(function* (
   personId: TenantPeopleDoc["_id"]
 ) {
   return yield* (yield* DatabaseReader)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .index("by_sittingId_and_personId", (query) =>
       query.eq("sitting", sittingId).eq("person", personId)
     )
@@ -51,7 +53,7 @@ export const attemptIn = Effect.fn("exams.sittings.attempt.in")(function* (
   action: string
 ) {
   const found = yield* (yield* DatabaseReader)
-    .table("examAttempts")
+    .table(examAttemptsTable)
     .get(attemptId)
     .pipe(Effect.catchTag("DocumentDecodeError", Effect.die), Effect.option);
   const row = Option.filter(

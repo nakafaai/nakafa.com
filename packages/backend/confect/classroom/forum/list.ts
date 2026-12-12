@@ -1,10 +1,12 @@
-import { FunctionImpl } from "@confect/server";
 import type {
   ClassroomChannelsDoc,
   ClassroomMessagesDoc,
 } from "@repo/backend/confect/_generated/docs";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import { FunctionImpl } from "@repo/backend/confect/_generated/server";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import classroomChannelsTable from "@repo/backend/confect/_generated/tables/classroomChannels";
+import classroomMessagesTable from "@repo/backend/confect/_generated/tables/classroomMessages";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { Class } from "@repo/backend/confect/classroom/access";
 import { channelView } from "@repo/backend/confect/classroom/forum/channel";
 import spec from "@repo/backend/confect/classroom/forum/channels.spec";
@@ -42,7 +44,7 @@ const latestIn = Effect.fn("classroom.forum.channels.latest")(function* (
   const { person } = yield* Member;
   const reader = yield* DatabaseReader;
   const newest = yield* reader
-    .table("classroomMessages")
+    .table(classroomMessagesTable)
     .index(
       "by_channelId_and_threadId",
       (query) => query.eq("channelId", channel._id).eq("threadId", undefined),
@@ -59,7 +61,7 @@ const latestIn = Effect.fn("classroom.forum.channels.latest")(function* (
     threadId: undefined,
   });
   const author = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .get(message.authorId)
     .pipe(Effect.orDie);
   const text =
@@ -94,13 +96,12 @@ const latestIn = Effect.fn("classroom.forum.channels.latest")(function* (
  * list.
  */
 export const list = FunctionImpl.make(
-  databaseSchema,
   spec,
   "list",
   Effect.fn("classroom.forum.channels.list")(function* ({ paginationOpts }) {
     const row = yield* Class;
     const page = yield* (yield* DatabaseReader)
-      .table("classroomChannels")
+      .table(classroomChannelsTable)
       .index("by_classId_and_position", (query) => query.eq("classId", row._id))
       .paginate(paginationOpts)
       .pipe(Effect.orDie);

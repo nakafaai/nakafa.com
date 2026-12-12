@@ -3,6 +3,10 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import creditPoolDaysTable from "@repo/backend/confect/_generated/tables/creditPoolDays";
+import creditPoolsTable from "@repo/backend/confect/_generated/tables/creditPools";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { latestPersonalGrant } from "@repo/backend/confect/billing/grants";
 import { runningSchoolGrants } from "@repo/backend/confect/billing/school";
 import { schoolAccount } from "@repo/backend/confect/billing/tiers";
@@ -58,7 +62,7 @@ export const schoolPoolOf = Effect.fn("credits.pool.of")(function* (
   }
   const reader = yield* DatabaseReader;
   const memberships = yield* reader
-    .table("tenantPeople")
+    .table(tenantPeopleTable)
     .index("by_account_userId_and_kind_and_status", (query) =>
       query
         .eq("account.userId", userId)
@@ -71,7 +75,7 @@ export const schoolPoolOf = Effect.fn("credits.pool.of")(function* (
     const capacity = yield* schoolCreditsOf(membership.tenantId, now);
     if (capacity > 0) {
       const tenant = yield* reader
-        .table("tenants")
+        .table(tenantsTable)
         .get(membership.tenantId)
         .pipe(Effect.orDie);
       return Option.some({
@@ -96,7 +100,7 @@ const readPoolMonth = Effect.fn("credits.pool.readMonth")(function* (
   month: string
 ) {
   return yield* (yield* DatabaseReader)
-    .table("creditPools")
+    .table(creditPoolsTable)
     .index("by_tenantId_and_month", (query) =>
       query.eq("tenantId", tenantId).eq("month", month)
     )
@@ -111,7 +115,7 @@ const readPoolRows = Effect.fn("credits.pool.readRows")(function* (
 ) {
   const month = yield* readPoolMonth(draw.tenantId, draw.month);
   const day = yield* (yield* DatabaseReader)
-    .table("creditPoolDays")
+    .table(creditPoolDaysTable)
     .index("by_tenantId_and_userId_and_day", (query) =>
       query
         .eq("tenantId", draw.tenantId)
@@ -218,7 +222,7 @@ export const movePool = Effect.fn("credits.pool.move")(function* (
   yield* Option.match(rows.month, {
     onNone: () =>
       writer
-        .table("creditPools")
+        .table(creditPoolsTable)
         .insert({
           tenantId: draw.tenantId,
           month: draw.month,
@@ -227,13 +231,13 @@ export const movePool = Effect.fn("credits.pool.move")(function* (
         .pipe(Effect.asVoid),
     onSome: (row) =>
       writer
-        .table("creditPools")
+        .table(creditPoolsTable)
         .patch(row._id, { used: Math.max(0, row.used + credits) }),
   }).pipe(Effect.orDie);
   yield* Option.match(rows.day, {
     onNone: () =>
       writer
-        .table("creditPoolDays")
+        .table(creditPoolDaysTable)
         .insert({
           tenantId: draw.tenantId,
           userId,
@@ -243,7 +247,7 @@ export const movePool = Effect.fn("credits.pool.move")(function* (
         .pipe(Effect.asVoid),
     onSome: (row) =>
       writer
-        .table("creditPoolDays")
+        .table(creditPoolDaysTable)
         .patch(row._id, { used: Math.max(0, row.used + credits) }),
   }).pipe(Effect.orDie);
 });

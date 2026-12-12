@@ -8,7 +8,7 @@ import { PublicationScopeSchema } from "@nakafa/aksara-contracts/release/snapsho
 import { ContentSnapshotSetSchema } from "@nakafa/aksara-contracts/release/snapshot/spec";
 import { RendererManifestEnvelopeSchema } from "@nakafa/aksara-contracts/renderer/contract";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
-import confectSchema from "@repo/backend/confect/_generated/schema";
+import type confectSchema from "@repo/backend/confect/_generated/schema";
 import { INITIAL_MODEL_SLOT } from "@repo/backend/confect/contentRelease/models/slot";
 import { releaseReachability } from "@repo/backend/confect/contentRelease/reachability";
 import type {
@@ -103,7 +103,9 @@ export const runStage = Effect.fn("test.contentRelease.runStage")(function* <
         Effect.runPromiseWith(runtimeServices)(
           makeProgram(ctx).pipe(
             Effect.provideService(ContentVerificationKeyResolver, resolver),
-            Effect.provide(RegisteredFunction.actionLayer(confectSchema, ctx))
+            Effect.provide(
+              RegisteredFunction.actionLayer<typeof confectSchema>(ctx)
+            )
           )
         )
       ),

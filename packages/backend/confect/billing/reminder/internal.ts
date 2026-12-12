@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   MutationCtx,
 } from "@repo/backend/confect/_generated/services";
+import billingGrantsTable from "@repo/backend/confect/_generated/tables/billingGrants";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { isAccountDeletionPending } from "@repo/backend/confect/auth/deletion/state";
 import { latestPersonalGrant } from "@repo/backend/confect/billing/grants";
 import { EMAIL_FROM, sendMail } from "@repo/backend/confect/emails/client";
@@ -28,7 +30,7 @@ const readReminded = Effect.fn("billing.reminder.readReminded")(function* (
 ) {
   const reader = yield* DatabaseReader;
   const grant = yield* reader
-    .table("billingGrants")
+    .table(billingGrantsTable)
     .get(grantId)
     .pipe(
       Effect.asSome,
@@ -48,7 +50,7 @@ const readReminded = Effect.fn("billing.reminder.readReminded")(function* (
     return Option.none();
   }
   const user = yield* reader
-    .table("users")
+    .table(usersTable)
     .get(grant.value.userId)
     .pipe(
       Effect.asSome,

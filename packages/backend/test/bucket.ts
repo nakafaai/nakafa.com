@@ -1,5 +1,6 @@
 import { Id } from "@repo/backend/confect/_generated/id";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import bucketFilesTable from "@repo/backend/confect/_generated/tables/bucketFiles";
 import { Effect, Record as Rec, Schema } from "effect";
 
 /** The endpoint the tests configure for R2, which no request ever leaves the process for. */
@@ -98,5 +99,5 @@ export const uploadReserved = <E, R>(
 
 /** Every file row the bucket holds, for a test that expects them gone. */
 export const fileRows = Effect.flatMap(DatabaseReader, (reader) =>
-  reader.table("bucketFiles").index("by_creation_time").take(32)
+  reader.table(bucketFilesTable).index("by_creation_time").take(32)
 );

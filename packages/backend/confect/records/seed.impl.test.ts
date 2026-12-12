@@ -4,6 +4,8 @@ import {
   DatabaseReader,
   DatabaseWriter,
 } from "@repo/backend/confect/_generated/services";
+import tenantUnitsTable from "@repo/backend/confect/_generated/tables/tenantUnits";
+import usersTable from "@repo/backend/confect/_generated/tables/users";
 import { Email, Npsn } from "@repo/backend/confect/tenancy/schema";
 import { makeBucket, stubBucket } from "@repo/backend/test/bucket";
 import {
@@ -33,7 +35,7 @@ type Fixture = Effect.Success<typeof keyedFixture>;
 const studentAddress = (fixture: Fixture) =>
   fixture.run(
     Effect.flatMap(DatabaseReader, (reader) =>
-      reader.table("users").get(fixture.users.student.userId)
+      reader.table(usersTable).get(fixture.users.student.userId)
     ).pipe(
       Effect.flatMap((user) => Schema.decodeEffect(Email)(user.email)),
       Effect.orDie
@@ -116,7 +118,7 @@ describe("records seed graduation", () => {
       yield* fixture.run(
         Effect.flatMap(DatabaseWriter, (writer) =>
           writer
-            .table("tenantUnits")
+            .table(tenantUnitsTable)
             .patch(fixture.units.sma, { npsn: HELD_NPSN })
         ).pipe(Effect.orDie)
       );
@@ -126,7 +128,7 @@ describe("records seed graduation", () => {
       });
       const unit = yield* fixture.run(
         Effect.flatMap(DatabaseReader, (reader) =>
-          reader.table("tenantUnits").get(fixture.units.sma)
+          reader.table(tenantUnitsTable).get(fixture.units.sma)
         ).pipe(Effect.orDie)
       );
       expect(unit.npsn).toBe(HELD_NPSN);

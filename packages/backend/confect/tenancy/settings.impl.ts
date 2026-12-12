@@ -1,10 +1,13 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import classroomInternal from "@repo/backend/confect/_generated/refs/classroom.server";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   DatabaseWriter,
   Scheduler,
 } from "@repo/backend/confect/_generated/services";
+import tenantsTable from "@repo/backend/confect/_generated/tables/tenants";
 import { tenantAccess } from "@repo/backend/confect/access/authority";
 import member from "@repo/backend/confect/middleware/member.impl";
 import { Member } from "@repo/backend/confect/middleware/member.spec";
@@ -27,14 +30,13 @@ const samePolicies = Schema.toEquivalence(TenantPolicies);
  * done the first time.
  */
 const setLocale = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setLocale",
   Effect.fn("tenancy.settings.setLocale")(function* ({ country, currency }) {
     const { person, tenant } = yield* Member;
     if (tenant.country !== country || tenant.currency !== currency) {
       yield* (yield* DatabaseWriter)
-        .table("tenants")
+        .table(tenantsTable)
         .replace(
           tenant._id,
           Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), {
@@ -59,7 +61,6 @@ const setLocale = FunctionImpl.make(
  * records nothing, and the answer is what is stored.
  */
 const setPolicy = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setPolicy",
   Effect.fn("tenancy.settings.setPolicy")(function* ({ policy }) {
@@ -69,7 +70,7 @@ const setPolicy = FunctionImpl.make(
       return tenant.policies;
     }
     yield* (yield* DatabaseWriter)
-      .table("tenants")
+      .table(tenantsTable)
       .replace(
         tenant._id,
         Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), {
@@ -103,7 +104,6 @@ const setPolicy = FunctionImpl.make(
  * nothing, and the answer is the name stored.
  */
 const setName = FunctionImpl.make(
-  databaseSchema,
   spec,
   "setName",
   Effect.fn("tenancy.settings.setName")(function* ({ name }) {
@@ -112,7 +112,7 @@ const setName = FunctionImpl.make(
       return name;
     }
     yield* (yield* DatabaseWriter)
-      .table("tenants")
+      .table(tenantsTable)
       .replace(
         tenant._id,
         Struct.assign(Struct.omit(tenant, ["_creationTime", "_id"]), {
@@ -128,7 +128,7 @@ const setName = FunctionImpl.make(
   })
 );
 
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(setLocale),
   Layer.provide(setName),
   Layer.provide(setPolicy),

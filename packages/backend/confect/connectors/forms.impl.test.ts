@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it } from "@effect/vitest";
 import refs from "@repo/backend/confect/_generated/refs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import tenantPeopleTable from "@repo/backend/confect/_generated/tables/tenantPeople";
 import { connect } from "@repo/backend/confect/connectors/connection";
 import { TENANCY_NOW, tenancyFixture } from "@repo/backend/test/tenancy";
 import { encodeJsonText } from "@repo/utilities/json";
@@ -37,7 +38,7 @@ const connectionOf = (
   fixture.run(
     Effect.gen(function* () {
       const person = yield* (yield* DatabaseReader)
-        .table("tenantPeople")
+        .table(tenantPeopleTable)
         .get(fixture.people.student.personId);
       if (person.account.state !== "claimed") {
         return yield* Effect.die("The student holds an account.");

@@ -1,6 +1,8 @@
-import { FunctionImpl, GroupImpl } from "@confect/server";
 import { ContentVerificationKeyResolver } from "@nakafa/aksara-contracts/signature/spec";
-import databaseSchema from "@repo/backend/confect/_generated/schema";
+import {
+  FunctionImpl,
+  GroupImpl,
+} from "@repo/backend/confect/_generated/server";
 import {
   recomputeProgram,
   verifyArtifactBatchProgram,
@@ -11,7 +13,6 @@ import { contentKeyResolver } from "@repo/backend/content/trust";
 import { Effect, Layer } from "effect";
 
 const verifyArtifacts = FunctionImpl.make(
-  databaseSchema,
   spec,
   "verifyArtifacts",
   Effect.fn("contentRelease.proof.verify.verifyArtifacts")(function* (args) {
@@ -25,7 +26,6 @@ const verifyArtifacts = FunctionImpl.make(
   })
 );
 const verifySnapshots = FunctionImpl.make(
-  databaseSchema,
   spec,
   "verifySnapshots",
   Effect.fn("contentRelease.proof.verify.verifySnapshots")(function* (args) {
@@ -39,7 +39,6 @@ const verifySnapshots = FunctionImpl.make(
   })
 );
 const verifyRelease = FunctionImpl.make(
-  databaseSchema,
   spec,
   "verifyRelease",
   Effect.fn("contentRelease.proof.verify.verifyRelease")(function* (args) {
@@ -54,7 +53,7 @@ const verifyRelease = FunctionImpl.make(
     );
   })
 );
-export default GroupImpl.make(databaseSchema, spec).pipe(
+export default GroupImpl.make(spec).pipe(
   Layer.provide(verifyArtifacts),
   Layer.provide(verifySnapshots),
   Layer.provide(verifyRelease),

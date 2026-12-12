@@ -1,5 +1,6 @@
 import type { Docs } from "@repo/backend/confect/_generated/docs";
 import { DatabaseReader } from "@repo/backend/confect/_generated/services";
+import progressAwardsTable from "@repo/backend/confect/_generated/tables/progressAwards";
 import { keyOf } from "@repo/backend/confect/progress/award";
 import { Array as Arr, Effect, Option, String as Str } from "effect";
 
@@ -21,14 +22,14 @@ export const claimsOf = Effect.fn("progress.claimsOf")(function* (
   // The first key after every key of the prefix: its last character, the separator, raised by one.
   const after = `${Str.slice(0, -1)(prefix)};`;
   const held = yield* database
-    .table("progressAwards")
+    .table(progressAwardsTable)
     .index("by_userId_and_key", (query) =>
       query.eq("userId", userId).eq("key", keyOf({ _tag: "set", set }))
     )
     .first()
     .pipe(Effect.orDie);
   const sections = yield* database
-    .table("progressAwards")
+    .table(progressAwardsTable)
     .index("by_userId_and_key", (query) =>
       query.eq("userId", userId).gte("key", prefix).lt("key", after)
     )
