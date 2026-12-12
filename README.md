@@ -97,6 +97,16 @@ It uses an ephemeral local signer and needs no production deployment or signing
 credentials. Aksara owns every authored source and validates complete lesson
 groups, exam sets, locales, and structured snapshots before activation.
 
+To move the pin, set `revision` in `source.json` to the Aksara commit to prove
+(`git ls-remote https://github.com/nakafaai/aksara.git main` names the newest)
+and run `bun run acceptance:prepare`. Aksara publishes with the contracts of its
+own checkout, and the backend decodes every publication request exactly with the
+`@nakafa/aksara-contracts` release this repository installs. Preparation
+therefore refuses a revision whose `packages/contracts` version is newer than
+the installed one, before it installs anything: pin the newest revision that
+prepares, and move the pin to Aksara's head in the change that adopts the
+contracts release it needs.
+
 The acceptance build and start commands run ordinary app commands with that
 isolated backend. They preserve your normal Convex selection and stop the owned
 backend when the operation ends. Production Convex runs functions on dedicated

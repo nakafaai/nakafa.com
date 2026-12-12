@@ -1,16 +1,82 @@
 import { GitCommitShaSchema } from "@nakafa/aksara-contracts/ids";
 import { runAcceptanceCommand } from "@repo/backend/scripts/content/acceptance/command";
+import { acceptanceRuntimeError } from "@repo/backend/scripts/content/acceptance/error";
 import type { LocalRuntime } from "@repo/backend/scripts/content/acceptance/local";
 import { localConvexEnvironment } from "@repo/backend/scripts/content/acceptance/process";
 import source from "@repo/backend/scripts/content/acceptance/source.json" with {
   type: "json",
 };
-import { Effect, FileSystem, Schema } from "effect";
+import { Effect, FileSystem, Order, Schema } from "effect";
 
 const AcceptanceSourceSchema = Schema.Struct({
   repository: Schema.Literal("https://github.com/nakafaai/aksara.git"),
   revision: GitCommitShaSchema,
 });
+
+/** The manifest of the contracts package this backend installs and decodes every publication request with. */
+const INSTALLED_CONTRACTS = `${import.meta.dirname}/../../../node_modules/@nakafa/aksara-contracts/package.json`;
+
+/** A contracts release as Aksara versions it, read part by part so releases compare in order. */
+const ContractsVersionSchema = Schema.TemplateLiteralParser([
+  Schema.Int,
+  ".",
+  Schema.Int,
+  ".",
+  Schema.Int,
+]);
+const ContractsManifestSchema = Schema.fromJsonString(
+  Schema.Struct({ version: Schema.String })
+);
+const contractsVersionOrder = Order.Tuple([
+  Order.Number,
+  Order.String,
+  Order.Number,
+  Order.String,
+  Order.Number,
+]);
+
+/** Reads the release version that one contracts package manifest declares. */
+const readContractsVersion = Effect.fn("acceptance.readContractsVersion")(
+  function* (manifest: string) {
+    const fs = yield* FileSystem.FileSystem;
+    return yield* fs.readFileString(manifest).pipe(
+      Effect.flatMap(Schema.decodeEffect(ContractsManifestSchema)),
+      Effect.flatMap(({ version }) =>
+        Schema.decodeUnknownEffect(ContractsVersionSchema)(version).pipe(
+          Effect.map((parts) => ({ parts, version }))
+        )
+      ),
+      Effect.mapError(() =>
+        acceptanceRuntimeError(
+          `${manifest} holds no readable MAJOR.MINOR.PATCH contracts version.`
+        )
+      )
+    );
+  }
+);
+
+/**
+ * Refuses a pinned Aksara revision whose contracts are newer than the ones this
+ * backend installs. Aksara publishes with the contracts of its own checkout,
+ * and the backend decodes every request exactly, so a newer contracts release
+ * is refused request by request once publication starts. The check says so
+ * before anything is installed.
+ */
+const verifyPinnedContracts = Effect.fn("acceptance.verifyPinnedContracts")(
+  function* (checkout: string) {
+    const pinned = yield* readContractsVersion(
+      `${checkout}/packages/contracts/package.json`
+    );
+    const installed = yield* readContractsVersion(INSTALLED_CONTRACTS);
+    if (
+      Order.isGreaterThan(contractsVersionOrder)(pinned.parts, installed.parts)
+    ) {
+      return yield* acceptanceRuntimeError(
+        `The pinned Aksara revision publishes with @nakafa/aksara-contracts ${pinned.version}, newer than the ${installed.version} this repository installs, so the backend would refuse its publication. Pin an Aksara revision whose packages/contracts version is ${installed.version} or older, or adopt ${pinned.version} first.`
+      );
+    }
+  }
+);
 
 /** Installs only the reviewed Aksara revision owned by this acceptance reservation. */
 export const prepareAcceptanceSource = Effect.fn("acceptance.prepareSource")(
@@ -54,6 +120,7 @@ export const prepareAcceptanceSource = Effect.fn("acceptance.prepareSource")(
       "--detach",
       selected.revision,
     ]);
+    yield* verifyPinnedContracts(checkout);
     yield* command("bun", ["install", "--frozen-lockfile"]);
     return { checkout, revision: selected.revision };
   }

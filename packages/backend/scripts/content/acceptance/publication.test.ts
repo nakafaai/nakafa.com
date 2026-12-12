@@ -46,6 +46,36 @@ const fixture = Effect.gen(function* () {
   return { fs, runtime };
 });
 
+/** The manifest of the contracts this backend installs, which the check compares the pin with. */
+const INSTALLED_CONTRACTS = `${import.meta.dirname}/../../../node_modules/@nakafa/aksara-contracts/package.json`;
+
+/** The manifest path of the contracts that the pinned checkout publishes with. */
+const pinnedContracts = (runtime: LocalRuntime) =>
+  `${runtime.directory}/source/packages/contracts/package.json`;
+
+/**
+ * Answers every command, and has the Git checkout write the pinned contracts
+ * manifest that `manifest` holds, as a real checkout would.
+ */
+const checkoutWith = (
+  fs: FileSystem.FileSystem,
+  runtime: LocalRuntime,
+  manifest: string
+) =>
+  mocks.command.mockImplementation((spec: { args: readonly string[] }) =>
+    Arr.contains(spec.args, "checkout")
+      ? fs
+          .makeDirectory(`${runtime.directory}/source/packages/contracts`, {
+            recursive: true,
+          })
+          .pipe(
+            Effect.andThen(
+              fs.writeFileString(pinnedContracts(runtime), manifest)
+            )
+          )
+      : Effect.void
+  );
+
 describe("pinned Aksara acceptance publication", () => {
   afterEach(() => vi.resetAllMocks());
 
@@ -67,6 +97,12 @@ describe("pinned Aksara acceptance publication", () => {
         const renderer = yield* exportRenderer(
           "/test/nakafa",
           runtime.directory
+        );
+        // A pin whose contracts equal the installed ones publishes.
+        checkoutWith(
+          fs,
+          runtime,
+          yield* fs.readFileString(INSTALLED_CONTRACTS)
         );
         yield* publishAcceptanceSource(runtime, renderer);
         expect(
@@ -149,4 +185,43 @@ describe("pinned Aksara acceptance publication", () => {
         );
       }).pipe(Effect.provide(nodeServicesLayer))
   );
+
+  it.live(
+    "stops before installing when the pin publishes with contracts newer than the installed ones",
+    () =>
+      Effect.gen(function* () {
+        const { fs, runtime } = yield* fixture;
+        checkoutWith(fs, runtime, '{"version":"999.0.0"}');
+        const failure = yield* prepareAcceptanceSource(runtime).pipe(
+          Effect.flip
+        );
+        expect(failure.message).toContain(
+          "publishes with @nakafa/aksara-contracts 999.0.0, newer than the"
+        );
+        expect(mocks.command).toHaveBeenCalledTimes(4);
+        expect(mocks.command).not.toHaveBeenCalledWith(
+          expect.objectContaining({ command: "bun" })
+        );
+      }).pipe(Effect.provide(nodeServicesLayer))
+  );
+
+  for (const manifest of ['{"version":"9.1"}', "not json"]) {
+    it.live(
+      `stops before installing when the pinned contracts manifest is ${manifest}`,
+      () =>
+        Effect.gen(function* () {
+          const { fs, runtime } = yield* fixture;
+          checkoutWith(fs, runtime, manifest);
+          const failure = yield* prepareAcceptanceSource(runtime).pipe(
+            Effect.flip
+          );
+          expect(failure.message).toBe(
+            `${pinnedContracts(runtime)} holds no readable MAJOR.MINOR.PATCH contracts version.`
+          );
+          expect(mocks.command).not.toHaveBeenCalledWith(
+            expect.objectContaining({ command: "bun" })
+          );
+        }).pipe(Effect.provide(nodeServicesLayer))
+    );
+  }
 });
