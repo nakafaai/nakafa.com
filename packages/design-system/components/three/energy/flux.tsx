@@ -89,11 +89,11 @@ export function Flux({
           ]}
           radius={radius}
         />
-        <Matter color={color} glow={0.55} of="light" opacity={0.82} />
+        <Matter color={color} glow={0.8} of="light" />
       </mesh>
       <mesh position={[0, run, 0]}>
         <Turn profile={headOutline(radius, head)} />
-        <Matter color={color} glow={0.55} of="light" opacity={0.82} />
+        <Matter color={color} glow={0.8} of="light" />
       </mesh>
       {Arr.makeBy(BEADS, (index) => (
         <mesh
