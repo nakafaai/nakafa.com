@@ -42,8 +42,12 @@ describe("public artwork", () => {
       "/open-graph/subject/id-chemistry.png"
     );
     expect(resolveCardArtwork("grade/upper-secondary", "ms")).toBeUndefined();
+    // Malay Fizik has its own try-out design, never the Indonesian Fisika.
+    expect(resolveCardArtwork("tryout/malaysia/spm/physics", "ms")).toBe(
+      "/open-graph/tryout/malaysia/spm/ms-physics.png"
+    );
     expect(
-      resolveCardArtwork("tryout/malaysia/spm/physics", "ms")
+      resolveCardArtwork("subject/additional-mathematics", "ms")
     ).toBeUndefined();
     expect(resolveCardArtwork(undefined, "ms")).toBeUndefined();
   });

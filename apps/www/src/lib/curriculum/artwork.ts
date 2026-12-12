@@ -21,13 +21,18 @@ const MATHEMATICS = { identity: "subject/mathematics" } as const;
 const PHYSICS = { identity: "subject/physics" } as const;
 const CHEMISTRY = { identity: "subject/chemistry" } as const;
 const BIOLOGY = { identity: "subject/biology" } as const;
+const ADVANCED_MATHEMATICS = {
+  identity: "subject/advanced-mathematics",
+} as const;
+const T_KURS_MATHEMATICS = { identity: "subject/t-kurs-mathematics" } as const;
 
 /**
  * The design of each curriculum card whose lettering reads the card's label,
  * by the card's node key. A card that is not listed draws its tile: a course
- * such as "Mathematik im T-Kurs" or "Biology 0610" names more than the plain
- * subject design says, so it waits for a design of its own. A new node draws
- * its tile until its design is reviewed and listed here.
+ * such as "Mathematik im M-Kurs" or "Biology 0610" names more than the plain
+ * subject design says, so it waits for a design of its own, as "Mathematik im
+ * T-Kurs" and "Weiterführende Mathematik" have. A new node draws its tile
+ * until its design is reviewed and listed here.
  */
 const CURRICULUM_CARD_ARTWORK = {
   "cambridge-international:root": {
@@ -39,11 +44,13 @@ const CURRICULUM_CARD_ARTWORK = {
   "class-10-mathematics": MATHEMATICS,
   "class-10-physics": PHYSICS,
   "class-11": { identity: "grade/class-11" },
+  "class-11-advanced-mathematics": ADVANCED_MATHEMATICS,
   "class-11-biology": BIOLOGY,
   "class-11-chemistry": CHEMISTRY,
   "class-11-mathematics": MATHEMATICS,
   "class-11-physics": PHYSICS,
   "class-12": { identity: "grade/class-12" },
+  "class-12-advanced-mathematics": ADVANCED_MATHEMATICS,
   "class-12-chemistry": CHEMISTRY,
   "class-12-mathematics": MATHEMATICS,
   "class-12-physics": PHYSICS,
@@ -65,30 +72,40 @@ const CURRICULUM_CARD_ARTWORK = {
   "form-5-chemistry": CHEMISTRY,
   "form-5-mathematics": MATHEMATICS,
   "form-5-physics": PHYSICS,
+  "gymnasiale-oberstufe:root": {
+    identity: "curriculum/gymnasiale-oberstufe",
+  },
   hannover: { identity: "grade/hannover" },
+  "hannover-t-mathematics": T_KURS_MATHEMATICS,
   "high-school": { identity: "grade/high-school" },
   "high-school-mathematics": MATHEMATICS,
   "high-school-science": { identity: "subject/science" },
+  "introductory-phase": { identity: "grade/introductory-phase" },
   "introductory-phase-biology": BIOLOGY,
   "introductory-phase-chemistry": CHEMISTRY,
   "introductory-phase-mathematics": MATHEMATICS,
   "introductory-phase-physics": PHYSICS,
   "kssm:root": { identity: "curriculum/kssm" },
   "merdeka:root": { identity: "curriculum/merdeka" },
+  "qualification-phase-1": { identity: "grade/qualification-phase-1" },
   "qualification-phase-1-chemistry": CHEMISTRY,
   "qualification-phase-1-mathematics": MATHEMATICS,
+  "qualification-phase-2": { identity: "grade/qualification-phase-2" },
   "qualification-phase-2-biology": BIOLOGY,
   "qualification-phase-2-chemistry": CHEMISTRY,
   "qualification-phase-2-mathematics": MATHEMATICS,
   "qualification-phase-2-physics": PHYSICS,
+  "qualification-phase-3": { identity: "grade/qualification-phase-3" },
   "qualification-phase-3-chemistry": CHEMISTRY,
   "qualification-phase-3-mathematics": MATHEMATICS,
   "qualification-phase-3-physics": PHYSICS,
+  "qualification-phase-4": { identity: "grade/qualification-phase-4" },
   "qualification-phase-4-biology": BIOLOGY,
   "qualification-phase-4-chemistry": CHEMISTRY,
   "qualification-phase-4-mathematics": MATHEMATICS,
   "qualification-phase-4-physics": PHYSICS,
   sachsen: { identity: "grade/sachsen" },
+  "sachsen-t-mathematics": T_KURS_MATHEMATICS,
   secondary: { identity: "grade/secondary" },
   "secondary-additional-mathematics": {
     identity: "subject/additional-mathematics",
@@ -98,7 +115,9 @@ const CURRICULUM_CARD_ARTWORK = {
   "secondary-mathematics": MATHEMATICS,
   "secondary-physics": PHYSICS,
   "singapore-moe:root": { identity: "curriculum/singapore-moe" },
+  "studienkolleg:root": { identity: "curriculum/studienkolleg" },
   "tu-darmstadt": { identity: "grade/tu-darmstadt" },
+  "tu-darmstadt-t-mathematics": T_KURS_MATHEMATICS,
   "united-states:root": { identity: "curriculum/united-states" },
   "upper-secondary": { identity: "grade/upper-secondary" },
 } as const satisfies Readonly<
