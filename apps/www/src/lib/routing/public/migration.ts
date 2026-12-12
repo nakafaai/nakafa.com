@@ -3,9 +3,13 @@ import { Array as Arr, Effect, HashSet, Match, Option, Schema } from "effect";
 import { hasPublishedArticleCategory } from "@/lib/content/article/category";
 import { PublishedReleaseMismatchError } from "@/lib/content/published/errors";
 import { readActiveContentRoute } from "@/lib/content/published/route";
+import { readLessonRedirect } from "@/lib/routing/public/lesson.server";
+import { readMovedPath } from "@/lib/routing/public/moved.server";
 import { permanentRedirect } from "@/lib/routing/public/redirect";
-import { SubjectLocaleSchema } from "@/lib/routing/public/subject";
-import { readSubjectSuccessor } from "@/lib/routing/public/subject.server";
+import {
+  SubjectLocaleSchema,
+  subjectMapPath,
+} from "@/lib/routing/public/subject";
 import { readTryoutRedirect } from "@/lib/routing/public/tryout";
 
 const PREVIOUS_SUBJECT_NAMESPACE = "subject";
@@ -158,7 +162,8 @@ function readArticleMigrationRedirect(migration: ArticleMigration) {
  * Resolves one retired public URL to its exact current successor, with the
  * status that answers it: a try-out rule answers 307 or 308, and every other
  * rule answers 308. A try-out URL that carries an attempt stays on the route
- * its attempt was frozen to.
+ * its attempt was frozen to. The address of a retired lesson section moves to
+ * the lesson that succeeds it in the same locale (`readLessonRedirect`).
  */
 export const readPublicUrlMigrationRedirect = Effect.fn(
   "www.routing.publicHtml.urlMigrationRedirect"
@@ -184,12 +189,16 @@ export const readPublicUrlMigrationRedirect = Effect.fn(
   if (tryoutRedirect) {
     return tryoutRedirect;
   }
+  const lessonRedirect = yield* readLessonRedirect(pathname);
+  if (lessonRedirect) {
+    return lessonRedirect;
+  }
   const identity = readPreviousMaterialIdentity(pathname);
   if (Option.isNone(identity)) {
     return null;
   }
-  const successor = yield* readSubjectSuccessor(
-    identity.value.appLocale,
+  const successor = yield* readMovedPath(
+    subjectMapPath(identity.value.appLocale),
     identity.value.contentKey
   );
   return Option.match(successor, {

@@ -30,10 +30,7 @@ import {
 import { readTwinTitle } from "@/lib/llms/format";
 import { buildRootLlmsIndexText } from "@/lib/llms/index/public";
 import { readOgCopy } from "@/lib/og/copy.server";
-import {
-  readSubjectMap,
-  SubjectLocaleSchema,
-} from "@/lib/routing/public/subject";
+import { readMovedMaps } from "@/lib/routing/public/moved";
 import { readTryoutMap } from "@/lib/routing/public/tryout/map";
 import { SearchIndexJson, searchIndexPath } from "@/lib/search/entry";
 import { readExamEntries, readPageEntry } from "@/lib/search/page";
@@ -195,17 +192,14 @@ function buildLlmsText(twins: readonly PreparedTwin[]) {
 
 /**
  * Renders the feeds and indexes of the release as text artifacts, the maps that
- * redirect each locale's retired subject lessons to their successors, and the
- * try-out route map that the retired try-out redirects read.
+ * move each locale's retired lessons and retired subject lessons to their
+ * successors, and the try-out route map that the retired try-out redirects read.
  */
 const readTextArtifacts = Effect.fn("www.static.textArtifacts")(function* (
   twins: readonly PreparedTwin[]
 ) {
   const sitemap = yield* readSitemapFiles();
-  const subjects = yield* Effect.forEach(
-    SubjectLocaleSchema.literals,
-    readSubjectMap
-  );
+  const moved = yield* Effect.forEach(LOCALES, readMovedMaps);
   const tryouts = yield* readTryoutMap(yield* readStaticPagePaths());
   const rss = yield* readRssText();
   const manifest = yield* readManifestText();
@@ -216,7 +210,7 @@ const readTextArtifacts = Effect.fn("www.static.textArtifacts")(function* (
     { path: "manifest.webmanifest", text: manifest },
     { path: SECURITY_TXT_PATH, text: renderSecurityTxt(now) },
   ];
-  return [...sitemap, ...subjects, tryouts, ...rest];
+  return [...sitemap, ...Arr.flatten(moved), tryouts, ...rest];
 });
 
 /**

@@ -139,48 +139,53 @@ describe("sitemap family partitions", () => {
     })
   );
 
-  it.effect("serves release-owned material and curriculum sitemap pages", () =>
-    Effect.gen(function* () {
-      setMaterialBuckets(["001"], 2);
-      materialMocks.readPublishedMaterialSitemap.mockReturnValue(
-        Effect.succeed({
-          routes: [
-            {
-              lastModified: "2026-07-25",
-              publicPath: "subjects/mathematics/functions/concept",
-            },
-            {
-              lastModified: "2026-07-24",
-              publicPath: "subjects/mathematics/functions/bijection",
-            },
-          ],
-        })
-      );
-      programMocks.readPublishedProgramBuckets.mockReturnValue(
-        Effect.succeed({
-          buckets: ["001"],
-          managed: true,
-          routeCount: 2,
-        })
-      );
-      programMocks.readPublishedProgramSitemap.mockReturnValue(
-        Effect.succeed({
-          routes: [
-            { publicPath: "curriculum/merdeka/class-11/mathematics" },
-            { publicPath: "curriculum/merdeka/class-11" },
-          ],
-        })
-      );
+  it.effect(
+    "serves release-owned material and curriculum sitemap pages, and never a lesson's former path",
+    () =>
+      Effect.gen(function* () {
+        setMaterialBuckets(["001"], 2);
+        materialMocks.readPublishedMaterialSitemap.mockReturnValue(
+          Effect.succeed({
+            routes: [
+              {
+                formerPaths: [
+                  "subjects/mathematics/functions/function-concept",
+                ],
+                lastModified: "2026-07-25",
+                publicPath: "subjects/mathematics/functions/concept",
+              },
+              {
+                lastModified: "2026-07-24",
+                publicPath: "subjects/mathematics/functions/bijection",
+              },
+            ],
+          })
+        );
+        programMocks.readPublishedProgramBuckets.mockReturnValue(
+          Effect.succeed({
+            buckets: ["001"],
+            managed: true,
+            routeCount: 2,
+          })
+        );
+        programMocks.readPublishedProgramSitemap.mockReturnValue(
+          Effect.succeed({
+            routes: [
+              { publicPath: "curriculum/merdeka/class-11/mathematics" },
+              { publicPath: "curriculum/merdeka/class-11" },
+            ],
+          })
+        );
 
-      expect(yield* readPaths("material")).toEqual([
-        "/subjects/mathematics/functions/bijection",
-        "/subjects/mathematics/functions/concept",
-      ]);
-      expect(yield* readPaths("program")).toEqual([
-        "/curriculum/merdeka/class-11",
-        "/curriculum/merdeka/class-11/mathematics",
-      ]);
-    })
+        expect(yield* readPaths("material")).toEqual([
+          "/subjects/mathematics/functions/bijection",
+          "/subjects/mathematics/functions/concept",
+        ]);
+        expect(yield* readPaths("program")).toEqual([
+          "/curriculum/merdeka/class-11",
+          "/curriculum/merdeka/class-11/mathematics",
+        ]);
+      })
   );
 
   it.effect(
