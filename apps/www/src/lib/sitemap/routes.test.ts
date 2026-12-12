@@ -360,7 +360,7 @@ describe("sitemap route pages", () => {
         { path: "/school/reports" },
         { path: "/school/security" },
         { path: "/search" },
-        { lastModified: "2026-10-01", path: "/try-out" },
+        { lastModified: "2026-10-01", path: "/try-out", unlisted: true },
       ]);
     })
   );

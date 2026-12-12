@@ -177,11 +177,12 @@ export const readSitemapRoutePage = Effect.fn("www.sitemap.routePage")(
 
     const dates = yield* readSitemapDates();
     return {
-      // The curriculum chooser lists no lessons: the build writes it, the sitemap leaves it out.
+      // The curriculum chooser and the try-out hub list no lessons or sets of
+      // their own: the build writes them, the sitemap leaves them out.
       routes: Arr.flatMap(baseRoutes, (path) =>
         dateRoutes(
           [
-            path === curriculaRoute
+            path === curriculaRoute || path === tryoutRoute
               ? { path, unlisted: true as const }
               : { path },
           ],
