@@ -200,7 +200,6 @@ function SitePage() {
           <div className="relative grid grid-cols-1">
             <MarketingPageHero
               action={data.action}
-              audience={data.audience}
               lead={data.metadata.description}
               title={data.metadata.title}
             />
