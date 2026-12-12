@@ -2388,7 +2388,8 @@
           "note": "Tukar bahasa pada konsep yang sama tanpa kehilangan kedudukan kurikulum kamu."
         },
         "2": {
-          "value": "Sekolah - Uni",
+          "value": "Sekolah",
+          "to": "Uni",
           "label": "Daripada asas hingga universiti",
           "note": "Merangkumi sekolah rendah, menengah, persediaan peperiksaan, Cambridge, dan asas AI-DS."
         },
@@ -3459,7 +3460,7 @@
         "1": {
           "value": "{proStorage}",
           "label": "Storan Drive School Pro",
-          "note": "Luaskan sehingga {maxStorage} pada School Max atau tambah pek 100 GB / 1 TB bila-bila masa."
+          "note": "Luaskan sehingga {maxStorage} pada School Max atau tambah pek 100 GB atau 1 TB bila-bila masa."
         },
         "2": {
           "value": "{addedStorage}",
