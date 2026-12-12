@@ -133,8 +133,8 @@ export function MicrohydroScene({
   return (
     <group>
       <CameraControls
-        cameraPosition={[6, 26, 70]}
-        cameraTarget={[6, 5, -4]}
+        cameraPosition={[8, 40, 58]}
+        cameraTarget={[6, 4, -4]}
         fov={32}
         framing="content"
         maxDistance={240}
