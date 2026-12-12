@@ -206,7 +206,8 @@ export interface Growth extends Sward {
  * to nothing toward the rim of the patch, where the land starts to roll and
  * under whatever lies on the ground, curves over by its own lean, and
  * bends downwind with the shared wind. A blade too far to be a pixel wide
- * is drawn a pixel wide, so a distant lawn does not shimmer. Its tone is
+ * is drawn a pixel wide, so a distant lawn does not shimmer, and a blade too
+ * small in the frame to read as grass sinks away into the cover under it. Its tone is
  * the cover's tone, dark at the foot where the lawn shades itself.
  *
  * @param program - The program of a standard material
@@ -218,6 +219,7 @@ export function layBlades(program: Program, growth: Growth) {
   program.uniforms.uFocus = growth.uFocus;
   program.uniforms.uPressed = growth.uPressed;
   program.uniforms.uRadius = growth.uRadius;
+  program.uniforms.uSpan = growth.uSpan;
   program.uniforms.uBlade = growth.uBlade;
   program.uniforms.uPixel = growth.uPixel;
   program.uniforms.uTime = growth.uTime;
@@ -244,7 +246,7 @@ ${WIND_SHADER}`
 vec2 bladeHome = aRoot.xy + bladeSpan * floor((uFocus - aRoot.xy) / bladeSpan + 0.5);
 vec4 bladeCover = swardCover(bladeHome);
 float bladePressed = texture2D(uPressed, (bladeHome - uFocus) / bladeSpan + 0.5).r;
-float bladeNear = swardNear(bladeHome);
+float bladeNear = swardNear(bladeHome) * swardSeen((modelMatrix * vec4(bladeHome.x, 0.0, bladeHome.y, 1.0)).xyz);
 float bladeStands = smoothstep(0.0, 0.3, 1.25 * bladeCover.r - aTrait.z);
 float bladeTall = uBlade * aRoot.z * (0.4 + 0.6 * bladeCover.a) * bladeStands * bladeNear * (1.0 - bladePressed);
 float bladeWind = windAt(bladeHome, uTime);

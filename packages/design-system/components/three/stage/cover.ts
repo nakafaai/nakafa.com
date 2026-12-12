@@ -42,6 +42,16 @@ export const LAWN_TONES = {
 const FAR_GAIN = 1.48;
 const UNDER_GAIN = 1.05;
 
+/**
+ * How tall the view is, in metres, where a blade stops reading whole and
+ * where it is gone: about 100 and 200 blade heights, so a blade fills under
+ * a hundredth of the frame's height before it fades. A blade a few pixels
+ * tall reads only as noise, and a patch of them, with the dark thatch
+ * between them, as a dark stain on the lawn, so farther off the ground
+ * keeps the mean tone of grass seen from afar.
+ */
+const SEEN = { gone: 17, whole: 8.5 } as const;
+
 /** A number held between 0 and 1. */
 function held(value: number) {
   return Math.min(1, Math.max(0, value));
@@ -97,6 +107,8 @@ export interface Sward {
   readonly uFocus: IUniform<Vector2>;
   readonly uPressed: IUniform<Texture>;
   readonly uRadius: IUniform<number>;
+  /** How tall the view is at a distance of one, in scene units. */
+  readonly uSpan: IUniform<number>;
 }
 
 /** Formats a tone as a GLSL `vec3` literal in linear light. */
@@ -108,7 +120,9 @@ function vec3(tone: Tone) {
 /**
  * The cover as a shader reads it at a place on the ground: `swardAt` answers
  * the lawn's tone there in its first three numbers and how thick the grass
- * stands in its fourth, and `swardNear` how fully blades stand there.
+ * stands in its fourth, `swardNear` how fully blades stand there, and
+ * `swardSeen` how fully a blade at a place in the world reads from the
+ * camera, by how tall the view is at its distance.
  */
 export const SWARD_SHADER = `
 uniform sampler2D uCover;
@@ -116,6 +130,7 @@ uniform sampler2D uPressed;
 uniform vec2 uFocus;
 uniform float uRadius;
 uniform float uFlat;
+uniform float uSpan;
 const vec3 SWARD_LUSH = ${vec3(LAWN_TONES.lush)};
 const vec3 SWARD_DRY = ${vec3(LAWN_TONES.dry)};
 const vec3 SWARD_CLOVER = ${vec3(LAWN_TONES.clover)};
@@ -137,6 +152,9 @@ vec3 swardTone(vec4 cover, float tint) {
 float swardNear(vec2 place) {
   float near = 1.0 - smoothstep(0.3 * uRadius, uRadius, distance(place, uFocus));
   return near * (1.0 - smoothstep(0.6 * uFlat, uFlat, length(place)));
+}
+float swardSeen(vec3 world) {
+  return 1.0 - smoothstep(${SEEN.whole.toFixed(4)}, ${SEEN.gone.toFixed(4)}, uSpan * distance(world, cameraPosition));
 }
 `;
 
@@ -160,13 +178,14 @@ export function layCover(program: Program, sward: Sward) {
   program.uniforms.uFocus = sward.uFocus;
   program.uniforms.uPressed = sward.uPressed;
   program.uniforms.uRadius = sward.uRadius;
+  program.uniforms.uSpan = sward.uSpan;
   program.fragmentShader = program.fragmentShader
     .replace("#include <common>", `#include <common>\n${SWARD_SHADER}`)
     .replace(
       "#include <roughnessmap_fragment>",
       `#include <roughnessmap_fragment>
 vec4 swardHere = swardCover(vHorizonWorldPos.xz);
-float swardBlades = swardNear(vHorizonWorldPos.xz) * (1.0 - texture2D(uPressed, (vHorizonWorldPos.xz - uFocus) / (2.0 * uRadius) + 0.5).r);
+float swardBlades = swardNear(vHorizonWorldPos.xz) * swardSeen(vHorizonWorldPos) * (1.0 - texture2D(uPressed, (vHorizonWorldPos.xz - uFocus) / (2.0 * uRadius) + 0.5).r);
 float swardGrown = 0.12 + 0.88 * smoothstep(0.04, 0.55, swardHere.r);
 vec3 swardGrass = swardTone(swardHere, 0.0) * mix(${FAR_GAIN.toFixed(4)}, ${UNDER_GAIN.toFixed(4)}, swardBlades);
 diffuseColor.rgb *= mix(SWARD_SOIL, swardGrass, swardGrown);
