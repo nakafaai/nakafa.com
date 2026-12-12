@@ -5,7 +5,7 @@ import { pinnedRoutes } from "@/e2e/support/corpus";
 import { readCumulativeLayoutShift } from "@/e2e/support/layout";
 import { withObservedPageErrors } from "@/e2e/support/observe";
 import { openRoute } from "@/e2e/support/route";
-import { CARD, MATH_SCENE } from "@/e2e/support/selector";
+import { CARD, MATH_SCENE, SCENE_LOADING } from "@/e2e/support/selector";
 import { revealTimeoutMilliseconds } from "@/e2e/support/timeout";
 
 /** The page global that holds one sample of the watched card per frame. */
@@ -215,10 +215,13 @@ for (const width of WIDTHS) {
           page,
           Effect.gen(function* () {
             yield* openRoute(page, LAB_ROUTE);
-            // The last lab stands far below the first screen, so it has not loaded before the test watches it.
+            // The last lab stands far below the first screen, so it has not loaded before the test watches it. A
+            // lab waits for the reader's gesture, so until the pointer moves it holds the loading state the server drew.
             const card = page
               .locator(CARD)
-              .filter({ has: page.locator("[data-scene-state]") })
+              .filter({
+                has: page.locator(`[data-scene-state], ${SCENE_LOADING}`),
+              })
               .filter({ hasNot: page.locator(MATH_SCENE) })
               .last();
             yield* expectSteadyReveal(page, card);
