@@ -106,26 +106,26 @@ export function ProductShowcase({
   return (
     <div className="mx-[calc(50%-50cqw)]">
       <Suspense fallback={null}>
-      {Match.value(showcase).pipe(
-        Match.when("curricula", () => <CurriculaShowcase />),
-        Match.when("lesson", () => <LessonShowcase />),
-        Match.when("letter", () => <LetterShowcase />),
-        Match.when("medals", () => <MedalsShowcase />),
-        Match.when("memory", () => <MemoryShowcase />),
-        Match.when("nina", () => <NinaShowcase />),
-        Match.when("privacy", () => <PrivacyShowcase />),
-        Match.when("school-exams", () => <SchoolExamsShowcase />),
-        Match.when("school-forum", () => <SchoolForumShowcase />),
-        Match.when("school-insight", () => <SchoolInsightShowcase />),
-        Match.when("school-library", () => <SchoolLibraryShowcase />),
-        Match.when("school-parents", () => <SchoolParentsShowcase />),
-        Match.when("school-player", () => <SchoolPlayerShowcase />),
-        Match.when("school-reports", () => <SchoolReportsShowcase />),
-        Match.when("school-tasks", () => <SchoolTasksShowcase />),
-        Match.when("school-year", () => <SchoolYearShowcase />),
-        Match.when("tryout", () => <TryoutShowcase />),
-        Match.exhaustive
-      )}
+        {Match.value(showcase).pipe(
+          Match.when("curricula", () => <CurriculaShowcase />),
+          Match.when("lesson", () => <LessonShowcase />),
+          Match.when("letter", () => <LetterShowcase />),
+          Match.when("medals", () => <MedalsShowcase />),
+          Match.when("memory", () => <MemoryShowcase />),
+          Match.when("nina", () => <NinaShowcase />),
+          Match.when("privacy", () => <PrivacyShowcase />),
+          Match.when("school-exams", () => <SchoolExamsShowcase />),
+          Match.when("school-forum", () => <SchoolForumShowcase />),
+          Match.when("school-insight", () => <SchoolInsightShowcase />),
+          Match.when("school-library", () => <SchoolLibraryShowcase />),
+          Match.when("school-parents", () => <SchoolParentsShowcase />),
+          Match.when("school-player", () => <SchoolPlayerShowcase />),
+          Match.when("school-reports", () => <SchoolReportsShowcase />),
+          Match.when("school-tasks", () => <SchoolTasksShowcase />),
+          Match.when("school-year", () => <SchoolYearShowcase />),
+          Match.when("tryout", () => <TryoutShowcase />),
+          Match.exhaustive
+        )}
       </Suspense>
     </div>
   );
