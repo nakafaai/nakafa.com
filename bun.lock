@@ -592,7 +592,7 @@
     "@alchemy.run/cloudflare-runtime": "2.0.0-beta.88",
     "@alchemy.run/github": "2.0.0-beta.88",
     "@confect/core": "10.6.0",
-    "@convex-dev/agent": "0.7.12",
+    "@convex-dev/agent": "0.7.11",
     "@convex-dev/ai-sdk-provider": "0.3.1",
     "@effect/platform-bun": "4.2.1",
     "@effect/platform-node": "4.2.1",
@@ -789,7 +789,7 @@
 
     "@confect/test": ["@confect/test@10.6.0", "", { "peerDependencies": { "@confect/core": "^10.6.0", "@confect/server": "^10.6.0", "convex": "^1.32.0", "convex-test": ">=0.0.67 <0.1.0", "effect": "^4.0.0" } }, "sha512-jDID8p1pvJwGbsPWTMnl630ItFVNSo7rX65BZuzQ7VNx/ZiMclIWXEQ+n9Z0rqgmO6O6dSHTSTKSZ4WgtCCkMg=="],
 
-    "@convex-dev/agent": ["@convex-dev/agent@0.7.12", "", { "optionalDependencies": { "@ungap/structured-clone": "^1.4.0" }, "peerDependencies": { "@ai-sdk/provider": "^4.0.0", "@ai-sdk/provider-utils": "^5.0.0", "ai": "^7.0.129", "convex": "^1.48.0", "convex-helpers": "^0.1.127", "react": "^18.3.1 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-WMwFv8LCX7j5os1f2YhIVaCXUQiGx0O20rsUFrdB4DxsCDuVwIMKFlknq1AwoPb/6+deNcLIzHRuSPzmnGGxWg=="],
+    "@convex-dev/agent": ["@convex-dev/agent@0.7.11", "", { "optionalDependencies": { "@ungap/structured-clone": "^1.4.0" }, "peerDependencies": { "@ai-sdk/provider": "^4.0.0", "@ai-sdk/provider-utils": "^5.0.0", "ai": "^7.0.129", "convex": "^1.46.0", "convex-helpers": "^0.1.127", "react": "^18.3.1 || ^19.0.0" }, "optionalPeers": ["react"] }, "sha512-dNLsPmBpyeRJcwbiO9zem6Xu3v47RGacp+LhGXyZ2iSsHnJzSd+6T3RjCOTH2lchiI0fSBmbzkNevyxmS67YBg=="],
 
     "@convex-dev/aggregate": ["@convex-dev/aggregate@0.4.1", "", { "dependencies": { "@convex-dev/batch-worker": "0.3.3", "convex-helpers": "0.1.128" }, "peerDependencies": { "convex": "^1.43.0" } }, "sha512-K9A3rEZ897ypzTk5MbhT9zFD2MVJongV/VKQRnBNGbI3OhmgjeDzx2ZJxy80D7FlED8987+IfPcw9PpaXs9ycQ=="],
 
