@@ -17,11 +17,6 @@ import {
   String as Str,
 } from "effect";
 import {
-  COMPARE_SLUGS,
-  CONSUMER_FEATURE_SLUGS,
-  SCHOOL_CAPABILITY_SLUGS,
-} from "@/lib/marketing/slugs";
-import {
   isApplicationRoutePath,
   isApplicationRouteRoot,
   isReservedPagePath,
@@ -68,15 +63,6 @@ function addressOf(segments: readonly string[]) {
   const sample = Arr.map(segments, (segment) => {
     if (!Str.startsWith("$")(segment)) {
       return segment;
-    }
-    if (segments[0] === "compare") {
-      return COMPARE_SLUGS[0];
-    }
-    if (segments[0] === "features") {
-      return CONSUMER_FEATURE_SLUGS[0];
-    }
-    if (segments[0] === "school") {
-      return SCHOOL_CAPABILITY_SLUGS[0];
     }
     return "nabil";
   });
@@ -167,7 +153,6 @@ describe("public route ownership", () => {
   it.each([
     ["de", "search"],
     ["en", "articles"],
-    ["en", "compare"],
     ["id", "quran"],
     ["en", "pricing"],
     ["de", "lehrplaene"],
@@ -179,22 +164,38 @@ describe("public route ownership", () => {
     expect(isApplicationRouteRoot(locale, root)).toBe(true);
   });
 
-  it.each(["@", "@ab", "@1abc", "@nabil.md", "@nabil%20fatih", "nabilfatih"])(
-    "leaves the root %s outside application ownership",
-    (root) => {
-      expect(isApplicationRouteRoot("id", root)).toBe(false);
-    }
-  );
+  it.each([
+    "@",
+    "@ab",
+    "@1abc",
+    "@nabil.md",
+    "@nabil%20fatih",
+    "nabilfatih",
+    "compare",
+    "features",
+  ])("leaves the root %s outside application ownership", (root) => {
+    expect(isApplicationRouteRoot("id", root)).toBe(false);
+  });
 
   it("keeps signed Page paths outside application ownership", () => {
     expect(isReservedPagePath("de", "impressum")).toBe(false);
     expect(isReservedPagePath("en", "policies/accessibility")).toBe(false);
+    expect(isReservedPagePath("en", "features/3d-labs")).toBe(false);
+    expect(isReservedPagePath("en", "compare/nakafa-vs-ruangguru")).toBe(false);
+    expect(isReservedPagePath("en", "features")).toBe(false);
+    expect(isReservedPagePath("en", "school/classroom")).toBe(false);
+    expect(isReservedPagePath("de", "school/security")).toBe(false);
     expect(isReservedPagePath("en", "")).toBe(false);
   });
 
   it("reserves nested paths under concrete application roots", () => {
     expect(isReservedPagePath("de", "search/advanced")).toBe(true);
     expect(isReservedPagePath("de", "lehrplaene/merdeka")).toBe(true);
+    expect(isReservedPagePath("en", "school")).toBe(true);
+    expect(isReservedPagePath("en", "school/pricing")).toBe(true);
+    expect(isReservedPagePath("en", "school/enter")).toBe(true);
+    expect(isReservedPagePath("en", "school/new")).toBe(true);
+    expect(isReservedPagePath("en", "school/harapan/settings")).toBe(true);
   });
 
   it.each([
@@ -204,11 +205,7 @@ describe("public route ownership", () => {
     ["de", "auth"],
     ["de", "onboarding"],
     ["de", "operators"],
-    ["en", "compare/nakafa-vs-brilliant"],
-    ["id", "compare/nakafa-school-vs-google-classroom"],
-    ["de", "features/3d-labs"],
     ["de", "school"],
-    ["de", "school/exams"],
     ["de", "school/enter"],
     ["de", "school/new"],
     ["de", "school/pricing"],
@@ -251,13 +248,10 @@ describe("public route ownership", () => {
     ["de", "onboarding/role"],
     ["de", "onboarding/fabricated"],
     ["de", "operators/fabricated"],
-    ["de", "compare"],
-    ["de", "compare/fabricated"],
-    ["de", "compare/nakafa-vs-brilliant/extra"],
-    ["de", "features"],
-    ["de", "features/fabricated"],
-    ["de", "features/3d-labs/extra"],
+    ["de", "compare/nakafa-vs-brilliant"],
+    ["de", "features/3d-labs"],
     ["de", "school/harapan"],
+    ["de", "school/exams"],
     ["de", "school/new/fabricated"],
     ["de", "school/pricing/fabricated"],
     ["de", "user"],

@@ -5,7 +5,10 @@ import { hasTryoutAttemptCapability } from "@/components/tryout/route/path";
 import { answerRootDocument } from "@/lib/llms/negotiate.server";
 import { isRawProfileAddress } from "@/lib/profile/gate";
 import { readBrowserPage } from "@/lib/routing/browser.server";
-import { readBareAddress } from "@/lib/routing/locale/bare";
+import {
+  readBareAddress,
+  readBarePublishedAddress,
+} from "@/lib/routing/locale/bare";
 import { notFoundPageOf, withContentLanguage } from "@/lib/routing/missing";
 import { readProjectedHtmlRouteRejection } from "@/lib/routing/public/projected";
 import { readSourceBackedHtmlRouteRejection } from "@/lib/routing/public/source";
@@ -145,7 +148,8 @@ const answerRouter = Effect.fn("www.routing.answer.router")(function* (
  * Answers one request before the router runs. The address and the headers alone
  * decide each answer, in this order: a host under the production domain that
  * names no school moves to the main site; a non-canonical slash spelling moves to
- * its canonical address; a non-public spelling moves to its public address. A
+ * its canonical address; a non-public spelling moves to its public address.
+ * A bare signed Page with a localized asset moves to that page. A
  * school tree path answers not found, a file that a school host's address names
  * answers the static not-found page before any read, and a refused school page
  * answers the static not-found page made for a school host. A page whose route renders only
@@ -190,6 +194,11 @@ export const answerRequest = Effect.fn("www.routing.answer.request")(function* (
   const spelling = readSpellingRedirectResponse(request);
   if (Option.isSome(spelling)) {
     return spelling.value;
+  }
+
+  const publishedPage = yield* readBarePublishedAddress(request);
+  if (Option.isSome(publishedPage)) {
+    return publishedPage.value;
   }
 
   const schoolTree = readSchoolTreeGate(request);

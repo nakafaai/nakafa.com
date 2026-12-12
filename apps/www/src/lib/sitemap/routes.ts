@@ -6,11 +6,6 @@ import {
   readPublishedTryoutSitemap,
   readPublishedTryoutSitemapCount,
 } from "@/lib/content/tryout/sitemap";
-import { COMPARE_ROUTES } from "@/lib/marketing/compare";
-import {
-  CONSUMER_FEATURE_ROUTES,
-  SCHOOL_CAPABILITY_ROUTES,
-} from "@/lib/marketing/features";
 import type { SitemapDates } from "@/lib/sitemap/dates";
 import { readSitemapDates } from "@/lib/sitemap/dates";
 import { readFamilyPartition, routeToPath } from "@/lib/sitemap/family";
@@ -29,20 +24,21 @@ import { pinSitemapRelease } from "@/lib/sitemap/pin";
 const curriculaRoute = "/curricula";
 const tryoutRoute = "/try-out";
 
-/** Static top-level routes in canonical lexical order. */
+/**
+ * Static top-level routes that the app's own route files render, in canonical
+ * lexical order. Every signed Page, the marketing feature, School, and
+ * comparison pages included, is listed once by the page family from the active
+ * catalog instead.
+ */
 export const baseRoutes: readonly string[] = [
   "/",
   "/articles",
-  ...COMPARE_ROUTES,
   "/contributor",
   curriculaRoute,
-  ...CONSUMER_FEATURE_ROUTES,
   "/pricing",
   "/quran",
   "/school",
-  ...Arr.filter(SCHOOL_CAPABILITY_ROUTES, (route) => route < "/school/pricing"),
   "/school/pricing",
-  ...Arr.filter(SCHOOL_CAPABILITY_ROUTES, (route) => route > "/school/pricing"),
   "/search",
   tryoutRoute,
 ];
