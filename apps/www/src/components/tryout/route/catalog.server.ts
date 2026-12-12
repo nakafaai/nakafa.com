@@ -28,21 +28,19 @@ import {
 } from "@/lib/tryout/artwork";
 
 /** One exam card with the reviewed artwork the catalog names for it, when it has one. */
-const withExamArtwork = Effect.fn("www.tryout.route.examArtwork")(
-  function* <
-    Exam extends { readonly examKey: string; readonly publicPath: string },
-  >(locale: Locale, countryKey: string, exam: Exam) {
-    const artwork = yield* resolveTryoutExamArtwork({
-      appLocale: locale,
-      countryKey,
-      examKey: exam.examKey,
-      publicPath: exam.publicPath,
-    });
-    return artwork.cardImageSrc
-      ? { ...exam, imageSrc: artwork.cardImageSrc }
-      : exam;
-  }
-);
+const withExamArtwork = Effect.fn("www.tryout.route.examArtwork")(function* <
+  Exam extends { readonly examKey: string; readonly publicPath: string },
+>(locale: Locale, countryKey: string, exam: Exam) {
+  const artwork = yield* resolveTryoutExamArtwork({
+    appLocale: locale,
+    countryKey,
+    examKey: exam.examKey,
+    publicPath: exam.publicPath,
+  });
+  return artwork.cardImageSrc
+    ? { ...exam, imageSrc: artwork.cardImageSrc }
+    : exam;
+});
 
 /** A country page: its exam families, each with the artwork the catalog names. */
 export const readTryoutCountryRoute = Effect.fn("www.tryout.route.readCountry")(
