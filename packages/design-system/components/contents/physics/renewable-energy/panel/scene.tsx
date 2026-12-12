@@ -1,4 +1,5 @@
 import { panelBalance } from "@repo/design-system/components/contents/physics/renewable-energy/panel/balance";
+import { ArrowHelper } from "@repo/design-system/components/three/arrow";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import {
@@ -18,7 +19,6 @@ import {
   TILE_TOP,
 } from "@repo/design-system/components/three/energy/roof";
 import { Beam } from "@repo/design-system/components/three/optic/beam";
-import { SETTING_SUNS } from "@repo/design-system/components/three/stage/settings";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { useMemo } from "react";
@@ -36,6 +36,22 @@ const HOUSE = { depth: 6, overhang: 0.4, pitch: Math.PI / 6, walls: 2.7 };
 
 /** How far down the front slope from the ridge the panel's middle lies, in metres. */
 const DOWN_SLOPE = 1.75;
+
+/**
+ * The unit direction toward the sun over the roof: high and to the right of
+ * the view, so the sunlight comes down from the sky into the frame and meets
+ * the glass about 21° off its normal.
+ */
+export const PANEL_SUN = unit([0.35, 0.85, 0.4]);
+
+/** The direction of `vector`, at unit length. */
+function unit(vector: readonly [number, number, number]) {
+  const length = Math.hypot(...vector);
+  return [vector[0] / length, vector[1] / length, vector[2] / length] as const;
+}
+
+/** How fast the glints run along the sunlight and its reflection, in metres a second, and how many ride each. */
+const GLINT = { count: 4, speed: 1.6 } as const;
 
 /** The power the widest beam carries, which a beam of `BEAM_RADIUS` draws. */
 const FULL_POWER = 1600;
@@ -55,6 +71,8 @@ function beamRadius(power: number) {
  * goes: a beam of sunlight in, as thick as the power it brings, a thin beam
  * reflected off the glass, the heat rising off the warm panel into the air,
  * and the electricity pulsing down its cable, each as strong as its share.
+ * Arrowheads and glints running along the beams show which way each flow
+ * goes, and the reflection mirrors the sunlight about the panel's normal.
  *
  * @param irradiance - The sunlight on each square metre, in watts
  */
@@ -66,7 +84,7 @@ export function PanelScene({ irradiance }: { readonly irradiance: number }) {
   const flows = useMemo(() => {
     const middle = onSlope(HOUSE, [0, glass, DOWN_SLOPE]);
     const normal = [0, Math.cos(HOUSE.pitch), Math.sin(HOUSE.pitch)] as const;
-    const sun = SETTING_SUNS.field;
+    const sun = PANEL_SUN;
     const facing = sun[0] * normal[0] + sun[1] * normal[1] + sun[2] * normal[2];
     const bounce = [
       2 * facing * normal[0] - sun[0],
@@ -81,7 +99,28 @@ export function PanelScene({ irradiance }: { readonly irradiance: number }) {
       [0.42, roofSpan(HOUSE).plate - 0.45, HOUSE.depth / 2 + 0.06] as const,
       [0.42, 1.6, HOUSE.depth / 2 + 0.03] as const,
     ] as const;
+    const along = (
+      from: readonly [number, number, number],
+      direction: readonly [number, number, number],
+      reach: number
+    ) =>
+      [
+        from[0] + direction[0] * reach,
+        from[1] + direction[1] * reach,
+        from[2] + direction[2] * reach,
+      ] as const;
     return {
+      arrows: {
+        bounce: [
+          along(middle, bounce, BOUNCE_REACH - 0.7),
+          along(middle, bounce, BOUNCE_REACH),
+        ] as const,
+        heat: [
+          along(middle, [0, 1, 0], 0.8),
+          along(middle, [0, 1, 0], 1.35),
+        ] as const,
+        sunlight: [along(middle, sun, 1.1), along(middle, sun, 0.3)] as const,
+      },
       bounce: [
         middle,
         [
@@ -155,6 +194,43 @@ export function PanelScene({ irradiance }: { readonly irradiance: number }) {
             tilt={HOUSE.pitch}
           />
         </group>
+        <Current
+          bare
+          color={SHARE_COLORS.input}
+          pace={GLINT.speed / SUN_REACH}
+          path={flows.sunlight}
+          pulses={GLINT.count}
+          radius={0.012}
+        />
+        <Current
+          bare
+          color={SHARE_COLORS.reflected}
+          pace={GLINT.speed / BOUNCE_REACH}
+          path={flows.bounce}
+          pulses={2}
+          radius={0.008}
+        />
+        <ArrowHelper
+          arrowSize={0.16}
+          color={SHARE_COLORS.input}
+          from={flows.arrows.sunlight[0]}
+          lineWidth={3}
+          to={flows.arrows.sunlight[1]}
+        />
+        <ArrowHelper
+          arrowSize={0.14}
+          color={SHARE_COLORS.reflected}
+          from={flows.arrows.bounce[0]}
+          lineWidth={3}
+          to={flows.arrows.bounce[1]}
+        />
+        <ArrowHelper
+          arrowSize={0.14}
+          color={SHARE_COLORS.heat}
+          from={flows.arrows.heat[0]}
+          lineWidth={3}
+          to={flows.arrows.heat[1]}
+        />
         <Current
           color={SHARE_COLORS.electric}
           path={flows.cable}

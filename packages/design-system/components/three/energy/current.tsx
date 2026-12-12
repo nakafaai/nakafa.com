@@ -87,7 +87,7 @@ export function Current({
         {Arr.map(shares, (share) => (
           <mesh key={share}>
             <sphereGeometry args={[radius * 2.8, 16, 12]} />
-            <Matter color={color} glow={2.2} of="light" />
+            <Matter color={color} glow={1.1} of="light" />
           </mesh>
         ))}
       </group>

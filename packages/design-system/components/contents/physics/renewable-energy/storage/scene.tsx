@@ -1,11 +1,9 @@
 import { useFrame } from "@react-three/fiber";
-import { useLabelInk } from "@repo/design-system/components/contents/biology/cell/parts";
 import {
   demand,
   solarPower,
 } from "@repo/design-system/components/contents/physics/renewable-energy/storage/battery";
 import { useSimulationClock } from "@repo/design-system/components/contents/simulation/clock";
-import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import {
@@ -25,7 +23,6 @@ import {
   roofSpan,
   TILE_TOP,
 } from "@repo/design-system/components/three/energy/roof";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { useMemo, useRef } from "react";
 
@@ -61,13 +58,6 @@ const FRAME = {
   y: { max: 5.3, min: 0 },
   z: { max: HOUSE.depth / 2 + 0.6, min: -HOUSE.depth / 2 },
 } as const;
-
-/** The hour shown, written as a clock reads it. */
-function clockTime(hour: number) {
-  const whole = Math.floor(hour);
-  const minutes = Math.round((hour - whole) * 60);
-  return `${String(whole).padStart(2, "0")}{:}${String(minutes).padStart(2, "0")}`;
-}
 
 /**
  * The hours of the day as the card plays them: a day in twelve seconds from
@@ -115,7 +105,6 @@ export function StorageScene({
   readonly size: number;
 }) {
   const { length } = panelSize();
-  const ink = useLabelInk();
   const sun = solarPower(hour);
   const need = demand(hour);
   const charging = sun > need;
@@ -196,12 +185,6 @@ export function StorageScene({
           pulses={!charging && charge > 1e-6 ? 4 : 0}
           radius={0.016}
         />
-        <ThreeLabel
-          color={ink}
-          position={[CABINET_AT[0], CABINET.high + 0.55, CABINET_AT[2]]}
-        >
-          <InlineMath math={clockTime(hour)} />
-        </ThreeLabel>
       </CameraBounds>
     </group>
   );

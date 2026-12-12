@@ -6,6 +6,7 @@ import {
   panelBalance,
 } from "@repo/design-system/components/contents/physics/renewable-energy/panel/balance";
 import {
+  PANEL_SUN,
   PanelScene,
   SHARE_COLORS,
 } from "@repo/design-system/components/contents/physics/renewable-energy/panel/scene";
@@ -88,7 +89,13 @@ export function SolarPanelHeatLab({
         className={threeSceneFrameVariants()}
         render={<section />}
       >
-        <ScienceStage floor={0} frameloop="always" reach={4} setting="field">
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          reach={4}
+          setting="field"
+          sun={PANEL_SUN}
+        >
           <Suspense fallback={null}>
             <PanelScene irradiance={irradiance} />
           </Suspense>

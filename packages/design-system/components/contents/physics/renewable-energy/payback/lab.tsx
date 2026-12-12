@@ -37,9 +37,10 @@ import {
 } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Array as Arr } from "effect";
+import { Array as Arr, Option } from "effect";
 import type { ReactNode } from "react";
 import { Suspense, useMemo, useState } from "react";
+import { useFormatter, useLocale } from "use-intl";
 
 /** The colors of the energy owed, the energy gained, and the moment it is repaid. */
 const DEBT = PLOT_COLORS.pink;
@@ -54,6 +55,21 @@ const CHART_RANGE = [
 
 /** The balances marked on the chart's side: zero, where the debt is repaid, and round gains. */
 const CHART_TICKS = [0, 10_000, 20_000] as const;
+
+/** The word for years in `locale`, as a unit is written after a number, for the chart's time axis. */
+function yearsWord(locale: string) {
+  return Arr.findFirst(
+    new Intl.NumberFormat(locale, {
+      style: "unit",
+      unit: "year",
+      unitDisplay: "long",
+    }).formatToParts(CHART_YEARS),
+    (part) => part.type === "unit"
+  ).pipe(
+    Option.map((part) => part.value),
+    Option.getOrElse(() => "a")
+  );
+}
 
 /**
  * The energy account over the first five years: it starts owing the energy
@@ -72,6 +88,8 @@ function AccountChart({
     [shown, yieldPerPeak]
   );
   const payback = paybackYears(yieldPerPeak);
+  const format = useFormatter();
+  const years = yearsWord(useLocale());
 
   return (
     <TraceChart
@@ -81,12 +99,23 @@ function AccountChart({
       x={{
         domain: [0, CHART_YEARS],
         key: "year",
+        label: <InlineMath math={`t\\,(\\text{${years}})`} />,
         ticks: Arr.range(0, CHART_YEARS),
       }}
-      y={{ domain: CHART_RANGE, ticks: CHART_TICKS }}
+      y={{
+        domain: CHART_RANGE,
+        label: <InlineMath math="E\,(\text{kWh})" />,
+        ticks: CHART_TICKS,
+      }}
     >
       <TraceFill color={DEBT} dataKey="debt" opacity={0.45} />
       <TraceFill color={GAIN} dataKey="gain" opacity={0.35} />
+      <TracePoint
+        color={DEBT}
+        name={format.number(-INVESTED_ENERGY)}
+        x={0}
+        y={-INVESTED_ENERGY}
+      />
       {shown >= payback ? (
         <>
           <TraceGuide color={REPAID} x={payback} />

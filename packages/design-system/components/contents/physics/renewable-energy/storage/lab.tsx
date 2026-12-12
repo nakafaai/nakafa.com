@@ -13,11 +13,16 @@ import {
   STORAGE_COLORS,
   StorageScene,
 } from "@repo/design-system/components/contents/physics/renewable-energy/storage/scene";
+import {
+  clockTime,
+  skyAt,
+} from "@repo/design-system/components/contents/physics/renewable-energy/storage/sky";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import {
   TraceChart,
   TraceCursor,
   TraceFill,
+  TracePoint,
 } from "@repo/design-system/components/contents/simulation/trace";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
@@ -46,15 +51,22 @@ import { Suspense, useMemo, useState } from "react";
 /** The battery sizes as a Schema, for the toggle's values. */
 const SizeSchema = Schema.Literals(["5", "10", "15"]);
 
-/** The largest battery, which sets the top of the chart, in kilowatt-hours. */
-const CHART_TOP = Math.max(...BATTERY_SIZES);
+/** The largest battery, which sets the top of the energy chart, in kilowatt-hours. */
+const ENERGY_TOP = Math.max(...BATTERY_SIZES);
+
+/** The top of the power chart, a little over the roof's peak, in kilowatts. */
+const POWER_TOP = SOLAR_PEAK + 0.5;
+
+/** The hours the charts mark along the day. */
+const HOURS = [0, 6, 12, 18, 24] as const;
 
 /**
- * The day's chart: the roof's power and the post's demand as lines over the
- * whole day, the battery's capacity dashed, its charge filled in up to the
- * hour shown, and the hour marked.
+ * The day's charts, one above the other on the same hours: the roof's power
+ * and the post's demand in kilowatts above, and the battery's capacity
+ * (dashed) and its charge up to the hour shown in kilowatt-hours below, with
+ * the hour marked on both and written by the charge it has reached.
  */
-function DayChart({
+function DayCharts({
   charges,
   hour,
   size,
@@ -69,30 +81,62 @@ function DayChart({
   );
 
   return (
-    <TraceChart
-      data={rows}
-      series={[
-        { color: STORAGE_COLORS.solar, key: "solar" },
-        { color: STORAGE_COLORS.demand, curve: "stepAfter", key: "demand" },
-        {
-          color: STORAGE_COLORS.charge,
-          curve: "linear",
-          dashed: true,
-          key: "capacity",
-          width: 1.5,
-        },
-        { color: STORAGE_COLORS.charge, curve: "linear", key: "charge" },
-      ]}
-      tooltip={false}
-      x={{ domain: [0, 24], key: "hour", ticks: [0, 6, 12, 18, 24] }}
-      y={{
-        domain: [0, CHART_TOP],
-        ticks: [0, SOLAR_PEAK, 5, 10, CHART_TOP],
-      }}
-    >
-      <TraceFill color={STORAGE_COLORS.charge} dataKey="charge" opacity={0.3} />
-      <TraceCursor x={hour} />
-    </TraceChart>
+    <div className="flex flex-col gap-4">
+      <TraceChart
+        data={rows}
+        series={[
+          { color: STORAGE_COLORS.solar, key: "solar" },
+          { color: STORAGE_COLORS.demand, curve: "stepAfter", key: "demand" },
+        ]}
+        tooltip={false}
+        x={{ domain: [0, 24], key: "hour", ticks: HOURS }}
+        y={{
+          domain: [0, POWER_TOP],
+          label: <InlineMath math="P\,(\text{kW})" />,
+          ticks: [0, 1, 2, SOLAR_PEAK],
+        }}
+      >
+        <TraceCursor x={hour} />
+      </TraceChart>
+      <TraceChart
+        data={rows}
+        series={[
+          {
+            color: STORAGE_COLORS.charge,
+            curve: "linear",
+            dashed: true,
+            key: "capacity",
+            width: 1.5,
+          },
+          { color: STORAGE_COLORS.charge, curve: "linear", key: "charge" },
+        ]}
+        tooltip={false}
+        x={{
+          domain: [0, 24],
+          key: "hour",
+          label: <InlineMath math="t\,(\text{h})" />,
+          ticks: HOURS,
+        }}
+        y={{
+          domain: [0, ENERGY_TOP],
+          label: <InlineMath math="E\,(\text{kWh})" />,
+          ticks: [0, 5, 10, ENERGY_TOP],
+        }}
+      >
+        <TraceFill
+          color={STORAGE_COLORS.charge}
+          dataKey="charge"
+          opacity={0.3}
+        />
+        <TraceCursor x={hour} />
+        <TracePoint
+          color={STORAGE_COLORS.charge}
+          name={clockTime(hour)}
+          x={hour}
+          y={chargeAt(charges, hour)}
+        />
+      </TraceChart>
+    </div>
   );
 }
 
@@ -127,6 +171,7 @@ export function SolarBatteryStorageLab({
   const measure = useQuantity();
   const [hour, setHour] = useState(START_HOUR);
   const day = useMemo(() => storageDay(size), [size]);
+  const sky = useMemo(() => skyAt(hour), [hour]);
   const isSize = Schema.is(SizeSchema);
 
   return (
@@ -162,7 +207,14 @@ export function SolarBatteryStorageLab({
         className={threeSceneFrameVariants()}
         render={<section />}
       >
-        <ScienceStage floor={0} frameloop="always" reach={9} setting="field">
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          night={sky.night}
+          reach={9}
+          setting="field"
+          sun={sky.toward}
+        >
           <Suspense fallback={null}>
             <DayClock onHour={setHour} />
             <StorageScene
@@ -175,7 +227,7 @@ export function SolarBatteryStorageLab({
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
-        <DayChart charges={day.charges} hour={hour} size={size} />
+        <DayCharts charges={day.charges} hour={hour} size={size} />
         <VisualCardFacts>
           <VisualFactIndicator
             indicatorColor={STORAGE_COLORS.solar}
