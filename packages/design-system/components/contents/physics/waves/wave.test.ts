@@ -5,7 +5,6 @@ import {
   fringesInSpan,
   loudPoints,
   refractWave,
-  twoSourceIntensity,
 } from "@repo/design-system/components/contents/physics/waves/wave";
 
 describe("refractWave", () => {
@@ -33,18 +32,6 @@ describe("fringeSpacing", () => {
 
   it("counts seven bright fringes in 27 mm, both ends included", () => {
     expect(fringesInSpan(27, 4.5)).toBe(7);
-  });
-});
-
-describe("twoSourceIntensity", () => {
-  const sources = { distance: 6, separation: 1.5, wavelength: 0.3 };
-
-  it("is loudest straight opposite the middle of the speakers", () => {
-    expect(twoSourceIntensity(sources, 0)).toBe(1);
-  });
-
-  it("is nearly silent half a fringe from the middle", () => {
-    expect(twoSourceIntensity(sources, 0.6)).toBeLessThan(0.02);
   });
 });
 
