@@ -117,7 +117,7 @@ export function fossilIn(year: number, pathway: Pathway) {
 }
 
 /** One year of the budget: the CO2 level, the net emissions, and the warming. */
-export const YearSchema = Schema.Struct({
+const YearSchema = Schema.Struct({
   level: Schema.Finite,
   net: Schema.Finite,
   total: Schema.Finite,

@@ -170,6 +170,61 @@ export function stepSwimmer(
 }
 
 /**
+ * Keeps a swimmer inside a round dish `radius` micrometres from its middle:
+ * a cell that reaches the wall is set back on it and its heading mirrored
+ * off the wall, as a cell glances off glass, and a heading already leaving
+ * the wall is kept.
+ */
+export function keepInDish(swimmer: Swimmer, radius: number): Swimmer {
+  const reach = Math.hypot(swimmer.x, swimmer.y);
+  if (reach <= radius) {
+    return swimmer;
+  }
+  const nx = swimmer.x / reach;
+  const ny = swimmer.y / reach;
+  const dx = Math.cos(swimmer.heading);
+  const dy = Math.sin(swimmer.heading);
+  const out = dx * nx + dy * ny;
+  const turned =
+    out > 0
+      ? Math.atan2(dy - 2 * out * ny, dx - 2 * out * nx)
+      : swimmer.heading;
+  return { ...swimmer, heading: turned, x: nx * radius, y: ny * radius };
+}
+
+/**
+ * Keeps a swimmer off a round grain `radius` micrometres across from its
+ * middle at (`x`, `y`): a cell that runs into it is set back on its edge
+ * and its heading mirrored off it, and a heading already leaving is kept.
+ */
+export function keepOffGrain(
+  swimmer: Swimmer,
+  grain: { readonly radius: number; readonly x: number; readonly y: number }
+): Swimmer {
+  const dx = swimmer.x - grain.x;
+  const dy = swimmer.y - grain.y;
+  const reach = Math.hypot(dx, dy);
+  if (reach >= grain.radius || reach === 0) {
+    return swimmer;
+  }
+  const nx = dx / reach;
+  const ny = dy / reach;
+  const hx = Math.cos(swimmer.heading);
+  const hy = Math.sin(swimmer.heading);
+  const into = hx * nx + hy * ny;
+  const turned =
+    into < 0
+      ? Math.atan2(hy - 2 * into * ny, hx - 2 * into * nx)
+      : swimmer.heading;
+  return {
+    ...swimmer,
+    heading: turned,
+    x: grain.x + nx * grain.radius,
+    y: grain.y + ny * grain.radius,
+  };
+}
+
+/**
  * Milk's pH before fermentation and the pH at which casein, its main protein,
  * loses its charge and sets into a gel: about 6.7 and 4.6, as Fox and others
  * give in "Dairy Chemistry and Biochemistry" (Springer, 2015).
