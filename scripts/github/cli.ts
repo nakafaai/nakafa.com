@@ -54,12 +54,12 @@ const SETUP_NODE_ACTION =
   "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce";
 const UPLOAD_ACTION =
   "actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9";
-/** Digest of the decoded publish job after a complete OIDC boundary review, at Node 26.14.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
+/** Digest of the decoded publish job after a complete OIDC boundary review, at Node 26.15.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions, and the job at 26.14.0 only in its Node release. */
 const TRUSTED_PUBLISH_SHA256 =
-  "7114b976c520ee56bc5e1a96b132bc7635851b08383e2bf696d8ded36751a184";
-/** Digest of the decoded verification job after a complete execution review, at Node 26.14.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions. */
+  "0d00e2e3f33533f10267e011ee12cf4f209b4ba5bbe3b3dec3d39cac9b6f161d";
+/** Digest of the decoded verification job after a complete execution review, at Node 26.15.0 with setup-node v7.2.0 and download-artifact v8.0.2; the reviewed job at 24.21.0 differs only in those versions, and the job at 26.14.0 only in its Node release. */
 const TRUSTED_VERIFY_SHA256 =
-  "b7d346dcf16aabc3c9e9d646eac42c0ae39b0066d182ea0cdfa9b6f3518e2807";
+  "0e7463633c75810369bbf7561dacfa2b21e001cdaeb3b771a1db03de9396b790";
 const REQUIRED_BUILD_SOURCE = [
   "bun run test:scripts",
   "bun --filter @nakafa/cli typecheck",
