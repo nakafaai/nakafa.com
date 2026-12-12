@@ -167,8 +167,15 @@ export function DynamicsTrack({
  * from `cardX` with zero React re-renders.
  *
  * @param cardX - Getter returning the interrupt card's horizontal coordinate along the track, in metres
+ * @param card - Whether the interrupt card stands in its clamp, as it does for photogates
  */
-export function DynamicsTrolley({ cardX }: { readonly cardX: () => number }) {
+export function DynamicsTrolley({
+  card = true,
+  cardX,
+}: {
+  readonly card?: boolean;
+  readonly cardX: () => number;
+}) {
   const trolleyRef = useRef<Group>(null);
   const wheelRefs = useRef<(Group | null)[]>([]);
 
@@ -235,21 +242,27 @@ export function DynamicsTrolley({ cardX }: { readonly cardX: () => number }) {
           surface="knurl"
         />
       </mesh>
-      <mesh
-        castShadow
-        position={[0, clampTop + TROLLEY.cardHeight / 2, 0]}
-        receiveShadow
-      >
-        <boxGeometry
-          args={[TROLLEY.cardWidth, TROLLEY.cardHeight, TROLLEY.cardThickness]}
-        />
-        <SurfaceMaterial
-          bump={0.18}
-          color={LABWARE_COLORS.bezel}
-          roughness={0.78}
-          surface="plastic"
-        />
-      </mesh>
+      {card ? (
+        <mesh
+          castShadow
+          position={[0, clampTop + TROLLEY.cardHeight / 2, 0]}
+          receiveShadow
+        >
+          <boxGeometry
+            args={[
+              TROLLEY.cardWidth,
+              TROLLEY.cardHeight,
+              TROLLEY.cardThickness,
+            ]}
+          />
+          <SurfaceMaterial
+            bump={0.18}
+            color={LABWARE_COLORS.bezel}
+            roughness={0.78}
+            surface="plastic"
+          />
+        </mesh>
+      ) : null}
       {Arr.map(WHEELS, ([wx, wz], index) => (
         <group
           key={`${wx}:${wz}`}

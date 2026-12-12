@@ -78,3 +78,22 @@ export function stripAcceleration(strips: readonly number[]) {
   // Equal strips differ by rounding alone; a reading of zero is never negative.
   return Math.round(acceleration * 1e9) / 1e9 + 0;
 }
+
+/** How many dots the timer has printed `time` seconds into the run: the first at the start, then one every tick. */
+export function tapeDots(motion: TapeMotion, time: number) {
+  const printed = Math.floor(Math.max(time, 0) * TICKS_PER_SECOND + 1e-6) + 1;
+  return Math.min(printed, tapeTicks(motion).length);
+}
+
+/** How far past the striker dot `index` lies `time` seconds into the run: the tape has carried it as far as the trolley moved since. */
+export function dotDistance(motion: TapeMotion, index: number, time: number) {
+  return (
+    tapePosition(motion, time) -
+    tapePosition(motion, index / TICKS_PER_SECOND)
+  );
+}
+
+/** The longest strip any motion cuts, in metres, so a chart that switches motion keeps one scale. */
+export const LONGEST_STRIP = Math.max(
+  ...Arr.flatMap(TapeMotionSchema.literals, (motion) => tapeStrips(motion))
+);

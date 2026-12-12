@@ -81,3 +81,51 @@ export function walkReading(walk: Walk, time: number) {
     walked,
   };
 }
+
+/** How far apart the places of a walk's trail are laid, in metres, so a trail drawn as far as the walker has gone ends close behind them. */
+const TRAIL_STEP = 2;
+
+/**
+ * The places of a walk on the ground of a scene, every 2 m along it, from
+ * the start to the last corner: east is +x and north is -z, so a map seen
+ * with -z up reads with north up.
+ */
+export function walkTrail(walk: Walk) {
+  const corners = walkCorners(walk);
+  const last = Arr.lastNonEmpty(corners);
+  const legs = Arr.flatMap(
+    Arr.zip(corners, Arr.drop(corners, 1)),
+    ([from, to]) => {
+      const steps = Math.max(
+        1,
+        Math.ceil(
+          Math.hypot(to.east - from.east, to.north - from.north) / TRAIL_STEP
+        )
+      );
+      return Arr.makeBy(steps, (index) => {
+        const share = index / steps;
+        return [
+          from.east + (to.east - from.east) * share,
+          -(from.north + (to.north - from.north) * share),
+        ] as const;
+      });
+    }
+  );
+  return Arr.append(legs, [last.east, -last.north] as const);
+}
+
+/**
+ * The box of the scene a camera frames for a walk: every corner and
+ * `margin` metres round them, on the ground of a scene where east is +x and
+ * north is -z.
+ */
+export function walkFrame(walk: Walk, margin: number) {
+  const corners = walkCorners(walk);
+  const easts = Arr.map(corners, (corner) => corner.east);
+  const souths = Arr.map(corners, (corner) => -corner.north);
+  return {
+    x: { max: Math.max(...easts) + margin, min: Math.min(...easts) - margin },
+    y: { max: 1, min: 0 },
+    z: { max: Math.max(...souths) + margin, min: Math.min(...souths) - margin },
+  };
+}

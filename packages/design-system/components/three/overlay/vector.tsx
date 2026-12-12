@@ -1,11 +1,20 @@
+import { useFrame } from "@react-three/fiber";
 import { Turn } from "@repo/design-system/components/three/form/part";
 import { getColor } from "@repo/design-system/lib/color";
-import { useMemo } from "react";
-import { Quaternion, Vector3 } from "three";
+import { useRef } from "react";
+import type { Group, Mesh } from "three";
+import { Vector3 } from "three";
 
 type Place = readonly [number, number, number];
 
+/** A place that stays, or a getter for one that moves, read on every frame. */
+type Where = Place | (() => Place);
+
 const UP = new Vector3(0, 1, 0);
+
+/** Scratch vectors every vector reuses within its own frame, so none allocates. */
+const FOOT = new Vector3();
+const SPAN = new Vector3();
 
 /** A shaft and a head one unit thick and one unit long, as outlines turned about the vector's line. */
 const SHAFT = [
@@ -35,59 +44,41 @@ const HEAD_LONG = 7;
 const RIM_ORDER = 30;
 const INK_ORDER = 31;
 
-/**
- * One layer of the vector, the rim or the ink: a shaft and a head in flat
- * colour that ignore the depth of the scene and take no light.
- */
-function Layer({
+/** Reads a place that stays or one that moves. */
+function read(where: Where) {
+  return typeof where === "function" ? where() : where;
+}
+
+/** Sizes one layer of a vector, the rim or the ink: its shaft `wide` and `long`, its head `head` long on top. */
+function shape(
+  shaft: Mesh | null | undefined,
+  cap: Mesh | null | undefined,
+  wide: number,
+  long: number,
+  head: number
+) {
+  shaft?.scale.set(wide, long, wide);
+  cap?.position.set(0, long, 0);
+  cap?.scale.set(wide * HEAD_WIDE, head, wide * HEAD_WIDE);
+}
+
+/** The flat ink of one layer of the vector, which ignores the depth of the scene and takes no light. */
+function Ink({
   color,
-  head,
-  length,
   opacity,
-  order,
-  spread,
-  thick,
 }: {
   readonly color: string;
-  readonly head: number;
-  readonly length: number;
   readonly opacity: number;
-  readonly order: number;
-  readonly spread: number;
-  readonly thick: number;
 }) {
   return (
-    <>
-      <mesh
-        renderOrder={order}
-        scale={[thick * spread, length - head, thick * spread]}
-      >
-        <Turn profile={SHAFT} />
-        <meshBasicMaterial
-          color={color}
-          depthTest={false}
-          depthWrite={false}
-          opacity={opacity}
-          toneMapped={false}
-          transparent
-        />
-      </mesh>
-      <mesh
-        position={[0, length - head, 0]}
-        renderOrder={order}
-        scale={[thick * HEAD_WIDE * spread, head, thick * HEAD_WIDE * spread]}
-      >
-        <Turn profile={HEAD} />
-        <meshBasicMaterial
-          color={color}
-          depthTest={false}
-          depthWrite={false}
-          opacity={opacity}
-          toneMapped={false}
-          transparent
-        />
-      </mesh>
-    </>
+    <meshBasicMaterial
+      color={color}
+      depthTest={false}
+      depthWrite={false}
+      opacity={opacity}
+      toneMapped={false}
+      transparent
+    />
   );
 }
 
@@ -96,7 +87,9 @@ function Layer({
  * over the scene in flat ink with a dark rim, so no planet, wall or hull ever
  * hides part of it and it reads the same in light and dark. It casts no
  * shadow and takes no light, because it is a mark on the picture, not a thing
- * in the place. A vector too short to see is not drawn.
+ * in the place. Either end may be a getter, read on every frame, for a
+ * vector that follows what it describes; nothing is allocated as it moves. A
+ * vector too short to see is not drawn.
  *
  * @param color - The ink, which the lab ties to the value in its readout
  * @param from - Where the vector starts: on the object it describes
@@ -110,43 +103,74 @@ export function OverlayVector({
   to,
 }: {
   readonly color: string;
-  readonly from: Place;
+  readonly from: Where;
   readonly thick: number;
-  readonly to: Place;
+  readonly to: Where;
 }) {
-  const { length, turn } = useMemo(() => {
-    const span = new Vector3(to[0] - from[0], to[1] - from[1], to[2] - from[2]);
-    return {
-      length: span.length(),
-      turn: new Quaternion().setFromUnitVectors(UP, span.normalize()),
-    };
-  }, [from, to]);
-  const head = Math.min(thick * HEAD_LONG, length * 0.5);
+  const pose = useRef<Group>(null);
+  const shafts = useRef<(Mesh | null)[]>([]);
+  const heads = useRef<(Mesh | null)[]>([]);
 
-  if (length < thick * 2) {
-    return null;
-  }
+  useFrame(() => {
+    const group = pose.current;
+    if (group === null) {
+      return;
+    }
+    const foot = read(from);
+    const tip = read(to);
+    FOOT.set(foot[0], foot[1], foot[2]);
+    SPAN.set(tip[0], tip[1], tip[2]).sub(FOOT);
+    const length = SPAN.length();
+    group.visible = length >= thick * 2;
+    if (!group.visible) {
+      return;
+    }
+    const head = Math.min(thick * HEAD_LONG, length * 0.5);
+    group.position.copy(FOOT);
+    group.quaternion.setFromUnitVectors(UP, SPAN.divideScalar(length));
+    const shaft = length - head;
+    shape(shafts.current[0], heads.current[0], thick * RIM_SPREAD, shaft, head);
+    shape(shafts.current[1], heads.current[1], thick, shaft, head);
+  });
 
   return (
-    <group position={from} quaternion={turn}>
-      <Layer
-        color={RIM}
-        head={head}
-        length={length}
-        opacity={RIM_OPACITY}
-        order={RIM_ORDER}
-        spread={RIM_SPREAD}
-        thick={thick}
-      />
-      <Layer
-        color={color}
-        head={head}
-        length={length}
-        opacity={1}
-        order={INK_ORDER}
-        spread={1}
-        thick={thick}
-      />
+    <group ref={pose} visible={false}>
+      <mesh
+        ref={(mesh) => {
+          shafts.current[0] = mesh;
+        }}
+        renderOrder={RIM_ORDER}
+      >
+        <Turn profile={SHAFT} />
+        <Ink color={RIM} opacity={RIM_OPACITY} />
+      </mesh>
+      <mesh
+        ref={(mesh) => {
+          heads.current[0] = mesh;
+        }}
+        renderOrder={RIM_ORDER}
+      >
+        <Turn profile={HEAD} />
+        <Ink color={RIM} opacity={RIM_OPACITY} />
+      </mesh>
+      <mesh
+        ref={(mesh) => {
+          shafts.current[1] = mesh;
+        }}
+        renderOrder={INK_ORDER}
+      >
+        <Turn profile={SHAFT} />
+        <Ink color={color} opacity={1} />
+      </mesh>
+      <mesh
+        ref={(mesh) => {
+          heads.current[1] = mesh;
+        }}
+        renderOrder={INK_ORDER}
+      >
+        <Turn profile={HEAD} />
+        <Ink color={color} opacity={1} />
+      </mesh>
     </group>
   );
 }

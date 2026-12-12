@@ -3,9 +3,11 @@ import {
   WalkSchema,
   walkCorners,
   walkDuration,
+  walkFrame,
   walkLength,
   walkPoint,
   walkReading,
+  walkTrail,
 } from "@repo/design-system/components/contents/physics/kinematics/walk/route";
 import { Schema } from "effect";
 
@@ -91,5 +93,46 @@ describe("walkReading", () => {
     });
     expect(walkPoint(still, 0)).toEqual({ east: 0, north: 0 });
     expect(walkPoint(still, 5)).toEqual({ east: 5, north: 0 });
+  });
+});
+
+describe("walkTrail", () => {
+  it("lays the walk every 2 m with north toward -z, ending on its last corner", () => {
+    const trail = walkTrail({
+      legs: [
+        { east: 4, north: 0 },
+        { east: 0, north: 3 },
+      ],
+      pace: 1,
+    });
+    expect(trail[0]).toEqual([0, -0]);
+    expect(trail[2]).toEqual([4, -0]);
+    expect(trail.at(-1)).toEqual([4, -3]);
+    expect(trail).toHaveLength(5);
+  });
+
+  it("keeps one place for a leg of no length", () => {
+    const trail = walkTrail({ legs: [{ east: 0, north: 0 }], pace: 1 });
+    expect(trail).toEqual([
+      [0, -0],
+      [0, -0],
+    ]);
+  });
+});
+
+describe("walkFrame", () => {
+  it("frames every corner with the margin round them", () => {
+    const frame = walkFrame(
+      {
+        legs: [
+          { east: 400, north: 0 },
+          { east: 0, north: -300 },
+        ],
+        pace: 1.25,
+      },
+      50
+    );
+    expect(frame.x).toEqual({ max: 450, min: -50 });
+    expect(frame.z).toEqual({ max: 350, min: -50 });
   });
 });

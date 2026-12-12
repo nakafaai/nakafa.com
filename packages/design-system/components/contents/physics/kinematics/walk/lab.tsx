@@ -1,30 +1,26 @@
-import {
-  advanceRun,
-  shownTime,
-} from "@repo/design-system/components/contents/physics/canvas/clock";
-import {
-  arrow,
-  createBackdrop,
-  dashed,
-  fade,
-  vignette,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
-import type { Plan } from "@repo/design-system/components/contents/physics/canvas/town";
-import {
-  fitPlan,
-  paintTown,
-  paintWalker,
-  planPoint,
-} from "@repo/design-system/components/contents/physics/canvas/town";
+import { useFrame } from "@react-three/fiber";
 import type { Walk } from "@repo/design-system/components/contents/physics/kinematics/walk/route";
 import {
   WalkSchema,
-  walkCorners,
   walkDuration,
+  walkFrame,
+  walkLength,
   walkReading,
+  walkTrail,
 } from "@repo/design-system/components/contents/physics/kinematics/walk/route";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import { SimulationTicker } from "@repo/design-system/components/contents/simulation/ticker";
+import { useTimeline } from "@repo/design-system/components/contents/simulation/timeline";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { Dot } from "@repo/design-system/components/three/optic/mark";
+import { OverlayTrail } from "@repo/design-system/components/three/overlay/trail";
+import { OverlayVector } from "@repo/design-system/components/three/overlay/vector";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
+import { Town } from "@repo/design-system/components/three/stage/town";
 import {
   VisualCard,
   VisualCardBody,
@@ -34,13 +30,12 @@ import {
 } from "@repo/design-system/components/visual/card";
 import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Array as Arr, Schema } from "effect";
-import type p5 from "p5";
+import { Schema } from "effect";
 import type { ReactNode } from "react";
-import { useMemo } from "react";
+import { Suspense, useMemo, useRef } from "react";
+import type { Group } from "three";
 
 /** The length of one town block, street to street, in metres. */
 const BLOCK = 100;
@@ -48,117 +43,12 @@ const BLOCK = 100;
 /** How long the walk plays, in wall seconds, whatever its real length. */
 const PLAY_SECONDS = 8;
 
-/** How long the finished walk rests before it starts again, in wall seconds. */
-const HOLD_SECONDS = 2;
+/** How high over the streets the teaching marks lie, in metres: they are drawn over every roof whatever their height. */
+const MARKS = 0.5;
 
-/** What the sketch reads on every frame: the walk. */
-const WalkFrameSchema = Schema.Struct({
-  walk: WalkSchema,
-});
-type WalkFrame = typeof WalkFrameSchema.Type;
+/** Where the walk starts, on the street corner it leaves. */
+const START = [0, MARKS, 0] as const;
 
-/** The plan that fits the walk's corners, a block of town around them included. */
-function walkPlan(sketch: p5, walk: Walk): Plan {
-  const corners = walkCorners(walk);
-  const easts = Arr.map(corners, (corner) => corner.east);
-  const norths = Arr.map(corners, (corner) => corner.north);
-  return fitPlan(
-    sketch,
-    {
-      east: [
-        Math.min(...easts) - BLOCK * 0.6,
-        Math.max(...easts) + BLOCK * 0.6,
-      ],
-      north: [
-        Math.min(...norths) - BLOCK * 0.6,
-        Math.max(...norths) + BLOCK * 0.6,
-      ],
-    },
-    sketch.width * 0.02
-  );
-}
-
-/**
- * Draws one moment of the walk from above: the town, the path walked so far
- * in amber over the full route dashed, the walker, and the displacement
- * arrow in violet from the start straight to where the walker stands.
- */
-function walkProgram(sketch: p5, read: () => WalkFrame) {
-  let time = Number.POSITIVE_INFINITY;
-  const backdrop = createBackdrop();
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-  sketch.draw = () => {
-    const { walk } = read();
-    const duration = walkDuration(walk);
-    if (sketch.isLooping()) {
-      time = advanceRun(Math.min(time, duration * 2), sketch.deltaTime / 1000, {
-        duration,
-        hold: HOLD_SECONDS,
-        rate: duration / PLAY_SECONDS,
-      });
-    }
-    const now = shownTime(time, duration);
-    const plan = walkPlan(sketch, walk);
-    backdrop(sketch, `${plan.originX} ${plan.originY} ${plan.scale}`, (layer) =>
-      paintTown(layer, plan, BLOCK)
-    );
-    const corners = Arr.map(walkCorners(walk), (corner) =>
-      planPoint(plan, corner)
-    );
-    const weight = Math.max(3, plan.scale * 6);
-    Arr.forEach(corners, (corner, index) => {
-      const next = corners[index + 1];
-      if (next) {
-        dashed(sketch, corner, next, {
-          color: fade(getColor("WHITE"), 0.6),
-          dash: 8,
-          weight: weight * 0.5,
-        });
-      }
-    });
-    const reading = walkReading(walk, now);
-    const walked = Arr.filter(walkCorners(walk), (_, index) => {
-      const lengths = Arr.take(walk.legs, index);
-      return (
-        Arr.reduce(
-          lengths,
-          0,
-          (sum, leg) => sum + Math.hypot(leg.east, leg.north)
-        ) <=
-        reading.walked + 1e-9
-      );
-    });
-    sketch.push();
-    sketch.noFill();
-    sketch.stroke(PLOT_COLORS.amber);
-    sketch.strokeWeight(weight);
-    sketch.strokeJoin(sketch.ROUND);
-    sketch.beginShape();
-    Arr.forEach([...walked, reading.end], (place) => {
-      const point = planPoint(plan, place);
-      sketch.vertex(point.x, point.y);
-    });
-    sketch.endShape();
-    sketch.pop();
-    const start = planPoint(plan, { east: 0, north: 0 });
-    const here = planPoint(plan, reading.end);
-    arrow(sketch, start, here, {
-      color: PLOT_COLORS.violet,
-      head: Math.max(12, weight * 2.4),
-      weight: weight * 0.9,
-    });
-    sketch.push();
-    sketch.noFill();
-    sketch.stroke(PLOT_COLORS.teal);
-    sketch.strokeWeight(3);
-    sketch.circle(start.x, start.y, Math.max(16, weight * 4));
-    sketch.pop();
-    paintWalker(sketch, here, Math.max(14, plan.scale * 14), PLOT_COLORS.pink);
-    vignette(sketch, 0.3);
-  };
-}
 
 interface CityWalkDisplacementLabProps {
   description: NonNullable<ReactNode>;
@@ -197,28 +87,68 @@ export function CityWalkDisplacementLab({
     [legs, pace]
   );
   const end = walkReading(walk, walkDuration(walk));
+  const bounds = walkFrame(walk, BLOCK * 0.5);
+  const span = {
+    x: bounds.x.max - bounds.x.min,
+    z: bounds.z.max - bounds.z.min,
+  };
+  const middle = {
+    x: (bounds.x.max + bounds.x.min) / 2,
+    z: (bounds.z.max + bounds.z.min) / 2,
+  };
 
   return (
     <VisualCard>
       <VisualCardHeader description={description} title={title} />
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={walkProgram}
-          state={{ walk }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="grass"
+          reach={Math.max(span.x, span.z) * 0.8}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <CameraControls
+              cameraPosition={[
+                middle.x,
+                Math.max(span.x, span.z) * 1.6,
+                middle.z + Math.max(span.x, span.z) * 0.75,
+              ]}
+              cameraTarget={[middle.x, 0, middle.z]}
+              fov={34}
+              framing="content"
+              maxPolarAngle={Math.PI / 2 - 0.25}
+            />
+            <TownScene walk={walk} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
         <VisualCardFacts>
           <VisualFactTabular
             label={labels.distance}
-            value={<InlineMath math={quantity(end.walked, "\\text{ m}", 0)} />}
+            value={
+              <span style={{ color: PLOT_COLORS.amber }}>
+                <InlineMath
+                  math={`s=${quantity(end.walked, "\\text{ m}", 0)}`}
+                />
+              </span>
+            }
           />
           <VisualFactTabular
             label={labels.displacement}
             value={
-              <InlineMath math={quantity(end.displacement, "\\text{ m}", 0)} />
+              <span style={{ color: PLOT_COLORS.violet }}>
+                <InlineMath
+                  math={`|\\Delta\\vec{r}|=${quantity(end.displacement, "\\text{ m}", 0)}`}
+                />
+              </span>
             }
           />
           <VisualFactTabular
@@ -244,5 +174,97 @@ export function CityWalkDisplacementLab({
         </VisualCardFacts>
       </VisualCardFooter>
     </VisualCard>
+  );
+}
+
+
+/**
+ * The town from a drone with the walk on it: the whole route laid out in
+ * white, the path walked so far in amber over it, the start ringed in teal,
+ * the walker, and the displacement in violet, straight from the start to
+ * where the walker stands.
+ */
+function TownScene({ walk }: { readonly walk: Walk }) {
+  const duration = walkDuration(walk);
+  const { advance, playing } = useTimeline(0, PLAY_SECONDS);
+  const trail = useMemo(() => walkTrail(walk), [walk]);
+  const bounds = useMemo(() => walkFrame(walk, BLOCK * 0.5), [walk]);
+  const area = useMemo(
+    () => ({
+      x: [bounds.x.min - BLOCK * 3, bounds.x.max + BLOCK * 3] as const,
+      z: [bounds.z.min - BLOCK * 3, bounds.z.max + BLOCK * 3] as const,
+    }),
+    [bounds]
+  );
+  const walked = useRef(walkLength(walk));
+  const here = useRef<[number, number, number]>([0, MARKS, 0]);
+  const walker = useRef<Group>(null);
+  const middle = useRef<Group>(null);
+
+  useFrame((_, delta) => {
+    const time = (advance(delta) / PLAY_SECONDS) * duration;
+    const reading = walkReading(walk, time);
+    walked.current = reading.walked;
+    here.current[0] = reading.end.east;
+    here.current[2] = -reading.end.north;
+    walker.current?.position.set(reading.end.east, MARKS, -reading.end.north);
+    middle.current?.position.set(
+      reading.end.east / 2,
+      MARKS,
+      -reading.end.north / 2
+    );
+  });
+
+  return (
+    <>
+      <SimulationTicker running={playing} />
+      <Town area={area} block={BLOCK} />
+      <CameraBounds bounds={bounds}>
+        <OverlayTrail
+          color={getColor("SLATE", 50)}
+          height={MARKS}
+          opacity={0.55}
+          path={trail}
+          reached={() => Number.POSITIVE_INFINITY}
+          width={4}
+        />
+        <OverlayTrail
+          color={PLOT_COLORS.amber}
+          height={MARKS}
+          path={trail}
+          reached={() => walked.current}
+          width={6}
+        />
+        <OverlayVector
+          color={PLOT_COLORS.violet}
+          from={START}
+          thick={2.6}
+          to={() => here.current}
+        />
+        <group position={[0, MARKS, 0]} rotation={[-Math.PI / 2, 0, 0]}>
+          <Dot color={PLOT_COLORS.teal} size={9} />
+          <Dot color={getColor("SLATE", 50)} size={6} />
+        </group>
+        <group ref={walker}>
+          <group rotation={[-Math.PI / 2, 0, 0]}>
+            <Dot color={getColor("SLATE", 800)} size={9} />
+            <Dot color={PLOT_COLORS.pink} size={6.5} />
+          </group>
+        </group>
+        <group ref={middle}>
+          <ThreeLabel
+            anchorY="bottom"
+            color={PLOT_COLORS.violet}
+            fontSize="reading"
+            minimumFontSize={18}
+            outlineColor={getColor("SLATE", 50)}
+            outlineWidth={0.05}
+            position={[0, 0, -14]}
+          >
+            <InlineMath math="\Delta\vec{r}" />
+          </ThreeLabel>
+        </group>
+      </CameraBounds>
+    </>
   );
 }
