@@ -2,6 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import {
   EARTH_GM,
   orbitMotion,
+  orbitView,
 } from "@repo/design-system/components/contents/physics/kinematics/orbit/satellite";
 
 describe("orbitMotion", () => {
@@ -20,5 +21,21 @@ describe("orbitMotion", () => {
     const gps = orbitMotion("gps");
     expect(gps.acceleration).toBeCloseTo(EARTH_GM / gps.radius ** 2);
     expect(gps.period / 3600).toBeCloseTo(11.97, 1);
+  });
+});
+
+describe("orbitView", () => {
+  it("keeps the space station's craft above the ground it skims", () => {
+    const view = orbitView("station");
+    expect(view.ring).toBeCloseTo(1.0628, 4);
+    expect(view.craft).toBeCloseTo((view.ring - 1) * 0.9, 6);
+    expect(view.spin).toBeCloseTo(0.0643, 3);
+  });
+
+  it("turns the Earth once while a geostationary craft circles once", () => {
+    const view = orbitView("geostationary");
+    expect(view.spin).toBeCloseTo(1, 3);
+    expect(view.craft).toBeCloseTo(view.ring * 0.11, 6);
+    expect(view.speed).toBeGreaterThan(view.pull);
   });
 });
