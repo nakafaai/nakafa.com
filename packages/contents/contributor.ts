@@ -9,12 +9,15 @@ const UrlStringSchema = Schema.String.pipe(
 );
 const CONTRIBUTOR_TYPES = ["official", "former-official", "community"] as const;
 
+/** A line a person gives about themself: trimmed, never empty. */
+const ContributorTextSchema = Schema.Trimmed.check(Schema.isNonEmpty());
+
 /** One short paragraph about a person in each language of the site, written or approved by them. */
 const ContributorBioSchema = Schema.Struct({
-  de: Schema.Trimmed.check(Schema.isNonEmpty()),
-  en: Schema.Trimmed.check(Schema.isNonEmpty()),
-  id: Schema.Trimmed.check(Schema.isNonEmpty()),
-  ms: Schema.Trimmed.check(Schema.isNonEmpty()),
+  de: ContributorTextSchema,
+  en: ContributorTextSchema,
+  id: ContributorTextSchema,
+  ms: ContributorTextSchema,
 });
 
 const ContributorSchema = Schema.Struct({
@@ -24,11 +27,9 @@ const ContributorSchema = Schema.Struct({
   /** Who the person is and what they bring to the lessons, shown on the contributors page. */
   bio: Schema.optional(ContributorBioSchema),
   /** Degrees, posts or certificates that qualify the person, each as its holder writes it, such as "B.Sc. Physics, Universitas Indonesia". */
-  credentials: Schema.optional(
-    Schema.Array(Schema.Trimmed.check(Schema.isNonEmpty()))
-  ),
+  credentials: ContributorTextSchema.pipe(Schema.Array, Schema.optional),
   /** The subjects whose lessons the person checks before they are published, by material domain, such as `physics`. */
-  reviews: Schema.optional(Schema.Array(Schema.String)),
+  reviews: Schema.String.pipe(Schema.Array, Schema.optional),
   social: Schema.optional(
     Schema.Struct({
       twitter: Schema.optional(UrlStringSchema),
