@@ -44,9 +44,11 @@ export const Route = createFileRoute(
           canonicalPath: loaderData.head.canonicalPath,
           description: loaderData.head.description,
           image: loaderData.head.image,
-          indexable: true,
+          // A hub holds no sets of its own, so search follows it but does not list it (`isTryoutHubPath`).
+          indexable: false,
           jsonLd: makeBreadcrumbNodes(loaderData.head.breadcrumbs),
           locale: params.locale,
+          robotsFollow: true,
           title: loaderData.head.title,
         }),
   headers: readTryoutCatalogHeaders,
