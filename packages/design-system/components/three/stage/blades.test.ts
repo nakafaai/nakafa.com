@@ -146,6 +146,7 @@ describe("layBlades", () => {
       uPixel: { value: 0.001 },
       uPressed: { value: new Texture() },
       uRadius: { value: 7 },
+      uSpan: { value: 0.6 },
       uTime: { value: 0 },
       uWidth: { value: 0.012 },
     };
@@ -164,6 +165,9 @@ describe("layBlades", () => {
     );
     expect(program.vertexShader).toContain("vec4 swardCover(vec2 place)");
     expect(program.vertexShader).toContain("vec3 transformed = bladeAt;");
+    expect(program.vertexShader).toContain(
+      "float bladeNear = swardNear(bladeHome) * swardSeen((modelMatrix"
+    );
     expect(program.vertexShader).not.toContain("#include <beginnormal_vertex>");
     expect(program.fragmentShader).toContain(
       "diffuseColor.rgb = vBladeTone * mix(0.54, 0.96, vBladeAlong);"

@@ -17,7 +17,9 @@ const ORDER = 28;
  * flat ink along `path`, drawn over the place so no roof or tree hides it,
  * as far along as `reached` says the moving thing has gone. A route laid
  * out ahead of time is the same trail with `reached` past its end and a
- * lower `opacity`. It moves nothing per frame but its draw range.
+ * lower `opacity`, and a trail with a lower `opacity` draws under one in full
+ * ink, so the way travelled always lies over the route. It moves nothing
+ * per frame but its draw range.
  *
  * @param color - The ink, which the lab ties to the value in its readout
  * @param path - The places the trail passes on the ground, x and z
@@ -61,7 +63,7 @@ export function OverlayTrail({
       frustumCulled={false}
       geometry={geometry}
       position={[0, height, 0]}
-      renderOrder={ORDER}
+      renderOrder={opacity < 1 ? ORDER - 1 : ORDER}
     >
       <meshBasicMaterial
         color={color}

@@ -240,10 +240,11 @@ function PlatformCamera() {
 
 /**
  * The station and the train as one observer sees them. From the platform
- * the train runs past and the passenger, seen through the windows, moves
- * with it plus the walk; from a seat inside the carriage stands still, the
- * platform slides back, and the passenger just walks. The passenger's
- * velocity flies over the roof in teal and the train's in pink.
+ * the train runs past and the passenger, seen through the windows in a
+ * shirt the teal of its arrow, moves with it plus the walk; from a seat
+ * inside the carriage stands still, the platform slides back, and the
+ * passenger just walks. The passenger's velocity flies over the roof in
+ * teal and the train's in pink.
  */
 function TrainScene({
   observer,
@@ -303,7 +304,7 @@ function TrainScene({
             ref={walker}
             rotation={[0, way === "forward" ? 0 : Math.PI, 0]}
           >
-            <Passenger walked={() => walked.current} />
+            <Passenger shirt={PLOT_COLORS.teal} walked={() => walked.current} />
           </group>
         </group>
         <OverlayVector

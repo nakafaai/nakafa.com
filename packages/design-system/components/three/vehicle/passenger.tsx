@@ -115,8 +115,15 @@ function Skin() {
  * leg swings through, so the feet keep pace with the floor.
  *
  * @param walked - Getter for how far the passenger has walked, in metres
+ * @param shirt - The shirt's colour, which a lab may tie to the passenger's own readout
  */
-export function Passenger({ walked }: { readonly walked: () => number }) {
+export function Passenger({
+  shirt = COLORS.shirt,
+  walked,
+}: {
+  readonly shirt?: string;
+  readonly walked: () => number;
+}) {
   const hips = useRef<Group>(null);
   const legs = useRef<(Group | null)[]>([]);
   const knees = useRef<(Group | null)[]>([]);
@@ -143,7 +150,7 @@ export function Passenger({ walked }: { readonly walked: () => number }) {
     <group position={[0, HIP, 0]} ref={hips}>
       <mesh castShadow scale={[0.6, 1, 1]}>
         <Turn profile={TRUNK} />
-        <Matter color={COLORS.shirt} of="cloth" />
+        <Matter color={shirt} of="cloth" />
       </mesh>
       <group position={[0.01, 0.62, 0]}>
         <mesh castShadow scale={[1.06, 1, 0.9]}>
@@ -198,7 +205,7 @@ export function Passenger({ walked }: { readonly walked: () => number }) {
             }}
           >
             <Bone length={UPPER_ARM} thick={0.05} thin={0.042}>
-              <Matter color={COLORS.shirt} of="cloth" />
+              <Matter color={shirt} of="cloth" />
             </Bone>
             <group position={[0, -UPPER_ARM, 0]} rotation={[0, 0, 0.25]}>
               <Bone length={FOREARM} thick={0.038} thin={0.03}>
