@@ -151,6 +151,18 @@ becomes `X.pipe(Schema.Array, Schema.optional)` and a call argument that already
 pipes loses its outer call. The sweep moved every reported site to pipe style
 without changing behavior, and the typecheck fails on any new site.
 
+### Compiler rules that `@effect/tsgo` 0.77 adds
+
+`@effect/tsgo` 0.77.1, the adopted release, patches tsrs 7.1.0-rc.3 and adds one
+opt-in rule. 0.77 also narrows `flatMapMapToZipWith` to a constant inner effect and
+stops `processEnv` from reporting writes to `process.env`.
+`packages/typescript-config/base.json` decides the rule in the same way in both
+repositories.
+
+| Rule                     | Decision | Owner, or the reason it stays off                                                                                                                                                                                                                                                                     |
+| ------------------------ | -------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `noStaticLayerOnService` | off      | Stays off, as upstream ships it. Effect v4's guide (`repos/effect/LLMS.md`) attaches a service's layer as its `static readonly layer`, and the one service that does so, `MathService` (`packages/math/service.ts`), runs only on the server, where a layer that ships with its class costs no bundle |
+
 ### Schema error brands
 
 A missing brand lets a structurally equal value pass for a Schema class instance,

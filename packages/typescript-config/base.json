@@ -110,6 +110,7 @@
           "newPromise": "off",
           "newSchemaClass": "off",
           "nodeBuiltinImport": "off",
+          "noStaticLayerOnService": "off",
           "nonObjectEffectServiceType": "error",
           "obsoleteMatchImport": "error",
           "obsoleteSchemaImport": "error",
