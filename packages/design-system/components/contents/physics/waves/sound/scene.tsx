@@ -5,19 +5,20 @@ import {
 } from "@repo/design-system/components/contents/physics/waves/wave";
 import { useSimulationClock } from "@repo/design-system/components/contents/simulation/clock";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
-import { Letter } from "@repo/design-system/components/three/apparatus/force";
 import { GuideLine } from "@repo/design-system/components/three/apparatus/guide";
 import { Speaker } from "@repo/design-system/components/three/apparatus/speaker";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
 import { Extent } from "@repo/design-system/components/three/instrument/extent";
 import { Gauge } from "@repo/design-system/components/three/instrument/gauge";
+import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { GraphMarker } from "@repo/design-system/components/three/marker";
 import { SoundField } from "@repo/design-system/components/three/optic/sound";
 import { Walking } from "@repo/design-system/components/three/person/walk";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr, Option } from "effect";
+import type { ReactNode } from "react";
 import { useRef } from "react";
 import type { Group } from "three";
 
@@ -31,7 +32,7 @@ const WALK_SECONDS = 9;
 const WALKED = 0.95;
 
 /** How far beyond the listening line the student walks, away from the loudspeakers, in metres. */
-const BEYOND = 0.45;
+const BEYOND = 0.9;
 
 /** The student's meter: how far it stands beside the student, how high its middle is, and its size, in metres. */
 const METER = { aside: 0.6, height: 1.2, middle: 0.9, width: 0.32 } as const;
@@ -51,8 +52,8 @@ const BAND = 0.7;
 /**
  * How far each measured length is drawn from what it measures, in metres:
  * `d` behind the loudspeakers, clear of their cabinets as the camera sees
- * them lean, `L` in front of the near end of the line, and `x` beside the
- * loudness band. Then how far each letter stands past its arrow, and how
+ * them lean, `L` in front of the near end of the line, and `x` just beyond
+ * the line, between it and the student's path. Then how far each letter stands past its arrow, and how
  * thick the arrows are.
  */
 const MEASURE = {
@@ -60,24 +61,56 @@ const MEASURE = {
   l: 0.4,
   letter: 0.32,
   weight: 0.025,
-  x: 0.12,
+  x: 0.25,
 } as const;
 
 /** How tall each letter is, in metres of the field. */
 const LETTER = 0.34;
 
+/** The fewest and the most CSS pixels a letter is drawn at: as large as `L` reads on a phone. */
+const LETTER_PIXELS = { least: 20, most: 32 } as const;
+
+/** The dark plate drawn round each letter, so it reads on grass and crests alike, and how thick it is in metres. */
+const PLATE = { color: getColor("ZINC", 950), width: 0.08 } as const;
+
 /** Which way the camera looks from the middle of the field: from the listeners' side, high above. Its distance is fitted to the frame. */
 const VIEW = [0, 1.2, 1] as const;
 
 /**
- * The loud point in the middle of the line and its neighbour nearer the
- * camera, or none while fewer than two lie on the line. The points run
- * along the line in order, as many on each side of the middle.
+ * The two loud points farthest along the line from the camera, where the
+ * student is least often, or none while fewer than two lie on the line. The
+ * points run along the line in order.
  */
-const neighbours = (points: readonly number[]) => {
-  const middle = Math.floor(points.length / 2);
-  return Option.all([Arr.get(points, middle), Arr.get(points, middle + 1)]);
-};
+const farthest = (points: readonly number[]) =>
+  Option.all([Arr.get(points, 0), Arr.get(points, 1)]);
+
+/**
+ * A letter of the drawing in `color`, on a dark plate that keeps it readable
+ * over grass and crests, at least as large as a phone can read.
+ */
+function Mark({
+  children,
+  color,
+  position,
+}: {
+  readonly children: ReactNode;
+  readonly color: string;
+  readonly position: readonly [number, number, number];
+}) {
+  return (
+    <ThreeLabel
+      color={color}
+      fontSize={LETTER}
+      maximumFontSize={LETTER_PIXELS.most}
+      minimumFontSize={LETTER_PIXELS.least}
+      outlineColor={PLATE.color}
+      outlineWidth={PLATE.width}
+      position={position}
+    >
+      <span>{children}</span>
+    </ThreeLabel>
+  );
+}
 
 /**
  * Two loudspeakers on stands on a playing field, driven in step by one
@@ -114,7 +147,7 @@ export function SoundScene({
   ] as const;
   const setup = { distance, separation, wavelength };
   const points = loudPoints(setup, reach);
-  const pair = neighbours(points);
+  const pair = farthest(points);
   const phase = () => (clock.time.current / PERIOD_SECONDS) * Math.PI * 2;
   const span = 2 * reach * WALKED;
   const walked = () => (clock.time.current / WALK_SECONDS) * span;
@@ -123,7 +156,7 @@ export function SoundScene({
     const share = lap < 1 ? lap : 2 - lap;
     return (share * 2 - 1) * reach * WALKED;
   };
-  const ruler = distance - BAND - MEASURE.x;
+  const ruler = distance + MEASURE.x;
   const lifted = SHEET + 0.03;
 
   useFrame((_, delta) => {
@@ -200,13 +233,12 @@ export function SoundScene({
                 to={[ruler, lifted, to]}
                 weight={MEASURE.weight}
               />
-              <Letter
+              <Mark
                 color={PLOT_COLORS.amber}
-                position={[ruler - MEASURE.letter, SHEET, (from + to) / 2]}
-                size={LETTER}
+                position={[ruler + MEASURE.letter, SHEET, (from + to) / 2]}
               >
                 <InlineMath math="x" />
-              </Letter>
+              </Mark>
             </group>
           ),
         })}
@@ -215,7 +247,7 @@ export function SoundScene({
         bounds={{
           x: {
             max: distance + BEYOND + METER.aside + METER.width / 2,
-            min: distance + BEYOND - 0.25,
+            min: distance,
           },
           y: { max: TALL, min: 0 },
           z: { max: reach, min: -reach },
@@ -248,13 +280,12 @@ export function SoundScene({
           to={[-MEASURE.d, lifted, half]}
           weight={MEASURE.weight}
         />
-        <Letter
+        <Mark
           color={PLOT_COLORS.pink}
           position={[-MEASURE.d - MEASURE.letter, SHEET, 0]}
-          size={LETTER}
         >
           <InlineMath math="d" />
-        </Letter>
+        </Mark>
       </CameraBounds>
       <CameraBounds
         bounds={{
@@ -272,13 +303,12 @@ export function SoundScene({
           to={[distance, lifted, reach + MEASURE.l]}
           weight={MEASURE.weight}
         />
-        <Letter
+        <Mark
           color={PLOT_COLORS.pink}
           position={[distance / 2, SHEET, reach + MEASURE.l + MEASURE.letter]}
-          size={LETTER}
         >
           <InlineMath math="L" />
-        </Letter>
+        </Mark>
       </CameraBounds>
     </group>
   );
