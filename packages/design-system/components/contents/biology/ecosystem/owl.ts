@@ -2,7 +2,10 @@ import { fractalAt } from "@repo/design-system/components/three/field/noise";
 import { faces } from "@repo/design-system/components/three/organism/budget";
 import type { Form } from "@repo/design-system/components/three/organism/form";
 import { attachForm } from "@repo/design-system/components/three/organism/form";
-import type { Loft } from "@repo/design-system/components/three/organism/loft";
+import type {
+  Loft,
+  Station,
+} from "@repo/design-system/components/three/organism/loft";
 import {
   dorsal,
   finBody,
@@ -76,6 +79,41 @@ const TRUNK = [
   [0.17, 0, 0],
 ] as const;
 
+/** A barn owl's wing: 42 cm from root to tip, 25 cm deep, 2.4 cm thick at its root, its tip swept 3 cm back. */
+const WING = { chord: 0.25, span: 0.42, sweep: 0.03, thick: 0.024 } as const;
+
+/**
+ * One wing as a thin foil along x with its leading edge towards y, ready for
+ * `attachForm`: broad and nearly even for most of its length, as an owl's
+ * wing is, rounding off to a blunt tip, where a fin tapers to a point.
+ */
+function owlWing(paint: Loft["paint"], along: number, around: number): Form {
+  const stations = Arr.makeBy(11, (step): Station => {
+    const out = step / 10;
+    const round =
+      out < 0.55
+        ? 1 - 0.08 * out
+        : 0.956 * Math.sqrt(Math.max(0, 1 - ((out - 0.55) / 0.45) ** 2));
+    return {
+      centre: [WING.span * out, -WING.sweep * out ** 1.6, 0],
+      tall: (WING.chord / 2) * round,
+      wide: (WING.thick / 2) * (1 - 0.7 * out) * Math.min(1, round * 3),
+    };
+  });
+  return loftBody({
+    along,
+    around,
+    belly: 0,
+    lump: 0,
+    paint,
+    relief: () => 0,
+    seed: 1,
+    square: 2,
+    stations,
+    up: [0, 1, 0],
+  });
+}
+
 /**
  * A barn owl (Tyto alba) gliding with its wings spread, head towards +x and
  * back up, in metres: a body about 34 cm long and wings about 95 cm from tip
@@ -84,24 +122,16 @@ const TRUNK = [
 export function owlForms(detail: number): readonly Form[] {
   const along = faces(24, detail);
   const around = faces(24, detail);
-  const left = finBody({
+  const left = owlWing(
+    wing((turn) => Math.sin(turn * 2 * Math.PI) > 0),
     along,
-    around,
-    chord: 0.27,
-    paint: wing((turn) => Math.sin(turn * 2 * Math.PI) > 0),
-    span: 0.42,
-    sweep: 0.03,
-    thick: 0.024,
-  });
-  const right = finBody({
+    around
+  );
+  const right = owlWing(
+    wing((turn) => Math.sin(turn * 2 * Math.PI) < 0),
     along,
-    around,
-    chord: 0.27,
-    paint: wing((turn) => Math.sin(turn * 2 * Math.PI) < 0),
-    span: 0.42,
-    sweep: 0.03,
-    thick: 0.024,
-  });
+    around
+  );
   const fan = finBody({
     along: faces(12, detail),
     around: faces(16, detail),
