@@ -1,4 +1,7 @@
-import { Globe } from "@repo/design-system/components/three/habitat/planet";
+import {
+  CLOUD_LIFT,
+  useGlobe,
+} from "@repo/design-system/components/three/habitat/planet";
 
 /**
  * The bare ground of a dry rocky world, worked out at every point of the
@@ -83,7 +86,16 @@ export function World({
   readonly sun: readonly [number, number, number];
   readonly weather?: number;
 }) {
+  const { clouds, surface } = useGlobe({ ground: DRY_GROUND, sun, weather });
+
   return (
-    <Globe ground={DRY_GROUND} radius={radius} sun={sun} weather={weather} />
+    <group>
+      <mesh material={surface}>
+        <sphereGeometry args={[radius, 160, 80]} />
+      </mesh>
+      <mesh material={clouds} renderOrder={1}>
+        <sphereGeometry args={[radius * CLOUD_LIFT, 160, 80]} />
+      </mesh>
+    </group>
   );
 }

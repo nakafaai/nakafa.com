@@ -12,7 +12,7 @@ import {
 import { Stars } from "@repo/design-system/components/three/habitat/sky";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { useStage } from "@repo/design-system/components/three/stage/context";
-import { Array as Arr } from "effect";
+import { Array as Arr, Schema } from "effect";
 import { useMemo, useRef } from "react";
 import type { Group } from "three";
 
@@ -45,12 +45,13 @@ const STAR_DISTANCE = 120;
 const VIEW = [0, 9, 4.6] as const;
 
 /** One satellite: its name, its orbital radius in Earth radii, its period in hours, and its colour. */
-interface Orbiter {
-  readonly color: string;
-  readonly name: string;
-  readonly period: number;
-  readonly radius: number;
-}
+const OrbiterSchema = Schema.Struct({
+  color: Schema.String,
+  name: Schema.String,
+  period: Schema.Finite,
+  radius: Schema.Finite,
+});
+type Orbiter = typeof OrbiterSchema.Type;
 
 /** A circle of `radius` round the Earth's centre in the plane of the orbits. */
 function ringPoints(radius: number) {
@@ -169,7 +170,7 @@ export function OrbitScene({
                 anchorY="bottom"
                 color={satellite.color}
                 fontSize="compact"
-                position={[CRAFT * 0.4, CRAFT * 0.4, 0]}
+                position={[0, CRAFT * 1.15, 0]}
               >
                 {satellite.name}
               </ThreeLabel>

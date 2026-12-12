@@ -27,7 +27,7 @@ import {
 const COVER = { height: 80, width: 160 } as const;
 
 /** How far above the ground the cloud deck floats, as a share of the radius. */
-const CLOUD_LIFT = 1.008;
+export const CLOUD_LIFT = 1.008;
 
 /** How fast the weather drifts east over the ground, in radians a second. */
 const DRIFT = 0.0035;
@@ -55,10 +55,15 @@ const COVER_CHUNK = /* glsl */ `
 uniform sampler2D cover;
 uniform float drift;
 
+// A hash of a whole-numbered cell, worked in integers so it is the same on
+// every GPU and never breaks into speckle where float products lose their
+// fraction.
 float chance(vec3 p) {
-  p = fract(p * 0.3183099 + vec3(0.1, 0.17, 0.23));
-  p *= 17.0;
-  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
+  uvec3 q = uvec3(ivec3(floor(p)) + 1048576);
+  q = q * uvec3(1597334673u, 3812015801u, 2798796415u);
+  uint n = (q.x ^ q.y ^ q.z) * 1597334673u;
+  n ^= n >> 16u;
+  return float(n) * (1.0 / 4294967296.0);
 }
 
 float grain(vec3 p) {
@@ -110,8 +115,11 @@ float coverAt(vec3 place) {
   float broad = texture2D(cover, vec2(across, asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5)).r;
   vec3 slow = place * 4.6;
   vec3 push = vec3(layered(slow + 11.3), layered(slow + 37.1), layered(slow + 71.7)) - 0.5;
-  float billow = billowed(place * 10.5 + push * 2.1);
-  float wisp = layered(place * 36.0 + push * 4.4);
+  // How wide one pixel is on the sphere: the finest layers fade to their mean
+  // where they would break into sparkle, toward the limb and on a small globe.
+  float pixel = length(fwidth(place));
+  float billow = mix(0.5, billowed(place * 10.5 + push * 2.1), 1.0 - smoothstep(0.006, 0.03, pixel));
+  float wisp = mix(0.5, layered(place * 36.0 + push * 4.4), 1.0 - smoothstep(0.003, 0.009, pixel));
   float field = broad + (billow - 0.5) * 0.58 + (wisp - 0.5) * 0.17;
   return smoothstep(0.38, 1.0, field);
 }
@@ -311,34 +319,34 @@ function coverTexture(seed: number) {
 }
 
 /**
- * A planet seen from orbit: its ground and sea under drifting weather, lit
- * by one sun. The clouds run from thin veils to dense bright decks, in
- * bands and winding storms, and shade the ground and each other by how
- * thick they are; open water glints, dusk runs warm along the terminator
- * and the night side stays just visible. It turns with the group that holds
- * it, the weather drifts slowly east over it whenever the scene draws, and
- * the sun stays where the scene puts it.
+ * The ground and the cloud deck of a planet seen from orbit, as the two
+ * materials of its sphere and of the slightly larger shell of its weather:
+ * its ground and sea under drifting weather, lit by one sun. The clouds run
+ * from thin veils to dense bright decks, in bands and winding storms, and
+ * shade the ground and each other by how thick they are; open water glints,
+ * dusk runs warm along the terminator and the night side stays just
+ * visible. The weather drifts slowly east over the ground whenever the
+ * scene draws, and the sun stays where the scene puts it. Draw the ground
+ * on a sphere of the planet's radius and the clouds on one `CLOUD_LIFT`
+ * times as large.
  *
  * @param ground - How its bare ground is toned: the GLSL of `groundAt`, by
  * default read from the measured image `map`
  * @param map - The ground and sea the planet wears, from west to east and
  * from the south pole up, when its ground is measured
- * @param radius - The planet's radius, in scene units
  * @param sun - The direction toward the sun, in the scene
  * @param weather - Which weather the planet has
  */
-export function Globe({
+export function useGlobe({
   ground = MEASURED_GROUND,
   map,
-  radius,
   sun,
-  weather = 7,
+  weather,
 }: {
   readonly ground?: string;
   readonly map?: Texture;
-  readonly radius: number;
   readonly sun: readonly [number, number, number];
-  readonly weather?: number;
+  readonly weather: number;
 }) {
   const [sunX, sunY, sunZ] = sun;
   const parts = useMemo(() => {
@@ -380,22 +388,13 @@ export function Globe({
     },
     [parts]
   );
-
-  return (
-    <group>
-      <mesh material={parts.surface}>
-        <sphereGeometry args={[radius, 160, 80]} />
-      </mesh>
-      <mesh material={parts.clouds} renderOrder={1}>
-        <sphereGeometry args={[radius * CLOUD_LIFT, 160, 80]} />
-      </mesh>
-    </group>
-  );
+  return { clouds: parts.clouds, surface: parts.surface };
 }
 
 /**
  * The Earth, or another planet whose ground is measured, seen from orbit:
- * its measured ground and sea worn as a `Globe`, under its weather.
+ * its measured ground and sea under its drifting weather (see `useGlobe`).
+ * It turns with the group that holds it.
  *
  * @param body - Which planet: its measured ground and sea come with it
  * @param radius - The planet's radius, in scene units
@@ -414,8 +413,18 @@ export function Planet({
   readonly weather?: number;
 }) {
   const map = useTexture(BODIES[body]);
+  const { clouds, surface } = useGlobe({ map, sun, weather });
 
-  return <Globe map={map} radius={radius} sun={sun} weather={weather} />;
+  return (
+    <group>
+      <mesh material={surface}>
+        <sphereGeometry args={[radius, 160, 80]} />
+      </mesh>
+      <mesh material={clouds} renderOrder={1}>
+        <sphereGeometry args={[radius * CLOUD_LIFT, 160, 80]} />
+      </mesh>
+    </group>
+  );
 }
 
 /**
