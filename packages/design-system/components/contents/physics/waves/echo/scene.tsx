@@ -5,15 +5,17 @@ import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { GuideLine } from "@repo/design-system/components/three/apparatus/guide";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { THREE_FONT_SIZE } from "@repo/design-system/components/three/data/constants";
 import { Cliff } from "@repo/design-system/components/three/habitat/cliff";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { EchoFronts } from "@repo/design-system/components/three/optic/echo";
 import { Sea } from "@repo/design-system/components/three/stage/sea";
 import type { SkiffRig } from "@repo/design-system/components/three/vehicle/skiff";
 import { Skiff } from "@repo/design-system/components/three/vehicle/skiff";
+import { getColor } from "@repo/design-system/lib/color";
 import { BOAT_COLORS } from "@repo/design-system/lib/material/boat";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Array as Arr } from "effect";
+import type { ReactNode } from "react";
 import { useMemo, useRef, useState } from "react";
 import type { Group } from "three";
 
@@ -27,10 +29,14 @@ const COAST = {
   seed: 9,
 } as const;
 
-/** How many points draw the ring round the boat. */
-const RING_POINTS = 96;
+/**
+ * How much larger than life the boat is drawn: a 4.6 m skiff would be a
+ * speck beside a 700 m crossing, so it is drawn eight times its size, about
+ * as long as the 40 m it moves, while it keeps its true speed and place.
+ */
+const BOAT_SCALE = 8;
 
-/** How high over the water the paths and the ring round the boat are drawn, in metres, so the ripples never hide them. */
+/** How high over the water the paths are drawn, in metres, so the ripples never hide them. */
 const SKIM = 0.6;
 
 /** How high over the water the sound's fronts are drawn, in metres, clear of the swell. */
@@ -39,17 +45,22 @@ const FRONT_HEIGHT = 1.2;
 /** How wide each front is drawn, in screen pixels either side of its middle. */
 const FRONT_WIDTH = 1.6;
 
-/** The radius of the ring drawn round the boat so it can be found from afar, in metres. */
-const MARK = 16;
+/** How far the boat reaches to each side of its middle, in metres, as drawn. */
+const BOAT_REACH = 24;
+
+/**
+ * The fewest CSS pixels a length is drawn at, and the dark plate round each
+ * so it reads over the sea: its colour, and its width as a share of the
+ * height of the label's letters.
+ */
+const LENGTH_LABEL = {
+  least: 16,
+  plate: getColor("ZINC", 950),
+  share: 0.22,
+} as const;
 
 /** How far toward the camera each path is laid beside the boat's line, as shares of the starting distance: the boat's, the sound's way out, its way back. */
 const LANES = { back: 0.3, boat: 0.1, out: 0.2 } as const;
-
-/** A circle of radius 1 round the origin on the water, which a group scales to the ring round the boat. */
-const UNIT_RING = Arr.makeBy(RING_POINTS + 1, (index) => {
-  const angle = (index / RING_POINTS) * Math.PI * 2;
-  return [Math.cos(angle), 0, Math.sin(angle)] as const;
-});
 
 /**
  * A line one metre long along x, which a group stretches to a path. A path
@@ -61,15 +72,51 @@ const UNIT_PATH = [
   [1, 0, 0],
 ] as const;
 
-/** Which way the camera looks from the middle of the paths: high over the water, square to the boat's line, so the cliff stands at one side and the boat at the other. Its distance is fitted to the frame. */
-const VIEW = [0, 1.25, 1] as const;
+/**
+ * Which way the camera looks from the middle of the paths: from behind the
+ * boat and off to one side, a little above the water, so the cliff's face,
+ * the boat and the fronts on the sea stand together under the horizon. Its
+ * distance is fitted to the frame.
+ */
+const VIEW = [0.75, 0.22, 0.75] as const;
+
+/**
+ * The length of one path, in its colour on a dark plate so it reads over the
+ * sea, standing just above the path where `position` says.
+ */
+function Length({
+  anchorX,
+  children,
+  color,
+  position,
+}: {
+  readonly anchorX: "center" | "right";
+  readonly children: ReactNode;
+  readonly color: string;
+  readonly position: readonly [number, number, number];
+}) {
+  return (
+    <ThreeLabel
+      anchorX={anchorX}
+      anchorY="bottom"
+      color={color}
+      fontSize="compact"
+      minimumFontSize={LENGTH_LABEL.least}
+      outlineColor={LENGTH_LABEL.plate}
+      outlineWidth={THREE_FONT_SIZE.compact * LENGTH_LABEL.share}
+      position={position}
+    >
+      {children}
+    </ThreeLabel>
+  );
+}
 
 /**
  * A boat heads for a sea cliff at its real speed and sounds its horn. The
  * sound's front spreads over the water as a circle at the speed of sound,
  * reaches the cliff, and comes back as the circle the cliff reflects, which
  * meets the boat short of where it sounded; nothing of it passes into the
- * cliff. A ring on the water marks the boat. Three paths grow on the water
+ * cliff. The boat is drawn eight times its size. Three paths grow on the water
  * beside the boat's line: the sound's way out, its way back, and the boat's
  * way forward, each with its length. A paused card shows the moment the
  * echo reaches the boat.
@@ -92,7 +139,7 @@ export function EchoScene({
   // Whether the echo has left the cliff yet: its path and its length show only from then.
   const [returned, setReturned] = useState(false);
   const skiff = useRef<SkiffRig>(null);
-  const mark = useRef<Group>(null);
+  const hull = useRef<Group>(null);
   const out = useRef<Group>(null);
   const back = useRef<Group>(null);
   const moved = useRef<Group>(null);
@@ -106,8 +153,8 @@ export function EchoScene({
     const now = advance(delta);
     const reach = Math.max(sound * now, 1e-3);
     travelled.current = reach;
-    skiff.current?.drive(-boat * now, 0, Math.PI, boat, now);
-    mark.current?.position.set(-boat * now, SKIM, 0);
+    hull.current?.position.set(-boat * now, 0, 0);
+    skiff.current?.drive(0, 0, Math.PI, boat, now);
     out.current?.scale.set(Math.min(reach, trip.start), 1, 1);
     back.current?.scale.set(Math.max(reach - trip.start, 1e-3), 1, 1);
     if (back.current !== null) {
@@ -150,18 +197,13 @@ export function EchoScene({
       </CameraBounds>
       <CameraBounds
         bounds={{
-          x: { max: 2 * MARK, min: -trip.start - 20 },
+          x: { max: BOAT_REACH, min: -trip.start - 20 },
           y: { max: COAST.height, min: 0 },
-          z: { max: lane(LANES.back) + 2 * MARK, min: -2 * MARK },
+          z: { max: lane(LANES.back), min: -BOAT_REACH },
         }}
       >
-        <Skiff color={BOAT_COLORS.hullPaint} level={0} ref={skiff} />
-        <group ref={mark} scale={[MARK, 1, MARK]}>
-          <GuideLine
-            color={PLOT_COLORS.teal}
-            lineWidth={2.5}
-            points={UNIT_RING}
-          />
+        <group ref={hull} scale={BOAT_SCALE}>
+          <Skiff color={BOAT_COLORS.hullPaint} level={0} ref={skiff} />
         </group>
         <group
           position={[0, SKIM, lane(LANES.out)]}
@@ -192,35 +234,29 @@ export function EchoScene({
             points={UNIT_PATH}
           />
         </group>
-        <ThreeLabel
+        <Length
           anchorX="center"
-          anchorY="bottom"
           color={PLOT_COLORS.amber}
-          fontSize="compact"
-          position={[-trip.start / 2, SKIM, lane(LANES.out)]}
+          position={[-trip.start * 0.3, SKIM, lane(LANES.out)]}
         >
           <InlineMath math={quantity(trip.start)} />
-        </ThreeLabel>
+        </Length>
         {returned ? (
-          <ThreeLabel
+          <Length
             anchorX="center"
-            anchorY="bottom"
             color={PLOT_COLORS.pink}
-            fontSize="compact"
-            position={[-trip.start + trip.back / 2, SKIM, lane(LANES.back)]}
+            position={[-trip.start + trip.back * 0.3, SKIM, lane(LANES.back)]}
           >
             <InlineMath math={quantity(trip.back)} />
-          </ThreeLabel>
+          </Length>
         ) : null}
-        <ThreeLabel
+        <Length
           anchorX="right"
-          anchorY="middle"
           color={PLOT_COLORS.teal}
-          fontSize="compact"
-          position={[-trip.travelled - MARK / 2, SKIM, lane(LANES.boat)]}
+          position={[-trip.travelled - 8, SKIM, lane(LANES.boat)]}
         >
           <InlineMath math={quantity(trip.travelled)} />
-        </ThreeLabel>
+        </Length>
       </CameraBounds>
     </group>
   );

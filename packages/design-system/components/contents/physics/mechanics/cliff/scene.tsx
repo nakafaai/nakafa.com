@@ -23,13 +23,21 @@ import { Matrix4 } from "three";
 
 /**
  * The balls' radius, in metres: a size-5 football is 0.11 m, which would
- * be a speck beside a 15 m cliff, so each ball is drawn larger, as a marker
- * that keeps its true motion.
+ * be a speck beside a 15 m cliff, so each ball is drawn about four and a
+ * half times its size, as a marker that keeps its true motion: 12 CSS px
+ * across or more on a phone.
  */
-const RADIUS = 0.32;
+const RADIUS = 0.5;
 
-/** How far past the edge each ball leaves the cliff, in metres: A from the edge, B a little along the drop. */
-const LEAVE = { first: 1, second: 3.4 } as const;
+/**
+ * How far past the edge each ball leaves the cliff, in metres: A from the
+ * edge, B a little along the drop. The face never stands out past its edge
+ * (`recessAt` is never below 0), so both fall clear of the rock.
+ */
+const LEAVE = { first: 1.3, second: 3.8 } as const;
+
+/** The fewest CSS pixels a ball's name is drawn at: as large as the scale's heights read. */
+const NAME_PIXELS = 18;
 
 /** The time between the strobe's flashes, in seconds. */
 const FLASH = 0.25;
@@ -230,9 +238,10 @@ export function CliffScene({
                 anchorY="bottom"
                 color={ball.color}
                 fontSize="compact"
+                minimumFontSize={NAME_PIXELS}
                 position={[0, RADIUS + 0.35, 0]}
               >
-                {ball.name}
+                <InlineMath math={ball.name} />
               </ThreeLabel>
             </group>
           </group>
