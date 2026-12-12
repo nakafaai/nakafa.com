@@ -11,6 +11,7 @@ import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { GuideLine } from "@repo/design-system/components/three/apparatus/guide";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { THREE_FONT_SIZE } from "@repo/design-system/components/three/data/constants";
 import {
   Air,
   Planet,
@@ -18,10 +19,14 @@ import {
 import { Satellite } from "@repo/design-system/components/three/habitat/satellite";
 import { Stars } from "@repo/design-system/components/three/habitat/sky";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { OverlayHalo } from "@repo/design-system/components/three/overlay/halo";
 import { OverlayVector } from "@repo/design-system/components/three/overlay/vector";
 import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
 import { ScienceStage } from "@repo/design-system/components/three/stage";
-import { useStage } from "@repo/design-system/components/three/stage/context";
+import {
+  useDark,
+  useStage,
+} from "@repo/design-system/components/three/stage/context";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -74,12 +79,30 @@ const CRAFT_SPAN = 1.14;
 const CRAFT_TURN = [0, 0, -Math.PI / 2] as const;
 
 /**
- * Where the vectors leave the craft, in craft lengths from its middle: the
- * velocity from its nose, the acceleration from its side facing the Earth,
- * so neither hides the craft it describes.
+ * How far the light ring round the craft stands from its middle, in craft
+ * lengths: just clear of its nose and the tip of its solar wing. The
+ * velocity leaves the ring ahead of the craft and the acceleration on its
+ * side facing the Earth, so neither hides the craft it describes.
  */
-const NOSE = 0.8;
-const FLANK = 0.6;
+const HALO = 0.6;
+
+/**
+ * How far each label stands off the tip of its arrow, as a share of the
+ * orbit's radius: the velocity's out past the ring, the acceleration's in
+ * toward the Earth's middle, so the ring runs between the two plates and
+ * touches neither.
+ */
+const LABEL_CLEAR = 0.15;
+
+/** The size the labels are set at, in CSS pixels, so each symbol stands over 14 px tall on a phone. */
+const LABEL_SIZE = 28;
+
+/** The plate's colour in each theme: the near white and near black of a card. */
+const LIGHT_CARD = getColor("WHITE");
+const DARK_CARD = getColor("ZINC", 950);
+
+/** How wide the plate of card colour round each glyph is drawn, as a share of the letters' size. */
+const PLATE = 0.42;
 
 interface SatelliteOrbitCircularLabProps {
   description: NonNullable<ReactNode>;
@@ -225,6 +248,7 @@ export function SatelliteOrbitCircularLab({
  */
 function OrbitScene({ orbit }: { readonly orbit: Orbit }) {
   const { sun } = useStage();
+  const dark = useDark();
   const playing = useVisualScene((card) => card.playing, false);
   const view = orbitView(orbit);
   const earth = useRef<Group>(null);
@@ -244,15 +268,15 @@ function OrbitScene({ orbit }: { readonly orbit: Orbit }) {
   );
   const speed = useMemo(
     () => ({
-      from: [0, 0, -view.craft * NOSE] as const,
-      to: [0, 0, -view.craft * NOSE - view.speed] as const,
+      from: [0, 0, -view.craft * HALO] as const,
+      to: [0, 0, -view.craft * HALO - view.speed] as const,
     }),
     [view.craft, view.speed]
   );
   const pull = useMemo(
     () => ({
-      from: [-view.craft * FLANK, 0, 0] as const,
-      to: [-view.craft * FLANK - view.pull, 0, 0] as const,
+      from: [-view.craft * HALO, 0, 0] as const,
+      to: [-view.craft * HALO - view.pull, 0, 0] as const,
     }),
     [view.craft, view.pull]
   );
@@ -286,7 +310,10 @@ function OrbitScene({ orbit }: { readonly orbit: Orbit }) {
           center: [0, 0, 0],
           kind: "ring",
           normal: [0, 1, 0],
-          radius: Math.hypot(view.ring, view.speed + view.ring * 0.22),
+          radius: Math.hypot(
+            view.ring * (1 + LABEL_CLEAR),
+            view.speed + view.craft * HALO
+          ),
         }}
       >
         <GuideLine
@@ -306,6 +333,7 @@ function OrbitScene({ orbit }: { readonly orbit: Orbit }) {
           <group rotation={CRAFT_TURN} scale={view.craft / CRAFT_SPAN}>
             <Satellite />
           </group>
+          <OverlayHalo radius={view.craft * HALO} />
           <OverlayVector
             color={PLOT_COLORS.teal}
             from={speed.from}
@@ -321,20 +349,22 @@ function OrbitScene({ orbit }: { readonly orbit: Orbit }) {
           <ThreeLabel
             color={PLOT_COLORS.teal}
             fontSize="reading"
-            minimumFontSize={18}
-            outlineColor={getColor("SLATE", 800)}
-            outlineWidth={0.05}
-            position={[view.ring * 0.07, 0, speed.to[2] - view.ring * 0.07]}
+            maximumFontSize={LABEL_SIZE}
+            minimumFontSize={LABEL_SIZE}
+            outlineColor={dark ? DARK_CARD : LIGHT_CARD}
+            outlineWidth={THREE_FONT_SIZE.reading * PLATE}
+            position={[view.ring * LABEL_CLEAR, 0, speed.to[2]]}
           >
             <InlineMath math="\vec{v}" />
           </ThreeLabel>
           <ThreeLabel
             color={PLOT_COLORS.fuchsia}
             fontSize="reading"
-            minimumFontSize={18}
-            outlineColor={getColor("SLATE", 800)}
-            outlineWidth={0.05}
-            position={[pull.to[0] - view.ring * 0.07, 0, view.ring * 0.06]}
+            maximumFontSize={LABEL_SIZE}
+            minimumFontSize={LABEL_SIZE}
+            outlineColor={dark ? DARK_CARD : LIGHT_CARD}
+            outlineWidth={THREE_FONT_SIZE.reading * PLATE}
+            position={[pull.to[0] - view.ring * LABEL_CLEAR, 0, 0]}
           >
             <InlineMath math="\vec{a}" />
           </ThreeLabel>
