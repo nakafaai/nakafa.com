@@ -4,15 +4,10 @@ import { Array as Arr, Schema } from "effect";
  * The most bytes of the boot chunk, the one script every page evaluates before it
  * hydrates (ADR 0039 D16). A slow phone evaluates it in one task, so each byte it
  * holds is blocking time on every page. Measured at 1,041,544 bytes on 21 November
- * 2026, the limit kept the budget's margin: the measurement plus 6%, rounded up
- * to the next thousand, 1,105,000. On 12 December 2026 the dependency upgrade grew
- * the chunk by about 23 KB, to 1,123,876 bytes in CI, with no new import from
- * the app: the growth is inside the modules of UI SDK
- * 0.1.0-beta.25 (its press, focus and popup fixes), seroval 1.9 and Effect 4.2.1
- * that the chunk already held. The limit rose by that growth, rounded up to the
- * next thousand, so the margin stayed what it was before the upgrade.
+ * 2026, the limit keeps the budget's margin: the measurement plus 6%, rounded up
+ * to the next thousand.
  */
-export const BOOT_CHUNK_BYTES = 1_129_000;
+export const BOOT_CHUNK_BYTES = 1_105_000;
 
 /**
  * The modules that only a signed-in reader's island runs: the Convex client's
