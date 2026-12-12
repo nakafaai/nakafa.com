@@ -11,6 +11,8 @@ import {
   useWay,
 } from "@repo/design-system/components/three/stage/pavement";
 import { GroundMaterial } from "@repo/design-system/components/three/stage/terrain";
+import { getColor } from "@repo/design-system/lib/color";
+import { STREET_COLORS } from "@repo/design-system/lib/material/street";
 import { Array as Arr } from "effect";
 import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import type { InstancedMesh } from "three";
@@ -28,8 +30,23 @@ export const ASPHALT = 7;
 export const PAVEMENT = 2.5;
 
 /** The plaster of the walls and the clay tile and sheet metal of the roofs, which each house picks among. */
-const WALLS = ["#ece6d8", "#e2d6bf", "#f3efe6", "#d9cdb6", "#e8dcc8"] as const;
-const ROOFS = ["#a5502f", "#9a4527", "#b2603a", "#7e3d24", "#5f6468"] as const;
+const WALLS = [
+  STREET_COLORS.plasterCream,
+  STREET_COLORS.plasterSand,
+  STREET_COLORS.plasterWhite,
+  STREET_COLORS.plasterOchre,
+  STREET_COLORS.plasterLinen,
+] as const;
+const ROOFS = [
+  STREET_COLORS.tileTerracotta,
+  STREET_COLORS.tileRust,
+  STREET_COLORS.tileClay,
+  STREET_COLORS.tileBrown,
+  STREET_COLORS.sheetZinc,
+] as const;
+
+/** No ground kept clear: every lot of the town gets its house. */
+const NOTHING_CLEAR = [] as const;
 
 /** How far the streets run past the town, so none ends in view. */
 const RUN_ON = 4;
@@ -110,20 +127,26 @@ export function Street({
  *
  * @param area - The range the houses cover on x and on z, in metres
  * @param block - From one street to the next, in metres
+ * @param clear - Stretches of ground kept free of houses, for buildings the scene places itself
  */
 export function Town({
   area,
   block,
+  clear = NOTHING_CLEAR,
 }: {
   readonly area: {
     readonly x: readonly [number, number];
     readonly z: readonly [number, number];
   };
   readonly block: number;
+  readonly clear?: readonly {
+    readonly x: readonly [number, number];
+    readonly z: readonly [number, number];
+  }[];
 }) {
   const houses = useMemo(
-    () => townHouses(area, block, ASPHALT + 2 * PAVEMENT),
-    [area, block]
+    () => townHouses(area, block, ASPHALT + 2 * PAVEMENT, clear),
+    [area, block, clear]
   );
   const shapes = useMemo(
     () => ({ roof: geometryOf(roofMesh()), walls: geometryOf(wallMesh()) }),
@@ -208,7 +231,7 @@ export function Town({
         receiveShadow
         ref={walls}
       >
-        <Matter color="#ffffff" of="paint" />
+        <Matter color={getColor("WHITE")} of="paint" />
       </instancedMesh>
       <instancedMesh
         args={[shapes.roof, undefined, houses.length]}
@@ -216,7 +239,7 @@ export function Town({
         receiveShadow
         ref={roofs}
       >
-        <Matter color="#ffffff" of="ceramic" />
+        <Matter color={getColor("WHITE")} of="ceramic" />
       </instancedMesh>
     </CameraBounds>
   );

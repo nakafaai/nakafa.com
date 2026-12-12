@@ -11,7 +11,7 @@ import { Array as Arr, Option, Schema } from "effect";
 export const TICKS_PER_SECOND = 50;
 
 /** How many gaps between dots one cut strip holds. */
-export const GAPS_PER_STRIP = 5;
+const GAPS_PER_STRIP = 5;
 
 /** How long one strip lasts, in seconds. */
 export const STRIP_SECONDS = GAPS_PER_STRIP / TICKS_PER_SECOND;

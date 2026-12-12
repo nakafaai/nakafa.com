@@ -1,6 +1,7 @@
 import { RoundedBox } from "@react-three/drei";
 import { Turn } from "@repo/design-system/components/three/form/part";
 import { Matter } from "@repo/design-system/components/three/matter/material";
+import { STATION_COLORS } from "@repo/design-system/lib/material/station";
 import type { ReactNode } from "react";
 import { useLayoutEffect, useRef } from "react";
 import type { InstancedMesh } from "three";
@@ -9,26 +10,26 @@ import { Matrix4 } from "three";
 /**
  * The measures of an open commuter platform along a line on x, in metres:
  * the platform's edge 1.75 m from the track's middle on +z, its deck 1.1 m
- * over the rails and 5 m deep, a lamp post at its back every 8 m, and a
+ * over the rails and 9 m deep, a lamp post at its back every 8 m, and a
  * retaining wall 4.4 m from the track's middle on -z with a downpipe every
  * 8 m.
  */
 export const STATION = {
   bay: 8,
   deck: 1.1,
-  deep: 5,
+  deep: 9,
   edge: 1.75,
   wall: 4.4,
 } as const;
 
 /** The colours of the station, as a camera sees them in daylight. */
 const COLORS = {
-  coping: "#f1efe8",
-  deck: "#bdb8ae",
-  lamp: "#3a3f45",
-  safety: "#e2b93b",
-  trackbed: "#a9a59c",
-  wall: "#9c978c",
+  coping: STATION_COLORS.coping,
+  deck: STATION_COLORS.deck,
+  lamp: STATION_COLORS.lamp,
+  safety: STATION_COLORS.safetyLine,
+  trackbed: STATION_COLORS.trackbed,
+  wall: STATION_COLORS.wall,
 } as const;
 
 /** How tall the retaining wall stands over the rails. */
@@ -68,7 +69,7 @@ function Slab({
 }) {
   return (
     <RoundedBox
-      args={size}
+      args={[size[0], size[1], size[2]]}
       castShadow
       position={place}
       radius={0.03}

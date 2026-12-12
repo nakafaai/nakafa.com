@@ -15,7 +15,7 @@ import { Matrix4 } from "three";
  * along +x through it at `slot` above its base, and the carbon disc sits on
  * the tape over the striker.
  */
-export const TICKER = {
+const TICKER = {
   /** Half the length of the case along the tape, behind and ahead of the striker. */
   behind: 0.075,
   ahead: 0.035,

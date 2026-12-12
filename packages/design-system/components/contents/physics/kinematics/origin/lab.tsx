@@ -34,7 +34,7 @@ import {
 import {
   ASPHALT,
   PAVEMENT,
-  Street,
+  Town,
 } from "@repo/design-system/components/three/stage/town";
 import { Cyclist } from "@repo/design-system/components/three/vehicle/cyclist";
 import {
@@ -89,8 +89,24 @@ const FRAME = {
 /** The frame shape, width over height, below which the camera looks along the street instead of across it. */
 const NARROW = 1.2;
 
-/** How far the street runs on past the frame each way, so it never ends in view. */
-const STREET_RUN = 600;
+/** How far the town's street grid is shifted east, so its cross streets fall 25 m west of the shop and 25 m east of the flagpole. */
+const TOWN_SHIFT = 75;
+
+/**
+ * The town around the street, on the town's own grid, and the lots kept
+ * clear: for the shop, Rani's house and the flagpole on the north side, and
+ * all along the south side in view, so no house stands between the camera
+ * and the street.
+ */
+const TOWN = {
+  area: { x: [-175, 85], z: [-100, 100] },
+  clear: [
+    { x: [-87, -63], z: [-25, -4] },
+    { x: [-67, -43], z: [-25, -4] },
+    { x: [-37, -13], z: [-25, -4] },
+    { x: [-95, -5], z: [4, 40] },
+  ],
+} as const;
 
 interface StreetOriginPositionLabProps {
   description: NonNullable<ReactNode>;
@@ -173,7 +189,7 @@ export function StreetOriginPositionLab({
       <VisualCardFooter>
         <MotionPlot
           curve={{
-            color: PLOT_COLORS.amber,
+            color: PLOT_COLORS.orange,
             label: <InlineMath math="x(t)" />,
             points: rideGraph(origin),
           }}
@@ -189,7 +205,7 @@ export function StreetOriginPositionLab({
             point: { x: 0, y: summary.start },
           }}
           x={{ caption: "t\\ (\\text{s})", domain: [0, RIDE_DURATION] }}
-          y={{ caption: "x\\ (\\text{m})", domain: [-55, 60] }}
+          y={{ caption: "x\\ (\\text{m})", domain: [-30, 50] }}
         />
         <VisualCardFacts>
           <VisualFactTabular
@@ -210,7 +226,11 @@ export function StreetOriginPositionLab({
           />
           <VisualFactTabular
             label={labels.change}
-            value={<InlineMath math={`\\Delta x=${signed(summary.change)}`} />}
+            value={
+              <span style={{ color: PLOT_COLORS.amber }}>
+                <InlineMath math={`\\Delta x=${signed(summary.change)}`} />
+              </span>
+            }
           />
         </VisualCardFacts>
       </VisualCardFooter>
@@ -223,8 +243,8 @@ export function StreetOriginPositionLab({
  * house and the flagpole on the north pavement, the cyclist riding out
  * along the north lane, turning round and riding back along the south
  * lane, the scale along the south pavement reading every 10 m from the
- * chosen origin, the origin ringed in teal, and the position as an amber
- * arrow from the origin to the cyclist.
+ * chosen origin, the origin ringed in teal, and the position as an orange
+ * arrow from the origin to the cyclist, in the town around them.
  */
 function StreetScene({ origin }: { readonly origin: Landmark }) {
   const { advance, playing } = useTimeline(0, RIDE_DURATION / PLAY_RATE);
@@ -253,7 +273,9 @@ function StreetScene({ origin }: { readonly origin: Landmark }) {
     <>
       <SimulationTicker running={playing} />
       <CameraBounds exclude>
-        <Street along="x" at={0} far={STREET_RUN} />
+        <group position={[TOWN_SHIFT, 0, 0]}>
+          <Town area={TOWN.area} block={100} clear={TOWN.clear} />
+        </group>
         <group position={[LANDMARKS.store, 0, FRONTS]}>
           <Shop />
         </group>
@@ -288,11 +310,11 @@ function StreetScene({ origin }: { readonly origin: Landmark }) {
           </group>
         ))}
         <group position={[zero, MARKS, ROW]} rotation={[-Math.PI / 2, 0, 0]}>
-          <Dot color={PLOT_COLORS.teal} size={0.7} />
-          <Dot color={getColor("SLATE", 50)} size={0.42} />
+          <Dot color={PLOT_COLORS.teal} size={1} />
+          <Dot color={getColor("SLATE", 50)} size={0.6} />
         </group>
         <OverlayVector
-          color={PLOT_COLORS.amber}
+          color={PLOT_COLORS.orange}
           from={() => foot.current}
           thick={0.28}
           to={() => here.current}
@@ -312,8 +334,8 @@ function StreetCamera() {
   const narrow = isNarrowThreeScene(size, NARROW);
   return (
     <CameraControls
-      cameraPosition={narrow ? [-16, 22, 38] : [22, 26, 62]}
-      cameraTarget={[28, 1.5, -3]}
+      cameraPosition={narrow ? [-24, 13, 26] : [-12, 11, 34]}
+      cameraTarget={[26, 1.5, -2]}
       fov={30}
       framing="content"
       maxPolarAngle={Math.PI / 2 - 0.12}

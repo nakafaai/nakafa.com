@@ -41,7 +41,7 @@ export function orbitMotion(orbit: Orbit) {
 }
 
 /** The Earth's sidereal day: one turn against the stars, in seconds (IERS). */
-export const SIDEREAL_DAY = 86_164.0905;
+const SIDEREAL_DAY = 86_164.0905;
 
 /**
  * How long the craft is drawn, as a share of its orbit's radius, so it reads

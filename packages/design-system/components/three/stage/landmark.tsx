@@ -6,6 +6,7 @@ import {
   wallMesh,
 } from "@repo/design-system/components/three/stage/house";
 import { geometryOf } from "@repo/design-system/components/three/stage/town";
+import { STREET_COLORS } from "@repo/design-system/lib/material/street";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
 import { useEffect, useMemo } from "react";
@@ -16,16 +17,16 @@ type Triple = readonly [number, number, number];
 
 /** The colours of the street's landmarks, as a camera sees them in daylight. */
 const COLORS = {
-  awning: "#1f8f84",
-  base: "#a39e93",
-  door: "#6b4a2f",
-  frame: "#f1eee6",
-  glass: "#2b3a45",
-  house: "#efe5d2",
-  roof: "#a5502f",
-  shop: "#ddd5c4",
-  sign: "#f4f1e8",
-  trim: "#b8b1a3",
+  awning: STREET_COLORS.awning,
+  base: STREET_COLORS.footing,
+  door: STREET_COLORS.door,
+  frame: STREET_COLORS.windowFrame,
+  glass: STREET_COLORS.windowGlass,
+  house: STREET_COLORS.houseWall,
+  roof: STREET_COLORS.tileTerracotta,
+  shop: STREET_COLORS.shopWall,
+  sign: STREET_COLORS.sign,
+  trim: STREET_COLORS.shopTrim,
 } as const;
 
 /** The shared geometry of one shape from the house kit, freed when its landmark goes away. */

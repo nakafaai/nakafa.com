@@ -6,6 +6,8 @@ import {
   useWay,
 } from "@repo/design-system/components/three/stage/pavement";
 import { useSurfaceMaps } from "@repo/design-system/components/three/surface/material";
+import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
+import { TOWN_COLORS } from "@repo/design-system/lib/material/town";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
 import { useMemo } from "react";
@@ -33,8 +35,8 @@ const KERB = 0.05;
 const BEND_STEPS = 72;
 
 /** The red of a synthetic track, and the white of its lines. */
-const SURFACE = "#b04a34";
-const PAINT = "#f1f0ea";
+const SURFACE = TOWN_COLORS.athleticsTrack;
+const PAINT = ROAD_COLORS.roadPaint;
 
 /** How long one tile of the track's grain lies, in metres. */
 const GRAIN = 0.8;

@@ -55,7 +55,7 @@ export function StripChart({
       </span>
       <EvilBarChart
         animationType="none"
-        barCategoryGap="18%"
+        barCategoryGap={10}
         chartProps={{ margin: MARGIN }}
         className="aspect-[1.6] max-h-56 sm:aspect-[2.6]"
         config={config}

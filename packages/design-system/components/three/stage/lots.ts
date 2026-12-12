@@ -19,7 +19,7 @@ const SETBACK = 3;
  * about the vertical, how long, deep and tall to its eaves it is, and where
  * its walls and its roof fall among the town's shades, from 0 to 1.
  */
-export const HouseSchema = Schema.Struct({
+const HouseSchema = Schema.Struct({
   deep: Schema.Finite,
   long: Schema.Finite,
   roof: Schema.Finite,
@@ -59,22 +59,35 @@ function row(
   });
 }
 
+/** A stretch of ground on x and on z, in metres. */
+interface Ground {
+  readonly x: readonly [number, number];
+  readonly z: readonly [number, number];
+}
+
+/** Whether a place lies on a stretch of ground. */
+function covers(ground: Ground, x: number, z: number) {
+  return (
+    x >= ground.x[0] && x <= ground.x[1] && z >= ground.z[0] && z <= ground.z[1]
+  );
+}
+
 /**
  * Every house of the town over an area, on the blocks between streets
  * `street` wide every `block` metres on both axes, the first streets
- * running through the origin.
+ * running through the origin, but for the lots kept `clear` for buildings
+ * a scene places itself.
  *
  * @param area - The range the town covers on x and on z, in metres
  * @param block - From one street to the next
  * @param street - How wide a street is, kerb to kerb with its pavements
+ * @param clear - Stretches of ground where no house of the town may stand
  */
 export function townHouses(
-  area: {
-    readonly x: readonly [number, number];
-    readonly z: readonly [number, number];
-  },
+  area: Ground,
   block: number,
-  street: number
+  street: number,
+  clear: readonly Ground[] = []
 ): House[] {
   const inside = block - street;
   const columns = Arr.range(
@@ -85,7 +98,7 @@ export function townHouses(
     Math.floor(area.z[0] / block),
     Math.ceil(area.z[1] / block) - 1
   );
-  return Arr.flatMap(columns, (column) =>
+  const houses = Arr.flatMap(columns, (column) =>
     Arr.flatMap(rows, (line) => {
       const west = column * block + street / 2;
       const south = line * block + street / 2;
@@ -112,5 +125,9 @@ export function townHouses(
         ),
       ];
     })
+  );
+  return Arr.filter(
+    houses,
+    (house) => !Arr.some(clear, (ground) => covers(ground, house.x, house.z))
   );
 }

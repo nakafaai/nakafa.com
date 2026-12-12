@@ -4,6 +4,7 @@ import { PrintFace } from "@repo/design-system/components/three/print/layer";
 import type { Mark } from "@repo/design-system/components/three/print/sheet";
 import { INSTRUMENT_COLORS } from "@repo/design-system/lib/material/instrument";
 import { LABWARE_COLORS } from "@repo/design-system/lib/material/labware";
+import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
 import { Array as Arr } from "effect";
 import { useMemo } from "react";
 
@@ -12,7 +13,7 @@ const THICK = 0.018;
 const MARGIN = 0.06;
 
 /** The white of the grid's ink, a little warm, as chalk-white paint is. */
-const GRID_INK = "#e9e6dc";
+const GRID_INK = ROAD_COLORS.roadPaint;
 
 /** How wide a line of the grid is, as a share of its square, and how much wider every fifth line stands. */
 const LINE = 0.018;

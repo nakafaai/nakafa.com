@@ -1,6 +1,7 @@
 import { RoundedBox } from "@react-three/drei";
 import { Sweep, Turn } from "@repo/design-system/components/three/form/part";
 import { Matter } from "@repo/design-system/components/three/matter/material";
+import { STATION_COLORS } from "@repo/design-system/lib/material/station";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
 
@@ -26,11 +27,17 @@ export const CARRIAGE = {
 
 /** The colours of the carriage, as a camera sees them in daylight. */
 const COLORS = {
-  floor: "#8d918f",
-  frame: "#2a2d31",
-  seat: "#2f5f8f",
-  stripe: "#d6336c",
+  cooler: STATION_COLORS.cooler,
+  doorGlass: STATION_COLORS.doorGlass,
+  floor: STATION_COLORS.floor,
+  frame: STATION_COLORS.underframe,
+  roof: STATION_COLORS.roof,
+  seat: STATION_COLORS.seat,
+  stripe: STATION_COLORS.stripe,
 } as const;
+
+/** How much of itself the glazing shows: little, so the passengers inside read through it in daylight. */
+const GLAZING = 0.1;
 
 /** Where the doors stand along each side, and how wide each is. */
 const DOORS = [-7.6, -2.6, 2.6, 7.6] as const;
@@ -74,7 +81,7 @@ function Panel({
 }) {
   return (
     <RoundedBox
-      args={size}
+      args={[size[0], size[1], size[2]]}
       castShadow
       position={place}
       radius={round}
@@ -114,7 +121,7 @@ function Side({ side }: { readonly side: 1 | -1 }) {
         round={0.004}
         size={[CARRIAGE.length - 0.2, band, 0.012]}
       >
-        <Matter of="glass" />
+        <Matter of="glass" opacity={GLAZING} />
       </Panel>
       {Arr.map(PILLARS, (at) => (
         <Panel
@@ -142,7 +149,7 @@ function Side({ side }: { readonly side: 1 | -1 }) {
             round={0.004}
             size={[DOOR - 0.36, band - 0.2, 0.01]}
           >
-            <Matter color="#1f2a33" of="lacquer" />
+            <Matter color={COLORS.doorGlass} of="lacquer" />
           </Panel>
         </group>
       ))}
@@ -226,7 +233,7 @@ export function Carriage() {
         round={0.12}
         size={[CARRIAGE.length + 0.05, 0.3, 2 * CARRIAGE.half + 0.04]}
       >
-        <Matter color="#d9dcdd" of="paint" />
+        <Matter color={COLORS.roof} of="paint" />
       </Panel>
       {Arr.map([-5, 5], (at) => (
         <Panel
@@ -235,7 +242,7 @@ export function Carriage() {
           round={0.06}
           size={[2.6, 0.32, 1.7]}
         >
-          <Matter color="#c9cccd" of="paint" />
+          <Matter color={COLORS.cooler} of="paint" />
         </Panel>
       ))}
       <Panel

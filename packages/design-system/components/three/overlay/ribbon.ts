@@ -25,10 +25,13 @@ export function trailRibbon(path: readonly Place[], width: number) {
     heading(path[index], path[index + 1])
   );
   const positions = new Float32Array(path.length * 6);
-  const along = Arr.scan(Arr.drop(path, 1), 0, (travelled, place, index) => {
-    const before = path[index];
-    return travelled + Math.hypot(place[0] - before[0], place[1] - before[1]);
-  });
+  const legs = Arr.makeBy(last, (index) =>
+    Math.hypot(
+      path[index + 1][0] - path[index][0],
+      path[index + 1][1] - path[index][1]
+    )
+  );
+  const along = Arr.scan(legs, 0, (travelled, leg) => travelled + leg);
   Arr.forEach(path, (place, index) => {
     const before = headings[Math.max(index - 1, 0)];
     const after = headings[Math.min(index, last - 1)];
@@ -64,11 +67,8 @@ export function trailRibbon(path: readonly Place[], width: number) {
  * @param distance - How far the thing has gone along the path
  */
 export function trailDrawn(along: readonly number[], distance: number) {
-  return Option.getOrElse(
-    Option.map(
-      Arr.findLastIndex(along, (mark) => mark <= distance + 1e-9),
-      (passed) => passed * 6
-    ),
-    () => 0
+  return Arr.findLastIndex(along, (mark) => mark <= distance + 1e-9).pipe(
+    Option.map((passed) => passed * 6),
+    Option.getOrElse(() => 0)
   );
 }

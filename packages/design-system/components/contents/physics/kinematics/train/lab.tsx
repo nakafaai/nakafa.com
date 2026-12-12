@@ -69,16 +69,16 @@ const PASS = 16 / WALK;
 const COUPLED = [-2, -1, 1, 2] as const;
 
 /** How long a velocity is drawn, in metres per m/s, and how high over the roof each arrow flies. */
-const ARROW_SCALE = 0.6;
+const ARROW_SCALE = 0.5;
 const PASSENGER_ARROW = CARRIAGE.eaves + 0.9;
 const TRAIN_ARROW = CARRIAGE.eaves + 1.8;
 
 /** How far the station runs each way: past any frame, whichever way it slides. */
 const STATION_RUN = 160;
 
-/** The stretch of track a camera on the platform sees, in metres. */
+/** What the camera frames: the passenger's carriage and the arrows over it, in metres. */
 const FRAME = {
-  x: { max: 16, min: -16 },
+  x: { max: 10, min: -10 },
   y: { max: TRAIN_ARROW, min: 0 },
   z: { max: CARRIAGE.half, min: -CARRIAGE.half },
 } as const;
@@ -229,8 +229,8 @@ function PlatformCamera() {
   const narrow = isNarrowThreeScene(size, NARROW);
   return (
     <CameraControls
-      cameraPosition={narrow ? [-12, 9, 18] : [0, 8.5, 20]}
-      cameraTarget={[0, 2.4, 0]}
+      cameraPosition={narrow ? [-9, 4.6, 15] : [0, 4.2, 17]}
+      cameraTarget={[0, 2.3, 0]}
       fov={34}
       framing="content"
       maxPolarAngle={Math.PI / 2 - 0.1}
@@ -309,13 +309,13 @@ function TrainScene({
         <OverlayVector
           color={PLOT_COLORS.teal}
           from={() => own.current}
-          thick={0.14}
+          thick={0.1}
           to={() => ownTip.current}
         />
         <OverlayVector
           color={PLOT_COLORS.pink}
           from={() => carriage.current}
-          thick={0.14}
+          thick={0.1}
           to={() => carriageTip.current}
         />
       </CameraBounds>

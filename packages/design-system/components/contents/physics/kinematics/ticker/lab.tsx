@@ -228,7 +228,7 @@ export function TickerTapeMotionLab({
 function BenchScene({ motion }: { readonly motion: TapeMotion }) {
   const { duration } = TAPE_MOTIONS[motion];
   const { advance, playing } = useTimeline(0, duration / PLAY_RATE);
-  const run = useRef({ time: duration });
+  const run = useRef<{ time: number }>({ time: duration });
   const ticks = tapeTicks(motion).length;
 
   useFrame((_, delta) => {

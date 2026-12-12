@@ -3,6 +3,7 @@ import { Sweep, Turn } from "@repo/design-system/components/three/form/part";
 import { Matter } from "@repo/design-system/components/three/matter/material";
 import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
 import { jointAt } from "@repo/design-system/components/three/vehicle/joint";
+import { STREET_COLORS } from "@repo/design-system/lib/material/street";
 import { Array as Arr } from "effect";
 import { useLayoutEffect, useRef } from "react";
 import type { Group, InstancedMesh } from "three";
@@ -13,18 +14,17 @@ type Place = readonly [number, number, number];
 
 /** The colours of the bicycle and its rider, as a camera sees them in daylight. */
 const COLORS = {
-  frame: "#b8322a",
-  helmet: "#f2f0e8",
-  hair: "#1c1713",
-  jersey: "#f0b429",
-  shoe: "#25272b",
-  shorts: "#2b2f38",
-  skin: "#b07a53",
-  tyre: "#1d1e20",
+  frame: STREET_COLORS.bikeFrame,
+  helmet: STREET_COLORS.helmet,
+  jersey: STREET_COLORS.jersey,
+  shoe: STREET_COLORS.shoe,
+  shorts: STREET_COLORS.shorts,
+  skin: STREET_COLORS.skin,
+  tyre: STREET_COLORS.tyre,
 } as const;
 
 /** The outer radius of a tyre, a 700C wheel with a 35 mm tyre, in metres. */
-export const WHEEL_RADIUS = 0.34;
+const WHEEL_RADIUS = 0.34;
 
 /** How thick the tyre's tube is, as a radius, in metres. */
 const TYRE = 0.017;
@@ -39,13 +39,20 @@ const SEAT: Place = [-0.13, 0.8, 0];
 const HEAD_TOP: Place = [0.46, 0.84, 0];
 const HEAD_FOOT: Place = [0.5, 0.7, 0];
 
+/** One tube of the frame: its two ends and its radius. */
+interface Tube {
+  readonly from: Place;
+  readonly radius: number;
+  readonly to: Place;
+}
+
 /** The tubes of a diamond frame: each its two ends and its radius. */
-const TUBES = [
+const TUBES: readonly Tube[] = [
   { from: CRANK, radius: 0.016, to: SEAT },
   { from: SEAT, radius: 0.015, to: HEAD_TOP },
   { from: CRANK, radius: 0.019, to: HEAD_FOOT },
   { from: HEAD_FOOT, radius: 0.02, to: HEAD_TOP },
-  ...Arr.flatMap([1, -1], (side) => [
+  ...Arr.flatMap([1, -1], (side): readonly Tube[] => [
     { from: CRANK, radius: 0.01, to: [REAR[0], REAR[1], side * 0.065] },
     {
       from: [SEAT[0], SEAT[1] - 0.03, 0],
@@ -54,11 +61,7 @@ const TUBES = [
     },
     { from: HEAD_FOOT, radius: 0.011, to: [FRONT[0], FRONT[1], side * 0.05] },
   ]),
-] as const satisfies readonly {
-  readonly from: Place;
-  readonly radius: number;
-  readonly to: Place;
-}[];
+];
 
 /** A tyre's section turned about the axle: a round tube at the wheel's rim. */
 const TYRE_RING = Arr.makeBy(17, (index) => {
@@ -164,8 +167,17 @@ function trunkAt(along: number, side: number): Place {
   ];
 }
 
+/** One bone of the rider: its two ends, how it tapers from `thick` to `thin`, and what covers it. */
+interface Bone {
+  readonly color: string;
+  readonly from: Place;
+  readonly thick: number;
+  readonly thin: number;
+  readonly to: Place;
+}
+
 /** The rider's limbs, from joint to joint: a coasting rider, cranks level, hands on the bars. */
-const LIMBS = Arr.flatMap([1, -1] as const, (side) => {
+const LIMBS = Arr.flatMap([1, -1] as const, (side): readonly Bone[] => {
   const hip: Place = [HIP[0], HIP[1] - 0.02, side * 0.09];
   const ankle: Place = [side * 0.15 - 0.02, 0.37, side * 0.115];
   const knee = jointAt(hip, ankle, THIGH, SHIN, [1, 0.25, side * 0.05]);
@@ -190,13 +202,7 @@ const LIMBS = Arr.flatMap([1, -1] as const, (side) => {
       to: elbow,
     },
     { color: COLORS.skin, from: elbow, thick: 0.038, thin: 0.028, to: hand },
-  ] as const satisfies readonly {
-    readonly color: string;
-    readonly from: Place;
-    readonly thick: number;
-    readonly thin: number;
-    readonly to: Place;
-  }[];
+  ];
 });
 
 /** The scratch of the spokes' matrices, laid out once. */

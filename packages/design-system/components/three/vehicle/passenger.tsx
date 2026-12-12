@@ -2,6 +2,7 @@ import { useFrame } from "@react-three/fiber";
 import { Sweep, Turn } from "@repo/design-system/components/three/form/part";
 import { Matter } from "@repo/design-system/components/three/matter/material";
 import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
+import { STREET_COLORS } from "@repo/design-system/lib/material/street";
 import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
 import { useRef } from "react";
@@ -9,11 +10,11 @@ import type { Group } from "three";
 
 /** The colours of a passenger's clothes and skin, as a camera sees them indoors. */
 const COLORS = {
-  hair: "#1c1713",
-  shirt: "#2f7fb5",
-  shoe: "#25272b",
-  skin: "#b07a53",
-  trousers: "#3a3f4a",
+  hair: STREET_COLORS.hair,
+  shirt: STREET_COLORS.shirt,
+  shoe: STREET_COLORS.shoe,
+  skin: STREET_COLORS.skin,
+  trousers: STREET_COLORS.trousers,
 } as const;
 
 /**
