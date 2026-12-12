@@ -3,6 +3,7 @@ import {
   bearingVector,
   CrosswindSchema,
   groundVelocity,
+  sideLabel,
   signedAngle,
 } from "@repo/design-system/components/contents/physics/vector/aircraft/drift";
 import { Schema } from "effect";
@@ -87,5 +88,28 @@ describe("sineDrift", () => {
 describe("cosineSpeed", () => {
   it("never takes the root of a negative rounding error", () => {
     expect(cosineSpeed(300, 300, 180)).toBe(0);
+  });
+});
+
+describe("sideLabel", () => {
+  const start = { east: 0, north: 0 };
+
+  it("sets a side's label outside the triangle, away from its third corner", () => {
+    expect(
+      sideLabel(start, { east: 4, north: 0 }, { east: 4, north: 3 }, 1)
+    ).toEqual({ east: 2, north: -1 });
+    expect(
+      sideLabel(start, { east: 4, north: 0 }, { east: 4, north: -3 }, 1)
+    ).toEqual({ east: 2, north: 1 });
+  });
+
+  it("takes the side's left when the triangle is flat", () => {
+    expect(
+      sideLabel(start, { east: 0, north: 2 }, { east: 0, north: 5 }, 1)
+    ).toEqual({ east: -1, north: 1 });
+  });
+
+  it("stands at the middle of a side with no length", () => {
+    expect(sideLabel(start, start, { east: 1, north: 1 }, 1)).toEqual(start);
   });
 });

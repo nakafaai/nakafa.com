@@ -49,3 +49,49 @@ export function groundVelocity(flight: Crosswind, heading: number) {
     track,
   };
 }
+
+/** A point of the map, in the units of the vectors drawn on it, east and north. */
+const MapPointSchema = Schema.Struct({
+  east: Schema.Finite,
+  north: Schema.Finite,
+});
+type MapPoint = typeof MapPointSchema.Type;
+
+/**
+ * Where the label of one side of a vector triangle stands: off the side's
+ * middle by `gap`, on the side away from the triangle's third corner, so
+ * the label sits outside the triangle and touches none of its arrows. When
+ * the triangle is flat the label takes the side's left.
+ *
+ * @param from - Where the side starts
+ * @param to - Where it ends
+ * @param opposite - The triangle's corner across from it
+ * @param gap - How far the label stands from the side
+ */
+export function sideLabel(
+  from: MapPoint,
+  to: MapPoint,
+  opposite: MapPoint,
+  gap: number
+): MapPoint {
+  const east = to.east - from.east;
+  const north = to.north - from.north;
+  const size = Math.hypot(east, north);
+  const middle = {
+    east: (from.east + to.east) / 2,
+    north: (from.north + to.north) / 2,
+  };
+  if (size === 0) {
+    return middle;
+  }
+  const leftEast = -north / size;
+  const leftNorth = east / size;
+  const toward =
+    (opposite.east - middle.east) * leftEast +
+    (opposite.north - middle.north) * leftNorth;
+  const side = toward > 1e-9 ? -1 : 1;
+  return {
+    east: middle.east + side * gap * leftEast,
+    north: middle.north + side * gap * leftNorth,
+  };
+}
