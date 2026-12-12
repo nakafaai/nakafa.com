@@ -179,6 +179,30 @@ describe("repository source batch", () => {
       assert.deepStrictEqual(counts, [[0, 1]]);
     })
   );
+
+  it.effect(
+    "walks a heritage expression as a value and skips its type arguments",
+    () =>
+      Effect.gen(function* () {
+        const names = yield* parseSources([
+          {
+            file: FILE,
+            sourceText:
+              "export class Cache extends makeBase(seed)<Map<string, number>> {}\n",
+          },
+        ]).pipe(
+          Effect.map(({ modules }) =>
+            Arr.flatMap(modules, ({ sourceFile }) =>
+              Arr.flatMap(descendants(sourceFile), (node) =>
+                isIdentifier(node) ? [node.text] : []
+              )
+            )
+          ),
+          Effect.scoped
+        );
+        assert.deepStrictEqual(names, ["Cache", "makeBase", "seed"]);
+      })
+  );
 });
 
 describe("repository source batch failures", () => {
