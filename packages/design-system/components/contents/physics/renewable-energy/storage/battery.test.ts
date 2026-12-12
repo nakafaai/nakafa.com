@@ -1,11 +1,14 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
+  chargeAt,
+  dayRows,
   demand,
   demandEnergy,
   solarEnergy,
   solarPower,
   storageDay,
 } from "@repo/design-system/components/contents/physics/renewable-energy/storage/battery";
+import { Array as Arr, Option } from "effect";
 
 describe("solar health post with a battery", () => {
   it("collects about 22.9 kWh a day from a 3 kWp roof", () => {
@@ -30,5 +33,20 @@ describe("solar health post with a battery", () => {
     expect(storageDay(10).unmet).toBeCloseTo(0, 6);
     expect(storageDay(15).unmet).toBeCloseTo(0, 6);
     expect(Math.max(...storageDay(15).charges)).toBeLessThanOrEqual(15);
+  });
+});
+
+describe("dayRows", () => {
+  it("draws the sun and the demand all day and the charge only up to the hour", () => {
+    const { charges } = storageDay(10);
+    const rows = dayRows(charges, 10, 12);
+    expect(rows).toHaveLength(241);
+    expect(rows[0]?.charge).toBe(chargeAt(charges, 0));
+    expect(rows[120]?.solar).toBeCloseTo(3, 9);
+    expect(rows[120]?.charge).toBe(charges[120]);
+    expect(rows[121]?.charge).toBeNull();
+    expect(rows[200]?.demand).toBeCloseTo(1.4, 9);
+    expect(rows[240]?.capacity).toBe(10);
+    expect(chargeAt(charges, 30)).toBe(Option.getOrThrow(Arr.last(charges)));
   });
 });

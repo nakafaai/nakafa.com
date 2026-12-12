@@ -100,3 +100,38 @@ export function demandEnergy() {
     (sum, energy) => sum + energy
   );
 }
+
+/** The charge at `hour` through the settled day, in kilowatt-hours. */
+export function chargeAt(charges: readonly number[], hour: number) {
+  return Arr.getUnsafe(
+    charges,
+    Math.min(Math.max(Math.floor(hour / STEP), 0), charges.length - 1)
+  );
+}
+
+/**
+ * The day as its chart reads it, a row every tenth of an hour: the roof's
+ * power and the post's demand all day, in kilowatts (the kilowatt-hours of
+ * each hour), the battery's capacity, and its charge up to `hour`, left
+ * blank after it so a played day fills in.
+ *
+ * @param charges - The battery's charge at every step of the settled day
+ * @param size - The battery's capacity, in kilowatt-hours
+ * @param hour - The hour the day has reached
+ */
+export function dayRows(
+  charges: readonly number[],
+  size: number,
+  hour: number
+) {
+  return Arr.map(Arr.range(0, DAY_STEPS), (step) => {
+    const at = step * STEP;
+    return {
+      capacity: size,
+      charge: at <= hour + 1e-9 ? chargeAt(charges, at) : null,
+      demand: demand(at),
+      hour: at,
+      solar: solarPower(at),
+    };
+  });
+}

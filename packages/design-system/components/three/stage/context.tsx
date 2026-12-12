@@ -30,6 +30,8 @@ interface StageProviderProps {
   readonly floor: number | undefined;
   /** What the ground is made of, when the lab stands on real ground. */
   readonly ground: Ground | undefined;
+  /** Whether the open sky stands at night, for a lab whose clock decides it; the page's theme decides when left out. */
+  readonly night?: boolean | undefined;
   /** The place the lab stands in, when it is one of the stage's places. */
   readonly place?: Place | undefined;
   /** How far the lab reaches from its middle, in scene units. */
@@ -43,7 +45,7 @@ interface StageProviderProps {
  * resolved profile, the direction toward its sun, and under the open sky
  * the air of the place and the colour the far distance fades into.
  */
-type StageValue = Omit<StageProviderProps, "animated" | "children"> &
+type StageValue = Omit<StageProviderProps, "animated" | "children" | "night"> &
   StageBudget &
   Readonly<Record<"animated", boolean>> &
   Readonly<Record<"air", ReturnType<typeof openAir>>> &
@@ -102,12 +104,14 @@ export function StageProvider({
   children,
   floor,
   ground,
+  night,
   place,
   reach,
   sun,
 }: StageProviderProps) {
   const gl = useThree((state) => state.gl);
-  const dark = useDark();
+  const themeDark = useDark();
+  const dark = night ?? themeDark;
   const degraded = usePostprocessingDegraded();
   const value = useMemo(() => {
     const { profile, tier } = measureStageBudget(gl);

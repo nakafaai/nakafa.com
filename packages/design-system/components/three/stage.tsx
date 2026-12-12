@@ -65,21 +65,31 @@ const SETTINGS: Record<Place, ComponentType> = {
  * @param floor - The height of the floor objects stand on, when there is one
  * @param ground - What the lab stands on, when it is not the ground of its
  * place, or `cut` for a lab that is itself a block cut out of the ground
+ * @param sun - The unit direction toward the sun, for a lab whose lesson
+ * moves it, such as the sun's height over a solar panel; the place's own sun
+ * when not named
+ * @param night - Whether an open sky stands at night (moonlit, with the moon
+ * toward `sun`), for a lab whose clock runs through a day; the page's theme
+ * decides when not named
  */
 export function ScienceStage({
   children,
   floor,
   frameloop = "demand",
   ground,
+  night,
   reach = DEFAULT_REACH,
   setting,
+  sun,
 }: {
   readonly children: ReactNode;
   readonly floor?: number;
   readonly frameloop?: "always" | "demand";
   readonly ground?: Stand;
+  readonly night?: boolean;
   readonly reach?: number;
   readonly setting: Place;
+  readonly sun?: readonly [x: number, y: number, z: number];
 }) {
   const Setting = SETTINGS[setting];
 
@@ -89,9 +99,10 @@ export function ScienceStage({
         animated={frameloop === "always"}
         floor={floor}
         ground={standsOn(setting, floor, ground)}
+        night={night}
         place={setting}
         reach={reach}
-        sun={SETTING_SUNS[setting]}
+        sun={sun ?? SETTING_SUNS[setting]}
       >
         <Setting />
         <Ground />
