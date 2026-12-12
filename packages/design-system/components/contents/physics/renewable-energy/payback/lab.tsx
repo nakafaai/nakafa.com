@@ -1,17 +1,11 @@
-import {
-  advanceRun,
-  shownTime,
-} from "@repo/design-system/components/contents/physics/canvas/clock";
-import {
-  dashed,
-  fade,
-  gradientRect,
-  mix,
-  vignette,
-  withShadow,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
 import { LabSlider } from "@repo/design-system/components/contents/physics/canvas/slider";
 import {
+  AccountClock,
+  PaybackScene,
+} from "@repo/design-system/components/contents/physics/renewable-energy/payback/scene";
+import {
+  accountRows,
+  CHART_YEARS,
   energyBalance,
   INVESTED_ENERGY,
   paybackYears,
@@ -19,14 +13,16 @@ import {
   YIELD,
   yearlyEnergy,
 } from "@repo/design-system/components/contents/physics/renewable-energy/payback/years";
-import {
-  paintClouds,
-  paintHills,
-  paintSky,
-  paintSun,
-} from "@repo/design-system/components/contents/physics/renewable-energy/scenery/outdoor";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import {
+  TraceChart,
+  TraceFill,
+  TraceGuide,
+  TracePoint,
+} from "@repo/design-system/components/contents/simulation/trace";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
 import {
   VisualCard,
   VisualCardBody,
@@ -40,189 +36,65 @@ import {
   VisualFactTabular,
 } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
-import { getColor } from "@repo/design-system/lib/color";
-import { ENERGY_COLORS } from "@repo/design-system/lib/material/energy";
-import { MACHINE_COLORS } from "@repo/design-system/lib/material/machine";
-import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
-import { TOWN_COLORS } from "@repo/design-system/lib/material/town";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Schema } from "effect";
-import type p5 from "p5";
+import { Array as Arr } from "effect";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
-/** The years the chart spans, from installation. */
-const CHART_YEARS = 5;
-
-/** How many wall seconds the chart's years play in. */
-const PLAY_SECONDS = 7;
-
-/** How long the finished chart rests before it starts again, in seconds. */
-const HOLD_SECONDS = 1.5;
-
-/** The colors of the energy owed and the energy gained. */
+/** The colors of the energy owed, the energy gained, and the moment it is repaid. */
 const DEBT = PLOT_COLORS.pink;
 const GAIN = PLOT_COLORS.teal;
+const REPAID = PLOT_COLORS.amber;
 
-/** The highest balance the chart has room for, in kilowatt-hours. */
-const CHART_TOP = energyBalance(YIELD.max, CHART_YEARS);
+/** The lowest and highest balance the chart has room for, in kilowatt-hours. */
+const CHART_RANGE = [
+  -INVESTED_ENERGY,
+  energyBalance(YIELD.max, CHART_YEARS),
+] as const;
 
-/** What the sketch reads on every frame: the yearly yield per kWp. */
-const PaybackFrameSchema = Schema.Struct({ yieldPerPeak: Schema.Finite });
-type PaybackFrame = typeof PaybackFrameSchema.Type;
-
-/** The house and its six panels in the sun, the sun as strong as the yield. */
-function paintHouse(
-  sketch: p5,
-  ground: number,
-  strength: number,
-  time: number
-) {
-  const { height, width } = sketch;
-  paintSky(sketch, ground);
-  paintSun(
-    sketch,
-    { x: width * 0.84, y: height * 0.08 },
-    Math.max(height * 0.03, 8),
-    strength
-  );
-  paintClouds(sketch, ground, time, 1 - strength * 0.6);
-  paintHills(sketch, ground);
-  gradientRect(sketch, { height: height - ground, width, x: 0, y: ground }, [
-    [0, ROAD_COLORS.grass],
-    [1, ROAD_COLORS.foliageDark],
-  ]);
-  const wall = {
-    height: height * 0.14,
-    width: width * 0.26,
-    x: width * 0.08,
-    y: ground - height * 0.14,
-  };
-  withShadow(
-    sketch,
-    { blur: 14, color: fade(getColor("BLACK"), 0.5), drop: 6 },
-    () => {
-      gradientRect(sketch, wall, [
-        [0, ENERGY_COLORS.wallPlaster],
-        [1, mix(ENERGY_COLORS.wallPlaster, getColor("BLACK"), 0.15)],
-      ]);
-    }
-  );
-  const roof = TOWN_COLORS.roofTerracotta;
-  sketch.fill(roof);
-  sketch.triangle(
-    wall.x - width * 0.02,
-    wall.y,
-    wall.x + wall.width + width * 0.02,
-    wall.y,
-    wall.x + wall.width / 2,
-    wall.y - height * 0.12
-  );
-  sketch.fill(MACHINE_COLORS.solarCell);
-  for (let panel = 0; panel < 3; panel += 1) {
-    const left = wall.x + wall.width * (0.52 + panel * 0.12);
-    sketch.quad(
-      left,
-      wall.y - height * 0.01,
-      left + wall.width * 0.11,
-      wall.y - height * 0.01,
-      left + wall.width * 0.06,
-      wall.y - height * 0.09,
-      left - wall.width * 0.04,
-      wall.y - height * 0.09
-    );
-  }
-}
+/** The balances marked on the chart's side: zero, where the debt is repaid, and round gains. */
+const CHART_TICKS = [0, 10_000, 20_000] as const;
 
 /**
  * The energy account over the first five years: it starts owing the energy
  * spent on making the system and climbs at the yearly yield, pink below
- * zero and teal above, with a mark where it crosses into profit.
+ * zero and teal above, with the payback time marked where it crosses zero.
  */
-function paintAccount(sketch: p5, yieldPerPeak: number, years: number) {
-  const { height, width } = sketch;
-  const chart = {
-    bottom: height * 0.95,
-    left: width * 0.42,
-    right: width * 0.95,
-    top: height * 0.08,
-  };
-  sketch.fill(fade(getColor("ZINC", 950), 0.45));
-  sketch.rect(
-    chart.left - 12,
-    chart.top - 10,
-    chart.right - chart.left + 24,
-    chart.bottom - chart.top + 20,
-    8
+function AccountChart({
+  shown,
+  yieldPerPeak,
+}: {
+  readonly shown: number;
+  readonly yieldPerPeak: number;
+}) {
+  const rows = useMemo(
+    () => [...accountRows(yieldPerPeak, shown)],
+    [shown, yieldPerPeak]
   );
-  const scale = (chart.bottom - chart.top) / (CHART_TOP + INVESTED_ENERGY);
-  const zero = chart.bottom - INVESTED_ENERGY * scale;
-  const columns = Math.round((chart.right - chart.left) / 3);
-  for (let column = 0; column <= columns; column += 1) {
-    const year = (column / columns) * CHART_YEARS;
-    if (year > years) {
-      break;
-    }
-    const balance = energyBalance(yieldPerPeak, year);
-    const x = chart.left + column * 3;
-    sketch.fill(balance < 0 ? DEBT : GAIN);
-    sketch.rect(
-      x,
-      Math.min(zero, zero - balance * scale),
-      3,
-      Math.abs(balance) * scale
-    );
-  }
-  sketch.stroke(fade(getColor("WHITE"), 0.7));
-  sketch.strokeWeight(1);
-  sketch.line(chart.left, zero, chart.right, zero);
-  for (let year = 1; year <= CHART_YEARS; year += 1) {
-    const x = chart.left + (year / CHART_YEARS) * (chart.right - chart.left);
-    sketch.line(x, zero - 4, x, zero + 4);
-  }
-  sketch.noStroke();
   const payback = paybackYears(yieldPerPeak);
-  if (years >= payback) {
-    const x = chart.left + (payback / CHART_YEARS) * (chart.right - chart.left);
-    dashed(
-      sketch,
-      { x, y: chart.top },
-      { x, y: chart.bottom },
-      { color: fade(PLOT_COLORS.amber, 0.9), dash: 5, weight: 2 }
-    );
-    sketch.fill(PLOT_COLORS.amber);
-    sketch.circle(x, zero, 10);
-  }
-}
 
-/** Draws the house and its energy account filling year by year. */
-function paybackProgram(sketch: p5, read: () => PaybackFrame) {
-  let time = 0;
-  let clouds = 0;
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-    sketch.noStroke();
-  };
-  sketch.draw = () => {
-    const { yieldPerPeak } = read();
-    if (sketch.isLooping()) {
-      const elapsed = sketch.deltaTime / 1000;
-      time = advanceRun(time, elapsed, {
-        duration: CHART_YEARS,
-        hold: HOLD_SECONDS,
-        rate: CHART_YEARS / PLAY_SECONDS,
-      });
-      clouds += Math.min(elapsed, 0.1);
-    } else {
-      time = CHART_YEARS;
-    }
-    const strength =
-      0.35 + (0.65 * (yieldPerPeak - YIELD.min)) / (YIELD.max - YIELD.min);
-    paintHouse(sketch, sketch.height * 0.7, strength, clouds);
-    paintAccount(sketch, yieldPerPeak, shownTime(time, CHART_YEARS));
-    vignette(sketch, 0.3);
-  };
+  return (
+    <TraceChart
+      data={rows}
+      series={[{ color: GAIN, curve: "linear", key: "balance" }]}
+      tooltip={false}
+      x={{
+        domain: [0, CHART_YEARS],
+        key: "year",
+        ticks: Arr.range(0, CHART_YEARS),
+      }}
+      y={{ domain: CHART_RANGE, ticks: CHART_TICKS }}
+    >
+      <TraceFill color={DEBT} dataKey="debt" opacity={0.45} />
+      <TraceFill color={GAIN} dataKey="gain" opacity={0.35} />
+      {shown >= payback ? (
+        <>
+          <TraceGuide color={REPAID} x={payback} />
+          <TracePoint color={REPAID} x={payback} y={0} />
+        </>
+      ) : null}
+    </TraceChart>
+  );
 }
 
 interface SolarRoofPaybackLabProps {
@@ -253,6 +125,7 @@ export function SolarRoofPaybackLab({
   yieldPerPeak: initialYield = 1300,
 }: SolarRoofPaybackLabProps) {
   const [yieldPerPeak, setYield] = useState(initialYield);
+  const [shown, setShown] = useState<number>(CHART_YEARS);
   const measure = useQuantity();
 
   return (
@@ -276,15 +149,21 @@ export function SolarRoofPaybackLab({
           value={yieldPerPeak}
         />
       </VisualCardToolbar>
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={paybackProgram}
-          state={{ yieldPerPeak }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage floor={0} frameloop="always" reach={8} setting="field">
+          <Suspense fallback={null}>
+            <AccountClock onYear={setShown} />
+            <PaybackScene yieldPerPeak={yieldPerPeak} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
+        <AccountChart shown={shown} yieldPerPeak={yieldPerPeak} />
         <VisualCardFacts>
           <VisualFactIndicator
             indicatorColor={DEBT}

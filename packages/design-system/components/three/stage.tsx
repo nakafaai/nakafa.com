@@ -65,6 +65,9 @@ const SETTINGS: Record<Place, ComponentType> = {
  * @param floor - The height of the floor objects stand on, when there is one
  * @param ground - What the lab stands on, when it is not the ground of its
  * place, or `cut` for a lab that is itself a block cut out of the ground
+ * @param sun - The unit direction toward the sun, for a lab whose lesson
+ * moves it, such as the sun's height over a solar panel; the place's own sun
+ * when not named
  */
 export function ScienceStage({
   children,
@@ -73,6 +76,7 @@ export function ScienceStage({
   ground,
   reach = DEFAULT_REACH,
   setting,
+  sun,
 }: {
   readonly children: ReactNode;
   readonly floor?: number;
@@ -80,6 +84,7 @@ export function ScienceStage({
   readonly ground?: Stand;
   readonly reach?: number;
   readonly setting: Place;
+  readonly sun?: readonly [x: number, y: number, z: number];
 }) {
   const Setting = SETTINGS[setting];
 
@@ -91,7 +96,7 @@ export function ScienceStage({
         ground={standsOn(setting, floor, ground)}
         place={setting}
         reach={reach}
-        sun={SETTING_SUNS[setting]}
+        sun={sun ?? SETTING_SUNS[setting]}
       >
         <Setting />
         <Ground />

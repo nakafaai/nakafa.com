@@ -1,5 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
+  accountRows,
+  CHART_YEARS,
   energyBalance,
   INVESTED_ENERGY,
   LIFETIME,
@@ -31,5 +33,32 @@ describe("solar energy payback", () => {
   it("gives back its energy 25 times over at 1300 kWh per kWp", () => {
     expect(returnRatio(1300)).toBe(25);
     expect(returnRatio(800)).toBeCloseTo(15.38, 2);
+  });
+});
+
+describe("accountRows", () => {
+  it("starts in debt, crosses zero at the payback time and leaves later years blank", () => {
+    const rows = accountRows(1300, 2);
+    expect(rows).toHaveLength(CHART_YEARS * 20 + 1);
+    expect(rows[0]).toEqual({
+      balance: -3900,
+      debt: [-3900, 0],
+      gain: null,
+      year: 0,
+    });
+    expect(rows[20]?.balance).toBeCloseTo(0, 9);
+    expect(rows[20]?.debt).toBeNull();
+    expect(rows[40]).toEqual({
+      balance: 3900,
+      debt: null,
+      gain: [0, 3900],
+      year: 2,
+    });
+    expect(rows[41]).toEqual({
+      balance: null,
+      debt: null,
+      gain: null,
+      year: 2.05,
+    });
   });
 });
