@@ -50,7 +50,10 @@ const PLAY_SECONDS_PER_HUNDRED = 2;
 const REACH = {
   across: ATHLETICS.kerb + ATHLETICS.lane * ATHLETICS.lanes + 2,
   along:
-    ATHLETICS.straight / 2 + ATHLETICS.kerb + ATHLETICS.lane * ATHLETICS.lanes + 2,
+    ATHLETICS.straight / 2 +
+    ATHLETICS.kerb +
+    ATHLETICS.lane * ATHLETICS.lanes +
+    2,
 } as const;
 
 /** The stadium the camera frames, from above. */

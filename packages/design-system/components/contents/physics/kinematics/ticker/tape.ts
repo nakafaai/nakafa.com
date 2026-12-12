@@ -88,8 +88,7 @@ export function tapeDots(motion: TapeMotion, time: number) {
 /** How far past the striker dot `index` lies `time` seconds into the run: the tape has carried it as far as the trolley moved since. */
 export function dotDistance(motion: TapeMotion, index: number, time: number) {
   return (
-    tapePosition(motion, time) -
-    tapePosition(motion, index / TICKS_PER_SECOND)
+    tapePosition(motion, time) - tapePosition(motion, index / TICKS_PER_SECOND)
   );
 }
 

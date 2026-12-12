@@ -96,8 +96,20 @@ export function townHouses(
       return [
         ...row([west, south], [1, 0], [0, 1], inside, seed),
         ...row([west, north], [1, 0], [0, -1], inside, seed + 1),
-        ...row([west, south + deep], [0, 1], [1, 0], inside - 2 * deep, seed + 2),
-        ...row([east, south + deep], [0, 1], [-1, 0], inside - 2 * deep, seed + 3),
+        ...row(
+          [west, south + deep],
+          [0, 1],
+          [1, 0],
+          inside - 2 * deep,
+          seed + 2
+        ),
+        ...row(
+          [east, south + deep],
+          [0, 1],
+          [-1, 0],
+          inside - 2 * deep,
+          seed + 3
+        ),
       ];
     })
   );

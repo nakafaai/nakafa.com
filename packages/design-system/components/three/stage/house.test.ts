@@ -1,10 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array as Arr } from "effect";
 import {
+  blockMesh,
   RISE,
   roofMesh,
   wallMesh,
 } from "@repo/design-system/components/three/stage/house";
+import { Array as Arr } from "effect";
 
 describe("wallMesh", () => {
   it("raises the gable ends to the ridge and faces every wall out", () => {
@@ -30,5 +31,14 @@ describe("roofMesh", () => {
     for (const up of ups) {
       expect(up).toBeGreaterThan(0);
     }
+  });
+});
+
+describe("blockMesh", () => {
+  it("closes four walls and a flat top, every face looking out", () => {
+    const block = blockMesh();
+    expect(block.indices).toHaveLength(5 * 6);
+    expect(block.normals[2]).toBeCloseTo(1);
+    expect(block.normals.at(-2)).toBeCloseTo(1);
   });
 });

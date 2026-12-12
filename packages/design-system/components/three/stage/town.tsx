@@ -24,8 +24,8 @@ import {
 } from "three";
 
 /** How wide the asphalt of a street is, and the pavement on each side of it, in metres. */
-const ASPHALT = 7;
-const PAVEMENT = 2.5;
+export const ASPHALT = 7;
+export const PAVEMENT = 2.5;
 
 /** The plaster of the walls and the clay tile and sheet metal of the roofs, which each house picks among. */
 const WALLS = ["#ece6d8", "#e2d6bf", "#f3efe6", "#d9cdb6", "#e8dcc8"] as const;
@@ -35,7 +35,7 @@ const ROOFS = ["#a5502f", "#9a4527", "#b2603a", "#7e3d24", "#5f6468"] as const;
 const RUN_ON = 4;
 
 /** Builds one shared geometry from the numbers of a house's mesh. */
-function geometryOf(mesh: ReturnType<typeof wallMesh>) {
+export function geometryOf(mesh: ReturnType<typeof wallMesh>) {
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(mesh.positions, 3));
   geometry.setAttribute("normal", new BufferAttribute(mesh.normals, 3));
@@ -44,8 +44,15 @@ function geometryOf(mesh: ReturnType<typeof wallMesh>) {
   return geometry;
 }
 
-/** One street straight through the town along x or along z, with its pavements, laid on the ground. */
-function Street({
+/**
+ * One street straight through a town along x or along z, with its
+ * pavements, laid on the ground and running `far` metres each way.
+ *
+ * @param along - The axis the street runs along
+ * @param at - Where it crosses the other axis, in metres
+ * @param far - How far it runs each way from the middle, in metres
+ */
+export function Street({
   along,
   at,
   far,
@@ -124,12 +131,13 @@ export function Town({
   );
   const walls = useRef<InstancedMesh>(null);
   const roofs = useRef<InstancedMesh>(null);
-  const far = Math.max(
-    Math.abs(area.x[0]),
-    Math.abs(area.x[1]),
-    Math.abs(area.z[0]),
-    Math.abs(area.z[1])
-  ) * RUN_ON;
+  const far =
+    Math.max(
+      Math.abs(area.x[0]),
+      Math.abs(area.x[1]),
+      Math.abs(area.z[0]),
+      Math.abs(area.z[1])
+    ) * RUN_ON;
   const streets = useMemo(
     () => ({
       x: Arr.map(

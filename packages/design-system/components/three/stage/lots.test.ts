@@ -1,6 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
-import { Array as Arr } from "effect";
 import { townHouses } from "@repo/design-system/components/three/stage/lots";
+import { Array as Arr } from "effect";
 
 describe("townHouses", () => {
   const houses = townHouses({ x: [0, 100], z: [0, 100] }, 100, 12);

@@ -49,7 +49,10 @@ function gridMarks(wide: number, tall: number, step: number): Mark[] {
     width: line(index),
   }));
   const bands = Arr.makeBy(up, (index) => ({
-    at: [-wide / 2 + (step * STICK) / 2, (index + 0.5) * step - tall / 2] as const,
+    at: [
+      -wide / 2 + (step * STICK) / 2,
+      (index + 0.5) * step - tall / 2,
+    ] as const,
     height: step,
     ink: index % 2 === 0 ? LABWARE_COLORS.leadRed : GRID_INK,
     kind: "band" as const,

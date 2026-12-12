@@ -49,7 +49,6 @@ const MARKS = 0.5;
 /** Where the walk starts, on the street corner it leaves. */
 const START = [0, MARKS, 0] as const;
 
-
 interface CityWalkDisplacementLabProps {
   description: NonNullable<ReactNode>;
   labels: {
@@ -176,7 +175,6 @@ export function CityWalkDisplacementLab({
     </VisualCard>
   );
 }
-
 
 /**
  * The town from a drone with the walk on it: the whole route laid out in

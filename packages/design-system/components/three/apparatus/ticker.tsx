@@ -72,7 +72,7 @@ const DOT = [
   [0.0017, 0],
   [0, 0],
 ] as const;
-const PAPER = 0.00025;
+const PAPER = 0.000_25;
 
 /** The tape as a ribbon one metre long, which each frame stretches to the length it has. */
 const RIBBON = [
@@ -261,7 +261,7 @@ export function TickerTape({
       <instancedMesh
         args={[undefined, undefined, count]}
         frustumCulled={false}
-        position={[0, PAPER + 0.00005, 0]}
+        position={[0, PAPER + 0.000_05, 0]}
         ref={marks}
       >
         <Turn profile={DOT} />

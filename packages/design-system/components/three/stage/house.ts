@@ -110,3 +110,43 @@ export function roofMesh() {
     ],
   ]);
 }
+
+/**
+ * A block one unit wide, deep and tall on y = 0, every face looking out but
+ * the floor: a shop under a flat roof, a pane, a door, a sign or an awning,
+ * each scaled to its size.
+ */
+export function blockMesh() {
+  return facets([
+    [
+      [-0.5, 0, 0.5],
+      [0.5, 0, 0.5],
+      [0.5, 1, 0.5],
+      [-0.5, 1, 0.5],
+    ],
+    [
+      [0.5, 0, -0.5],
+      [-0.5, 0, -0.5],
+      [-0.5, 1, -0.5],
+      [0.5, 1, -0.5],
+    ],
+    [
+      [0.5, 0, 0.5],
+      [0.5, 0, -0.5],
+      [0.5, 1, -0.5],
+      [0.5, 1, 0.5],
+    ],
+    [
+      [-0.5, 0, -0.5],
+      [-0.5, 0, 0.5],
+      [-0.5, 1, 0.5],
+      [-0.5, 1, -0.5],
+    ],
+    [
+      [-0.5, 1, 0.5],
+      [0.5, 1, 0.5],
+      [0.5, 1, -0.5],
+      [-0.5, 1, -0.5],
+    ],
+  ]);
+}

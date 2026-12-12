@@ -1,39 +1,42 @@
-import {
-  advanceRun,
-  shownTime,
-} from "@repo/design-system/components/contents/physics/canvas/clock";
-import {
-  arrow,
-  dashed,
-  fade,
-  gradientRect,
-  mix,
-  vignette,
-  withShadow,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
-import type { Graph } from "@repo/design-system/components/contents/physics/canvas/plot";
-import {
-  paintCurve,
-  paintGraph,
-  paintGraphDot,
-} from "@repo/design-system/components/contents/physics/canvas/plot";
-import type { Road } from "@repo/design-system/components/contents/physics/canvas/scene";
-import {
-  paintLandscape,
-  paintRoad,
-  roadX,
-} from "@repo/design-system/components/contents/physics/canvas/scene";
+import { useFrame, useThree } from "@react-three/fiber";
 import type { Landmark } from "@repo/design-system/components/contents/physics/kinematics/origin/street";
 import {
   LANDMARKS,
   LandmarkSchema,
   measuredFrom,
   RIDE_DURATION,
+  rideGraph,
   ridePosition,
   rideSummary,
+  rideTravelled,
+  rideTurn,
 } from "@repo/design-system/components/contents/physics/kinematics/origin/street";
+import { MotionPlot } from "@repo/design-system/components/contents/physics/kinematics/plot";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import { SimulationTicker } from "@repo/design-system/components/contents/simulation/ticker";
+import { useTimeline } from "@repo/design-system/components/contents/simulation/timeline";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { Dot } from "@repo/design-system/components/three/optic/mark";
+import { OverlayVector } from "@repo/design-system/components/three/overlay/vector";
+import {
+  isNarrowThreeScene,
+  threeSceneFrameVariants,
+} from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
+import {
+  Flagpole,
+  Home,
+  Shop,
+} from "@repo/design-system/components/three/stage/landmark";
+import {
+  ASPHALT,
+  PAVEMENT,
+  Street,
+} from "@repo/design-system/components/three/stage/town";
+import { Cyclist } from "@repo/design-system/components/three/vehicle/cyclist";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -48,258 +51,46 @@ import {
 } from "@repo/design-system/components/visual/card";
 import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { getColor } from "@repo/design-system/lib/color";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr, Schema } from "effect";
-import type p5 from "p5";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Suspense, useRef, useState } from "react";
+import type { Group } from "three";
 
 /** The stretch of street the scene shows, in metres east of the store. */
 const STREET = { east: 62, west: -6 } as const;
 
-/** How long the finished ride rests before it starts again, in wall seconds. */
-const HOLD_SECONDS = 1.5;
+/** How fast the ride plays: its 12 s in 8 wall seconds. */
+const PLAY_RATE = 1.5;
 
-/** What the sketch reads on every frame: the landmark taken as zero. */
-const OriginFrameSchema = Schema.Struct({
-  origin: LandmarkSchema,
-});
-type OriginFrame = typeof OriginFrameSchema.Type;
+/** How far from the middle of the street each lane's rider keeps, in metres: riding east on the north lane, back west on the south, keeping left. */
+const LANE = ASPHALT / 4;
 
-/** The street band above and the graph below, for one canvas size. */
-function layout(sketch: p5) {
-  const { height, width } = sketch;
-  const margin = width * 0.06;
-  const road: Road = {
-    height: height * 0.5,
-    origin:
-      margin -
-      STREET.west * ((width - 2 * margin) / (STREET.east - STREET.west)),
-    scale: (width - 2 * margin) / (STREET.east - STREET.west),
-    surface: height * 0.44,
-    top: 0,
-  };
-  const graph: Graph = {
-    box: {
-      height: height * 0.38,
-      width: width - 2 * margin,
-      x: margin,
-      y: height * 0.58,
-    },
-    time: [0, RIDE_DURATION],
-    value: [-55, 60],
-  };
-  return { graph, road };
-}
+/** Where the landmarks' fronts stand, back from the north pavement, in metres. */
+const FRONTS = -(ASPHALT / 2 + PAVEMENT + 0.6);
 
-/** The store at zero: a low shop with an awning. */
-function paintStore(sketch: p5, road: Road) {
-  const x = roadX(road, LANDMARKS.store);
-  const wide = road.scale * 9;
-  const tall = road.height * 0.42;
-  withShadow(
-    sketch,
-    { blur: 12, color: fade(getColor("BLACK"), 0.5), drop: 4 },
-    () => {
-      gradientRect(
-        sketch,
-        {
-          height: tall,
-          width: wide,
-          x: x - wide / 2,
-          y: road.surface - road.height * 0.08 - tall,
-        },
-        [
-          [0, getColor("STONE", 600)],
-          [1, mix(getColor("STONE", 600), getColor("BLACK"), 0.4)],
-        ]
-      );
-    }
-  );
-  sketch.fill(PLOT_COLORS.teal);
-  sketch.rect(
-    x - wide * 0.55,
-    road.surface - road.height * 0.08 - tall * 0.62,
-    wide * 1.1,
-    tall * 0.12,
-    3
-  );
-  sketch.fill(mix(getColor("SLATE", 300), getColor("SLATE", 700), 0.5));
-  sketch.rect(
-    x - wide * 0.35,
-    road.surface - road.height * 0.08 - tall * 0.42,
-    wide * 0.7,
-    tall * 0.34
-  );
-}
+/** The row along the south pavement where the scale and the position arrow lie, in metres. */
+const ROW = ASPHALT / 2 + PAVEMENT / 2;
 
-/** Rani's house: walls, a pitched roof and a lit window. */
-function paintHouse(sketch: p5, road: Road) {
-  const x = roadX(road, LANDMARKS.house);
-  const wide = road.scale * 8;
-  const tall = road.height * 0.32;
-  const base = road.surface - road.height * 0.08;
-  withShadow(
-    sketch,
-    { blur: 12, color: fade(getColor("BLACK"), 0.5), drop: 4 },
-    () => {
-      gradientRect(
-        sketch,
-        { height: tall, width: wide, x: x - wide / 2, y: base - tall },
-        [
-          [0, mix(getColor("STONE", 600), getColor("WHITE"), 0.55)],
-          [1, mix(getColor("STONE", 600), getColor("WHITE"), 0.2)],
-        ]
-      );
-    }
-  );
-  sketch.fill(mix(PLOT_COLORS.orange, getColor("BLACK"), 0.35));
-  sketch.triangle(
-    x - wide * 0.62,
-    base - tall,
-    x,
-    base - tall - tall * 0.6,
-    x + wide * 0.62,
-    base - tall
-  );
-  sketch.fill(fade(PLOT_COLORS.amber, 0.85));
-  sketch.rect(x - wide * 0.3, base - tall * 0.75, wide * 0.22, tall * 0.3);
-  sketch.fill(getColor("ZINC", 900));
-  sketch.rect(x + wide * 0.08, base - tall * 0.6, wide * 0.2, tall * 0.6);
-}
+/** How high over the pavement the arrow and the scale's marks float, in metres. */
+const MARKS = 0.4;
 
-/** The flagpole at 50 m. */
-function paintPole(sketch: p5, road: Road) {
-  const x = roadX(road, LANDMARKS.pole);
-  const base = road.surface - road.height * 0.08;
-  const tall = road.height * 0.7;
-  sketch.fill(getColor("SLATE", 300));
-  sketch.rect(x - 2, base - tall, 4, tall);
-  sketch.fill(PLOT_COLORS.violet);
-  sketch.rect(x + 2, base - tall, road.scale * 4, tall * 0.16);
-  sketch.fill(getColor("SLATE", 600));
-  sketch.rect(x - road.scale * 0.8, base - 6, road.scale * 1.6, 6);
-}
+/** Every 10 m along the street, where the scale reads a position. */
+const SCALE = Arr.makeBy(7, (index) => index * 10);
 
-/** A cyclist seen from the side, riding east, with the bike's wheels on the road. */
-function paintCyclist(sketch: p5, road: Road, metres: number) {
-  const x = roadX(road, metres);
-  const wheel = road.height * 0.07;
-  const ground = road.surface + road.height * 0.04;
-  sketch.push();
-  sketch.noStroke();
-  sketch.fill(fade(getColor("BLACK"), 0.45));
-  sketch.ellipse(x, ground + 2, wheel * 5, wheel * 0.6);
-  sketch.noFill();
-  sketch.stroke(getColor("ZINC", 100));
-  sketch.strokeWeight(2.5);
-  sketch.circle(x - wheel * 1.3, ground - wheel, wheel * 2);
-  sketch.circle(x + wheel * 1.3, ground - wheel, wheel * 2);
-  sketch.stroke(PLOT_COLORS.pink);
-  sketch.strokeWeight(3);
-  sketch.line(x - wheel * 1.3, ground - wheel, x, ground - wheel * 1.1);
-  sketch.line(x, ground - wheel * 1.1, x + wheel * 1.3, ground - wheel);
-  sketch.line(x, ground - wheel * 1.1, x - wheel * 0.3, ground - wheel * 2.3);
-  sketch.line(
-    x - wheel * 0.3,
-    ground - wheel * 2.3,
-    x + wheel * 1.0,
-    ground - wheel * 2.2
-  );
-  sketch.stroke(getColor("ZINC", 900));
-  sketch.strokeWeight(5);
-  sketch.line(
-    x - wheel * 0.3,
-    ground - wheel * 2.4,
-    x + wheel * 0.2,
-    ground - wheel * 3.6
-  );
-  sketch.line(
-    x + wheel * 0.2,
-    ground - wheel * 3.6,
-    x + wheel * 1.0,
-    ground - wheel * 2.3
-  );
-  sketch.noStroke();
-  sketch.fill(mix(getColor("STONE", 600), getColor("WHITE"), 0.4));
-  sketch.circle(x + wheel * 0.35, ground - wheel * 4.15, wheel * 0.95);
-  sketch.pop();
-}
+/** What the camera frames: the stretch of street, its landmarks and the scale. */
+const FRAME = {
+  x: { max: STREET.east, min: STREET.west },
+  y: { max: 8.4, min: 0 },
+  z: { max: ROW + 1, min: FRONTS - 7 },
+} as const;
 
-/**
- * Draws one moment of the ride: the street with its three landmarks, the
- * chosen origin ringed, an arrow from it to the cyclist whose length is the
- * cyclist's position, and the position-time graph, which moves up or down
- * as a whole when the origin changes.
- */
-function originProgram(sketch: p5, read: () => OriginFrame) {
-  let time = RIDE_DURATION;
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-  sketch.draw = () => {
-    const { origin } = read();
-    if (sketch.isLooping()) {
-      time = advanceRun(time, sketch.deltaTime / 1000, {
-        duration: RIDE_DURATION,
-        hold: HOLD_SECONDS,
-        rate: 1.5,
-      });
-    }
-    const now = shownTime(time, RIDE_DURATION);
-    const { graph, road } = layout(sketch);
-    sketch.background(getColor("ZINC", 950));
-    paintLandscape(sketch, road);
-    paintStore(sketch, road);
-    paintHouse(sketch, road);
-    paintPole(sketch, road);
-    paintRoad(sketch, road, { length: 60, step: 10 });
-    const zero = roadX(road, LANDMARKS[origin]);
-    dashed(
-      sketch,
-      { x: zero, y: road.top + road.height * 0.08 },
-      { x: zero, y: road.surface + road.height * 0.2 },
-      { color: getColor("ZINC", 100), dash: 5, weight: 2 }
-    );
-    sketch.push();
-    sketch.noFill();
-    sketch.stroke(getColor("ZINC", 100));
-    sketch.strokeWeight(3);
-    sketch.circle(zero, road.surface + road.height * 0.12, 16);
-    sketch.pop();
-    const position = ridePosition(now);
-    paintCyclist(sketch, road, position);
-    arrow(
-      sketch,
-      { x: zero, y: road.surface + road.height * 0.12 },
-      { x: roadX(road, position), y: road.surface + road.height * 0.12 },
-      { color: PLOT_COLORS.amber, head: 12, weight: 4 }
-    );
+/** The frame shape, width over height, below which the camera looks along the street instead of across it. */
+const NARROW = 1.2;
 
-    paintGraph(sketch, graph, { time: 2, value: 10 });
-    const measured = (moment: number) =>
-      measuredFrom(origin, ridePosition(moment));
-    paintCurve(sketch, graph, measured, {
-      color: fade(getColor("SLATE", 300), 0.35),
-      until: RIDE_DURATION,
-      weight: 2,
-    });
-    paintCurve(sketch, graph, measured, {
-      color: PLOT_COLORS.amber,
-      until: now,
-      weight: 3,
-    });
-    paintGraphDot(
-      sketch,
-      graph,
-      { time: now, value: measured(now) },
-      PLOT_COLORS.amber
-    );
-    vignette(sketch, 0.3);
-  };
-}
+/** How far the street runs on past the frame each way, so it never ends in view. */
+const STREET_RUN = 600;
 
 interface StreetOriginPositionLabProps {
   description: NonNullable<ReactNode>;
@@ -360,23 +151,62 @@ export function StreetOriginPositionLab({
           ))}
         </ToggleGroup>
       </VisualCardToolbar>
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={originProgram}
-          state={{ origin }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="grass"
+          reach={STREET.east - STREET.west}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <StreetCamera />
+            <StreetScene origin={origin} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
+        <MotionPlot
+          curve={{
+            color: PLOT_COLORS.amber,
+            label: <InlineMath math="x(t)" />,
+            points: rideGraph(origin),
+          }}
+          end={{
+            color: PLOT_COLORS.pink,
+            label: labels.end,
+            point: { x: RIDE_DURATION, y: summary.end },
+          }}
+          secant={labels.change}
+          start={{
+            color: PLOT_COLORS.teal,
+            label: labels.start,
+            point: { x: 0, y: summary.start },
+          }}
+          x={{ caption: "t\\ (\\text{s})", domain: [0, RIDE_DURATION] }}
+          y={{ caption: "x\\ (\\text{m})", domain: [-55, 60] }}
+        />
         <VisualCardFacts>
           <VisualFactTabular
             label={labels.start}
-            value={<InlineMath math={signed(summary.start)} />}
+            value={
+              <span style={{ color: PLOT_COLORS.teal }}>
+                <InlineMath math={signed(summary.start)} />
+              </span>
+            }
           />
           <VisualFactTabular
             label={labels.end}
-            value={<InlineMath math={signed(summary.end)} />}
+            value={
+              <span style={{ color: PLOT_COLORS.pink }}>
+                <InlineMath math={signed(summary.end)} />
+              </span>
+            }
           />
           <VisualFactTabular
             label={labels.change}
@@ -385,5 +215,108 @@ export function StreetOriginPositionLab({
         </VisualCardFacts>
       </VisualCardFooter>
     </VisualCard>
+  );
+}
+
+/**
+ * The street from a little above its south side: the shop at zero, Rani's
+ * house and the flagpole on the north pavement, the cyclist riding out
+ * along the north lane, turning round and riding back along the south
+ * lane, the scale along the south pavement reading every 10 m from the
+ * chosen origin, the origin ringed in teal, and the position as an amber
+ * arrow from the origin to the cyclist.
+ */
+function StreetScene({ origin }: { readonly origin: Landmark }) {
+  const { advance, playing } = useTimeline(0, RIDE_DURATION / PLAY_RATE);
+  const rider = useRef<Group>(null);
+  const travelled = useRef(rideTravelled(RIDE_DURATION));
+  const zero = LANDMARKS[origin];
+  const foot = useRef<[number, number, number]>([zero, MARKS, ROW]);
+  const here = useRef<[number, number, number]>([
+    ridePosition(RIDE_DURATION),
+    MARKS,
+    ROW,
+  ]);
+
+  useFrame((_, delta) => {
+    const time = advance(delta) * PLAY_RATE;
+    const turn = rideTurn(time);
+    const position = ridePosition(time);
+    travelled.current = rideTravelled(time);
+    here.current[0] = position;
+    foot.current[0] = zero;
+    rider.current?.position.set(position, 0, -LANE + 2 * LANE * turn);
+    rider.current?.rotation.set(0, -Math.PI * turn, 0);
+  });
+
+  return (
+    <>
+      <SimulationTicker running={playing} />
+      <CameraBounds exclude>
+        <Street along="x" at={0} far={STREET_RUN} />
+        <group position={[LANDMARKS.store, 0, FRONTS]}>
+          <Shop />
+        </group>
+        <group position={[LANDMARKS.house, 0, FRONTS]}>
+          <Home />
+        </group>
+      </CameraBounds>
+      <CameraBounds bounds={FRAME}>
+        <group position={[LANDMARKS.pole, 0, FRONTS + 1.2]}>
+          <Flagpole color={PLOT_COLORS.violet} />
+        </group>
+        <group ref={rider}>
+          <Cyclist rolled={() => travelled.current} />
+        </group>
+        {Arr.map(SCALE, (at) => (
+          <group key={at} position={[at, MARKS, ROW]}>
+            <group rotation={[-Math.PI / 2, 0, 0]}>
+              <Dot color={getColor("SLATE", 800)} size={0.32} />
+              <Dot color={getColor("SLATE", 50)} size={0.22} />
+            </group>
+            <ThreeLabel
+              anchorY="top"
+              color={getColor("SLATE", 800)}
+              fontSize="annotation"
+              minimumFontSize={14}
+              outlineColor={getColor("SLATE", 50)}
+              outlineWidth={0.05}
+              position={[0, 0, 1.1]}
+            >
+              <InlineMath math={String(measuredFrom(origin, at))} />
+            </ThreeLabel>
+          </group>
+        ))}
+        <group position={[zero, MARKS, ROW]} rotation={[-Math.PI / 2, 0, 0]}>
+          <Dot color={PLOT_COLORS.teal} size={0.7} />
+          <Dot color={getColor("SLATE", 50)} size={0.42} />
+        </group>
+        <OverlayVector
+          color={PLOT_COLORS.amber}
+          from={() => foot.current}
+          thick={0.28}
+          to={() => here.current}
+        />
+      </CameraBounds>
+    </>
+  );
+}
+
+/**
+ * The camera over the street: from across it, a little above, on a wide
+ * card, and from further west along it on a narrow one, so the 70 m of
+ * street fills either frame.
+ */
+function StreetCamera() {
+  const size = useThree((state) => state.size);
+  const narrow = isNarrowThreeScene(size, NARROW);
+  return (
+    <CameraControls
+      cameraPosition={narrow ? [-16, 22, 38] : [22, 26, 62]}
+      cameraTarget={[28, 1.5, -3]}
+      fov={30}
+      framing="content"
+      maxPolarAngle={Math.PI / 2 - 0.12}
+    />
   );
 }

@@ -1,4 +1,4 @@
-import { useFrame } from "@react-three/fiber";
+import { useFrame, useThree } from "@react-three/fiber";
 import { StripChart } from "@repo/design-system/components/contents/physics/kinematics/ticker/strips";
 import type { TapeMotion } from "@repo/design-system/components/contents/physics/kinematics/ticker/tape";
 import {
@@ -20,7 +20,6 @@ import { useTimeline } from "@repo/design-system/components/contents/simulation/
 import { InlineMath } from "@repo/design-system/components/markdown/math";
 import { TROLLEY } from "@repo/design-system/components/three/apparatus/cart";
 import {
-  TICKER,
   TickerTape,
   TickerTimer,
 } from "@repo/design-system/components/three/apparatus/ticker";
@@ -30,7 +29,10 @@ import {
 } from "@repo/design-system/components/three/apparatus/track";
 import { CameraControls } from "@repo/design-system/components/three/camera/controls";
 import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
-import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import {
+  isNarrowThreeScene,
+  threeSceneFrameVariants,
+} from "@repo/design-system/components/three/scene";
 import { ScienceStage } from "@repo/design-system/components/three/stage";
 import {
   ToggleGroup,
@@ -66,7 +68,8 @@ const GAP = 0.05;
 const TAIL = TROLLEY.bodyLength / 2;
 
 /** How the trolley tows the tape: from the middle of its tail, at the height the tape runs through the timer. */
-const RUN = TAPE_MOTIONS.uniform.initialVelocity * TAPE_MOTIONS.uniform.duration;
+const RUN =
+  TAPE_MOTIONS.uniform.initialVelocity * TAPE_MOTIONS.uniform.duration;
 
 /** The bench the camera frames: the timer, the whole run of the trolley and the track under them, in metres. */
 const FRAME = {
@@ -74,6 +77,9 @@ const FRAME = {
   y: { max: 0.11, min: 0 },
   z: { max: 0.07, min: -0.07 },
 } as const;
+
+/** The frame shape, width over height, below which the camera moves round behind the timer. */
+const NARROW = 1.2;
 
 /** How high the track's deck stands above the bench, where the timer and the trolley stand. */
 const DECK = 0.048;
@@ -152,14 +158,7 @@ export function TickerTapeMotionLab({
           setting="lab"
         >
           <Suspense fallback={null}>
-            <CameraControls
-              cameraPosition={[STRIKER - 0.42, 0.36, 0.48]}
-              cameraTarget={[FRAME.x.max * 0.52, 0.03, 0]}
-              fov={30}
-              framing="content"
-              maxPolarAngle={Math.PI / 2 - 0.08}
-              resetKey={motion}
-            />
+            <BenchCamera motion={motion} />
             <BenchScene motion={motion} />
           </Suspense>
         </ScienceStage>
@@ -264,5 +263,27 @@ function BenchScene({ motion }: { readonly motion: TapeMotion }) {
         />
       </CameraBounds>
     </>
+  );
+}
+
+/**
+ * The camera over the bench: from beside the timer, three quarters along
+ * the track on a wide card, and further round behind the timer on a narrow
+ * one, so the long track runs corner to corner across either frame.
+ */
+function BenchCamera({ motion }: { readonly motion: TapeMotion }) {
+  const size = useThree((state) => state.size);
+  const narrow = isNarrowThreeScene(size, NARROW);
+  return (
+    <CameraControls
+      cameraPosition={
+        narrow ? [STRIKER - 0.36, 0.34, 0.22] : [STRIKER - 0.42, 0.36, 0.48]
+      }
+      cameraTarget={[FRAME.x.max * 0.52, 0.03, 0]}
+      fov={30}
+      framing="content"
+      maxPolarAngle={Math.PI / 2 - 0.08}
+      resetKey={motion}
+    />
   );
 }

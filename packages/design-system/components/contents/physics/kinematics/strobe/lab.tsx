@@ -323,7 +323,7 @@ function Flash({
     <>
       {Arr.map(balls, (ball, which) => (
         <group
-          key={which}
+          key={ball.vx}
           position={[ball.x, ball.y, DEPTHS[which] ?? DEPTHS[0]]}
         >
           {shot === "components" ? (
