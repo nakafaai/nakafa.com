@@ -3,7 +3,8 @@ import { expect, test } from "@playwright/test";
 import en from "@repo/internationalization/dictionaries/en.json" with {
   type: "json",
 };
-import { Array as Arr, Effect, Order, Record as Rec } from "effect";
+import { toPersonAnchorId } from "@repo/seo/jsonld/person";
+import { Array as Arr, Effect, Option, Order, Record as Rec } from "effect";
 import {
   CROWD_HERD,
   CROWD_TYPING_EVERY,
@@ -123,104 +124,65 @@ const verifyMarketingSurface = Effect.fn("NakafaE2E.verifyMarketingSurface")(
   }
 );
 
-const verifyContributorPayloads = Effect.fn(
-  "NakafaE2E.verifyContributorPayloads"
-)(function* (page: Page) {
-  yield* loadMarketingPage(page, "/en/contributor");
-  const gallery = page.locator("[data-contributor-gallery]");
-  const dialog = page.getByRole("dialog");
-  const firstContributor = yield* readFirstContributor(contributors);
-  const firstTrigger = gallery.locator(
-    `[data-contributor-username="${firstContributor.username}"]`
+/** The profile links a contributor's row holds, by address, in order. */
+function readProfileLinks(contributor: (typeof contributors)[number]) {
+  return Arr.sort(
+    Arr.filter(
+      Rec.values<string, string | undefined>(contributor.social ?? {}),
+      (href): href is string => href !== undefined
+    ),
+    Order.String
   );
+}
 
-  // Opening and closing proves this detached client boundary is interactive
-  // before the tooltip-specific hover and focus checks begin.
-  yield* Effect.promise(() => firstTrigger.click());
-  yield* Effect.promise(() => expect(dialog).toHaveCount(1));
-  yield* Effect.promise(() => page.keyboard.press("Escape"));
-  yield* Effect.promise(() => expect(dialog).toHaveCount(0));
-  yield* Effect.promise(() => expect(firstTrigger).toBeFocused());
-  // Closing the dialog can scroll a different trigger under the last click.
-  // Remove pointer ownership before verifying the focused tooltip contract.
-  yield* Effect.promise(() => page.mouse.move(0, 0));
-  yield* Effect.promise(() => page.keyboard.press("Tab"));
-  yield* Effect.promise(() => page.keyboard.press("Shift+Tab"));
-  yield* Effect.promise(() => expect(firstTrigger).toBeFocused());
-  // UI SDK's tooltip content has the tooltip role and only describes a
-  // trigger that names itself, so the trigger's aria-label owns its identity
-  // (`@ui-sdk/react/docs/components/tooltip.md`).
-  const tooltip = page.locator(
-    '[data-slot="tooltip-content"][data-open]:not([data-starting-style]):not([data-ending-style])'
-  );
-  yield* Effect.promise(() =>
-    expect(tooltip).toHaveText(firstContributor.name)
-  );
-  yield* Effect.promise(() => expect(tooltip).toBeVisible());
-  yield* Effect.promise(() => page.keyboard.press("Escape"));
-  yield* Effect.promise(() => expect(tooltip).toHaveCount(0));
-  yield* Effect.promise(() => page.mouse.move(0, 0));
-  yield* Effect.promise(() => firstTrigger.hover());
-  yield* Effect.promise(() =>
-    expect(tooltip).toHaveText(firstContributor.name)
-  );
-  yield* Effect.promise(() => expect(tooltip).toBeVisible());
-  yield* Effect.promise(() => page.mouse.move(0, 0));
-  yield* Effect.promise(() => expect(tooltip).toHaveCount(0));
-
-  for (const contributor of contributors) {
-    const trigger = gallery.locator(
-      `[data-contributor-username="${contributor.username}"]`
-    );
-    yield* Effect.promise(() => trigger.click());
-    yield* Effect.promise(() => expect(dialog).toHaveCount(1));
-    yield* Effect.promise(() =>
-      expect(dialog.getByRole("heading")).toHaveText(contributor.name)
-    );
-    yield* Effect.promise(() =>
-      expect(dialog).toHaveAccessibleName(contributor.name)
-    );
-
-    const actualSocialLinks = yield* Effect.promise(() =>
-      dialog
-        .locator('a[target="_blank"]')
-        .evaluateAll((links) =>
-          links.map((link) => link.getAttribute("href")).sort()
-        )
-    );
-    const expectedSocialLinks = Arr.sort(
-      Arr.filter(
-        Rec.values<string, string | undefined>(contributor.social ?? {}),
-        (href): href is string => href !== undefined
-      ),
-      Order.String
-    );
-    yield* Effect.sync(() =>
-      expect(actualSocialLinks).toEqual(expectedSocialLinks)
-    );
-
-    yield* Effect.promise(() => page.keyboard.press("Escape"));
-    yield* Effect.promise(() => expect(dialog).toHaveCount(0));
-    yield* Effect.promise(() => expect(trigger).toBeFocused());
-  }
-});
-
-const verifyContributorPage = Effect.fn("NakafaE2E.verifyContributorPage")(
+const verifyContributorPeople = Effect.fn("NakafaE2E.verifyContributorPeople")(
   function* (page: Page) {
     yield* loadMarketingPage(page, "/en/contributor");
-    const gallery = page.locator("[data-contributor-gallery]");
-    const triggers = gallery.locator("[data-contributor-username]");
-    yield* Effect.promise(() => expect(gallery).toHaveCount(1));
+    const rows = page.locator('[data-slot="contributor-people"] li');
+    yield* Effect.promise(() => expect(rows).toHaveCount(contributors.length));
+
+    for (const contributor of contributors) {
+      const row = rows.filter({
+        has: page.getByRole("heading", {
+          exact: true,
+          level: 3,
+          name: contributor.name,
+        }),
+      });
+      yield* Effect.promise(() => expect(row).toHaveCount(1));
+      const actualProfileLinks = yield* Effect.promise(() =>
+        row
+          .locator('a[target="_blank"]')
+          .evaluateAll((links) =>
+            links.map((link) => link.getAttribute("href")).sort()
+          )
+      );
+      yield* Effect.sync(() =>
+        expect(actualProfileLinks).toEqual(readProfileLinks(contributor))
+      );
+    }
+
+    // A lesson's byline links each person at the anchor of their row.
+    const first = yield* readFirstContributor(contributors);
+    const anchor = Option.getOrThrow(toPersonAnchorId(first.name));
     yield* Effect.promise(() =>
-      expect(triggers).toHaveCount(contributors.length)
+      expect(page.locator(`[id="${anchor}"] h3`)).toHaveText(first.name)
     );
-    const lastTrigger = triggers.last();
-    yield* Effect.promise(() => expect(lastTrigger).toBeVisible());
-    yield* Effect.promise(() => expect(lastTrigger).toBeEnabled());
-    yield* Effect.promise(() => lastTrigger.press("Enter"));
-    yield* Effect.promise(() =>
-      expect(page.getByRole("dialog")).toHaveCount(1)
+
+    // A profile link is an icon, so its tooltip names it on focus and on hover.
+    const link = rows.locator('a[target="_blank"]').first();
+    const label = yield* Effect.promise(() => link.getAttribute("aria-label"));
+    const tooltip = page.locator(
+      '[data-slot="tooltip-content"][data-open]:not([data-starting-style]):not([data-ending-style])'
     );
+    yield* Effect.promise(() => link.focus());
+    yield* Effect.promise(() => expect(tooltip).toHaveText(label ?? ""));
+    yield* Effect.promise(() => page.keyboard.press("Escape"));
+    yield* Effect.promise(() => expect(tooltip).toHaveCount(0));
+    yield* Effect.promise(() => link.hover());
+    yield* Effect.promise(() => expect(tooltip).toHaveText(label ?? ""));
+    yield* Effect.promise(() => page.mouse.move(0, 0));
+    yield* Effect.promise(() => expect(tooltip).toHaveCount(0));
   }
 );
 
@@ -241,7 +203,7 @@ for (const viewport of targetViewports) {
   });
 }
 
-test.describe("the contributor gallery's one dialog", () => {
+test.describe("the contributor page", () => {
   test.use({
     viewport: {
       height: desktopViewport.height,
@@ -249,19 +211,11 @@ test.describe("the contributor gallery's one dialog", () => {
     },
   });
 
-  test("renders every contributor through one dialog root", async ({
+  test("lists every contributor as text with their profiles", async ({
     page,
   }) => {
     await Effect.runPromise(
-      withObservedPageErrors(page, verifyContributorPayloads(page))
-    );
-  });
-
-  test("uses the same one-root gallery on the contributor page", async ({
-    page,
-  }) => {
-    await Effect.runPromise(
-      withObservedPageErrors(page, verifyContributorPage(page))
+      withObservedPageErrors(page, verifyContributorPeople(page))
     );
   });
 });

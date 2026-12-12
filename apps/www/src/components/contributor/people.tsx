@@ -120,7 +120,14 @@ function PersonRow({ person }: { person: Person }) {
   );
 }
 
-/** A contributor's profiles elsewhere, each opening in a new tab. */
+/** The profiles a contributor may link, in the order a row shows them. */
+const PROFILES = [
+  { icon: NewTwitterIcon, key: "twitter", label: "Twitter" },
+  { icon: GithubIcon, key: "github", label: "GitHub" },
+  { icon: Linkedin02Icon, key: "linkedin", label: "LinkedIn" },
+] as const;
+
+/** A contributor's profiles elsewhere, each an icon named by its tooltip, opening in a new tab. */
 function ContributorLinks({
   social,
 }: {
@@ -128,60 +135,30 @@ function ContributorLinks({
 }) {
   return (
     <>
-      {social.twitter && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <a
-                aria-label="Twitter"
-                className={buttonVariants({ size: "icon", variant: "outline" })}
-                href={social.twitter}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <HugeIcons icon={NewTwitterIcon} />
-              </a>
-            }
-          />
-          <TooltipContent>Twitter</TooltipContent>
-        </Tooltip>
-      )}
-      {social.github && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <a
-                aria-label="GitHub"
-                className={buttonVariants({ size: "icon", variant: "outline" })}
-                href={social.github}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <HugeIcons icon={GithubIcon} />
-              </a>
-            }
-          />
-          <TooltipContent>GitHub</TooltipContent>
-        </Tooltip>
-      )}
-      {social.linkedin && (
-        <Tooltip>
-          <TooltipTrigger
-            render={
-              <a
-                aria-label="LinkedIn"
-                className={buttonVariants({ size: "icon", variant: "outline" })}
-                href={social.linkedin}
-                rel="noopener noreferrer"
-                target="_blank"
-              >
-                <HugeIcons icon={Linkedin02Icon} />
-              </a>
-            }
-          />
-          <TooltipContent>LinkedIn</TooltipContent>
-        </Tooltip>
-      )}
+      {Arr.map(PROFILES, ({ icon, key, label }) => {
+        const href = social[key];
+        return href === undefined ? null : (
+          <Tooltip key={key}>
+            <TooltipTrigger
+              render={
+                <a
+                  aria-label={label}
+                  className={buttonVariants({
+                    size: "icon",
+                    variant: "outline",
+                  })}
+                  href={href}
+                  rel="noopener noreferrer"
+                  target="_blank"
+                >
+                  <HugeIcons icon={icon} />
+                </a>
+              }
+            />
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        );
+      })}
     </>
   );
 }
