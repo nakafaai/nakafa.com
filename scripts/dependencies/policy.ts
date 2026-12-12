@@ -135,8 +135,8 @@ const TIPTAP_DECLARATIONS: readonly (readonly [string, readonly string[]])[] = [
   ],
 ];
 /**
- * Confect moves with the Effect cohort: 10.6.0 admits only effect ~4.1.0. The
- * catalog holds `@confect/core`, and each manifest pins the rest exactly.
+ * Confect moves with the Effect cohort: 11.1.0 peers effect ~4.2.0. The catalog
+ * holds `@confect/core`, and each manifest pins the rest exactly.
  */
 const CONFECT_COHORT_VERSION = "11.1.0";
 /**

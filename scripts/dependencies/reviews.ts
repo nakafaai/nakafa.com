@@ -49,7 +49,7 @@ export const REGISTRY_REVIEWS = [
   [
     "@confect/core@latest",
     "11.1.0",
-    "Confect is held at 10.6.0 (CONFECT_COHORT_VERSION) while its 11 migration lands in its own change. 11.0.0 binds every table read and write to a generated table module (_generated/tables/<name>), imports FunctionImpl, GroupImpl and MiddlewareImpl from _generated/server without the schema argument, makes its tagged errors nominal, and replaces TestConfect.layer(schema, ...) with TestConfect.layer<typeof schema>(tableNames, ...); 11.1.0 requires effect ~4.2.0 and adds Dependency.layer and confect/dependencies.ts. 10.6.0 runs on effect 4.2.1 and passes every test. Checked 12 December 2026.",
+    "Confect 11.1.0 is the latest release and the adopted cohort (CONFECT_COHORT_VERSION). 11.0.0 binds every table read and write to a generated table module (_generated/tables/<name>), so each db.table(\"x\") reads the table's handle and a table definition module never imports a handle; FunctionImpl, GroupImpl and MiddlewareImpl come from _generated/server without the schema argument; TestConfect.layer and the mutation layer take the schema as a type argument and the generated tableNames, and the action layer and the DatabaseReader and DatabaseWriter layers take it as a type argument; tagged errors are nominal; and the generated spec imports GroupSpec as GroupSpec_, which the refs generator (scripts/refs/assembly.ts) now reads from the import. 11.1.0 requires effect ~4.2.0 and adds Dependency.layer and confect/dependencies.ts, which no group needs yet. Checked 12 December 2026.",
   ],
   [
     "@effect/tsgo@latest",
