@@ -5,16 +5,17 @@ import {
   THREE_DIAGRAM_MINIMUM_FONT_SIZE,
   THREE_FONT_SIZE,
 } from "@repo/design-system/components/three/data/constants";
+import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { useRequired } from "@repo/design-system/hooks/required";
 import {
   createArcPoints,
   GRAPH_ANGLE_ARC_SEGMENTS,
   GRAPH_FULL_CIRCLE_SEGMENTS,
   GRAPH_POINT_SEGMENTS,
-} from "@repo/design-system/components/three/data/quality";
-import { ThreeLabel } from "@repo/design-system/components/three/label";
-import { useRequired } from "@repo/design-system/hooks/required";
+} from "@repo/design-system/lib/geometry/quality";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { getCos, getRadians, getSin } from "@repo/math/angles";
+import { Array as Arr } from "effect";
 import { createContext, useMemo } from "react";
 import { Vector3 } from "three";
 
@@ -45,10 +46,9 @@ const EPSILON = 1e-10;
 const FULL_CIRCLE_RADIANS = Math.PI * 2;
 
 // Pre-calculate static circle points once.
-const STATIC_CIRCLE_POINTS = createArcPoints(
-  1,
-  FULL_CIRCLE_RADIANS,
-  GRAPH_FULL_CIRCLE_SEGMENTS
+const STATIC_CIRCLE_POINTS = Arr.map(
+  createArcPoints(1, FULL_CIRCLE_RADIANS, GRAPH_FULL_CIRCLE_SEGMENTS),
+  (point) => new Vector3(point.x, point.y, point.z)
 );
 
 /**
@@ -63,7 +63,11 @@ function UnitCircleScene() {
   const sineLabelDirection = cos < -EPSILON ? -1 : 1;
 
   const arcPoints = useMemo(
-    () => createArcPoints(ARC_RADIUS, angleInRadians, GRAPH_ANGLE_ARC_SEGMENTS),
+    () =>
+      Arr.map(
+        createArcPoints(ARC_RADIUS, angleInRadians, GRAPH_ANGLE_ARC_SEGMENTS),
+        (point) => new Vector3(point.x, point.y, point.z)
+      ),
     [angleInRadians]
   );
 

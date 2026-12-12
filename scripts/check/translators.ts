@@ -12,7 +12,6 @@ import {
   isArrayLiteralExpression,
   isAsExpression,
   isCallExpression,
-  isExportDeclaration,
   isIdentifier,
   isImportDeclaration,
   isNamedImports,
@@ -24,9 +23,12 @@ import {
   isStringLiteral,
   isTemplateExpression,
   isVariableStatement,
-  SyntaxKind,
 } from "tsrs/ast";
-import { loadsExport, loadsImport } from "#scripts/check/kinds";
+import {
+  onDemandSpecifiers,
+  resolveModule,
+  staticSpecifiers,
+} from "#scripts/check/imports";
 import { descendants } from "#scripts/check/source";
 
 /** The loaders that take a route's namespace list as their second argument. */
@@ -48,45 +50,6 @@ export interface Facts {
   readonly unnamed: readonly number[];
 }
 
-/** The repository path a specifier names from `file`, before its extension: the app alias, a package, or a relative path. */
-function specifierBase(file: string, specifier: string) {
-  if (Str.startsWith("@/")(specifier)) {
-    return Option.some(`apps/www/src/${specifier.slice(2)}`);
-  }
-  if (Str.startsWith("@repo/")(specifier)) {
-    return Option.some(`packages/${specifier.slice("@repo/".length)}`);
-  }
-  if (!Str.startsWith(".")(specifier)) {
-    return Option.none();
-  }
-  const segments = Arr.appendAll(
-    Arr.dropRight(Str.split(file, "/"), 1),
-    Str.split(specifier, "/")
-  );
-  return Option.some(
-    Arr.join(
-      Arr.reduce(segments, Arr.empty<string>(), (path, segment) => {
-        if (segment === "..") {
-          return Arr.dropRight(path, 1);
-        }
-        return segment === "." ? path : Arr.append(path, segment);
-      }),
-      "/"
-    )
-  );
-}
-
-/** The authored module a specifier names from `file`, when one of `modules` answers it. */
-function resolveModule(
-  modules: (file: string) => boolean,
-  file: string,
-  specifier: string
-) {
-  return Option.flatMap(specifierBase(file, specifier), (base) =>
-    Arr.findFirst([`${base}.ts`, `${base}.tsx`, base], modules)
-  );
-}
-
 /** The literal text of a node that can spell a message key, or the static head of a template. */
 function keyText(node: Node) {
   if (isStringLiteral(node) || isNoSubstitutionTemplateLiteral(node)) {
@@ -95,30 +58,6 @@ function keyText(node: Node) {
   return isTemplateExpression(node)
     ? Option.some(node.head.text)
     : Option.none();
-}
-
-/** The specifiers of a module's value imports, re-exports and on-demand imports: a type-only one loads nothing. */
-function loadedSpecifiers(sourceFile: SourceFile, nodes: readonly Node[]) {
-  const statements = Arr.filterMap(sourceFile.statements, (statement) => {
-    if (isImportDeclaration(statement) && loadsImport(statement)) {
-      return Result.succeed(statement.moduleSpecifier);
-    }
-    return isExportDeclaration(statement) &&
-      loadsExport(statement) &&
-      statement.moduleSpecifier !== undefined
-      ? Result.succeed(statement.moduleSpecifier)
-      : Result.failVoid;
-  });
-  const onDemand = Arr.flatMap(nodes, (node) =>
-    isCallExpression(node) && node.expression.kind === SyntaxKind.ImportKeyword
-      ? Arr.take(node.arguments, 1)
-      : []
-  );
-  return Arr.filterMap(Arr.appendAll(statements, onDemand), (specifier) =>
-    isStringLiteral(specifier)
-      ? Result.succeed(specifier.text)
-      : Result.failVoid
-  );
 }
 
 /** Whether a node calls the function of that name, as `useTranslations("Common")` does. */
@@ -145,11 +84,13 @@ export function moduleFacts(
   const translators = Arr.filter(nodes, translates);
   return {
     bare: Arr.some(translators, (node) => Option.isNone(firstArgument(node))),
-    imports: Arr.filterMap(loadedSpecifiers(sourceFile, nodes), (specifier) =>
-      Option.match(
-        resolveModule((path) => HashSet.has(modules, path), file, specifier),
-        { onNone: () => Result.failVoid, onSome: Result.succeed }
-      )
+    imports: Arr.filterMap(
+      Arr.appendAll(staticSpecifiers(sourceFile), onDemandSpecifiers(nodes)),
+      (specifier) =>
+        Option.match(
+          resolveModule((path) => HashSet.has(modules, path), file, specifier),
+          { onNone: () => Result.failVoid, onSome: Result.succeed }
+        )
     ),
     keys: Arr.filterMap(nodes, (node) =>
       keyText(node).pipe(

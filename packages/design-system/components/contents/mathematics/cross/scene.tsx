@@ -5,13 +5,13 @@ import { useCalculusColors } from "@repo/design-system/components/contents/mathe
 import { ParameterSweep } from "@repo/design-system/components/contents/mathematics/sweep";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { ArrowHelper } from "@repo/design-system/components/three/arrow";
+import { Facets } from "@repo/design-system/components/three/facets";
+import { GraphTag } from "@repo/design-system/components/three/tag";
 import {
   createArcPoints,
   GRAPH_ANGLE_ARC_SEGMENTS,
   GRAPH_ARROW_SEGMENTS,
-} from "@repo/design-system/components/three/data/quality";
-import { Facets } from "@repo/design-system/components/three/facets";
-import { GraphTag } from "@repo/design-system/components/three/tag";
+} from "@repo/design-system/lib/geometry/quality";
 import { Array as Arr } from "effect";
 import type { ComponentProps } from "react";
 import { useMemo } from "react";
