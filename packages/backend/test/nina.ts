@@ -208,6 +208,15 @@ export function ninaStream(parts: StreamPart[]) {
   };
 }
 
+/**
+ * A model call that answers every attempt with a fresh stream of `parts`. The
+ * AI SDK calls the model again after a retryable error that ends a stream before
+ * its first output, and a stream is used up once.
+ */
+export function ninaStreams(parts: StreamPart[]) {
+  return () => Promise.resolve(ninaStream(parts));
+}
+
 export const ninaToolInput = {
   request: "Read the page",
   objective: "Gather evidence",

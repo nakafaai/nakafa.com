@@ -8,7 +8,11 @@ import { TURN_DEADLINE } from "@repo/backend/confect/nina/deadline";
 import { readThread } from "@repo/backend/confect/nina/sealed/thread";
 import { SealedReadError } from "@repo/backend/confect/nina/sealed.spec";
 import { failures, provider } from "@repo/backend/test/gateway";
-import { createNinaTest, ninaStream } from "@repo/backend/test/nina";
+import {
+  createNinaTest,
+  ninaStream,
+  ninaStreams,
+} from "@repo/backend/test/nina";
 import { stubReport } from "@repo/backend/test/nina/report";
 import { encodeJsonText } from "@repo/utilities/json";
 import { APICallError } from "ai";
@@ -59,11 +63,13 @@ it.effect.each([
   ],
   [
     "a raw provider error",
+    // The SDK asks a retryable error again at once, because the provider names no wait.
     new APICallError({
       message: "private provider response",
       url: "https://provider.example.invalid",
       requestBodyValues: { prompt: "private prompt" },
       responseBody: "private-secret",
+      responseHeaders: { "retry-after-ms": "0" },
       statusCode: 429,
     }),
     {
@@ -79,7 +85,7 @@ it.effect.each([
       const capture = stubReport();
       provider.languageModel.mockReturnValue(
         new MockLanguageModelV4({
-          doStream: ninaStream([{ type: "error", error }]),
+          doStream: ninaStreams([{ type: "error", error }]),
         })
       );
       const f = yield* Effect.promise(() =>
