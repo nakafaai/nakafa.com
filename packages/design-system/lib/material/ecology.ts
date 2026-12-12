@@ -4,9 +4,12 @@
  * A simulation that shows one of them takes its colour from here, so it looks the same in every lesson.
  */
 export const ECOLOGY_COLORS = {
-  // CarbonBudgetLab: an enamelled soaking tub, its bathwater, and its chrome
-  // filler and waste.
+  // CarbonBudgetLab: a soaking tub, its bathwater, and its chrome
+  // filler and waste; the deep tub's water seen through its glass wall, and
+  // the darker line where the water meets the glass.
   bathwater: "#9fd2d4",
+  bathwaterDeep: "#3b8793",
+  bathwaterLine: "#2c6672",
   chromeShadow: "#3e444a",
   chromeSpecular: "#fbfcfd",
   porcelain: "#f4f1eb",

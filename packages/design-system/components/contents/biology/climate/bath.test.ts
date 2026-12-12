@@ -1,5 +1,6 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
+  FLOOR,
   fillOf,
   flowOf,
   insideAt,
@@ -20,7 +21,7 @@ describe("the bath's water", () => {
     expect(fillOf(600)).toBe(1);
     expect(fillOf(900)).toBe(1);
     expect(fillOf(100)).toBe(0);
-    expect(surfaceOf(600)).toBeCloseTo(SHELL[5][1] - WALL);
+    expect(surfaceOf(600)).toBeCloseTo(SHELL[4][1] - WALL);
     expect(surfaceOf(425)).toBeGreaterThan(surfaceOf(280));
   });
 
@@ -32,14 +33,15 @@ describe("the bath's water", () => {
 
 describe("insideAt", () => {
   it("is nothing under the floor and a wall in from the outside above the curve", () => {
-    expect(insideAt(0.1)).toBe(0);
-    expect(insideAt(0.5)).toBeCloseTo(SHELL[5][0] - WALL);
-    expect(insideAt(0.7)).toBeCloseTo(SHELL[5][0] - WALL);
+    expect(insideAt(0.25)).toBe(0);
+    expect(insideAt(0.5)).toBeCloseTo(SHELL[4][0] - WALL);
+    expect(insideAt(0.97)).toBeCloseTo(SHELL[4][0] - WALL);
+    expect(insideAt(1.2)).toBeCloseTo(SHELL[4][0] - WALL);
   });
 
-  it("lies farther in where the wall slopes toward the floor", () => {
-    expect(insideAt(0.2)).toBeLessThan(insideAt(0.5));
-    expect(insideAt(0.2)).toBeGreaterThan(0.2);
+  it("lies farther in where the edge rounds toward the floor", () => {
+    expect(insideAt(FLOOR + 0.001)).toBeLessThan(insideAt(0.5));
+    expect(insideAt(FLOOR + 0.001)).toBeGreaterThan(0.3);
   });
 });
 

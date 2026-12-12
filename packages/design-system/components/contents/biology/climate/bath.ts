@@ -6,31 +6,31 @@ import { Array as Arr, Option } from "effect";
 const TANK = { empty: 250, full: 600 } as const;
 
 /**
- * The outside of a freestanding enamelled soaking tub, turned about its
- * upright axis, in metres across its width before it is drawn out to its
- * length: a narrow foot that swells into a straight upright wall and a rim
- * 66 cm above the floor, as a cast-iron bath stands on its four short feet.
+ * The outside of a freestanding glass soaking tub, turned about its upright
+ * axis, in metres across its width before it is drawn out to its length:
+ * a flat floor 30 cm above the room's floor on its legs, a tight rounded
+ * edge and a straight upright wall to a rim 98 cm up, so the water stands
+ * 65 cm deep when full and its level reads against the clear wall.
  */
 export const SHELL = [
-  [0, 0.14],
-  [0.25, 0.14],
-  [0.32, 0.165],
-  [0.362, 0.23],
-  [0.375, 0.3],
-  [0.375, 0.66],
+  [0, 0.3],
+  [0.355, 0.3],
+  [0.372, 0.308],
+  [0.375, 0.325],
+  [0.375, 0.98],
 ] as const;
 
-/** The enamelled iron wall, 2.2 cm thick; its floor is half as thick again. */
-export const WALL = 0.022;
+/** The toughened glass wall, 12 mm thick; its floor is half as thick again. */
+export const WALL = 0.012;
 
-/** A bath 1.7 m long and 75 cm wide: its width is drawn out this many times along its length. */
-export const STRETCH = 1.7 / 0.75;
+/** A deep tub 1.15 m long and 75 cm wide: its width is drawn out this many times along its length. */
+export const STRETCH = 1.15 / 0.75;
 
-/** The top of the glazed floor inside the tub. */
-const FLOOR = SHELL[0][1] + WALL * 1.5;
+/** The top of the glass floor inside the tub. */
+export const FLOOR = SHELL[0][1] + WALL * 1.5;
 
 /** The highest the water stands: just under the rounded lip. */
-const LIP = SHELL[5][1] - WALL;
+const LIP = SHELL[4][1] - WALL;
 
 /** How wide a stream runs per GtC a year, in metres of radius. */
 const STREAM_PER_GTC = 0.0016;
@@ -57,7 +57,7 @@ export function surfaceOf(level: number) {
 export const MARK = surfaceOf(BUDGET.preindustrial);
 
 /**
- * How far the glaze inside the tub stands from its axis at height `y`,
+ * How far the inside of the glass stands from its axis at height `y`,
  * across its width: the outside at that height less the wall, measured
  * level, so where the wall slopes the inside lies farther in. Below the
  * floor it is nothing.
@@ -71,7 +71,7 @@ export function insideAt(y: number) {
     ([, [, top]]) => y <= top
   );
   return Option.match(leg, {
-    onNone: () => SHELL[5][0] - WALL,
+    onNone: () => SHELL[4][0] - WALL,
     onSome: ([[r0, y0], [r1, y1]]) => {
       const t = (y - y0) / (y1 - y0);
       const level = Math.abs(y1 - y0) / Math.hypot(r1 - r0, y1 - y0);

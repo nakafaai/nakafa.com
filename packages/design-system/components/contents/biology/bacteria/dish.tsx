@@ -159,8 +159,19 @@ const HALO_DISC = [
   [0, 0],
 ] as const;
 
-/** The radii of the halo's discs, in scene units: sugar is richest nearest the crystal. */
-const HALO = Arr.makeBy(16, (step) => 3 + step * 1.6);
+/**
+ * The halo's discs, in micrometres: the first fills the well, and each next
+ * one is smaller and nearer the crystal, so the stack is richest at the
+ * crystal and thins across the well to its far side, and none passes the
+ * well's wall.
+ */
+const HALO = Arr.makeBy(16, (step) => {
+  const share = step / 15;
+  return {
+    radius: DISH / 2 - 5 - share * 170,
+    x: share * CRYSTAL_X,
+  };
+});
 
 /**
  * A cell in the dish, in micrometres: its state, its motors, its body and
@@ -322,14 +333,16 @@ export function ChemotaxisDish({
         </mesh>
       </CameraBounds>
       <CameraBounds exclude>
-        <group position={[CRYSTAL_X * UNIT, 0, 0]} scale={[1.25, 1, 1]}>
-          {Arr.map(HALO, (radius, step) => (
-            <mesh key={radius} position={[0, 0.002 * step, 0]} scale={radius}>
-              <Turn profile={HALO_DISC} />
-              <Matter color={sugarTint} of="paint" opacity={0.08} />
-            </mesh>
-          ))}
-        </group>
+        {Arr.map(HALO, ({ radius, x }, step) => (
+          <mesh
+            key={radius}
+            position={[x * UNIT, 0.002 * step, 0]}
+            scale={radius * UNIT}
+          >
+            <Turn profile={HALO_DISC} />
+            <Matter color={sugarTint} of="paint" opacity={0.1} />
+          </mesh>
+        ))}
       </CameraBounds>
       <group
         position={[CRYSTAL_X * UNIT, 0, 0]}
