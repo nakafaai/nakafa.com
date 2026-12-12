@@ -1,11 +1,12 @@
 import { compareSitemapPaths } from "@repo/backend/confect/contentRelease/sitemap";
-import { Array as Arr, Effect } from "effect";
+import { Array as Arr, Effect, HashSet } from "effect";
 import { readPublishedPageCatalog } from "@/lib/content/page/catalog";
 import { readPublishedQuranCatalog } from "@/lib/content/quran/publication";
 import {
   readPublishedTryoutSitemap,
   readPublishedTryoutSitemapCount,
 } from "@/lib/content/tryout/sitemap";
+import { readUnlistedCurriculumPaths } from "@/lib/curriculum/listing.server";
 import { COMPARE_ROUTES } from "@/lib/marketing/compare";
 import {
   CONSUMER_FEATURE_ROUTES,
@@ -25,6 +26,7 @@ import {
   SitemapPageNotFoundError,
 } from "@/lib/sitemap/identity";
 import { pinSitemapRelease } from "@/lib/sitemap/pin";
+import { isTryoutHubPath } from "@/lib/tryout/listing";
 
 const curriculaRoute = "/curricula";
 const tryoutRoute = "/try-out";
@@ -85,14 +87,18 @@ export const readSitemapRoutePage = Effect.fn("www.sitemap.routePage")(
     }
 
     if (isProgramSitemapPage(page)) {
-      const { routes } = yield* readFamilyPartition(
-        pageId,
-        page.kind,
-        page.locale,
-        page.partition
-      );
+      const [{ routes }, unlisted] = yield* Effect.all([
+        readFamilyPartition(pageId, page.kind, page.locale, page.partition),
+        readUnlistedCurriculumPaths(page.locale),
+      ]);
       const { program } = yield* readSitemapDates();
-      return { routes: dateRoutes(routes, program) };
+      // A curriculum page that lists no lessons stays a page the build writes, but the sitemap leaves it out.
+      const marked = Arr.map(routes, (route) =>
+        HashSet.has(unlisted, route.path.slice(1))
+          ? { ...route, unlisted: true as const }
+          : route
+      );
+      return { routes: dateRoutes(marked, program) };
     }
 
     if (isTryoutSitemapPage(page)) {
@@ -110,9 +116,12 @@ export const readSitemapRoutePage = Effect.fn("www.sitemap.routePage")(
       if (!artifact) {
         return yield* missing;
       }
-      const artifactRoutes = Arr.map(artifact.paths, (publicPath) => ({
-        path: routeToPath(publicPath),
-      }));
+      // A country or a group holds no sets of its own: the build writes it, the sitemap leaves it out.
+      const artifactRoutes = Arr.map(artifact.paths, (publicPath) =>
+        isTryoutHubPath(publicPath)
+          ? { path: routeToPath(publicPath), unlisted: true as const }
+          : { path: routeToPath(publicPath) }
+      );
       const { assessment } = yield* readSitemapDates();
       yield* verify;
       return {
@@ -168,8 +177,16 @@ export const readSitemapRoutePage = Effect.fn("www.sitemap.routePage")(
 
     const dates = yield* readSitemapDates();
     return {
+      // The curriculum chooser lists no lessons: the build writes it, the sitemap leaves it out.
       routes: Arr.flatMap(baseRoutes, (path) =>
-        dateRoutes([{ path }], readBaseRouteDate(path, dates))
+        dateRoutes(
+          [
+            path === curriculaRoute
+              ? { path, unlisted: true as const }
+              : { path },
+          ],
+          readBaseRouteDate(path, dates)
+        )
       ),
     };
   }

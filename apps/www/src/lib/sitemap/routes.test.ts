@@ -1,7 +1,7 @@
 // @vitest-environment node
 
 import { beforeEach, describe, expect, it } from "@effect/vitest";
-import { Array as Arr, Effect } from "effect";
+import { Array as Arr, Effect, HashSet } from "effect";
 import { readSitemapRoutePage } from "@/lib/sitemap/routes";
 import { pageProjection } from "@/test/sitemap";
 
@@ -35,6 +35,9 @@ const activeMocks = vi.hoisted(() => ({
 const storeMocks = vi.hoisted(() => ({
   queryContentStore: vi.fn(),
 }));
+const listingMocks = vi.hoisted(() => ({
+  readUnlistedCurriculumPaths: vi.fn(),
+}));
 
 /** The day each snapshot family of the test release last changed. */
 const SNAPSHOT_DATES = {
@@ -50,6 +53,7 @@ vi.mock("@/lib/content/quran/publication", () => quranMocks);
 vi.mock("@/lib/content/tryout/sitemap", () => tryoutMocks);
 vi.mock("@/lib/content/published/active", () => activeMocks);
 vi.mock("@/lib/content/store/query", () => storeMocks);
+vi.mock("@/lib/curriculum/listing.server", () => listingMocks);
 
 /** Makes the readers behind one non-partition sitemap page answer with routes. */
 function serveFoundPage(pageId: string) {
@@ -87,6 +91,9 @@ function landRelease() {
 
 beforeEach(() => {
   vi.resetAllMocks();
+  listingMocks.readUnlistedCurriculumPaths.mockReturnValue(
+    Effect.succeed(HashSet.empty())
+  );
   activeMocks.expireActiveContentIdentity.mockReturnValue(Effect.void);
   activeMocks.readActiveContentIdentity.mockReturnValue(
     Effect.succeed({ releaseId: "release-sitemap" })
@@ -266,18 +273,28 @@ describe("sitemap route pages", () => {
     })
   );
 
-  it.effect("serves signed try-out routes", () =>
-    Effect.gen(function* () {
-      tryoutMocks.readPublishedTryoutSitemap.mockReturnValue(
-        Effect.succeed({
-          paths: ["try-out/indonesia/snbt/2027/set-1", "try-out/indonesia"],
-        })
-      );
-      expect(yield* readPaths("tryout_en_0")).toEqual([
-        "/try-out/indonesia",
-        "/try-out/indonesia/snbt/2027/set-1",
-      ]);
-    })
+  it.effect(
+    "serves signed try-out routes, a country and a group unlisted",
+    () =>
+      Effect.gen(function* () {
+        serveFoundPage("tryout_en_0");
+        tryoutMocks.readPublishedTryoutSitemap.mockReturnValue(
+          Effect.succeed({
+            paths: ["try-out/indonesia/tka/sma/english", "try-out/indonesia"],
+          })
+        );
+        expect((yield* readSitemapRoutePage("tryout_en_0")).routes).toEqual([
+          {
+            lastModified: "2026-10-01",
+            path: "/try-out/indonesia",
+            unlisted: true,
+          },
+          {
+            lastModified: "2026-10-01",
+            path: "/try-out/indonesia/tka/sma/english",
+          },
+        ]);
+      })
   );
 
   it.effect("dates each snapshot family's pages by its snapshot", () =>
@@ -293,8 +310,15 @@ describe("sitemap route pages", () => {
       expect((yield* readSitemapRoutePage("program_en_p0")).routes).toEqual([
         { lastModified: "2026-10-02", path: "/curricula/merdeka" },
       ]);
+      expect(listingMocks.readUnlistedCurriculumPaths).toHaveBeenCalledWith(
+        "en"
+      );
       expect((yield* readSitemapRoutePage("tryout_en_0")).routes).toEqual([
-        { lastModified: "2026-10-01", path: "/try-out/indonesia" },
+        {
+          lastModified: "2026-10-01",
+          path: "/try-out/indonesia",
+          unlisted: true,
+        },
       ]);
       expect((yield* readSitemapRoutePage("quran_en")).routes).toEqual([
         { path: "/quran/1" },
@@ -318,7 +342,7 @@ describe("sitemap route pages", () => {
         { path: "/compare/nakafa-vs-quipper" },
         { path: "/compare/nakafa-vs-ruangguru" },
         { path: "/contributor" },
-        { lastModified: "2026-10-02", path: "/curricula" },
+        { lastModified: "2026-10-02", path: "/curricula", unlisted: true },
         { path: "/features/3d-labs" },
         { path: "/features/ai-tutor" },
         { path: "/features/curriculum" },
@@ -339,6 +363,36 @@ describe("sitemap route pages", () => {
         { lastModified: "2026-10-01", path: "/try-out" },
       ]);
     })
+  );
+
+  it.effect(
+    "marks a curriculum page that lists no lessons unlisted and keeps it for the build",
+    () =>
+      Effect.gen(function* () {
+        programMocks.readPublishedProgramBuckets.mockReturnValue(
+          Effect.succeed({ buckets: ["001"], managed: true, routeCount: 2 })
+        );
+        programMocks.readPublishedProgramSitemap.mockReturnValue(
+          Effect.succeed({
+            routes: [
+              { publicPath: "curriculum/singapore-moe" },
+              { publicPath: "curriculum/singapore-moe/secondary" },
+            ],
+          })
+        );
+        listingMocks.readUnlistedCurriculumPaths.mockReturnValue(
+          Effect.succeed(HashSet.make("curriculum/singapore-moe/secondary"))
+        );
+
+        expect((yield* readSitemapRoutePage("program_en_p0")).routes).toEqual([
+          { lastModified: "2026-10-02", path: "/curriculum/singapore-moe" },
+          {
+            lastModified: "2026-10-02",
+            path: "/curriculum/singapore-moe/secondary",
+            unlisted: true,
+          },
+        ]);
+      })
   );
 
   it.effect(
