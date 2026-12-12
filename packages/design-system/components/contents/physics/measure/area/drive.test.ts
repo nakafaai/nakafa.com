@@ -7,6 +7,7 @@ import {
   graphRows,
   postsAlong,
   roadSpan,
+  staggerLabels,
 } from "@repo/design-system/components/contents/physics/measure/area/drive";
 import { Array as Arr } from "effect";
 
@@ -107,12 +108,14 @@ describe("graphRows", () => {
   });
 });
 
+/** A number rounded to three places, to read in a test. */
+function round(value: number) {
+  return Math.round(value * 1000) / 1000;
+}
+
 /** A label's place, rounded to read in a test. */
 function placeOf(label: { readonly time: number; readonly velocity: number }) {
-  return [
-    Math.round(label.time * 1000) / 1000,
-    Math.round(label.velocity * 1000) / 1000,
-  ];
+  return [round(label.time), round(label.velocity)];
 }
 
 describe("areaLabels", () => {
@@ -125,6 +128,9 @@ describe("areaLabels", () => {
       [18, 6],
       [33.417, 8.167],
       [41.333, 6.667],
+    ]);
+    expect(Arr.map(labels, (label) => round(label.height))).toEqual([
+      8, 12, 16.333, 13.333,
     ]);
   });
 
@@ -148,7 +154,31 @@ describe("areaLabels", () => {
       { start: 0, stretches: [{ duration: 2, end: 0 }] },
       []
     );
-    expect(still).toEqual({ area: 0, ends: 2, time: 1, velocity: 0 });
+    expect(still).toEqual({
+      area: 0,
+      ends: 2,
+      height: 0,
+      time: 1,
+      velocity: 0,
+    });
+  });
+});
+
+describe("staggerLabels", () => {
+  const labels = areaLabels(LIGHTS, [48, 240, 160, 100]);
+  const heights = (gap: number) =>
+    Arr.map(staggerLabels(labels, gap), (label) => round(label.velocity));
+
+  it("keeps every label at its balance point when each has room", () => {
+    expect(staggerLabels(labels, 5)).toEqual(labels);
+  });
+
+  it("stands a crowded pair high and low in their regions", () => {
+    expect(heights(10)).toEqual([4, 6, 11.433, 4]);
+  });
+
+  it("alternates a whole crowded run, starting high", () => {
+    expect(heights(20)).toEqual([5.6, 3.6, 11.433, 4]);
   });
 });
 

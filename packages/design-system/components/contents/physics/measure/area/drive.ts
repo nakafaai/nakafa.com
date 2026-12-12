@@ -148,9 +148,11 @@ function centroid(at: number, ends: number, from: number, to: number) {
 
 /**
  * Where the label of each stretch's area stands on the graph: at the
- * balance point of its region, with the signed area it names in metres and
- * the moment the stretch ends, when its area is whole. A stretch whose line
- * crosses the axis is labelled in the part on the side its area counts.
+ * balance point of its region, with the signed area it names in metres, the
+ * moment the stretch ends, when its area is whole, and `height`, the
+ * velocity of the line above or below the label, where its region ends. A
+ * stretch whose line crosses the axis is labelled in the part on the side
+ * its area counts.
  */
 export function areaLabels(drive: Drive, areas: readonly number[]) {
   return Arr.map(drive.stretches, (stretch, index) => {
@@ -169,8 +171,53 @@ export function areaLabels(drive: Drive, areas: readonly number[]) {
     const place = before
       ? centroid(at, crossing, from, crossing === ends ? stretch.end : 0)
       : centroid(crossing, ends, 0, stretch.end);
-    return { area, ends, time: place.time, velocity: place.velocity };
+    return {
+      area,
+      ends,
+      height: driveAt(drive, place.time).velocity,
+      time: place.time,
+      velocity: place.velocity,
+    };
   });
+}
+
+/** How high a crowded label stands in its region, as a share of the region's height there. */
+const ROW = { high: 0.7, low: 0.3 };
+
+/**
+ * Lifts and lowers the labels that stand too close in time to read side by
+ * side. Each pair of neighbouring labels less than `gap` seconds apart is
+ * crowded; a run of crowded labels stands high and low in its regions in
+ * turn, the first high, so the texts stack instead of running into each
+ * other. A label with room keeps the balance point of its region.
+ */
+export function staggerLabels(
+  labels: ReturnType<typeof areaLabels>,
+  gap: number
+) {
+  const tight = Arr.map(
+    Arr.zip(labels, Arr.drop(labels, 1)),
+    ([left, right]) => right.time - left.time < gap
+  );
+  const joined = Arr.prepend(tight, false);
+  const crowded = Arr.zipWith(
+    joined,
+    Arr.append(tight, false),
+    (before, after) => before || after
+  );
+  const [, placed] = Arr.mapAccum(
+    Arr.zip(labels, Arr.zip(joined, crowded)),
+    false,
+    (wasHigh, [label, [follows, crowds]]) => {
+      if (!crowds) {
+        return [false, label] as const;
+      }
+      const high = !(follows && wasHigh);
+      const share = high ? ROW.high : ROW.low;
+      return [high, { ...label, velocity: label.height * share }] as const;
+    }
+  );
+  return placed;
 }
 
 /**
