@@ -33,7 +33,11 @@ export function Scaffold({ deck }: { readonly deck: number }) {
   return (
     <group>
       {Arr.map(tubes, ([from, to]) => (
-        <mesh castShadow key={`${from.join()}:${to.join()}`} receiveShadow>
+        <mesh
+          castShadow
+          key={`${Arr.join(Arr.map(from, String), ":")}:${Arr.join(Arr.map(to, String), ":")}`}
+          receiveShadow
+        >
           <Sweep ends="flat" path={[from, to]} radius={TUBE} />
           <Matter finish="cast" of="steel" />
         </mesh>

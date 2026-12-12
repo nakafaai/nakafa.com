@@ -56,7 +56,7 @@ const FRAME = {
 
 /** The ink of each reading: the light's amber, the heat's pink, and the cells' plain ink. */
 export const READING_COLORS = {
-  cells: getColor("SLATE", 100),
+  cells: getColor("SLATE", 200),
   heat: PLOT_COLORS.pink,
   light: PLOT_COLORS.amber,
 } as const;

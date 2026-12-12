@@ -16,7 +16,10 @@ import {
   STOVE,
   slurryOutline,
 } from "@repo/design-system/components/three/energy/dome";
-import { Burner } from "@repo/design-system/components/three/energy/flame";
+import {
+  Burner,
+  Flame,
+} from "@repo/design-system/components/three/energy/flame";
 import { Sweep, Turn } from "@repo/design-system/components/three/form/part";
 import { Matter } from "@repo/design-system/components/three/matter/material";
 import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
@@ -25,6 +28,7 @@ import { ENERGY_COLORS } from "@repo/design-system/lib/material/energy";
 import { KITCHEN_COLORS } from "@repo/design-system/lib/material/kitchen";
 import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
 import { Array as Arr } from "effect";
+import type { ReactNode } from "react";
 import { useEffect, useState } from "react";
 import type { BufferGeometry } from "three";
 import { DoubleSide, ExtrudeGeometry, Path, Shape, ShapeGeometry } from "three";
@@ -69,7 +73,7 @@ function faceOf(
       gap.lineTo(x, y);
     }
     gap.closePath();
-    shape.holes.push(gap);
+    shape.holes = [gap];
   }
   return shape;
 }
@@ -83,10 +87,10 @@ function useOwned<T extends BufferGeometry>(build: () => T) {
 
 /**
  * The kitchen hut on the ground: plastered walls at its back and right,
- * a roof of corrugated iron, a single-burner stove fed by the gas pipe with
- * a ring of blue flame as tall as `flame` allows, and a pot over it.
+ * a roof of corrugated iron, a single-burner stove fed by the gas pipe,
+ * whatever burns on it as `children`, and a pot over it.
  */
-function Kitchen({ flame }: { readonly flame: number }) {
+function Kitchen({ children }: { readonly children: ReactNode }) {
   return (
     <group position={[0, BLOCK.top, 0]}>
       {Arr.map(
@@ -102,9 +106,9 @@ function Kitchen({ flame }: { readonly flame: number }) {
         ] as const,
         (wall) => (
           <RoundedBox
-            args={wall.size}
+            args={[...wall.size]}
             castShadow
-            key={wall.at.join()}
+            key={Arr.join(Arr.map(wall.at, String), ":")}
             position={wall.at}
             radius={0.002}
             receiveShadow
@@ -152,16 +156,7 @@ function Kitchen({ flame }: { readonly flame: number }) {
           />
           <Matter finish="cast" of="iron" />
         </mesh>
-        {flame > 0 ? (
-          <group position={[0, 0.007, 0]}>
-            <Burner
-              color={KITCHEN_COLORS.flame}
-              count={12}
-              radius={0.014}
-              tall={0.008 + flame * 0.02}
-            />
-          </group>
-        ) : null}
+        <group position={[0, 0.007, 0]}>{children}</group>
         <mesh castShadow position={[0, 0.034, 0]}>
           <Turn
             profile={[
@@ -309,7 +304,7 @@ export function DigesterModel({
         />
       </group>
       {Arr.map([FEED_PIPE, OUTLET_PIPE] as const, (pipe) => (
-        <mesh castShadow key={pipe[0].join()}>
+        <mesh castShadow key={Arr.join(Arr.map(pipe[0], String), ":")}>
           <Sweep ends="open" path={pipe} radius={0.009} />
           <Matter color={KITCHEN_COLORS.plate} of="plastic" />
         </mesh>
@@ -345,7 +340,17 @@ export function DigesterModel({
         <Sweep path={GAS_PIPE} radius={0.004} />
         <Matter finish="brushed" of="steel" />
       </mesh>
-      <Kitchen flame={flame} />
+      <Kitchen>
+        {flame > 0 ? (
+          <Burner count={12} radius={0.014}>
+            <Flame
+              color={KITCHEN_COLORS.flame}
+              tall={0.008 + flame * 0.02}
+              wide={0.008}
+            />
+          </Burner>
+        ) : null}
+      </Kitchen>
     </group>
   );
 }

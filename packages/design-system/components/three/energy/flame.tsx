@@ -4,6 +4,7 @@ import { fadePixels } from "@repo/design-system/components/three/energy/fade";
 import { Turn } from "@repo/design-system/components/three/form/part";
 import { useVisualScene } from "@repo/design-system/components/visual/card";
 import { Array as Arr } from "effect";
+import type { ReactNode } from "react";
 import { useEffect, useMemo, useRef } from "react";
 import type { Group } from "three";
 import { AdditiveBlending, DataTexture, DoubleSide, LinearFilter } from "three";
@@ -109,25 +110,27 @@ export function Flame({
 }
 
 /**
- * The ring of flames on a gas burner, standing on the origin: `count`
- * tongues round a circle of `radius`, each leaning a little outward, as a
- * stove's burner head throws them.
+ * The ring of jets on a gas burner, standing on the origin: `count` jets
+ * round a circle of `radius`, each leaning a little outward as a stove's
+ * burner head throws them, and each burning the flame given as `children`.
  *
+ * @example
+ * <Burner count={12} radius={0.014}>
+ *   <Flame color={blue} tall={0.02} wide={0.008} />
+ * </Burner>
+ *
+ * @param children - The flame every jet burns
  * @param count - How many jets the burner has
  * @param radius - The radius of the circle of jets
- * @param tall - How tall each tongue stands
- * @param color - The colour of the flame's light
  */
 export function Burner({
-  color,
+  children,
   count,
   radius,
-  tall,
 }: {
-  readonly color: string;
+  readonly children: ReactNode;
   readonly count: number;
   readonly radius: number;
-  readonly tall: number;
 }) {
   return (
     <group>
@@ -139,12 +142,7 @@ export function Burner({
             position={[Math.cos(angle) * radius, 0, Math.sin(angle) * radius]}
             rotation={[Math.sin(angle) * 0.35, 0, -Math.cos(angle) * 0.35]}
           >
-            <Flame
-              color={color}
-              seed={jet * 1.7}
-              tall={tall}
-              wide={radius * 0.55}
-            />
+            {children}
           </group>
         );
       })}

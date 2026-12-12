@@ -34,7 +34,7 @@ export function boreAt(height: number) {
     return DOME.radius;
   }
   const rise = height - DOME.spring;
-  return Math.sqrt(DOME.radius * DOME.radius - rise * rise);
+  return Math.sqrt(Math.max(DOME.radius * DOME.radius - rise * rise, 0));
 }
 
 /** The dome's outline turned on its axis, from the floor's middle out and up to the crown, `out` past its inside. */

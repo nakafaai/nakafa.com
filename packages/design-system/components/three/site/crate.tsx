@@ -113,9 +113,9 @@ export function Crate({ stencil }: { readonly stencil: string }) {
       </RoundedBox>
       {Arr.map(BATTENS, (batten) => (
         <RoundedBox
-          args={batten.size}
+          args={[...batten.size]}
           castShadow
-          key={batten.at.join()}
+          key={Arr.join(Arr.map(batten.at, String), ":")}
           position={batten.at}
           radius={0.005}
           receiveShadow
@@ -128,7 +128,7 @@ export function Crate({ stencil }: { readonly stencil: string }) {
         <PrintFace sheet={face} stock="ink" />
       </group>
       {Arr.map(legs, (leg) => (
-        <mesh castShadow key={leg[0].join()}>
+        <mesh castShadow key={Arr.join(Arr.map(leg[0], String), ":")}>
           <Sweep path={leg} radius={0.004} />
           <Matter finish="brushed" of="steel" />
         </mesh>
