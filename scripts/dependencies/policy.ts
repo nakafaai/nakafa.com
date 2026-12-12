@@ -25,7 +25,7 @@ export const PACKAGE_MANAGER = "bun@1.4.5";
  * not check out the repository cannot read the manifest, so it names the same
  * release and the workflow checks compare it with this value.
  */
-export const NODE_RUNTIME_VERSION = "26.14.0";
+export const NODE_RUNTIME_VERSION = "26.15.0";
 const CONTRACT_PACKAGE_VERSION = "9.0.0";
 /** Effect and its platform and test packages move as one exact cohort. */
 export const EFFECT_COHORT_VERSION = "4.2.0";
@@ -41,7 +41,7 @@ export const EFFECT_COHORT_OVERRIDES = [
   "@effect/platform-node-shared",
 ] as const;
 /** The tsrs release that the pinned @effect/tsgo patches, which every manifest takes from the catalog. */
-export const TSRS_VERSION = "7.1.0-beta.tsrs9";
+export const TSRS_VERSION = "7.1.0-rc.3";
 /** The Vitest runner, coverage, and UI packages move as one catalog cohort. */
 export const VITEST_COHORT_VERSION = "5.1.2";
 /**
@@ -73,7 +73,7 @@ export const ALCHEMY_COHORT = {
  * manifest that pins the cohort: the policy test reports each declaration that still
  * holds the old version, so none is missed.
  */
-const TIPTAP_COHORT_VERSION = "3.35.1";
+const TIPTAP_COHORT_VERSION = "3.35.2";
 /**
  * The Tiptap packages each manifest declares. The editor package holds the schema of
  * an assessment document, the design system holds the Memory and learner editors and their one link, and the web app
@@ -193,17 +193,17 @@ function exactCohortHolds(
  * (`apps/www/prerender.config.ts`): the TanStack packages declare `^1.6.7`, and Bun
  * kept their nested 1.6.8 copies, which GHSA-9wx9-5pv9-3349 and GHSA-f86p-h4j2-7qgj
  * affect, when the web app moved. `prosemirror-model` 1.25.13 and `prosemirror-transform`
- * 1.12.7 are the one copy each that the ProseMirror packages of `@tiptap/pm` and the
+ * 1.12.8 are the one copy each that the ProseMirror packages of `@tiptap/pm` and the
  * backend's step folding share: Bun kept the packages' nested copies when the backend
  * moved (transform 1.12.2 at 1.12.4, model 1.25.12 at 1.25.13), and a node or step made
  * by one copy fails `instanceof` checks against the other. `convex-helpers`
- * 0.1.137 keeps one copy for every Convex component: @convex-dev/aggregate 0.4.0 pins
+ * 0.1.139 keeps one copy for every Convex component: @convex-dev/aggregate 0.4.1 pins
  * 0.1.128 exactly, the Agent and Workflow peers need ^0.1.127, and the Workpool peer
  * needs ^0.1.94: the override replaces aggregate's exact pin, and one copy satisfies
  * every other range. KaTeX 0.19.1, the design system's own, replaces the ^0.16.0 that
  * micromark-extension-math 3.1.0, its latest release, declares: every 0.16 release is
- * affected by GHSA-238p-pmpm-9mq7, which 0.18.2 fixes. `glob` 14.0.7, `minimatch`
- * 11.0.10, `cross-spawn` 7.1.2, `engine.io` 6.6.13, and `ws` 8.23.1 clear live OSV
+ * affected by GHSA-238p-pmpm-9mq7, which 0.18.2 fixes. `glob` 14.0.9, `minimatch`
+ * 11.0.12, `cross-spawn` 7.1.2, `engine.io` 6.6.13, and `ws` 8.23.2 clear live OSV
  * advisories (GHSA-qxr8-q827-836c, GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw,
  * GHSA-hqmv-qgp3-jx75, GHSA-ghv9-86vm-4v8m, GHSA-v775-f652-7rv6, GHSA-37g9-w4hg-h9qr)
  * in transitive dependency ranges. `css-what` 8.1.0 clears GHSA-2xp8-p559-r942,
@@ -250,17 +250,17 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
   },
   { approved: "catalog:", dependency: "@vitest/ui", minimumDeclarations: 1 },
   {
-    approved: "1.4.0",
+    approved: "1.6.0",
     dependency: "@polar-sh/sdk",
     minimumDeclarations: 1,
   },
   {
-    approved: "0.5.0",
+    approved: "0.5.1",
     dependency: "@convex-dev/workpool",
     minimumDeclarations: 1,
   },
   {
-    approved: "0.76.0",
+    approved: "0.77.1",
     dependency: "@effect/tsgo",
     minimumDeclarations: 1,
   },
@@ -303,11 +303,11 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
     dependency: "@nakafa/aksara-contracts",
   },
   {
-    approved: "26.6.11",
+    approved: "26.6.12",
     dependency: "@types/node",
     minimumDeclarations: 1,
   },
-  // The marked that @tiptap/markdown lexes with: 3.35.1 depends on marked ^17.0.1.
+  // The marked that @tiptap/markdown lexes with: 3.35.2 depends on marked ^17.0.1.
   // The Memory page reads stored Markdown with the same lexer, so a row says what
   // the editor shows; it moves with the editor's lexer, which plain.test.ts checks,
   // never with the latest.
@@ -316,7 +316,7 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
     dependency: "marked-tiptap",
     minimumDeclarations: 1,
   },
-  // The collab plugin that steps sync uses (ADR 0028). Tiptap 3.35.1 does not
+  // The collab plugin that steps sync uses (ADR 0028). Tiptap 3.35.2 does not
   // ship it: @tiptap/pm exports no collab entry. It is MIT, depends on prosemirror-state alone, and its last
   // release is 1.3.1 of 17 May 2023, so it is pinned exactly, as Tiptap is. The
   // design system installs its extension, and the sync loop of the web app
@@ -330,17 +330,19 @@ export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
     dependency: "prosemirror-collab",
   },
   // The model and the transform that the server folds stored steps with (ADR
-  // 0028). They are the versions that `@tiptap/pm` 3.35.0 resolves in
+  // 0028). They are the versions that `@tiptap/pm` 3.35.2 resolves in
   // `bun.lock` (the transform through its root override), so the server applies
   // a step with the code the editors run. Transform 1.12.6 and 1.12.7 change
-  // dropPoint and the appending of a sliced mapping, not Step.fromJSON or apply.
+  // dropPoint and the appending of a sliced mapping, not Step.fromJSON or apply;
+  // 1.12.8 makes an inverted mark step serialize to JSON that Step.fromJSON reads
+  // back, and records the mirrors of an inverted sliced mapping at the right positions.
   {
     approved: "1.25.13",
     declarationPaths: ["packages/backend/package.json"],
     dependency: "prosemirror-model",
   },
   {
-    approved: "1.12.7",
+    approved: "1.12.8",
     declarationPaths: ["packages/backend/package.json"],
     dependency: "prosemirror-transform",
   },

@@ -11,7 +11,6 @@ import type { Identifier, Node, SourceFile } from "tsrs/ast";
 import {
   isCallExpression,
   isExportDeclaration,
-  isExpressionWithTypeArguments,
   isImportDeclaration,
   isImportTypeNode,
   isLiteralTypeNode,
@@ -101,8 +100,10 @@ export function children(node: Node) {
 
 /**
  * Returns value-position descendants in breadth-first order, excluding type-only
- * subtrees. A heritage clause's expression is a value, such as the call in
- * `class X extends makeBase(...)`, so only its type arguments stay out.
+ * subtrees. A heritage clause's `ExpressionWithTypeArguments` is not a type node,
+ * so its expression is walked as a value, such as the call in
+ * `class X extends makeBase(...)`, while each of its type arguments, a type node,
+ * keeps its subtree out.
  */
 export function descendants(sourceFile: SourceFile, skipTypes = true) {
   const pending = MutableList.make<Node>();
@@ -118,8 +119,6 @@ export function descendants(sourceFile: SourceFile, skipTypes = true) {
       node.forEachChild((child) => {
         MutableList.append(pending, child);
       });
-    } else if (isExpressionWithTypeArguments(node)) {
-      MutableList.append(pending, node.expression);
     }
   }
   return MutableList.takeAll(visited);

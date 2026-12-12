@@ -53,8 +53,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@effect/tsgo@latest",
-    "0.76.0",
-    "Compiler patching moves with tsrs and Effect, and every rule is decided in packages/typescript-config/base.json, which Aksara's rule block matches (docs/adr/0021-rules.md). 0.76.0 is the latest release and the adopted one: it patches tsrs 7.1.0-beta.tsrs9, supports TypeScript 7.1.1-rc, and 0.75 adds preferEffectNumber (set to off) and widens missedPipeableOpportunity to treat data-first and data-last calls as steps of one chain, whose sites are swept to pipe style. 0.76 adds no rule. Checked 5 December 2026.",
+    "0.77.1",
+    "Compiler patching moves with tsrs and Effect, and every rule is decided in packages/typescript-config/base.json, which Aksara's rule block matches (docs/adr/0021-rules.md). 0.77.1 is the latest release and the adopted one: it patches tsrs 7.1.0-rc.3 (its upstream table no longer lists 7.1.0-beta.tsrs9), moves its own Effect to 4.2.1, recognizes data-first dual calls again, reports flatMapMapToZipWith only for a constant inner effect, and no longer reports writes to process.env. 0.77 adds the opt-in rule noStaticLayerOnService, which base.json decides off (docs/adr/0021-rules.md). Its own Effect does not reach the workspace, which stays on the Effect cohort. Checked 12 December 2026.",
   ],
   [
     "vitest@latest",
@@ -78,8 +78,8 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "tsrs@latest",
-    "7.1.0-beta.tsrs9",
-    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-beta.tsrs9, the newest release that @effect/tsgo 0.76.0 patches. 7.1.0-beta.tsrs9 is the latest release and the adopted one, because every typecheck runs the patched compiler. Checked 5 December 2026.",
+    "7.1.0-rc.3",
+    "tsrs is the Rust port of the TypeScript 7.1 checker, pinned to 7.1.0-rc.3, the newest release that @effect/tsgo 0.77.1 patches. 7.1.0-rc.3 is the latest release and the adopted one, because every typecheck runs the patched compiler. Checked 12 December 2026.",
   ],
   [
     "ai@latest",
@@ -108,23 +108,23 @@ export const REGISTRY_REVIEWS = [
   ],
   [
     "@polar-sh/sdk@latest",
-    "1.4.0",
-    "1.4.0 is the latest release and the adopted one. 1.4.0 keeps node:timers/promises solely in the @polar-sh/sdk/outpost subpath, which nothing here imports, so @polar-sh/sdk/2026-10 bundles cleanly in Convex's default runtime. Checked 2 December 2026.",
+    "1.6.0",
+    "1.6.0 is the latest release and the adopted one. It keeps node:timers/promises in the @polar-sh/sdk/outpost and metering Redis queue subpaths, which nothing here imports: an esbuild bundle of every @polar-sh/sdk and @polar-sh/sdk/2026-10 entry the backend imports holds none of them, so it still bundles in Convex's default runtime. Checked 12 December 2026.",
   ],
   [
     "@convex-dev/workpool@latest",
-    "0.5.0",
-    "0.5.0 is the latest release and the adopted one. Workflow 0.5.1 admits @convex-dev/workpool ^0.5.0, and the one-off migration migrations:backfillPendingStartIds completed cleanly on both dev and production (0 updated, 0 deleted) on 2 December 2026 before adopting 0.5.0. 0.5.0 orders queues by commit timestamp, recovers near-term scheduled work that commits behind the queue cursor, and requires convex 1.47 or later. Checked 2 December 2026.",
+    "0.5.1",
+    "0.5.1 is the latest release and the adopted one. Workflow 0.5.1 admits @convex-dev/workpool ^0.5.0. 0.5.1 frees the slot of a mutation job whose completion fails, retries that completion once from its stored arguments and then puts the work in a dead-letter queue (deadLetter:list, deadLetter:retry, deadLetter:discard), and completes canceled work through the queue within maxParallelism. Jobs stuck under 0.5.0 stay stuck until recovery:recoverLegacyCompletions runs once on each deployment after the deploy. Checked 12 December 2026.",
   ],
   [
     "@types/node@26",
-    "26.6.11",
-    "The root, API and MCP manifests declare the Node 26 types (#1872): the scripts and tooling run on Node 26, and the API and MCP Workers run on workerd. The backend declares no Node types, so its Node actions on node.nodeVersion 24 (packages/backend/convex.json) gain no Node 26 API from this. Checked 2 December 2026.",
+    "26.6.12",
+    "The root, API and MCP manifests declare the Node 26 types (#1872): the scripts and tooling run on Node 26, and the API and MCP Workers run on workerd. The backend declares no Node types, so its Node actions on node.nodeVersion 24 (packages/backend/convex.json) gain no Node 26 API from this. Checked 12 December 2026.",
   ],
   [
     "node@26",
-    "26.14.0",
-    "Node 26 is the Active LTS line since 28 October 2026, and the tooling, CI and devEngines run it. 26.14.0 is the latest release of 30 November 2026 (adds subprocess.timedOut and fs.mkstemp). Convex Node actions stay on 24 until a dev deployment proves 26. Checked 2 December 2026.",
+    "26.15.0",
+    "Node 26 is the Active LTS line since 28 October 2026, and the tooling, CI and devEngines run it. 26.15.0 is the latest release of 7 December 2026. Convex Node actions stay on 24 until a dev deployment proves 26. Checked 12 December 2026.",
   ],
   [
     "@biomejs/biome@latest",

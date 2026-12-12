@@ -16,7 +16,7 @@
     "@tanstack/react-start": "catalog:",
     "effect": "catalog:",
     "posthog-js": "1.456.7",
-    "posthog-node": "6.3.0"
+    "posthog-node": "6.9.0"
   },
   "devDependencies": {
     "@effect/vitest": "catalog:",
