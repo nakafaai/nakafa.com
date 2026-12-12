@@ -62,25 +62,13 @@ function shape(
   cap?.scale.set(wide * HEAD_WIDE, head, wide * HEAD_WIDE);
 }
 
-/** The flat ink of one layer of the vector, which ignores the depth of the scene and takes no light. */
-function Ink({
-  color,
-  opacity,
-}: {
-  readonly color: string;
-  readonly opacity: number;
-}) {
-  return (
-    <meshBasicMaterial
-      color={color}
-      depthTest={false}
-      depthWrite={false}
-      opacity={opacity}
-      toneMapped={false}
-      transparent
-    />
-  );
-}
+/** The flat ink of every layer of the vector, which ignores the depth of the scene and takes no light. */
+const INK = {
+  depthTest: false,
+  depthWrite: false,
+  toneMapped: false,
+  transparent: true,
+} as const;
 
 /**
  * A vector of the teaching layer: a solid arrow from `from` to `to` drawn
@@ -142,7 +130,7 @@ export function OverlayVector({
         renderOrder={RIM_ORDER}
       >
         <Turn profile={SHAFT} />
-        <Ink color={RIM} opacity={RIM_OPACITY} />
+        <meshBasicMaterial {...INK} color={RIM} opacity={RIM_OPACITY} />
       </mesh>
       <mesh
         ref={(mesh) => {
@@ -151,7 +139,7 @@ export function OverlayVector({
         renderOrder={RIM_ORDER}
       >
         <Turn profile={HEAD} />
-        <Ink color={RIM} opacity={RIM_OPACITY} />
+        <meshBasicMaterial {...INK} color={RIM} opacity={RIM_OPACITY} />
       </mesh>
       <mesh
         ref={(mesh) => {
@@ -160,7 +148,7 @@ export function OverlayVector({
         renderOrder={INK_ORDER}
       >
         <Turn profile={SHAFT} />
-        <Ink color={color} opacity={1} />
+        <meshBasicMaterial {...INK} color={color} opacity={1} />
       </mesh>
       <mesh
         ref={(mesh) => {
@@ -169,7 +157,7 @@ export function OverlayVector({
         renderOrder={INK_ORDER}
       >
         <Turn profile={HEAD} />
-        <Ink color={color} opacity={1} />
+        <meshBasicMaterial {...INK} color={color} opacity={1} />
       </mesh>
     </group>
   );

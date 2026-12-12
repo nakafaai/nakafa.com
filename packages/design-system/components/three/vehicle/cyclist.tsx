@@ -4,7 +4,7 @@ import { Matter } from "@repo/design-system/components/three/matter/material";
 import { SurfaceMaterial } from "@repo/design-system/components/three/surface/material";
 import { jointAt } from "@repo/design-system/components/three/vehicle/joint";
 import { STREET_COLORS } from "@repo/design-system/lib/material/street";
-import { Array as Arr } from "effect";
+import { Array as Arr, Schema } from "effect";
 import { useLayoutEffect, useRef } from "react";
 import type { Group, InstancedMesh } from "three";
 import { Matrix4, Quaternion, Vector3 } from "three";
@@ -39,27 +39,43 @@ const SEAT: Place = [-0.13, 0.8, 0];
 const HEAD_TOP: Place = [0.46, 0.84, 0];
 const HEAD_FOOT: Place = [0.5, 0.7, 0];
 
-/** One tube of the frame: its two ends and its radius. */
-interface Tube {
-  readonly from: Place;
-  readonly radius: number;
-  readonly to: Place;
-}
+/** A place on the bicycle or its rider, as a schema the parts below are checked against. */
+const PlaceSchema = Schema.Tuple([Schema.Finite, Schema.Finite, Schema.Finite]);
+
+/** One tube of the frame: its name, its two ends and its radius. */
+const TubeSchema = Schema.Struct({
+  from: PlaceSchema,
+  name: Schema.String,
+  radius: Schema.Finite,
+  to: PlaceSchema,
+});
+type Tube = typeof TubeSchema.Type;
 
 /** The tubes of a diamond frame: each its two ends and its radius. */
 const TUBES: readonly Tube[] = [
-  { from: CRANK, radius: 0.016, to: SEAT },
-  { from: SEAT, radius: 0.015, to: HEAD_TOP },
-  { from: CRANK, radius: 0.019, to: HEAD_FOOT },
-  { from: HEAD_FOOT, radius: 0.02, to: HEAD_TOP },
+  { from: CRANK, name: "seat", radius: 0.016, to: SEAT },
+  { from: SEAT, name: "top", radius: 0.015, to: HEAD_TOP },
+  { from: CRANK, name: "down", radius: 0.019, to: HEAD_FOOT },
+  { from: HEAD_FOOT, name: "head", radius: 0.02, to: HEAD_TOP },
   ...Arr.flatMap([1, -1], (side): readonly Tube[] => [
-    { from: CRANK, radius: 0.01, to: [REAR[0], REAR[1], side * 0.065] },
+    {
+      from: CRANK,
+      name: `chain${side}`,
+      radius: 0.01,
+      to: [REAR[0], REAR[1], side * 0.065],
+    },
     {
       from: [SEAT[0], SEAT[1] - 0.03, 0],
+      name: `stay${side}`,
       radius: 0.009,
       to: [REAR[0], REAR[1], side * 0.065],
     },
-    { from: HEAD_FOOT, radius: 0.011, to: [FRONT[0], FRONT[1], side * 0.05] },
+    {
+      from: HEAD_FOOT,
+      name: `fork${side}`,
+      radius: 0.011,
+      to: [FRONT[0], FRONT[1], side * 0.05],
+    },
   ]),
 ];
 
@@ -167,14 +183,16 @@ function trunkAt(along: number, side: number): Place {
   ];
 }
 
-/** One bone of the rider: its two ends, how it tapers from `thick` to `thin`, and what covers it. */
-interface Bone {
-  readonly color: string;
-  readonly from: Place;
-  readonly thick: number;
-  readonly thin: number;
-  readonly to: Place;
-}
+/** One bone of the rider: its name, its two ends, how it tapers from `thick` to `thin`, and what covers it. */
+const BoneSchema = Schema.Struct({
+  color: Schema.String,
+  from: PlaceSchema,
+  name: Schema.String,
+  thick: Schema.Finite,
+  thin: Schema.Finite,
+  to: PlaceSchema,
+});
+type Bone = typeof BoneSchema.Type;
 
 /** The rider's limbs, from joint to joint: a coasting rider, cranks level, hands on the bars. */
 const LIMBS = Arr.flatMap([1, -1] as const, (side): readonly Bone[] => {
@@ -185,11 +203,26 @@ const LIMBS = Arr.flatMap([1, -1] as const, (side): readonly Bone[] => {
   const hand: Place = [0.43, 0.965, side * 0.24];
   const elbow = jointAt(shoulder, hand, UPPER_ARM, FOREARM, [-0.1, -0.2, side]);
   return [
-    { color: COLORS.shorts, from: hip, thick: 0.075, thin: 0.055, to: knee },
-    { color: COLORS.skin, from: knee, thick: 0.052, thin: 0.036, to: ankle },
+    {
+      color: COLORS.shorts,
+      from: hip,
+      name: `thigh${side}`,
+      thick: 0.075,
+      thin: 0.055,
+      to: knee,
+    },
+    {
+      color: COLORS.skin,
+      from: knee,
+      name: `shin${side}`,
+      thick: 0.052,
+      thin: 0.036,
+      to: ankle,
+    },
     {
       color: COLORS.shoe,
       from: [ankle[0] - 0.05, ankle[1] - 0.05, ankle[2]],
+      name: `shoe${side}`,
       thick: 0.042,
       thin: 0.036,
       to: [ankle[0] + 0.14, ankle[1] - 0.07, ankle[2]],
@@ -197,11 +230,19 @@ const LIMBS = Arr.flatMap([1, -1] as const, (side): readonly Bone[] => {
     {
       color: COLORS.jersey,
       from: shoulder,
+      name: `arm${side}`,
       thick: 0.05,
       thin: 0.042,
       to: elbow,
     },
-    { color: COLORS.skin, from: elbow, thick: 0.038, thin: 0.028, to: hand },
+    {
+      color: COLORS.skin,
+      from: elbow,
+      name: `forearm${side}`,
+      thick: 0.038,
+      thin: 0.028,
+      to: hand,
+    },
   ];
 });
 
@@ -288,7 +329,7 @@ export function Cyclist({ rolled }: { readonly rolled: () => number }) {
         <Wheel />
       </group>
       {Arr.map(TUBES, (tube) => (
-        <mesh castShadow key={`${tube.from.join()}:${tube.to.join()}`}>
+        <mesh castShadow key={tube.name}>
           <Sweep path={[tube.from, tube.to]} radius={tube.radius} />
           <Matter color={COLORS.frame} of="enamel" />
         </mesh>
@@ -373,7 +414,7 @@ export function Cyclist({ rolled }: { readonly rolled: () => number }) {
         </mesh>
       </group>
       {Arr.map(LIMBS, (limb) => (
-        <mesh castShadow key={`${limb.from.join()}:${limb.to.join()}`}>
+        <mesh castShadow key={limb.name}>
           <Sweep
             ends="round"
             path={[limb.from, limb.to]}

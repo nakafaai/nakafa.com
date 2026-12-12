@@ -66,14 +66,13 @@ function Part({
 
 /** A window or a glazed door: a painted frame with the dark pane set into it. */
 function Pane({
-  block,
   place,
   size,
 }: {
-  readonly block: BufferGeometry;
   readonly place: Triple;
   readonly size: readonly [number, number];
 }) {
+  const block = useShape(blockMesh);
   return (
     <>
       <Part
@@ -106,8 +105,8 @@ export function Shop() {
       <Part place={[0, 4.2, -3.5]} shape={block} size={[9.2, 0.22, 7.2]}>
         <Matter color={COLORS.trim} of="paint" />
       </Part>
-      <Pane block={block} place={[-1.3, 0.55, 0]} size={[4.8, 2.2]} />
-      <Pane block={block} place={[2.75, 0.06, 0]} size={[1.3, 2.4]} />
+      <Pane place={[-1.3, 0.55, 0]} size={[4.8, 2.2]} />
+      <Pane place={[2.75, 0.06, 0]} size={[1.3, 2.4]} />
       <Part
         place={[0, 2.95, 0.05]}
         shape={block}
@@ -143,8 +142,8 @@ export function Home() {
       <Part place={[1.7, 0, 0.03]} shape={block} size={[1, 2.1, 0.08]}>
         <Matter color={COLORS.door} of="oak" />
       </Part>
-      <Pane block={block} place={[-1.9, 1, 0]} size={[1.5, 1.2]} />
-      <Pane block={block} place={[-0.1, 1, 0]} size={[0.9, 1.2]} />
+      <Pane place={[-1.9, 1, 0]} size={[1.5, 1.2]} />
+      <Pane place={[-0.1, 1, 0]} size={[0.9, 1.2]} />
     </group>
   );
 }

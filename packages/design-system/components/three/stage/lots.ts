@@ -60,10 +60,11 @@ function row(
 }
 
 /** A stretch of ground on x and on z, in metres. */
-interface Ground {
-  readonly x: readonly [number, number];
-  readonly z: readonly [number, number];
-}
+const GroundSchema = Schema.Struct({
+  x: Schema.Tuple([Schema.Finite, Schema.Finite]),
+  z: Schema.Tuple([Schema.Finite, Schema.Finite]),
+});
+type Ground = typeof GroundSchema.Type;
 
 /** Whether a place lies on a stretch of ground. */
 function covers(ground: Ground, x: number, z: number) {

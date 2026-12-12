@@ -69,7 +69,7 @@ export function geometryOf(mesh: ReturnType<typeof wallMesh>) {
  * @param at - Where it crosses the other axis, in metres
  * @param far - How far it runs each way from the middle, in metres
  */
-export function Street({
+function Street({
   along,
   at,
   far,

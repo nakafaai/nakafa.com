@@ -9,7 +9,7 @@ import {
   walkReading,
   walkTrail,
 } from "@repo/design-system/components/contents/physics/kinematics/walk/route";
-import { Schema } from "effect";
+import { Array as Arr, Option, Schema } from "effect";
 
 const detour = Schema.decodeSync(WalkSchema)({
   legs: [
@@ -107,7 +107,7 @@ describe("walkTrail", () => {
     });
     expect(trail[0]).toEqual([0, -0]);
     expect(trail[2]).toEqual([4, -0]);
-    expect(trail.at(-1)).toEqual([4, -3]);
+    expect(Arr.last(trail)).toEqual(Option.some([4, -3]));
     expect(trail).toHaveLength(5);
   });
 
