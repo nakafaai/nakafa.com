@@ -14,7 +14,7 @@ export const REGISTRY_REVIEWS = [
   [
     "effect@latest",
     "4.2.1",
-    "Effect 4.2.1 is the latest release and the adopted cohort (EFFECT_COHORT_VERSION), a patch over 4.2.0, whose Yaml.parse Result, ChildProcessHandle.exitStatus and FileSystem.remove DirectoryNotEmpty are adopted. repos/effect is updated to the 4.2.1 source. Confect 10.6.0, Alchemy 2.0.0-beta.88 and @nakafa/aksara-contracts 9.1.1 typecheck and pass all tests on it; the contracts 9.1.1 release still names effect 4.2.0 as its exact peer, and Bun resolves that peer to the workspace's one 4.2.1 copy, so no second Effect is installed. The compiler cohort moved to @effect/tsgo 0.77.1 on tsrs 7.1.0-rc.3. Checked 12 December 2026.",
+    "Effect 4.2.1 is the latest release and the adopted cohort (EFFECT_COHORT_VERSION), a patch over 4.2.0, whose Yaml.parse Result, ChildProcessHandle.exitStatus and FileSystem.remove DirectoryNotEmpty are adopted. repos/effect is updated to the 4.2.1 source. Confect 10.6.0, Alchemy 2.0.0-beta.88 and @nakafa/aksara-contracts 9.0.0 typecheck and pass all tests on it, and Bun resolves the contracts' Effect peer to the workspace's one 4.2.1 copy, so no second Effect is installed. The compiler cohort moved to @effect/tsgo 0.77.1 on tsrs 7.1.0-rc.3. Checked 12 December 2026.",
   ],
   [
     "@effect/platform-node@latest",
@@ -74,7 +74,7 @@ export const REGISTRY_REVIEWS = [
   [
     "@nakafa/aksara-contracts@latest",
     "9.1.1",
-    "nakafa.com declares 9.1.1, the latest release: 9.1.0 adds the marketing page contracts and the visual catalog (aksara#1108), and 9.1.1 releases the Effect 4.2 and @effect/tsgo 0.76 source changes (aksara#1116). Both are additive for Nakafa. It names effect 4.2.0 as an exact peer, which Bun resolves to the workspace's 4.2.1. Checked 12 December 2026.",
+    "nakafa.com holds 9.0.0 until #3009 merges: the 9.1 and later contracts, 10.0.0 next, land with #3009's marketing renderers. 9.1.0 adds the marketing page contracts and six marketing components to the Visual Catalog (aksara#1108), and the catalog contract requires a renderer for every component Aksara may publish, so no release after 9.0.0 can land without them. 9.1.1 itself only releases the Effect 4.2 and @effect/tsgo 0.76 source changes (aksara#1116). Checked 12 December 2026.",
   ],
   [
     "tsrs@latest",
