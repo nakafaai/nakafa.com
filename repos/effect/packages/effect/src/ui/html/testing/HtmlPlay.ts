@@ -67,7 +67,7 @@
  * }).pipe(Effect.scoped, Effect.provide(TestHost.layer()), Effect.runPromise)
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Context from "../../../Context.ts"
@@ -102,7 +102,7 @@ import * as TestHtmlHost from "./TestHtmlHost.ts"
  * The assertions `expect(locator)` offers in an `HtmlPlay`: the Play's,
  * plus checks on fields. The checks on fields want exactly one match.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -132,11 +132,11 @@ type PressDetails = Partial<
  * found. Raw events (`fire`, `fireElement`) and `blur` still reach inert
  * targets.
  *
- * Focus is tracked by the `TestHtmlHost` provided, or one the Play makes
- * when no `Html.Host` is provided. With another `Html.Host`, `focus`, `blur`
- * and `toBeFocused` fail and `press` goes to the document.
+ * `TestHtmlHost` tracks focus, including dialog opening and closing. The
+ * Play creates one when no `Html.Host` is provided. With another `Html.Host`,
+ * `focus`, `blur` and `toBeFocused` fail and `press` goes to the document.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -616,7 +616,7 @@ const htmlHost = (
  * HTML cursor over it. It takes what `Play.make` takes, and runs the same
  * end check when the scope closes.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -642,7 +642,7 @@ export const make = <
  * Mounts a `Case` on `TestHost`, sends its messages, settles, and returns
  * an `HtmlPlay` cursor over it, as `Play.fromCase` does.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -665,11 +665,17 @@ const start = (start: Play.Start, caller: Function) =>
     start,
     bubbles: (event) => !ownEvents.has(event),
     refuse: (element, step) => defaults.refusal(step, internal.ancestors(element)),
-    steps: (driver) =>
-      Effect.map(
-        Effect.service(Services),
-        (services) => htmlSteps(driver, services)
-      ),
+    steps: Effect.fnUntraced(function*(driver) {
+      const services = yield* Services
+      const { focus } = services
+      if (focus !== undefined) {
+        yield* Effect.acquireRelease(
+          Effect.sync(() => focus.watch(driver.root.container)),
+          (unwatch) => Effect.sync(unwatch)
+        )
+      }
+      return htmlSteps(driver, services)
+    }),
     around: Effect.fnUntraced(function*<A, R>(
       run: Effect.Effect<A, Play.StepError, R>
     ) {

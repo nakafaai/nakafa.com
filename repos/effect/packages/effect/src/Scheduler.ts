@@ -139,6 +139,20 @@ const postTask = (scheduler: TaskScheduler, f: () => void) => {
   }
 }
 
+let channel: TaskScheduler | undefined
+
+const makeChannel = (): TaskScheduler => {
+  const tasks: Array<() => void> = []
+  const { port1, port2 } = new MessageChannel()
+  port1.onmessage = () => tasks.shift()!()
+  return {
+    postTask(task) {
+      port2.postMessage(0)
+      tasks.push(task)
+    }
+  }
+}
+
 const setTimer: (f: () => void) => () => void =
   typeof (globalThis as { setImmediate?: unknown }).setImmediate === "function"
     ? (f) => {
@@ -150,13 +164,25 @@ const setTimer: (f: () => void) => () => void =
     : (f) => {
       const scheduler = (globalThis as { scheduler?: Partial<TaskScheduler> }).scheduler
       if (typeof scheduler?.postTask === "function") return postTask(scheduler as TaskScheduler, f)
+      // Pages and dedicated workers have `onmessage`; Cloudflare Workers do not, and
+      // stay on timers, which are unclamped there and throw in global scope to
+      // trigger the microtask fallback in `setImmediate` below.
+      if ("onmessage" in globalThis && typeof MessageChannel === "function") {
+        return postTask(channel ??= makeChannel(), f)
+      }
       const timer = setTimeout(f, 0)
       return (): void => clearTimeout(timer)
     }
 
-// Some runtimes (e.g. Cloudflare Workers) throw when a timer is set in global
-// scope. Fall back to a microtask so effects can still yield at module load.
-const setImmediate = (f: () => void) => {
+/**
+ * Schedules `f` for the next macrotask and returns a cancellation function.
+ *
+ * Falls back to a microtask if the host rejects timer setup, as Cloudflare
+ * Workers can at module load.
+ *
+ * @internal
+ */
+export const setImmediate = (f: () => void): () => void => {
   try {
     return setTimer(f)
   } catch {

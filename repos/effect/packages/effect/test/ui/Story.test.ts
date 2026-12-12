@@ -670,6 +670,32 @@ describe("Story", () => {
       }))
   })
 
+  it.effect("each step reports the view transition its update asked for", () =>
+    Effect.gen(function*() {
+      const Message = UiSchema.TaggedEnum({ Next: {}, Select: {}, Jump: {} })
+      const Slides = Component.define({
+        name: "Slides",
+        model: Schema.Number,
+        message: Message
+      }).make({
+        init: () => 0,
+        update: ($, message) =>
+          Message.match(message, {
+            Next: () => $.set($.model + 1).viewTransition(["slide-fade", "forward", "forward"]),
+            Select: () => $.model,
+            Jump: () => $.set(0).viewTransition()
+          }),
+        view: (h, model) => h.text(String(model))
+      })
+      const story = yield* Story.make(Slides, {})
+      story.send(Message.Next()).expectViewTransition(["forward", "slide-fade"])
+      assert.deepStrictEqual(story.current.viewTransition, ["slide-fade", "forward"])
+      assert.throws(() => story.expectViewTransition(["slide-fade"]), /Story\.expectViewTransition: expected/)
+      assert.throws(() => story.expectNoViewTransition(), /Story\.expectNoViewTransition: the last step asked for one/)
+      story.send(Message.Select()).expectNoViewTransition()
+      story.send(Message.Jump()).expectViewTransition()
+    }))
+
   describe("view defects", () => {
     const Message = UiSchema.TaggedEnum({ Bump: {} })
     const Broken = Component.define({
@@ -790,6 +816,32 @@ describe("Story", () => {
         assert.isTrue(
           AsyncResult.isFailure(other) && Option.isNone(other.previousSuccess)
         )
+      }))
+
+    it.effect("props sends the onPropsChange message for props that differ, and keeps equal ones out", () =>
+      Effect.gen(function*() {
+        const seen: Array<unknown> = []
+        const Draft = Component.define({
+          name: "Draft",
+          props: Schema.Struct({ value: Schema.String }),
+          model: Schema.String,
+          message: Schema.String
+        }).make({
+          onPropsChange: (props, previous) => {
+            seen.push(previous)
+            return `${previous.value}>${props.value}`
+          },
+          init: ($) => $.props.value,
+          update: (_, message) => message,
+          view: (h, model) => h.el("span", model)
+        })
+        const first = { value: "a" }
+        const story = yield* Story.make(Draft, first)
+        story.props({ value: "a" })
+        assert.strictEqual(story.model, "a")
+        story.props({ value: "b" })
+        assert.strictEqual(story.model, "a>b")
+        assert.strictEqual(seen[0], first)
       }))
 
     it.effect("given takes an updater and keeps the results, and loaded throws for a name that isn't a query", () =>
@@ -1143,7 +1195,7 @@ describe("Story", () => {
                     text,
                     kind === "emit"
                       ? `"at":{"~unserialisable":"number"}`
-                      : `{"~redacted":true} to the owner SecretReceiver`
+                      : `{"~redacted":true} to the provider SecretReceiver`
                   )
                 }
                 assert.notMatch(text, /synthetic-\w+-secret/)

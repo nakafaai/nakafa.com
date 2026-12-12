@@ -31,9 +31,10 @@ const voidTags: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Elements whose content the HTML parser reads as text: escaped text
+ * HTML elements whose content the HTML parser reads as text: escaped text
  * (`textarea`, `title`) or raw text. Markers or tags inside them would become
- * part of the text, so the server writes only their text.
+ * part of the text, so the server writes only their text. These rules do not
+ * apply to elements in the SVG or MathML namespace.
  *
  * @internal
  */
@@ -54,6 +55,53 @@ const escapedTextTags: ReadonlySet<string> = new Set(["textarea", "title"])
 /** Elements whose first newline the HTML parser drops. */
 const newlineTags: ReadonlySet<string> = new Set(["pre", "textarea", "listing"])
 
+// Child parsing contexts can differ from the parent element's namespace at integration points.
+const HtmlContent = 0
+const SvgContent = 1
+const MathContent = 2
+/** A MathML text integration point: HTML content, but `mglyph` and `malignmark` stay MathML. */
+const MathText = 3
+/** An `annotation-xml` that isn't an HTML integration point: MathML content, but `svg` is SVG. */
+const Annotation = 4
+
+/**
+ * Resolve an element's namespace from its parent's child parsing context.
+ * `name` must be ASCII lowercase, matching the HTML parser's tag names.
+ */
+const namespaceOf = (content: number, name: string): number => {
+  if (content === SvgContent || content === MathContent) return content
+  if (content === Annotation) return name === "svg" ? SvgContent : MathContent
+  if (content === MathText && (name === "mglyph" || name === "malignmark")) return MathContent
+  return name === "svg" ? SvgContent : name === "math" ? MathContent : HtmlContent
+}
+
+/** Child parsing context for an SVG or MathML element. `name` must be ASCII lowercase. */
+const foreignContent = (
+  namespace: number,
+  name: string,
+  attrs: Readonly<Record<string, string>>
+): number => {
+  if (namespace === SvgContent) {
+    return name === "foreignobject" || name === "desc" || name === "title" ? HtmlContent : SvgContent
+  }
+  switch (name) {
+    case "mi":
+    case "mo":
+    case "mn":
+    case "ms":
+    case "mtext":
+      return MathText
+    case "annotation-xml": {
+      let encoding = ""
+      for (const key in attrs) {
+        if (elements.attributeName(key, false) === "encoding") encoding = elements.asciiLower(attrs[key]!)
+      }
+      return encoding === "text/html" || encoding === "application/xhtml+xml" ? HtmlContent : Annotation
+    }
+  }
+  return MathContent
+}
+
 // Most text and values need no escaping, and are returned as they are without a replace.
 const textSpecial = /[&<>]/
 const attributeSpecial = /[&"<>]/
@@ -63,7 +111,8 @@ const escapeText = (text: string): string =>
     ? text.replace(/[&<>]/g, (char) => char === "&" ? "&amp;" : char === "<" ? "&lt;" : "&gt;")
     : text
 
-const escapeAttribute = (value: string): string =>
+/** @internal */
+export const escapeAttribute = (value: string): string =>
   attributeSpecial.test(value)
     ? value.replace(
       /[&"<>]/g,
@@ -86,10 +135,10 @@ const escapeAttribute = (value: string): string =>
 const elementAttributes = (
   tag: string,
   attrs: Readonly<Record<string, string>>,
-  props: Readonly<Record<string, unknown>>
+  props: Readonly<Record<string, unknown>>,
+  svg: boolean
 ): Map<string, string> => {
   const out = new Map<string, string>()
-  const svg = elements.svgTagSet.has(tag)
   for (const [name, value] of Object.entries(attrs)) {
     const normalized = elements.attributeName(name, svg)
     if (normalized === undefined) continue
@@ -148,7 +197,8 @@ const textContent = (tag: string, text: string): string => {
 const plainAttributes = (
   tag: string,
   attrs: Readonly<Record<string, string>>,
-  props: Readonly<Record<string, unknown>>
+  props: Readonly<Record<string, unknown>>,
+  svg: boolean
 ): string | undefined => {
   if (props !== View.noFields) {
     for (const _ in props) return undefined
@@ -157,12 +207,7 @@ const plainAttributes = (
   if (attrs === View.noFields) return ""
   let out = ""
   for (const name in attrs) {
-    if (elements.attributeName(name, false) !== name) {
-      if (
-        !elements.svgTagSet.has(tag) ||
-        elements.attributeName(name, true) !== name
-      ) return undefined
-    }
+    if (elements.attributeName(name, svg) !== name) return undefined
     const value = attrs[name]!
     if (url.blockedAttribute(tag, name, value)) continue
     out += value === "" ? ` ${name}` : ` ${name}="${escapeAttribute(value)}"`
@@ -251,6 +296,10 @@ const write = (tape: ReadonlyArray<any>): string => {
   let skips = false
   /** The value of the select the options being written belong to, cleared once an option matches it. */
   let selectValue: string | undefined
+  /** How the parser reads the innermost open element's children. */
+  let content = HtmlContent
+  /** Parent contexts to restore on close, including for elements skipped during writing. */
+  const contents: Array<number> = []
   for (let at = 0; at < tape.length;) {
     switch (tape[at++]) {
       case Text: {
@@ -277,11 +326,15 @@ const write = (tape: ReadonlyArray<any>): string => {
         const props: Readonly<Record<string, unknown>> = tape[at++]
         depth++
         bare = false
+        contents.push(content)
         if (skips) break
-        const plain = plainAttributes(tag, attrs, props)
-        // Most elements: outside a select, and closed by their closing tag.
-        if (selectValue === undefined && !framed.has(tag)) {
-          out += `<${tag}${plain ?? written(elementAttributes(tag, attrs, props))}>`
+        const name = elements.asciiLower(tag)
+        const namespace = namespaceOf(content, name)
+        content = namespace === HtmlContent ? HtmlContent : foreignContent(namespace, name, attrs)
+        const svg = namespace === SvgContent
+        const plain = plainAttributes(tag, attrs, props, svg)
+        if (namespace !== HtmlContent || (selectValue === undefined && !framed.has(tag))) {
+          out += `<${tag}${plain ?? written(elementAttributes(tag, attrs, props, svg))}>`
           // Read for nothing: every element's `value` is read once, whether or not its tag writes it.
           void props.value
           break
@@ -290,7 +343,7 @@ const write = (tape: ReadonlyArray<any>): string => {
         let option: Map<string, string> | undefined
         if (plain !== undefined) out += `${plain}>`
         else {
-          const attributes = elementAttributes(tag, attrs, props)
+          const attributes = elementAttributes(tag, attrs, props, svg)
           if (
             tag === "option" && selectValue !== undefined &&
             !Object.hasOwn(props, "selected")
@@ -340,6 +393,7 @@ const write = (tape: ReadonlyArray<any>): string => {
       }
       case Close: {
         const tag: string = tape[at++]
+        content = contents.pop()!
         const open = frame
         if (open === undefined || open.depth !== depth) {
           depth--
@@ -413,12 +467,14 @@ export const htmlHead = (head: unknown): Head.HtmlHead => {
 }
 
 /** @internal */
-export const headTags = (head: Head.HtmlHead): string => {
+export const headTags = (head: Head.HtmlHead, nonce?: string | undefined): string => {
   let out = head.title === undefined
     ? ""
     : `<title ${Head.marker}>${escapeText(head.title)}</title>`
   for (const entry of head.meta) out += tag("meta", Head.attributes(entry))
   for (const entry of head.links) out += tag("link", Head.attributes(entry))
+  const styleTag = tag("style", nonce ? [["nonce", nonce]] : [])
+  for (const entry of head.styles) out += `${styleTag}${headAttributes.styleText(entry.css)}</style>`
   // The JSON is canonical, with `<` escaped, so it can't end the script.
   for (const entry of head.jsonLd) {
     out += `${tag("script", [["type", "application/ld+json"]])}${entry.json}</script>`
@@ -443,7 +499,7 @@ export const bodyOwned = (
   ...(head.body.class.length === 0
     ? []
     : [["class", head.body.class.join(" ")] as const]),
-  ...Object.entries(head.body.data)
+  ...headAttributes.data(head.body.data)
 ]
 
 /** Escaped attributes, plus the marker listing their names; empty when the head sets none. */

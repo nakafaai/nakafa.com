@@ -69,7 +69,7 @@
  * )
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Arr from "../Array.ts"
@@ -85,32 +85,38 @@ import type * as Subscription from "./Subscription.ts"
 import type * as View from "./View.ts"
 
 /**
- * An entry of a stack: an `id` that stays the same while the entry is in
- * the stack, and its route.
+ * A stack entry with a stable `id`. If `index` is omitted, `follow` uses
+ * the entry's stack position as its history index.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
 export interface Entry<A> {
   readonly id: number
   readonly route: A
+  readonly index?: number | undefined
 }
 
 /**
  * The Schema of an `Entry` whose route is `route`.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
-export const Entry = <S extends Schema.Top>(route: S) => Schema.Struct({ id: Schema.Number, route })
+export const Entry = <S extends Schema.Top>(route: S) =>
+  Schema.Struct({
+    id: Schema.Number,
+    route,
+    index: Schema.optional(Schema.Number)
+  })
 
 /**
  * The entries up to the current one, the current one last. There's always
  * a current one.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -119,7 +125,7 @@ export type Stack<A> = readonly [Entry<A>, ...Array<Entry<A>>]
 /**
  * The Schema of a `Stack` of the routes, for a root's props and Model.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -130,7 +136,7 @@ export const Stack = <U extends Router.Routes & Schema.Top>(routes: U) => Schema
  * the history entry it went to, and the `id` a new entry gets, which no
  * earlier navigation had.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -143,7 +149,7 @@ export interface Navigation<A> {
 /**
  * The Schema of a `Navigation` of the routes, for a message.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -159,7 +165,7 @@ export const Navigation = <U extends Router.Routes & Schema.Top>(
 /**
  * The options of `layer`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -180,7 +186,7 @@ export interface Options {
  * Provides the `Router` and its Commands on a history in memory, for a
  * screen stack.
  *
- * @stability unstable
+ * @stability experimental
  * @category layers
  * @since 4.2.0
  */
@@ -211,22 +217,23 @@ export const layer = (options: Options): Layer.Layer<Router.Services> =>
  * The props of a root whose only prop is the stack: `{ stack }`, with the
  * Router's current entry.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
 export const props = <U extends Router.Routes>(
   routes: U
 ): Effect.Effect<{ readonly stack: Stack<U["Type"]> }, never, Router.Router> =>
-  Effect.map(Router.currentRoute(routes), (route) => ({
-    stack: [{ id: 0, route }]
-  }))
+  Effect.flatMap(Router.Router, (router) =>
+    Effect.map(Router.currentRoute(routes), (route) => ({
+      stack: [{ id: 0, route, index: router.location().index }]
+    })))
 
 /**
  * The Subscription that reports each navigation to a root holding a stack.
  * Apply it with `follow`.
  *
- * @stability unstable
+ * @stability experimental
  * @category subscriptions
  * @since 4.2.0
  */
@@ -255,7 +262,7 @@ let issued = 0
  * route is on the same page: after Back, a `patchSearch`, or a link to the
  * current route. Otherwise it gets a new `id`.
  *
- * @stability unstable
+ * @stability experimental
  * @category combinators
  * @since 4.2.0
  */
@@ -265,13 +272,14 @@ export const follow = <U extends Router.Routes>(
   navigation: Navigation<U["Type"]>
 ): Stack<U["Type"]> => {
   const { index, route } = navigation
-  const at = stack[index]
+  // Older saved entries have no history index.
+  const at = stack.find((entry, i) => (entry.index ?? i) === index)
   const same = at !== undefined && at.route._tag === route._tag &&
     routes.printPath(at.route) === routes.printPath(route)
   const id = same
     ? at.id
     : Math.max(navigation.id, ...stack.map((entry) => entry.id + 1))
-  return Arr.append(stack.slice(0, index), { id, route })
+  return Arr.append(stack.filter((entry, i) => (entry.index ?? i) < index), { id, route, index })
 }
 
 type Draw = (
@@ -316,7 +324,7 @@ let screen: ReturnType<typeof makeScreen> | undefined
 /**
  * The options of `Screens`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -353,7 +361,7 @@ export interface ScreensOptions<A, N> {
  * scroll offsets, selection and, in OpenTUI, focus. It keeps rendering, and
  * sets no head entries.
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */

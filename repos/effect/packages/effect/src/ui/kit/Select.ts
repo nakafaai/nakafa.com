@@ -42,7 +42,7 @@
  * `itemIndicator` and the scroll arrows return `undefined` while they're
  * hidden; a `keepMounted` field keeps the indicator and the scroll arrows
  * drawn. Every `item` value has to be in `items`, and `item` keys its
- * element with the value.
+ * element with the value; `list` and the scroll arrows key theirs too.
  *
  * In a `Field`, wrap the trigger and the positioner in `field.focusWithin`
  * and draw the trigger with `field.member`, so focus moving into the popup
@@ -99,7 +99,8 @@
  * items, disabled ones included, and typing moves to the next item whose
  * label starts with what's typed, skipping disabled ones. Enter and Space
  * pick the focused item. Escape closes the popup, and Shift+Tab closes it
- * and returns focus to the trigger.
+ * and returns focus to the trigger. Keys held with Alt, Ctrl or Meta,
+ * Escape included, are left to the browser.
  *
  * Placement:
  *
@@ -202,7 +203,7 @@
  * if (!/<button[^>]* role="combobox"[^>]*>.*System/.test(html)) throw new Error("the trigger doesn't show the theme")
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Effect from "../../Effect.ts"
@@ -264,7 +265,7 @@ const itemSchema = <S extends Schema.Codec<string, string>>(value: S) =>
  * One option of a `Select`: the value it submits, the text the trigger shows
  * and typeahead matches, and whether it can be picked.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -273,7 +274,7 @@ export const SelectItem = itemSchema(Schema.String)
 /**
  * One option of a `Select`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -285,7 +286,7 @@ export type SelectItem<V extends string = string> = ReturnType<
  * What a `Select` holds: one value, the values of a `multiple` select, or
  * `null` for none. An empty string counts as no value too.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -294,7 +295,7 @@ export const SelectValue = valueSchema(Schema.String)
 /**
  * What a `Select` holds.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -306,7 +307,7 @@ export type SelectValue<V extends string = string> = ReturnType<
  * How the select was opened or closed: `"keyboard"` for a key or a click
  * from no pointer.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -320,7 +321,7 @@ export const SelectInteraction = Schema.Literals([
 /**
  * How the select was opened or closed.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -348,7 +349,7 @@ export type SelectInteraction = typeof SelectInteraction.Type
  * - `"none"`: typeahead on the closed trigger, autofill, or focus coming
  *   back to the trigger while the popup covers it
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -368,7 +369,7 @@ export const SelectChangeReason = Schema.Literals([
 /**
  * Why a `Select` asks to open, close or change its value.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -435,7 +436,7 @@ const propsSchema = <S extends Schema.Codec<string, string>>(value: S) =>
  *   `topLayer: false` draws the backdrop and the positioner in place, as
  *   the module describes.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -444,7 +445,7 @@ export const SelectProps = propsSchema(Schema.String)
 /**
  * The props of a `Select`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -475,7 +476,7 @@ type SelectEventsSchema<V extends string> = ReturnType<
  * - `Settled`: reports that the popup's transitions ended, after it
  *   opened or closed.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -484,7 +485,7 @@ export const SelectEvents = eventsSchema(Schema.String)
 /**
  * What a `Select` emits.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -496,7 +497,7 @@ export type SelectEvents<V extends string = string> = SelectEventsSchema<
  * Where a select's popup is in its transitions: `"starting"` for the
  * first frame after it opens, `"ending"` while it closes, `null` otherwise.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -1324,6 +1325,9 @@ const alignedBox =
 
 const scrolling = "position:relative;max-height:100%;overflow-x:hidden;overflow-y:auto;scrollbar-width:none"
 
+const withKey = <B>(builder: B, key: string): B =>
+  (builder as unknown as View.ElementBuilder<any, any, any, any>).key(key) as unknown as B
+
 /**
  * Creates a select whose selected values, items, `item` and `itemIndicator`
  * parts and `Picked` event use the supplied string-valued schema. Autofill
@@ -1380,7 +1384,7 @@ const scrolling = "position:relative;max-height:100%;overflow-x:hidden;overflow-
  * if (!html.includes("Light")) throw new Error("the trigger doesn't show the value")
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */
@@ -1396,7 +1400,7 @@ export const makeSelect = <V extends string>(
     events,
     restore: false,
     reads: {
-      toolbar: { owner: ToolbarKey, optional: true }
+      toolbar: { provider: ToolbarKey, optional: true }
     }
   }).make({
     init: () => ({
@@ -1684,7 +1688,7 @@ export const makeSelect = <V extends string>(
           .on(
             "keydown",
             (event) =>
-              event.composing
+              event.composing || event.alt || event.ctrl || event.meta
                 ? undefined
                 : open && event.key === "Escape"
                 ? SelectMessage.PressedPopupKey({ key: event.key })
@@ -1810,7 +1814,7 @@ export const makeSelect = <V extends string>(
           .on(
             "keydown",
             (event) =>
-              event.composing
+              event.composing || event.alt || event.ctrl || event.meta
                 ? undefined
                 : event.key === "ArrowDown" || event.key === "ArrowUp" ||
                     event.key === "Home" || event.key === "End" ||
@@ -1831,7 +1835,7 @@ export const makeSelect = <V extends string>(
               : own
           }))
 
-      const list = p.part("div", (b) => {
+      const listPart = p.part("div", (b) => {
         listed = true
         const own = listbox(b).attr("id", listId)
         return aligned
@@ -1843,6 +1847,10 @@ export const makeSelect = <V extends string>(
           )
           : own.forward(named)
       })
+      const list = View.wrapPart(
+        listPart,
+        <B extends View.PartTarget<"div">>(element: B): ReturnType<B["attr"]> => withKey(listPart(element), listId)
+      )
 
       const arrowStyle = Positioning.arrowStyle(side)
       const arrowPart = p.part("div", (b) =>
@@ -1956,7 +1964,7 @@ export const makeSelect = <V extends string>(
             }
           ): ReturnType<B["attr"]> | undefined => {
             const applied = part(element)
-            return visible || keepMounted === true ? applied : undefined
+            return visible || keepMounted === true ? withKey(applied, p.id("scroll-arrow", direction)) : undefined
           }
         )
       }
@@ -2066,7 +2074,7 @@ export const makeSelect = <V extends string>(
  * History restore saves nothing of it: after Back, forward or a reload it
  * starts from `init`.
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */

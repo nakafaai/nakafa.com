@@ -20,6 +20,10 @@
  *   window, unless the render was `static`. A caller-only fetch, which
  *   stores nothing, is allowed;
  * - an instance was still waiting for its Layer when the budget was spent;
+ * - the root crashed on the server or client;
+ * - a server-rendered instance's Model couldn't be encoded for hydration
+ *   (intentional deferrals, such as redacted state or client-only Layers,
+ *   are allowed);
  * - a problem was reported, on either side.
  *
  * **Example** (Checking a page hydrates)
@@ -47,9 +51,10 @@
  * }).pipe(Effect.scoped, Effect.provide(TestHost.layer()))
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
+import * as Cause from "../../../Cause.ts"
 import * as Clock from "../../../Clock.ts"
 import * as Context from "../../../Context.ts"
 import * as Data from "../../../Data.ts"
@@ -59,6 +64,7 @@ import * as Fiber from "../../../Fiber.ts"
 import type * as Scope from "../../../Scope.ts"
 import * as TestClock from "../../../testing/TestClock.ts"
 import type * as Component from "../../Component.ts"
+import { formatCause } from "../../internal/codecRun.ts"
 import * as domHost from "../../internal/domHost.ts"
 import * as hydrateRun from "../../internal/hydrateRun.ts"
 import * as queryCore from "../../internal/queryCore.ts"
@@ -95,7 +101,7 @@ import * as server from "../internal/server.ts"
  * query entries the server's cache had in flight when the budget was spent,
  * or never started with a budget of 0. The client fetches those.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -122,7 +128,7 @@ export interface Ssr<out Model, in Msg, out Events = never, in Props = never> {
  * Hydration didn't adopt what the server rendered, or a check around it
  * failed. `problems` lists each one, by path, head identity or query.
  *
- * @stability unstable
+ * @stability experimental
  * @category errors
  * @since 4.2.0
  */
@@ -171,8 +177,9 @@ const serverNodes = (container: globalThis.Element): Array<ServerNode> => {
         continue
       }
       out.push({ node, paths: paths.slice() })
-      // A text-only element's content is rebuilt by design: only the element itself is adopted.
-      if (!server.textOnlyTags.has((node as globalThis.Element).localName)) {
+      // Hydration rebuilds the contents of text-only HTML elements, adopting only the element itself.
+      const element = node as globalThis.Element
+      if (element.namespaceURI !== "http://www.w3.org/1999/xhtml" || !server.textOnlyTags.has(element.localName)) {
         visit(node)
       }
     }
@@ -250,6 +257,7 @@ const compareHeads = (
           JSON.stringify(HtmlHead.attributes(entry))
         ] as const
       ),
+      ...head.styles.map((entry) => [HtmlHead.identity(entry), entry.css] as const),
       ...head.jsonLd.map((entry) => [HtmlHead.identity(entry), entry.json] as const)
     ])
   const a = entries(serverHead)
@@ -324,8 +332,9 @@ const stepLimit = 10_000
  *
  * **Gotchas**
  *
- * Any problem fails `ssr`, including `Command.ServerCommandIssued` on the
- * server. To test one, render with `Renderer.prerender` instead.
+ * To test `Command.ServerCommandIssued` or a server root crash, use
+ * `Renderer.prerender`. To test a client root crash during hydration, use
+ * `Effect.flip(ssr(...))` and assert the client diagnostic in `SsrError.problems`.
  *
  * In browser tests, pages with a popover or modal dialog open in the server
  * render hydrate in an off-screen iframe, removed when the Scope closes.
@@ -333,7 +342,7 @@ const stepLimit = 10_000
  * or modal dialog first on the client throws `InvalidStateError`, including
  * after hydration or in an instance that waited for its Layer.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -430,6 +439,7 @@ export const ssr = <
     )
 
     // -- server ---------------------------------------------------------------
+    const problems: Array<string> = []
     const start = now()
     const serverLog = MessageLog.makeMemory({ size: logSize })
     let serverCache: ReturnType<typeof Query.internals> | undefined
@@ -452,6 +462,11 @@ export const ssr = <
       onFinish: (cache) => {
         serverCache = cache
         misses = cache.misses()
+      },
+      onUnencoded: (path, cause) => {
+        problems.push(
+          `${path}: the server didn't ship its state, which doesn't encode as JSON. ${formatCause(cause)}`
+        )
       }
     }).pipe(
       Effect.provideService(MessageLog.MessageLog, serverLog),
@@ -478,8 +493,6 @@ export const ssr = <
     const serverHead = server.htmlHead(rendered.head)
     if (now() < start + budget) yield* TestClock.setTime(start + budget)
 
-    const problems: Array<string> = []
-    // The state as the client reads it from the page.
     const state = JSON.parse(
       HtmlServer.serializeState(rendered.state)
     ) as Renderer.State
@@ -613,12 +626,27 @@ export const ssr = <
       if (now() < deadline) yield* TestClock.setTime(deadline)
       return yield* stepUntil(() => adoptedDone, deadline)
     })
-    if (!(yield* adoptedOrFallback)) {
-      return yield* new SsrError({
-        problems: mounted.waiting().map((path) =>
+    const adoptedAll = yield* adoptedOrFallback
+    for (const failure of rendered.failures) {
+      if (failure.path === mounted.path) {
+        problems.push(
+          `${failure.path}: the root failed on the server in ${failure.in}: ${Cause.pretty(failure.cause)}`
+        )
+      }
+    }
+    const crashed = mounted.crashed()
+    if (crashed !== undefined) {
+      problems.push(
+        `${mounted.path}: the root failed on the client: ${Cause.pretty(crashed)}`
+      )
+    }
+    if (!adoptedAll) {
+      for (const path of mounted.waiting()) {
+        problems.push(
           `${path}: still waiting for its Layer to adopt when the budget was spent`
         )
-      })
+      }
+      return yield* new SsrError({ problems })
     }
     // `adopted` can resume before the flush that adopted the last instance commits; its nodes are claimed by now.
     judge()

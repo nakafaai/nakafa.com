@@ -29,6 +29,11 @@
  * checked item is disabled, `root` appends a hidden `<input>` after any
  * children already on the div and before children chained afterward.
  *
+ * A required group also puts a visually hidden native checkbox in `root`, which
+ * the browser validates: while nothing is picked it blocks the form's
+ * submission and matches `:invalid`, and the focus the browser gives it on
+ * submit goes to the group's tab stop. A disabled group blocks nothing.
+ *
  * Name the group with `aria-label`, `aria-labelledby`, or a `Field`'s
  * `field.group` and `field.legend`. Name each radio with a wrapping
  * `<label>`, a sibling `<label for>`, `aria-label`, or text inside the
@@ -106,7 +111,7 @@
  * if (!/<input type="hidden" name="storage" value="ssd"/.test(html)) throw new Error("the hidden input is missing")
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Effect from "../../Effect.ts"
@@ -123,7 +128,8 @@ import * as View from "../View.ts"
 import { DirectionProvider } from "./DirectionProvider.ts"
 import { type Attributed, flag } from "./internal/attributes.ts"
 import { rightToLeft, watchDirectionWhile } from "./internal/direction.ts"
-import { field } from "./internal/field.ts"
+import { field, validator } from "./internal/field.ts"
+import { input } from "./internal/formInputs.ts"
 import { keyed } from "./internal/list.ts"
 import { frameOf, whenFinished } from "./internal/transition.ts"
 import * as ListNavigation from "./ListNavigation.ts"
@@ -146,7 +152,7 @@ const itemSchema = <S extends Schema.Codec<string, string>>(value: S) =>
  * - `readOnly`: keeps this radio focusable while preventing clicks and
  *   arrow keys from picking it.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -155,7 +161,7 @@ export const RadioGroupItem = itemSchema(Schema.String)
 /**
  * One option in a `RadioGroup`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -189,12 +195,12 @@ const propsSchema = <S extends Schema.Codec<string, string>>(value: S) =>
  * - `readOnly`: keeps radios focusable and navigable with arrow keys while
  *   preventing any pick from emitting `Picked`.
  * - `required`: sets `aria-required` on the root and `data-required` on
- *   every part.
+ *   every part, and blocks the form's submission while nothing is picked.
  * - `invalid`: sets `aria-invalid` on the root.
  * - `name` and `form`: the hidden form input's attributes when a non-disabled
  *   radio is picked.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -203,7 +209,7 @@ export const RadioGroupProps = propsSchema(Schema.String)
 /**
  * The props of a `RadioGroup`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -217,7 +223,7 @@ const eventsSchema = <S extends Schema.Codec<string, string>>(value: S) => UiSch
  * `Picked` asks for the radio the user chose. Store `value` and pass it
  * back as the `value` prop to update the group.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -226,7 +232,7 @@ export const RadioGroupEvents = eventsSchema(Schema.String)
 /**
  * What a `RadioGroup` emits.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -249,6 +255,7 @@ const RadioGroupMessage = UiSchema.TaggedEnum({
   FocusedRadio: { value: Schema.String },
   PressedArrow: { value: Schema.String, direction: Schema.Literals([1, -1]) },
   PressedEnter: {},
+  FocusedInput: { value: Schema.String },
   SyncedValue: { value: Schema.NullOr(Schema.String) },
   MountedIndicator: { value: Schema.String },
   UnmountedIndicator: { value: Schema.String },
@@ -478,7 +485,7 @@ type KeyedButton = View.PartTarget<"button"> & {
  * if (!html.includes('aria-checked="true"')) throw new Error("no radio is checked")
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */
@@ -493,7 +500,7 @@ export const makeRadioGroup = <V extends string>(
     message: RadioGroupMessage,
     events,
     reads: {
-      provider: { owner: DirectionProvider, optional: true }
+      direction: { provider: DirectionProvider, optional: true }
     },
     restore: false
   }).make({
@@ -540,6 +547,7 @@ export const makeRadioGroup = <V extends string>(
           : moved
       },
       PressedEnter: ($) => $.model,
+      FocusedInput: ($, { value }) => $.run(focusRadio(value)),
       SyncedValue: ($, { value }) => {
         if ($.model.current === value) return $.evolve({ highlighted: null })
         const prev = $.model.current
@@ -580,7 +588,7 @@ export const makeRadioGroup = <V extends string>(
       const readOnly = props.readOnly === true
       const required = props.required === true
       const invalid = props.invalid === true
-      const rtl = rightToLeft(p.reads.provider, model.rtl)
+      const rtl = rightToLeft(p.reads.direction, model.rtl)
       const byValue = new Map<string, RadioGroupItem<V>>(
         props.items.map((item) => [item.value, item])
       )
@@ -621,6 +629,16 @@ export const makeRadioGroup = <V extends string>(
         value: checkedItem?.value,
         form: props.form
       })
+
+      // A nameless native checkbox the browser validates (it skips a nameless
+      // radio): with nothing picked it blocks the form's submission, and the
+      // focus the browser moves to it goes on to the group's tab stop. A group
+      // with no tab stop, every radio disabled, validates nothing.
+      const validation = p.part("input", (b, tabStop: string) =>
+        b
+          .attrs({ type: "checkbox", form: props.form, ...validator })
+          .checked(checkedItem !== undefined)
+          .on("focus", RadioGroupMessage.FocusedInput({ value: tabStop })))
 
       const radioPart = keyed(p.part("button", (b, value: V) => {
         const state = stateOf(value)
@@ -691,8 +709,8 @@ export const makeRadioGroup = <V extends string>(
               "data-readonly": flag(readOnly),
               "data-required": flag(required)
             })
-            .children(hidden)
-            .onMount(TrackGroup({ css: p.reads.provider === undefined }))),
+            .children(hidden, required && tabStop !== null ? validation(input(), tabStop) : undefined)
+            .onMount(TrackGroup({ css: p.reads.direction === undefined }))),
         radio: View.wrapPart(
           radioPart,
           <B extends KeyedButton>(
@@ -745,7 +763,7 @@ export const makeRadioGroup = <V extends string>(
  * History restore saves nothing of the group's transient focus or indicator
  * transition state: after Back, forward or a reload it starts from `init`.
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */

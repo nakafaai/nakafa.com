@@ -138,6 +138,7 @@ export const makeNoSerialization: <Rpcs extends Rpc.Any>(
   const enableSpanPropagation = options.disableSpanPropagation !== true
   const supportsAck = options.disableClientAcks !== true
   const spanPrefix = options.spanPrefix
+  const groupTracing = Context.get(group.annotations, RpcTracing.GroupTracing)
   const concurrency = options.concurrency ?? "unbounded"
   const disableFatalDefects = options.disableFatalDefects ?? false
   const services = yield* Effect.context<Rpc.ToHandler<Rpcs> | Scope.Scope>()
@@ -387,14 +388,15 @@ export const makeNoSerialization: <Rpcs extends Rpc.Any>(
     }
     const tracing = Context.get(rpc.annotations, Rpc.TracingEnabled)
     if (enableTracing && (tracing === "both" || tracing === "server")) {
+      const method = RpcTracing.methodName(groupTracing, request.tag)
       const parentSpan = Context.getOrUndefined(
         requestFiber.context,
         Tracer.ParentSpan
       )
-      effect = Effect.withSpan(effect, RpcTracing.spanName(spanPrefix, request.tag), {
+      effect = Effect.withSpan(effect, RpcTracing.spanName(spanPrefix, method), {
         captureStackTrace: false,
         kind: "server",
-        attributes: RpcTracing.spanAttributes(request.tag, options.spanAttributes),
+        attributes: RpcTracing.spanAttributes(groupTracing, method, options.spanAttributes),
         parent: metadata.remoteParentSpan,
         links: enableSpanPropagation && parentSpan
           ? [
@@ -1750,7 +1752,7 @@ export const makeProtocolStdio = Effect.fnUntraced(function*(options?: {
       },
       clientIds: Effect.succeed(new Set([0])),
       initialMessage: Effect.succeedNone,
-      supportsAck: true,
+      supportsAck: serialization.supportsControlMessages !== false,
       supportsTransferables: false,
       supportsSpanPropagation: true,
       supportsNotifications: true,
@@ -1963,7 +1965,7 @@ const makeSocketProtocol: Effect.Effect<
       },
       clientIds: Effect.sync(() => clientIds),
       initialMessage: Effect.succeedNone,
-      supportsAck: true,
+      supportsAck: serialization.supportsControlMessages !== false,
       supportsTransferables: false,
       supportsSpanPropagation: true,
       supportsNotifications: true,
