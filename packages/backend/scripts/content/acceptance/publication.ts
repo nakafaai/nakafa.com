@@ -42,7 +42,7 @@ const readContractsVersion = Effect.fn("acceptance.readContractsVersion")(
     return yield* fs.readFileString(manifest).pipe(
       Effect.flatMap(Schema.decodeEffect(ContractsManifestSchema)),
       Effect.flatMap(({ version }) =>
-        Schema.decodeEffect(ContractsVersionSchema)(version).pipe(
+        Schema.decodeUnknownEffect(ContractsVersionSchema)(version).pipe(
           Effect.map((parts) => ({ parts, version }))
         )
       ),
@@ -62,7 +62,7 @@ const readContractsVersion = Effect.fn("acceptance.readContractsVersion")(
  * is refused request by request once publication starts. The check says so
  * before anything is installed.
  */
-export const verifyPinnedContracts = Effect.fn(
+const verifyPinnedContracts = Effect.fn(
   "acceptance.verifyPinnedContracts"
 )(function* (checkout: string) {
   const pinned = yield* readContractsVersion(
