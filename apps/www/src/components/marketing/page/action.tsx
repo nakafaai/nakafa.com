@@ -59,14 +59,12 @@ export function MarketingActionLink({
   readonly target: MarketingTarget;
 }) {
   const securityPolicyPath = usePageNavigation((navigation) =>
-    Option.getOrUndefined(
-      Option.map(
-        Arr.findFirst(
-          navigation?.legalItems ?? [],
-          ({ pageKey }) => pageKey === "security-policy"
-        ),
-        ({ publicPath }) => publicPath
-      )
+    Arr.findFirst(
+      navigation?.legalItems ?? [],
+      ({ pageKey }) => pageKey === "security-policy"
+    ).pipe(
+      Option.map(({ publicPath }) => publicPath),
+      Option.getOrUndefined
     )
   );
   const className = buttonVariants({ size: "lg" });
