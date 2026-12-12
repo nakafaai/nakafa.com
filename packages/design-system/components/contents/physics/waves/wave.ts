@@ -45,6 +45,27 @@ export function fringesInSpan(span: number, spacing: number) {
   return Math.floor(span / spacing + 1e-9) + 1;
 }
 
+/**
+ * The intensity, from 0 to 1, at a point `along` the line, measured from the
+ * point straight opposite the middle of two sources `separation` apart and
+ * `distance` away, for a wavelength `wavelength`, from the exact path
+ * difference between the two sources.
+ */
+export function twoSourceIntensity(
+  sources: {
+    readonly distance: number;
+    readonly separation: number;
+    readonly wavelength: number;
+  },
+  along: number
+) {
+  const half = sources.separation / 2;
+  const fromFirst = Math.hypot(sources.distance, along - half);
+  const fromSecond = Math.hypot(sources.distance, along + half);
+  const difference = fromSecond - fromFirst;
+  return Math.cos((Math.PI * difference) / sources.wavelength) ** 2;
+}
+
 /** The positions of the loudest points between `-reach` and `reach` along the line, at whole-wavelength path differences. */
 export function loudPoints(
   sources: {

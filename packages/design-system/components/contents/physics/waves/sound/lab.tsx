@@ -40,10 +40,10 @@ interface SpeakerInterferenceLabProps {
 
 /**
  * Two loudspeakers on one signal generator on a playing field, seen from
- * above, and the listening line in front of them with the loudness along it.
- * Where the waves from both arrive in step the sound is loud; between those
- * points it nearly vanishes. Change the frequency and watch the wavelength, and with it the
- * spacing of the loud points, change.
+ * above, and a student walking the listening line in front of them with a
+ * sound meter. Where the waves from both arrive in step the sound is loud;
+ * between those points it nearly vanishes. Change the frequency and watch
+ * the wavelength, and with it the spacing of the loud points, change.
  */
 export function SpeakerInterferenceLab({
   description,
