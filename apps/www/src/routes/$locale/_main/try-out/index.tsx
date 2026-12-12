@@ -16,9 +16,9 @@ import { createSeoHead, toRouterHead } from "@/lib/seo/head";
 import { readStaticData } from "@/lib/static/data";
 
 /**
- * The public try-out catalog hub (`/{locale}/try-out`): lists every published country,
- * exam family, and track at HTTP 200 so learners and crawlers can browse the entire
- * try-out catalog from one indexable page.
+ * The public try-out catalog hub (`/{locale}/try-out`): one card for each published
+ * country at HTTP 200, each opening that country's try-out page, so learners and
+ * crawlers reach every country's exams from one indexable page.
  */
 export const Route = createFileRoute("/$locale/_main/try-out/")({
   loader: ({ params }) =>
