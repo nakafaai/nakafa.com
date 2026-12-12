@@ -86,10 +86,8 @@ const STARTS = Arr.scan(LEGS, 0, (sum, leg) => sum + leg.long);
  */
 export function parcelAt(share: number): readonly [number, number, number] {
   const wanted = Math.min(Math.max(share, 0), 1) * Arr.lastNonEmpty(STARTS);
-  const index = Arr.reduce(
-    Arr.dropRight(STARTS, 1),
-    0,
-    (found, start, at) => (start <= wanted ? at : found)
+  const index = Arr.reduce(Arr.dropRight(STARTS, 1), 0, (found, start, at) =>
+    start <= wanted ? at : found
   );
   const leg = LEGS[index];
   const along = Math.min((wanted - STARTS[index]) / leg.long, 1);
