@@ -115,7 +115,7 @@ export function peakOf(outbreak: readonly Day[]) {
 }
 
 /** One person crossing the square, in metres from its middle. */
-const WalkerSchema = Schema.Struct({
+export const WalkerSchema = Schema.Struct({
   heading: Schema.Finite,
   home: Schema.Boolean,
   x: Schema.Finite,
