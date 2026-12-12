@@ -76,9 +76,9 @@ const serverComponents: Readonly<Record<string, MDXComponents[string]>> = {
 };
 
 /**
- * Every registered implementation, the same for every route domain: a lesson
- * in any subject may use any visual. Each is the one the browser draws in any
- * document, except the ones a lesson draws on the server.
+ * Every lesson and assessment implementation, the same for every content
+ * domain. Site-only marketing renderers are supplied exclusively by the site
+ * page boundary (`page/published.tsx`).
  */
 export const rendererImplementations = Arr.map(
   catalogRenderers,
@@ -103,11 +103,17 @@ function findImplementations(
 /** Resolves signed names to one semantic or physical implementation owner. */
 export const selectRendererImplementations = Effect.fn(
   "NakafaContent.selectRendererImplementations"
-)(function* (selection: RendererSelection) {
+)(function* (
+  selection: RendererSelection,
+  extraImplementations: readonly RendererImplementation[]
+) {
+  const available = Arr.isReadonlyArrayEmpty(extraImplementations)
+    ? rendererImplementations
+    : Arr.appendAll(rendererImplementations, extraImplementations);
   const selected = MutableList.make<SelectedRenderer>();
   for (const name of selection.requiredComponents) {
     const isSemantic = HashSet.has(semanticNames, name);
-    const implementations = findImplementations(name, rendererImplementations);
+    const implementations = findImplementations(name, available);
     const matchCount = Number(isSemantic) + implementations.length;
 
     if (matchCount > 1) {

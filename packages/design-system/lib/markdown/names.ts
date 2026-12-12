@@ -25,6 +25,7 @@ export const baseComponentNames = {
   orderedList: "ol",
   paragraph: "p",
   pre: "pre",
+  productShowcase: "ProductShowcase",
   strong: "strong",
   subscript: "sub",
   superscript: "sup",

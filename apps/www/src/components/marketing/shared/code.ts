@@ -70,6 +70,16 @@ export function openLaterCode<Props extends object>(code: LaterCode<Props>) {
 }
 
 /**
+ * Lets a code load at once and answers what its boundary waits for, for code the
+ * page needs as soon as React takes it over rather than when a section nears the
+ * screen. A code that fails to load keeps the server's HTML, as `readWaiting` does.
+ */
+export function readOpenedCode<Props extends object>(code: LaterCode<Props>) {
+  Deferred.doneUnsafe(code.near, Exit.void);
+  return readWaiting(code);
+}
+
+/**
  * Whether the reader pressed a control of the section before React took the page
  * over. The pre-paint script marks that control, and React replays the press once
  * the section mounts (`useMissedPress`). A browser lets a press open a file picker
