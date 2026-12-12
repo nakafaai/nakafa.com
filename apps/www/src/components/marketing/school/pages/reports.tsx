@@ -10,6 +10,7 @@ import { PageField } from "@/components/marketing/shared/field";
 import {
   HeroCopy,
   HeroLead,
+  HeroMedia,
   HeroTitle,
   MarketingHero,
 } from "@/components/marketing/shared/hero";
@@ -52,17 +53,17 @@ export function SchoolReportsPage() {
     >
       <PageField />
       <div className="relative grid grid-cols-1">
-        <MarketingHero>
-          <HeroCopy>
+        <MarketingHero layout="split">
+          <HeroCopy align="start">
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <SchoolTrialActions page="reports" />
           </HeroCopy>
-          <div className="w-full min-w-0">
+          <HeroMedia>
             <ProofGrid columns={3}>
               <ProofItems items={proofs} />
             </ProofGrid>
-          </div>
+          </HeroMedia>
         </MarketingHero>
 
         <MarketingSection id="showcase" labelledBy="school-reports-showcase">

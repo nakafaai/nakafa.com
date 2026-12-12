@@ -52,8 +52,8 @@ export function SchoolClassroomPage() {
     >
       <PageField />
       <div className="relative grid grid-cols-1">
-        <MarketingHero>
-          <HeroCopy>
+        <MarketingHero layout="center">
+          <HeroCopy align="center">
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <SchoolTrialActions page="classroom" />

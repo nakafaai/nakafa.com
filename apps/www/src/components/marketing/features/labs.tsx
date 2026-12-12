@@ -10,6 +10,7 @@ import {
   HeroActions,
   HeroCopy,
   HeroLead,
+  HeroMedia,
   HeroTitle,
   MarketingHero,
 } from "@/components/marketing/shared/hero";
@@ -52,8 +53,8 @@ export function LabsFeaturePage() {
     >
       <PageField />
       <div className="relative grid grid-cols-1">
-        <MarketingHero>
-          <HeroCopy>
+        <MarketingHero layout="split">
+          <HeroCopy align="start">
             <HeroTitle>{copy.heroTitle}</HeroTitle>
             <HeroLead>{copy.heroLead}</HeroLead>
             <HeroActions>
@@ -71,11 +72,11 @@ export function LabsFeaturePage() {
               </a>
             </HeroActions>
           </HeroCopy>
-          <div className="w-full min-w-0">
+          <HeroMedia>
             <ProofGrid columns={3}>
               <ProofItems items={proofs} />
             </ProofGrid>
-          </div>
+          </HeroMedia>
         </MarketingHero>
 
         <MarketingSection id="live-labs" labelledBy="labs-showcase-title">

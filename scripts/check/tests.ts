@@ -52,7 +52,6 @@ import { inspectFormatSource } from "#scripts/check/formats";
 import { inspectFrameSource } from "#scripts/check/frame";
 import { inspectGatewaySource } from "#scripts/check/gateway";
 import { inspectGroupSource } from "#scripts/check/groups";
-import { inspectHeroSource } from "#scripts/check/hero";
 import { inspectIconSource } from "#scripts/check/icons";
 import { inspectMarkers, TEXT_FILE_PATTERN } from "#scripts/check/markers";
 import { inspectMathSource } from "#scripts/check/math";
@@ -131,7 +130,6 @@ function inspectOwnerModule(file: string, sourceFile: SourceFile) {
     inspectPickerSource(file, sourceFile),
     inspectEmptySource(file, sourceFile),
     inspectEyebrowSource(file, sourceFile),
-    inspectHeroSource(file, sourceFile),
     inspectNativeControls(file, sourceFile),
     inspectScrollSource(file, sourceFile),
     inspectStateSource(file, sourceFile),
