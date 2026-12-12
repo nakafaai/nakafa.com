@@ -13,18 +13,18 @@
     "typecheck": "tsrs --noEmit --emitDeclarationOnly false"
   },
   "dependencies": {
-    "@tiptap/core": "3.35.1",
-    "@tiptap/extension-bold": "3.35.1",
-    "@tiptap/extension-code": "3.35.1",
-    "@tiptap/extension-italic": "3.35.1",
-    "@tiptap/extension-link": "3.35.1",
-    "@tiptap/extension-list": "3.35.1",
-    "@tiptap/extension-subscript": "3.35.1",
-    "@tiptap/extension-superscript": "3.35.1",
-    "@tiptap/extension-table": "3.35.1",
-    "@tiptap/extension-underline": "3.35.1",
-    "@tiptap/pm": "3.35.1",
-    "@tiptap/starter-kit": "3.35.1",
+    "@tiptap/core": "3.35.2",
+    "@tiptap/extension-bold": "3.35.2",
+    "@tiptap/extension-code": "3.35.2",
+    "@tiptap/extension-italic": "3.35.2",
+    "@tiptap/extension-link": "3.35.2",
+    "@tiptap/extension-list": "3.35.2",
+    "@tiptap/extension-subscript": "3.35.2",
+    "@tiptap/extension-superscript": "3.35.2",
+    "@tiptap/extension-table": "3.35.2",
+    "@tiptap/extension-underline": "3.35.2",
+    "@tiptap/pm": "3.35.2",
+    "@tiptap/starter-kit": "3.35.2",
     "effect": "catalog:"
   },
   "devDependencies": {
@@ -32,7 +32,7 @@
     "@repo/testing": "workspace:*",
     "@repo/typescript-config": "workspace:*",
     "@vitest/coverage-istanbul": "catalog:",
-    "jsdom": "^31.0.1",
+    "jsdom": "31.2.0",
     "vitest": "catalog:"
   }
 }

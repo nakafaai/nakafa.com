@@ -16,7 +16,7 @@
  * along that axis and `width` its size across it, whichever way the list
  * scrolls.
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Schema from "../Schema.ts"
@@ -28,7 +28,7 @@ const defaultOverscan = 3
 /**
  * How close to an edge counts as at it when `followEnd` doesn't say.
  *
- * @stability unstable
+ * @stability experimental
  * @category constants
  * @since 4.2.0
  */
@@ -38,13 +38,18 @@ export const edgeThreshold = 1
  * Where a scroll request goes: an item by index or by key, a distance from the
  * start of the list, or the end of the list.
  *
- * @stability unstable
+ * **Details**
+ *
+ * An item's `offset` shifts the span that `align` places, so with
+ * `"start"` the viewport starts `offset` into the item.
+ *
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
 export const ScrollTarget = UiSchema.TaggedEnum({
-  Index: { index: Schema.Number },
-  Key: { key: Schema.String },
+  Index: { index: Schema.Number, offset: Schema.optional(Schema.Number) },
+  Key: { key: Schema.String, offset: Schema.optional(Schema.Number) },
   Offset: { offset: Schema.Number },
   End: {}
 })
@@ -52,7 +57,7 @@ export const ScrollTarget = UiSchema.TaggedEnum({
 /**
  * Where a scroll request goes.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -63,7 +68,7 @@ export type ScrollTarget = typeof ScrollTarget.Type
  * `"nearest"` leaves an item that is in full view where it is, and otherwise
  * brings in its nearest edge.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -72,7 +77,7 @@ export const Align = Schema.Literals(["start", "center", "end", "nearest"])
 /**
  * The alignment of a requested item within the viewport.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -82,13 +87,13 @@ export type Align = typeof Align.Type
  * A scroll request. A list scrolls once for each request that differs from
  * the last one it received, so change `id` to go to the same target again.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
 export const ScrollTo = Schema.Struct({
   target: ScrollTarget,
-  /** Where an item ends up. `"start"` when omitted, and unused for an offset or the end. */
+  /** Where an item ends up. `"start"` when omitted, and unused for an `Offset` or `End` target. */
   align: Schema.optional(Align),
   /** Tells apart two requests for the same target. */
   id: Schema.optional(Schema.Union([Schema.String, Schema.Number])),
@@ -104,7 +109,7 @@ export const ScrollTo = Schema.Struct({
 /**
  * A scroll request.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -113,7 +118,7 @@ export type ScrollTo = typeof ScrollTo.Type
 /**
  * The props every virtual list takes. A kit adds the props of its host.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -200,7 +205,7 @@ export const Props = Schema.Struct({
 /**
  * The props every virtual list takes.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -224,6 +229,7 @@ type Tracked = typeof Tracked.Type
 const Scrolled = Schema.Struct({
   ...Visible.fields,
   ...Tracked.fields,
+  firstOffset: Schema.Number,
   scrolling: Schema.Boolean
 })
 
@@ -241,11 +247,15 @@ type Scrolled = typeof Scrolled.Type
  * item, in the units of an `Offset` scroll target, `height`, the viewport's
  * size, and `length`, the list's size from the start of its first item.
  *
+ * `firstOffset` is how far the viewport's start is into `first`, so an
+ * `Index` or `Key` request for `first` with that `offset` comes back to
+ * the same place, whatever the sizes of the items before it.
+ *
  * It's emitted when `first`, `last`, `atStart`, `atEnd` or `scrolling`
  * changes, and with `trackScroll` also when `offset`, `height` or `length`
  * does.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -254,7 +264,7 @@ export const Events = UiSchema.TaggedEnum({ Scrolled: Scrolled.fields })
 /**
  * The events of a virtual list.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -263,7 +273,7 @@ export type Events = typeof Events.Type
 /**
  * An item by index, and by key when the list has `keys`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -275,7 +285,7 @@ export const ItemRef = Schema.Struct({
 /**
  * An item by index, and by key when the list has `keys`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -285,7 +295,7 @@ export type ItemRef = typeof ItemRef.Type
  * A scroll position as the item at the viewport's start and how far into it
  * the viewport starts, so it holds when the items before it change size.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -297,7 +307,7 @@ export const Position = Schema.Struct({
 /**
  * A scroll position as an item and an offset into it.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -307,7 +317,7 @@ export type Position = typeof Position.Type
  * The state of a virtual list: its scroll position and viewport, the sizes
  * measured so far, the focused item and the latest scroll request.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -337,7 +347,7 @@ export const Model = Schema.Struct({
 /**
  * The state of a virtual list.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -347,7 +357,7 @@ export type Model = typeof Model.Type
  * A rendered item as its host measured it: `top` and `size` along the scroll
  * axis from the start of the first item, and `left` across it.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -361,7 +371,7 @@ export const MeasuredItem = Schema.Struct({
 /**
  * A rendered item as its host measured it.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -383,10 +393,11 @@ export type MeasuredItem = typeof MeasuredItem.Type
  *   sizes measured before.
  * - `FocusedItem` and `BlurredItems`: the item that holds the focus, which
  *   stays rendered.
- * - `ScrolledViewport`: the scroll offset, viewport size and length, and
- *   whether a scroll is going on.
+ * - `ScrolledViewport`: the scroll offset, viewport size and length, the
+ *   item at the viewport's start when the host knows it, and whether a
+ *   scroll is going on.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -410,23 +421,28 @@ export const Message = UiSchema.TaggedEnum({
   },
   FocusedItem: ItemRef.fields,
   BlurredItems: {},
-  ScrolledViewport: { ...Tracked.fields, scrolling: Schema.Boolean }
+  ScrolledViewport: {
+    ...Tracked.fields,
+    anchor: Schema.NullOr(Position),
+    scrolling: Schema.Boolean
+  }
 })
 
 /**
  * What a host reports to a virtual list.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
 export type Message = typeof Message.Type
 
 /**
- * A scroll request with its target resolved: the item's index, or the
- * offset. Both are `null` for the end.
+ * A scroll request with its target resolved: an item's index, and its offset
+ * if it has one, or the offset from the start of the list. Both are `null`
+ * for the end.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -439,7 +455,7 @@ export const ScrollRequest = Schema.Struct({
 /**
  * A scroll request with its target resolved.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -449,7 +465,7 @@ export type ScrollRequest = typeof ScrollRequest.Type
  * The span of offsets a row covers. `start` is `null` for the first row and
  * `end` for the last, since they reach past the list's edges.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -463,7 +479,7 @@ export const Bounds = Schema.NullOr(
 /**
  * The span of offsets a row covers.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -472,7 +488,7 @@ export type Bounds = typeof Bounds.Type
 /**
  * Whether `offset` falls within `bounds`, give or take half a unit.
  *
- * @stability unstable
+ * @stability experimental
  * @category predicates
  * @since 4.2.0
  */
@@ -483,7 +499,7 @@ export const within = (bounds: Bounds, offset: number): boolean =>
 /**
  * Whether two scroll requests are the same.
  *
- * @stability unstable
+ * @stability experimental
  * @category predicates
  * @since 4.2.0
  */
@@ -495,7 +511,7 @@ const sameVisible = Schema.toEquivalence(Visible)
 /**
  * Whether two offsets or sizes are the same, give or take half a unit.
  *
- * @stability unstable
+ * @stability experimental
  * @category predicates
  * @since 4.2.0
  */
@@ -505,7 +521,7 @@ export const same = (a: number, b: number): boolean => Math.abs(a - b) < 0.5
  * Whether two reports of the scroll offset, viewport size and length are the
  * same.
  *
- * @stability unstable
+ * @stability experimental
  * @category predicates
  * @since 4.2.0
  */
@@ -523,7 +539,7 @@ const countOf = (props: Props): number =>
 /**
  * The key of the item at `index`, or `null` when the list has no `keys`.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -532,7 +548,7 @@ export const keyOf = (props: Props, index: number): string | null => props.keys?
 /**
  * The key the Model keeps the size of the item at `index` under.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -542,7 +558,7 @@ export const sizeKey = (props: Props, index: number): string => keyOf(props, ind
  * How close to the end counts as at the end while `followEnd` is on, or
  * `null` when it's off.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -658,6 +674,15 @@ interface Band {
   readonly end: number
 }
 
+const positionAt = (props: Props, layout: Layout, start: number): Position => {
+  const row = rowAt(layout, start)
+  return {
+    index: row * layout.lanes,
+    key: keyOf(props, row * layout.lanes),
+    offset: start - (layout.offsets[row] ?? 0)
+  }
+}
+
 const restingBand = (
   model: Model,
   props: Props,
@@ -686,7 +711,7 @@ const heldOf = (model: Model): ScrollTo | null =>
  * A `scrollTo` prop the Model hasn't recorded yet, to send back as
  * `RequestedScroll`.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -698,7 +723,7 @@ export const freshOf = (model: Model, props: Props): ScrollTo | null =>
 /**
  * The request that is waiting to be scrolled to, if any.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -716,11 +741,11 @@ const pendingOf = (
       return {
         scrollTo,
         index: clamp(Math.floor(target.index), 0, layout.count - 1),
-        offset: null
+        offset: target.offset ?? null
       }
     case "Key": {
       const index = resolve(props, { index: -1, key: target.key }, false)
-      return index === null ? null : { scrollTo, index, offset: null }
+      return index === null ? null : { scrollTo, index, offset: target.offset ?? null }
     }
     case "Offset":
       return { scrollTo, index: null, offset: Math.max(0, target.offset) }
@@ -733,7 +758,7 @@ const pendingOf = (
  * Where the viewport starts to show the span from `top` to `bottom` as
  * `align` says, given that it starts at `view` and is `height` long.
  *
- * @stability unstable
+ * @stability experimental
  * @category utils
  * @since 4.2.0
  */
@@ -766,8 +791,9 @@ const pendingBand = (
   let start: number
   if (pending.index !== null) {
     const row = rowOf(layout, pending.index)
-    const top = layout.offsets[row]!
-    const bottom = layout.offsets[row + 1]! - layout.gap
+    const offset = pending.offset ?? 0
+    const top = layout.offsets[row]! + offset
+    const bottom = layout.offsets[row + 1]! - layout.gap + offset
     start = alignedStart(
       top,
       bottom,
@@ -791,19 +817,6 @@ const visibleRows = (
       rowAt(layout, band.start),
       rowAt(layout, Math.max(band.start, band.end - 1))
     ]
-
-const visibleItems = (
-  layout: Layout,
-  band: Band | null
-): readonly [number, number] | null => {
-  const rows = visibleRows(layout, band)
-  return rows === null
-    ? null
-    : [
-      rows[0] * layout.lanes,
-      Math.min(layout.count, (rows[1] + 1) * layout.lanes) - 1
-    ]
-}
 
 // Adds a range of rows to keep rendered, merged with any it touches.
 const keep = (
@@ -833,8 +846,9 @@ const windowOf = (
   props: Props,
   layout: Layout,
   band: Band | null,
-  lead: number
+  request: ScrollRequest | null
 ): Window => {
+  const lead = request === null ? model.lead : 0
   const overscan = Math.max(0, Math.floor(props.overscan ?? defaultOverscan))
   const visible = visibleRows(layout, band)
   const ahead = band === null ? null : visibleRows(layout, {
@@ -860,6 +874,11 @@ const windowOf = (
   if (focused !== null) {
     const row = rowOf(layout, focused)
     keep(rows, [Math.max(0, row - 1), Math.min(layout.rows, row + 2)])
+  }
+  // Keep a requested item rendered, since its offset can reach past its estimated size.
+  if (request !== null && request.index !== null) {
+    const row = rowOf(layout, request.index)
+    keep(rows, [row, row + 1])
   }
   // Keep the last sticky item before the window, and the next one once it
   // would be in a window as tall as the pinned item, so a header taller than
@@ -996,7 +1015,7 @@ const measured = <M extends Model>(
 /**
  * A Model after an update, and the events to emit.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -1012,16 +1031,22 @@ const announce = <M extends Model>(
   props: Props,
   layout = layoutOf(next, props)
 ): Updated<M> => {
-  const visible = visibleItems(layout, restingBand(next, props, layout))
-  if (visible === null) return { model: next, events: none }
+  const { position } = next
+  if (position === null || layout.rows === 0) {
+    return { model: next, events: none }
+  }
+  // From the host's position, not the band `followEnd` pins to the list's end.
+  const row = rowOf(layout, resolve(props, position, true)!)
+  const end = rowAt(layout, layout.offsets[row]! + position.offset + next.height - 1)
   const announced = {
-    first: visible[0],
-    last: visible[1],
+    first: row * layout.lanes,
+    last: Math.min(layout.count, (Math.max(row, end) + 1) * layout.lanes) - 1,
     atStart: next.atStart,
     atEnd: next.atEnd,
     offset: next.offset,
     height: next.height,
     length: next.length,
+    firstOffset: position.offset,
     scrolling: next.scrolling
   }
   return next.announced !== null && sameVisible(next.announced, announced) &&
@@ -1034,7 +1059,7 @@ const announce = <M extends Model>(
 /**
  * The Model of a list that hasn't been laid out yet.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -1065,7 +1090,7 @@ export const init = (props: Props): Model => ({
  * A Model restored from history: what was measured and the position, without
  * the focus or a scroll in progress.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -1079,7 +1104,7 @@ export const restore = <M extends Model>(model: M): M => ({
 /**
  * Applies a message to the Model, keeping any fields a kit adds to it.
  *
- * @stability unstable
+ * @stability experimental
  * @category updates
  * @since 4.2.0
  */
@@ -1102,12 +1127,7 @@ export const update = <M extends Model>(
       } = message
       const model = current(stored, props)
       const layout = layoutOf(model, props)
-      const row = rowAt(layout, start)
-      const position = anchor ?? {
-        index: row * layout.lanes,
-        key: keyOf(props, row * layout.lanes),
-        offset: start - (layout.offsets[row] ?? 0)
-      }
+      const position = anchor ?? positionAt(props, layout, start)
       const before = restingBand(model, props, layout)
       const moved = scrolled === null && before !== null
         ? start - before.start
@@ -1169,10 +1189,16 @@ export const update = <M extends Model>(
         events: none
       }
     case "ScrolledViewport": {
-      const { height, length, offset, scrolling } = message
+      const { anchor, height, length, offset, scrolling } = message
+      const model = current(stored, props)
+      const layout = layoutOf(model, props)
+      const position = model.position === null
+        ? null
+        : anchor ?? positionAt(props, layout, offset)
       return announce(
-        { ...current(stored, props), offset, height, length, scrolling },
-        props
+        { ...model, position, offset, height, length, scrolling },
+        props,
+        layout
       )
     }
   }
@@ -1186,8 +1212,8 @@ export const update = <M extends Model>(
  *
  * - `items`: the indices to render, in order. They're in one range around
  *   the viewport, `window`, from its first index up to its end, and more
- *   ranges for the focused item and the active `sticky` item when they're
- *   outside it.
+ *   ranges for the focused item, the active `sticky` item and the item of
+ *   `request` when they're outside it.
  * - `before`, `gaps` and `after`: the space before the first item, before
  *   each later range by its first index, and after the last item.
  * - `total`: the list's length.
@@ -1199,7 +1225,7 @@ export const update = <M extends Model>(
  * - `request`: the request to scroll to, resolved. `waiting` is `true`
  *   while a request is waiting, even one whose item isn't in the list yet.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -1226,7 +1252,7 @@ export interface Plan {
 /**
  * Works out what to render for a Model and the props.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */
@@ -1245,7 +1271,7 @@ export const plan = (stored: Model, props: Props): Plan => {
     props,
     layout,
     band,
-    request === null ? model.lead : 0
+    request
   )
   return {
     epoch: model.epoch,
@@ -1271,7 +1297,7 @@ export const plan = (stored: Model, props: Props): Plan => {
  * Where a request puts the viewport's start, or `null` when its item isn't
  * in the list.
  *
- * @stability unstable
+ * @stability experimental
  * @category getters
  * @since 4.2.0
  */

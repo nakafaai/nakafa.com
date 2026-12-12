@@ -198,6 +198,12 @@ export const make = Effect.fnUntraced(function*<
   // add internal rpcs
   entityRpcs.set(KeepAliveRpc._tag, KeepAliveRpc as any)
 
+  const reaper = yield* EntityReaper
+  const maxIdleTime = Duration.toMillis(
+    Duration.fromInputUnsafe(options.maxIdleTime ?? config.entityMaxIdleTime)
+  )
+  const reapable = Number.isFinite(maxIdleTime)
+
   const activeServers = new Map<EntityId, EntityState>()
   // Entities finishing their in-flight requests after removal, which still
   // accept interrupts and acks
@@ -359,11 +365,9 @@ export const make = Effect.fnUntraced(function*<
         ) as Effect.Effect<Context.Context<Rpc.ToHandler<Rpcs>>>)
 
         const server = yield* RpcServer.makeNoSerialization(entity.protocol, {
-          spanPrefix: entity.type,
           spanAttributes: {
             ...options.spanAttributes,
-            "entity.type": entity.type,
-            "entity.id": address.entityId
+            "effect.cluster.entity.id": address.entityId
           },
           concurrency: options.concurrency ?? 1,
           disableFatalDefects: options.disableFatalDefects,
@@ -693,6 +697,7 @@ export const make = Effect.fnUntraced(function*<
     // Do not make shard interruption wait for an entity that is still building.
     serverCloseLatches.add(closeLatches)
     activeServers.set(address.entityId, state)
+    if (reapable) reaper.wakeUnsafe()
     residentMailboxes.add(activeRequests)
     if (mailboxMetrics) {
       mailboxSeries = registerMailboxSize(address, activeRequests)
@@ -701,11 +706,7 @@ export const make = Effect.fnUntraced(function*<
     return state
   }, Effect.provideService(CurrentLogAnnotations, {})))
 
-  const reaper = yield* EntityReaper
-  const maxIdleTime = Duration.toMillis(
-    Duration.fromInputUnsafe(options.maxIdleTime ?? config.entityMaxIdleTime)
-  )
-  if (Number.isFinite(maxIdleTime)) {
+  if (reapable) {
     yield* reaper.register({
       maxIdleTime,
       servers: activeServers,

@@ -31,7 +31,7 @@ import {
   UiSchema,
   View
 } from "effect/ui"
-import { BrowserHost, Html, HtmlHydrate, HtmlServer } from "effect/ui/html"
+import { BrowserHost, Html, HtmlHead, HtmlHydrate, HtmlServer } from "effect/ui/html"
 import { ssr } from "effect/ui/html/testing"
 import { Story, TestHost } from "effect/ui/testing"
 import { describe, vi } from "vitest"
@@ -250,7 +250,11 @@ describe("HtmlServer", { concurrent: false }, () => {
             h.img.attr("src", url),
             h.el("object").attr("data", url),
             h.el("svg").children(
-              h.el("a").attr("href", url).attr("xlink:href", url)
+              h.el("a").attr("href", url).attr("xlink:href", url),
+              // ASCII folding must preserve U+212A (Kelvin sign), which Unicode lowercasing maps to "k".
+              h.el("use").attr("xlin\u212A:href", url).attr("XLINK:HREF", url),
+              // A property selects the non-plain server attribute path.
+              h.el("image").attr("Href", url).prop("scrollTop", 0)
             )
           )
       })
@@ -258,7 +262,7 @@ describe("HtmlServer", { concurrent: false }, () => {
       const rendered = yield* HtmlServer.renderToHtml(Page, { url: blocked })
       expect(rendered.html).toBe(
         "<!--[/Urls--><div><a></a><form><button></button></form><img><object></object>" +
-          "<svg><a></a></svg></div><!--]/Urls-->"
+          "<svg><a></a><use xlin\u212A:href=\" Java\tScript:\"></use><image></image></svg></div><!--]/Urls-->"
       )
       const relative = yield* HtmlServer.renderToHtml(Page, {
         url: "/relative"
@@ -266,11 +270,23 @@ describe("HtmlServer", { concurrent: false }, () => {
       expect(relative.html).toBe(
         "<!--[/Urls--><div><a href=\"/relative\"></a><form action=\"/relative\"><button formaction=\"/relative\"></button></form>" +
           "<img src=\"/relative\"><object data=\"/relative\"></object>" +
-          "<svg><a href=\"/relative\" xlink:href=\"/relative\"></a></svg></div><!--]/Urls-->"
+          "<svg><a href=\"/relative\" xlink:href=\"/relative\"></a>" +
+          "<use xlin\u212A:href=\"/relative\" XLINK:HREF=\"/relative\"></use>" +
+          "<image Href=\"/relative\"></image></svg></div><!--]/Urls-->"
       )
       const written = (url: string) =>
-        ["href", "action", "formaction", "src", "data", "href", "xlink:href"]
-          .map((name) => `${name}=${url}`)
+        [
+          "href",
+          "action",
+          "formaction",
+          "src",
+          "data",
+          "href",
+          "xlink:href",
+          "xlin\u212A:href",
+          "XLINK:HREF",
+          "Href"
+        ].map((name) => `${name}=${url}`)
       for (const hydrate of [false, true]) {
         const app = yield* container(hydrate ? rendered.html : "")
         const before = app.firstElementChild
@@ -289,11 +305,11 @@ describe("HtmlServer", { concurrent: false }, () => {
             app.querySelectorAll("*"),
             (element) => Array.from(element.attributes, (attribute) => `${attribute.name}=${attribute.value}`)
           ).flat()
-        expect(urls()).toEqual([])
+        expect(urls()).toEqual([`xlin\u212A:href=${blocked}`])
         for (
           const [url, expected] of [
             ["/relative", written("/relative")],
-            ["VBSCRIPT:", []],
+            ["VBSCRIPT:", ["xlin\u212A:href=VBSCRIPT:"]],
             ["mailto:a@b.c", written("mailto:a@b.c")]
           ] as const
         ) {
@@ -304,7 +320,7 @@ describe("HtmlServer", { concurrent: false }, () => {
       }
     }).pipe(Effect.scoped))
 
-  it.effect("drops animation values that would set a blocked URL on the server, on hydration and on update", () =>
+  it.effect("drops animation values with blocked URLs on the server, fresh client, hydration and update", () =>
     Effect.gen(function*() {
       const Target = Schema.Struct({ name: Schema.String, to: Schema.String })
       const Page = Html.component({
@@ -318,11 +334,13 @@ describe("HtmlServer", { concurrent: false }, () => {
           h.div.children(
             h.el("svg").children(
               h.el("a").children(
-                h.el("set").attr("attributeName", name).attr("to", to),
+                h.el("set").attr("attributeName", name).attr("to", to).attr("TO", to),
                 h.el("Animate").attr("attributename", "href")
-                  .attr("values", "/a; javascript:;/b"),
+                  .attr("values", "/a; javascript:;/b")
+                  .attr("VALUES", "/a; javascript:;/b"),
                 h.el("animateTransform").attr("attributeName", "href")
-                  .attr("by", "javascript:"),
+                  .attr("by", "javascript:")
+                  .attr("FROM", "javascript:"),
                 h.el("animate").attr("attributeName", "href")
                   .attr("values", "/a;/b"),
                 // A scalar endpoint is one URL: this is a relative path.
@@ -336,32 +354,37 @@ describe("HtmlServer", { concurrent: false }, () => {
       })
       const rendered = yield* HtmlServer.renderToHtml(Page, {})
       expect(rendered.html).toBe(
-        "<!--[/Animated--><div><svg><a><set attributename=\"href\"></set>" +
+        "<!--[/Animated--><div><svg><a><set attributeName=\"href\"></set>" +
           "<Animate attributename=\"href\"></Animate>" +
-          "<animateTransform attributename=\"href\"></animateTransform>" +
-          "<animate attributename=\"href\" values=\"/a;/b\"></animate>" +
-          "<set attributename=\"href\" to=\"/docs;note=1;javascript:\"></set></a></svg>" +
+          "<animateTransform attributeName=\"href\"></animateTransform>" +
+          "<animate attributeName=\"href\" values=\"/a;/b\"></animate>" +
+          "<set attributeName=\"href\" to=\"/docs;note=1;javascript:\"></set></a></svg>" +
           "<x-data attributename=\"href\" values=\"javascript:\"></x-data></div><!--]/Animated-->"
       )
-      const app = yield* container(rendered.html)
-      const root = yield* HtmlHydrate.hydrateEffect(
-        Page,
-        {},
-        app,
-        rendered.state
-      )
-      const set = app.querySelector("set")!
-      expect(set.hasAttribute("to")).toBe(false)
-      for (
-        const [name, to, expected] of [
-          ["href", "/a", "/a"],
-          // Blocked whatever the target, so retargeting can't reveal it.
-          ["fill", "vbscript:", null]
-        ] as const
-      ) {
-        root.send({ name, to })
-        yield* tick
-        expect(set.getAttribute("to")).toBe(expected)
+      for (const hydrate of [false, true]) {
+        const app = yield* container(hydrate ? rendered.html : "")
+        const root = yield* (hydrate
+          ? HtmlHydrate.hydrateEffect(Page, {}, app, rendered.state)
+          : BrowserHost.mountEffect(Page, {}, app))
+        const [set, animate, transform] = Array.from(app.querySelectorAll("svg a > *"))
+        const attrsOf = (element: Element) =>
+          Array.from(element.attributes)
+            .filter((attribute) => attribute.name.toLowerCase() !== "attributename")
+            .map((attribute) => `${attribute.name}=${attribute.value}`)
+        expect(attrsOf(set!)).toEqual([])
+        expect(attrsOf(animate!)).toEqual([])
+        expect(attrsOf(transform!)).toEqual([])
+        for (
+          const [name, to, expected] of [
+            ["href", "/a", ["to=/a", "TO=/a"]],
+            // Blocked whatever the target, so retargeting can't reveal it.
+            ["fill", "vbscript:", []]
+          ] as const
+        ) {
+          root.send({ name, to })
+          yield* tick
+          expect(attrsOf(set!)).toEqual(expected)
+        }
       }
     }).pipe(Effect.scoped))
 
@@ -447,6 +470,33 @@ describe("HtmlServer", { concurrent: false }, () => {
       )
     }))
 
+  it("skips the development checks when NODE_ENV is production", async () => {
+    vi.stubEnv("NODE_ENV", "production")
+    try {
+      // The development switch is read when effect/ui loads.
+      vi.resetModules()
+      const { Effect, Schema } = await import("effect")
+      const { Html, HtmlServer } = await import("effect/ui/html")
+      const List = Html.component({
+        name: "List",
+        model: Schema.Null,
+        message: Schema.Never
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        view: (h) => h.ul(h.li.key("a").children("a"), h.li.key("a").children("a"))
+      })
+      const rendered = await Effect.runPromise(HtmlServer.renderToHtml(List, {}))
+      assert.strictEqual(
+        rendered.html,
+        "<!--[/List--><ul><li>a</li><li>a</li></ul><!--]/List-->"
+      )
+    } finally {
+      vi.unstubAllEnvs()
+      vi.resetModules()
+    }
+  })
+
   describe("reports across hydration", () => {
     const Changed = UiSchema.TaggedEnum({ ChangedOn: { on: Schema.Boolean } })
     const Plain = Schema.Boolean
@@ -486,7 +536,7 @@ describe("HtmlServer", { concurrent: false }, () => {
         props: Schema.Struct({ open: Schema.Boolean }),
         model: Schema.Null,
         message: Schema.Never,
-        reads: { group: { owner: Group, report: (_, props) => props.open } }
+        reads: { group: { provider: Group, report: (_, props) => props.open } }
       }).make({
         init: () => null,
         update: ($) => $.model,
@@ -649,7 +699,11 @@ describe("HtmlServer", { concurrent: false }, () => {
               h.option.attr("VALUE", "chosen").children("label")
             ),
             h.el("svg").attr("viewBox", "0 0 10 10").children(
-              h.el("linearGradient").attr("gradientUnits", "userSpaceOnUse")
+              h.el("linearGradient").attr("gradientUnits", "userSpaceOnUse"),
+              h.el("feGaussianBlur").attr("stdDeviation", "2").prop("scrollTop", 0),
+              h.foreignObject(
+                h.el("use").attrs({ "DATA-X": "first", "data-x": "last" })
+              )
             )
           )
       })
@@ -657,7 +711,9 @@ describe("HtmlServer", { concurrent: false }, () => {
       expect(rendered.html).toBe(
         "<!--[/AttributeCase--><div type=\"last\"><x-safe data-x=\"last\"></x-safe>" +
           "<select><option value=\"chosen\" selected>label</option></select>" +
-          "<svg viewBox=\"0 0 10 10\"><linearGradient gradientUnits=\"userSpaceOnUse\"></linearGradient></svg></div><!--]/AttributeCase-->"
+          "<svg viewBox=\"0 0 10 10\"><linearGradient gradientUnits=\"userSpaceOnUse\"></linearGradient>" +
+          "<feGaussianBlur stdDeviation=\"2\"></feGaussianBlur>" +
+          "<foreignObject><use data-x=\"last\"></use></foreignObject></svg></div><!--]/AttributeCase-->"
       )
       for (const hydrate of [false, true]) {
         const app = yield* container(hydrate ? rendered.html : "")
@@ -677,6 +733,8 @@ describe("HtmlServer", { concurrent: false }, () => {
         ])
         expect(div.querySelector("linearGradient")!.getAttributeNames())
           .toEqual(["gradientUnits"])
+        expect(div.querySelector("feGaussianBlur")!.getAttributeNames())
+          .toEqual(["stdDeviation"])
       }
     }).pipe(Effect.scoped))
 
@@ -698,6 +756,31 @@ describe("HtmlServer", { concurrent: false }, () => {
       const rendered = yield* HtmlServer.renderToHtml(Icon, {})
       expect(rendered.html).toBe(
         "<!--[/Icon--><svg viewBox=\"0 0 24 24\"><path d=\"M5 12h14\"></path><text>label</text></svg><!--]/Icon-->"
+      )
+    }))
+
+  it.effect("applies HTML text and void rules only to elements the parser reads as HTML", () =>
+    Effect.gen(function*() {
+      const Page = Html.component({
+        name: "Foreign",
+        model: Schema.Null,
+        message: Schema.Never
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        view: (h) =>
+          h.div(
+            h.svg(
+              h.el("style", "a &lt; <b>"),
+              h.el("source"),
+              h.foreignObject(h.el("style", "a < b"))
+            ),
+            h.el("MATH", h.el("mi", h.el("style", "a < b")), h.el("style", "a < b"))
+          )
+      })
+      const rendered = yield* HtmlServer.renderToHtml(Page, {})
+      expect(rendered.html).toBe(
+        "<!--[/Foreign--><div><svg><style>a &amp;lt; &lt;b&gt;</style><source></source><foreignObject><style>a < b</style></foreignObject></svg><MATH><mi><style>a < b</style></mi><style>a &lt; b</style></MATH></div><!--]/Foreign-->"
       )
     }))
 
@@ -1173,6 +1256,62 @@ describe("HtmlServer", { concurrent: false }, () => {
       )
     })))
 
+  it.effect("keeps a server: false query off the server render, and the client fetches it once", () =>
+    hosted(Effect.gen(function*() {
+      class GetTitle extends Query.Service<GetTitle>()("GetTitle", {
+        success: Schema.String,
+        staleTime: "1 minute"
+      }) {}
+      class GetPresence extends Query.Service<GetPresence>()("GetPresence", {
+        success: Schema.String,
+        staleTime: "1 minute",
+        server: false
+      }) {}
+      class GetSeen extends Query.StreamService<GetSeen>()("GetSeen", {
+        success: Schema.String
+      }) {}
+      let joins = 0
+      const Deck = Html.component({
+        name: "Deck",
+        model: Schema.Null,
+        message: Schema.Never,
+        queries: {
+          title: { query: GetTitle, args: () => ({}) },
+          presence: { query: GetPresence, args: () => ({}) },
+          seen: { query: GetSeen, args: () => ({}) }
+        }
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        view: (h) =>
+          h.p(
+            AsyncResult.isSuccess(h.queries.title) ? h.queries.title.value : "Loading",
+            " · ",
+            AsyncResult.isSuccess(h.queries.presence) ? h.queries.presence.value : h.queries.presence._tag,
+            " · ",
+            AsyncResult.isSuccess(h.queries.seen) ? h.queries.seen.value : h.queries.seen._tag
+          )
+      })
+      // Under the TestClock, a render waiting out its budget would never end.
+      const result = yield* ssr(Deck, {}, { budget: "1 hour" }).pipe(
+        Effect.provide([
+          GetTitle.toLayer(() => Effect.succeed("Roadmap")),
+          GetSeen.toLayer(() =>
+            GetPresence.changes({}).pipe(
+              Stream.filter(AsyncResult.isSuccess),
+              Stream.map((result) => "seen " + result.value)
+            )
+          ).pipe(Layer.provideMerge(GetPresence.toLayer(() => Effect.sync(() => ++joins + " present"))))
+        ])
+      )
+      assert.include(result.html, "<p>Roadmap · Initial · Initial</p>")
+      assert.deepStrictEqual(Object.keys(result.state["~query"]!), ["GetTitle"])
+      assert.deepStrictEqual(result.misses, [])
+      yield* TestHost.settle
+      assert.strictEqual(result.container.querySelector("p")!.textContent, "Roadmap · 1 present · seen 1 present")
+      assert.strictEqual(joins, 1)
+    })))
+
   it.effect("runs no Command on the server, applies events, and defers failures and opted-out Layers", () =>
     Effect.gen(function*() {
       class GetText extends Query.Service<GetText>()("GetText", {
@@ -1520,7 +1659,7 @@ describe("HtmlServer", { concurrent: false }, () => {
       label: string
     ) => app.querySelector<A>(`[aria-label="${label}"]`)!
 
-    it.effect("reports an edit made while the instance waits for its Layer", () =>
+    it.effect("reports edits made before hydration and while the instance waits for its Layer", () =>
       Effect.gen(function*() {
         const seen: Array<string> = []
         const Form = makeForm(seen).pipe(
@@ -1530,18 +1669,24 @@ describe("HtmlServer", { concurrent: false }, () => {
         yield* TestClock.adjust("50 millis")
         const rendered = yield* Fiber.join(fiber)
         const app = yield* container(rendered.html)
+        const name = field<HTMLInputElement>(app, "Name")
+        const note = field<HTMLTextAreaElement>(app, "Note")
+        const agree = field<HTMLInputElement>(app, "Agree")
+        agree.checked = true
         const root = yield* HtmlHydrate.hydrateEffect(
           Form,
           {},
           app,
           rendered.state
         )
-        const name = field<HTMLInputElement>(app, "Name")
-        const note = field<HTMLTextAreaElement>(app, "Note")
         name.value = "edited"
+        name.dispatchEvent(new Event("input", { bubbles: true }))
         // Cleared, which a textarea's rebuilt text can't be told from by its default alone.
         note.value = ""
+        note.dispatchEvent(new Event("input", { bubbles: true }))
         yield* tick
+        expect(name.value).toBe("edited")
+        expect(agree.checked).toBe(true)
         expect(seen).toEqual([])
 
         yield* TestClock.adjust("50 millis")
@@ -1549,18 +1694,160 @@ describe("HtmlServer", { concurrent: false }, () => {
         yield* tick
         expect(field(app, "Name")).toBe(name)
         expect(name.value).toBe("edited")
+        expect(agree.checked).toBe(true)
         expect(field<HTMLInputElement>(app, "Other").value).toBe("server")
         expect(note.value).toBe("server")
         expect(root.model()).toMatchObject({
           name: "edited",
           other: "server",
-          note: "server"
+          note: "server",
+          agree: true
         })
         expect(seen).toEqual([
           "Input name=edited",
           "Change name=edited",
-          "Input note="
+          "Input note=",
+          "Change agree=true"
         ])
+      }).pipe(Effect.scoped))
+
+    it.effect("restores a controlled field with no handlers once its waiting Layer settles", () =>
+      Effect.gen(function*() {
+        const ReadOnly = Html.component({
+          name: "ReadOnly",
+          model: Schema.String,
+          message: Schema.Never
+        }).make({
+          init: () => "server",
+          update: ($) => $.model,
+          view: (h, value) => h.input.attr("aria-label", "Name").value(value)
+        }).pipe(Component.provide(Layer.effectDiscard(Effect.sleep("50 millis"))))
+        const fiber = yield* Effect.forkChild(HtmlServer.renderToHtml(ReadOnly, {}))
+        yield* TestClock.adjust("50 millis")
+        const rendered = yield* Fiber.join(fiber)
+        const app = yield* container(rendered.html)
+        const root = yield* HtmlHydrate.hydrateEffect(
+          ReadOnly,
+          {},
+          app,
+          rendered.state
+        )
+        const name = field<HTMLInputElement>(app, "Name")
+        name.value = "edited"
+        name.dispatchEvent(new Event("input", { bubbles: true }))
+        yield* tick
+        expect(name.value).toBe("edited")
+
+        yield* TestClock.adjust("50 millis")
+        yield* root.adopted
+        yield* tick
+        expect(name.value).toBe("server")
+      }).pipe(Effect.scoped))
+
+    it.effect("keeps an edit across re-renders while the instance waits for its Layer", () =>
+      Effect.gen(function*() {
+        const seen: Array<string> = []
+        const Field = Html.component({
+          name: "PresetField",
+          props: Schema.Struct({ label: Schema.String, preset: Schema.String }),
+          model: Schema.Null,
+          message: Schema.String
+        }).make({
+          init: () => null,
+          update: ($, value) => {
+            seen.push(value)
+            return $.model
+          },
+          view: (h) => h.input.attr("aria-label", h.props.label).value(h.props.preset).on("input", ({ value }) => value)
+        }).pipe(Component.provide(Layer.effectDiscard(Effect.sleep("50 millis"))))
+        const props = { label: "Name", preset: "a" }
+        const fiber = yield* Effect.forkChild(HtmlServer.renderToHtml(Field, props))
+        yield* TestClock.adjust("50 millis")
+        const rendered = yield* Fiber.join(fiber)
+        const app = yield* container(rendered.html)
+        const root = yield* HtmlHydrate.hydrateEffect(Field, props, app, rendered.state)
+        const name = field<HTMLInputElement>(app, "Name")
+        name.value = "edited"
+        name.dispatchEvent(new Event("input", { bubbles: true }))
+        yield* tick
+
+        root.setProps({ label: "Full name", preset: "a" })
+        yield* tick
+        expect(name.getAttribute("aria-label")).toBe("Full name")
+        expect(name.value).toBe("edited")
+
+        // Returning to the old bound value must count as an edit against the new baseline.
+        root.setProps({ label: "Full name", preset: "b" })
+        yield* tick
+        expect(name.value).toBe("b")
+        name.value = "a"
+        name.dispatchEvent(new Event("input", { bubbles: true }))
+        yield* tick
+        expect(name.value).toBe("a")
+
+        yield* TestClock.adjust("50 millis")
+        yield* root.adopted
+        yield* tick
+        expect(seen).toEqual(["a"])
+      }).pipe(Effect.scoped))
+
+    it.effect("reports a lazy child's edit once, after its handlers attach, while its parent waits for a Layer", () =>
+      Effect.gen(function*() {
+        const seen: Array<string> = []
+        const Child = Html.component({
+          name: "Child",
+          model: Schema.String,
+          message: Schema.String
+        }).make({
+          init: () => "server",
+          update: (_, value) => {
+            seen.push(value)
+            return value
+          },
+          view: (h, value) => h.input.attr("aria-label", "Child").value(value).on("input", ({ value }) => value)
+        })
+        const parent = (load: () => Promise<typeof Child>) => {
+          const LazyChild = Component.lazy("LazyChild", load)
+          return Html.component({
+            name: "Parent",
+            model: Schema.Null,
+            message: Schema.Never
+          }).make({
+            init: () => null,
+            update: ($) => $.model,
+            view: (h) => h.div(h.input.attr("aria-label", "Parent").value("server"), LazyChild(h, { key: "c" }))
+          }).pipe(Component.provide(Layer.effectDiscard(Effect.sleep("50 millis"))))
+        }
+        const fiber = yield* Effect.forkChild(HtmlServer.renderToHtml(parent(() => Promise.resolve(Child)), {}))
+        yield* TestClock.adjust("50 millis")
+        const rendered = yield* Fiber.join(fiber)
+        const app = yield* container(rendered.html)
+        const child = field<HTMLInputElement>(app, "Child")
+        child.value = "edited"
+        let reported = 0
+        app.addEventListener("input", (event) => {
+          if (event.target === child) reported++
+        })
+        let release!: () => void
+        const loaded = new Promise<void>((resolve) => release = resolve)
+        const root = yield* HtmlHydrate.hydrateEffect(
+          parent(() => loaded.then(() => Child)),
+          {},
+          app,
+          rendered.state
+        )
+        yield* tick
+        release()
+        yield* tick
+        expect(field(app, "Child")).toBe(child)
+        expect(child.value).toBe("edited")
+
+        yield* TestClock.adjust("50 millis")
+        yield* root.adopted
+        yield* tick
+        expect(child.value).toBe("edited")
+        expect(seen).toEqual(["edited"])
+        expect(reported).toBe(1)
       }).pipe(Effect.scoped))
 
     it.effect("reports edits made before the client mounts: a checkbox and a focused field", () =>
@@ -2283,7 +2570,7 @@ describe("HtmlServer", { concurrent: false }, () => {
         const Item = Component.define({
           ...leaf,
           name: "Item",
-          reads: { group: { owner: Group, report: () => true } }
+          reads: { group: { provider: Group, report: () => true } }
         })
           .make({ ...made, view: (h) => h.span("item") })
         const Asks = Component.define({
@@ -2824,6 +3111,55 @@ describe("HtmlServer", { concurrent: false }, () => {
       expect(drifting.problems).toEqual([
         "head title: the server has \"Server\", the client \"Server!\""
       ])
+    })))
+
+  it.effect("Renderer.onFlush brackets the slot content a waiting child applies once it adopts", () =>
+    hosted(Effect.gen(function*() {
+      class Slow extends Context.Service<Slow, string>()("test/Slow") {}
+      const events: Array<string> = []
+      const Watch = Mount.make("Watch", {}, (node: HTMLElement) =>
+        Renderer.onFlush({
+          before: () => {
+            events.push(`before:${node.textContent}`)
+          },
+          after: () => {
+            events.push(`after:${node.textContent}`)
+          }
+        }).pipe(Effect.as(Component.noop)))
+      const Framed = Html.component({
+        name: "Framed",
+        model: Schema.Struct({}),
+        message: Schema.Never,
+        slots: ["body"]
+      }).make({
+        init: () => ({}),
+        update: ($) => $.model,
+        view: (h) => h.div(h.slots.body)
+      }).pipe(
+        Component.provide(
+          Layer.effect(Slow, Effect.as(Effect.sleep("30 millis"), "ready"))
+        )
+      )
+      const Message = UiSchema.TaggedEnum({ Mounted: {} })
+      const Parent = Html.component({
+        name: "Parent",
+        model: Schema.String,
+        message: Message
+      }).make({
+        init: () => "Server",
+        update: () => "Mounted",
+        // Only the slot's text changes while the child waits.
+        view: (h, title) =>
+          h.div.onMount(Watch()).children(
+            h.span.onMount(mountSending("Rename", Message.Mounted())),
+            Framed(h, { key: "c", slots: { body: title } })
+          )
+      })
+      const { container } = yield* ssr(Parent, {})
+      yield* TestHost.settle
+      expect(container.textContent).toBe("Mounted")
+      // The parent's render holds the waiting child's view; its replay is a pair of its own.
+      expect(events).toEqual(["before:Server", "after:Server", "before:Server", "after:Mounted"])
     })))
 
   it.effect("compares the client's first fold, so removing an instance while another waits isn't a mismatch", () =>
@@ -3377,6 +3713,91 @@ describe("HtmlServer", { concurrent: false }, () => {
         "/List: the client rebuilt the server's nodes instead of adopting them, starting at <li>"
       )
     })))
+
+  it.effect("renders deduplicated style tags with escaped CSP nonces from option or Reference", () =>
+    Effect.gen(function*() {
+      const Appear = Html.component({
+        name: "Appear",
+        props: Schema.Struct({ css: Schema.String }),
+        model: Schema.Null,
+        message: Schema.Never
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        head: ({ props }) => [HtmlHead.style(props.css)],
+        parts: (p) => ({ root: p.part((b) => b.attr("data-appear", "")) })
+      })
+      const Page = Html.component({
+        name: "StyledPage",
+        model: Schema.Null,
+        message: Schema.Never
+      }).make({
+        init: () => null,
+        update: ($) => $.model,
+        head: () => [
+          HtmlHead.link({ rel: "stylesheet", href: "/app.css" }),
+          HtmlHead.jsonLd({ "@type": "WebPage" }),
+          // A style built without `HtmlHead.style` is still escaped by the server.
+          HtmlHead.reduce((below) => ({
+            ...below,
+            styles: [...below.styles, { _tag: "Style", css: ".r{content:'</STYLE>'}\r\n", key: undefined }]
+          }))
+        ],
+        view: (h) =>
+          h.main(
+            Appear(h, { key: "a", props: { css: ".appear{opacity:0}" }, view: (a) => a.root(h.h1).children("A") }),
+            Appear(h, { key: "b", props: { css: ".appear{opacity:0}" }, view: (a) => a.root(h.p).children("B") })
+          )
+      })
+
+      const withOption = yield* HtmlServer.renderToHtml(Page, {}, { nonce: "n0\"n<c&e" })
+      expect(withOption.head).toBe(
+        "<link rel=\"stylesheet\" href=\"/app.css\" data-eui>" +
+          "<style nonce=\"n0&quot;n&lt;c&amp;e\" data-eui>.appear{opacity:0}</style>" +
+          "<style nonce=\"n0&quot;n&lt;c&amp;e\" data-eui>.r{content:'<\\/STYLE>'}\n</style>" +
+          "<script type=\"application/ld+json\" data-eui>{\"@type\":\"WebPage\"}</script>"
+      )
+
+      const withRef = yield* HtmlServer.renderToHtml(Page, {}).pipe(
+        Effect.provideService(HtmlServer.Nonce, "ref-nonce")
+      )
+      expect(withRef.head).toContain("<style nonce=\"ref-nonce\" data-eui>")
+      expect(withOption.nonce).toBe("n0\"n<c&e")
+      expect(withRef.nonce).toBe("ref-nonce")
+      const optionWins = yield* HtmlServer.renderToHtml(Page, {}, { nonce: "opt-nonce" }).pipe(
+        Effect.provideService(HtmlServer.Nonce, "ref-nonce")
+      )
+      expect(optionWins.head).toContain("<style nonce=\"opt-nonce\" data-eui>")
+      expect(optionWins.nonce).toBe("opt-nonce")
+      const omitted = yield* HtmlServer.renderToHtml(Page, {})
+      expect(omitted.head).not.toContain("nonce")
+      expect(omitted.nonce).toBeUndefined()
+      const suppressed = yield* HtmlServer.renderToHtml(Page, {}, { nonce: "" }).pipe(
+        Effect.provideService(HtmlServer.Nonce, "ref-nonce")
+      )
+      expect(suppressed.head).not.toContain("nonce")
+      expect(suppressed.nonce).toBeUndefined()
+    }))
+
+  it.effect("ssr() fails when the root crashes on both sides", () =>
+    Effect.gen(function*() {
+      const App = Html.component({
+        name: "App",
+        model: Schema.Struct({}),
+        message: Schema.Never
+      }).make({
+        init: () => ({}),
+        update: ($) => $.model,
+        view: () => {
+          throw new Error("view crashed")
+        }
+      })
+      const error = yield* hosted(Effect.flip(ssr(App, {})))
+      expect(error.problems).toEqual([
+        expect.stringMatching(/^\/App: the root failed on the server in view:[\s\S]*view crashed/),
+        expect.stringMatching(/^\/App: the root failed on the client:[\s\S]*view crashed/)
+      ])
+    }))
 })
 
 /** A query that counts its fetches and fails for id 404, and an `Item` that watches it by its props. */
@@ -3915,7 +4336,7 @@ describe("HtmlServer queries", { concurrent: false }, () => {
       expect(result.adopted).toEqual(["/Page", "/Page/Panel[p]"])
     })))
 
-  it.effect("fails ssr naming the instances still waiting for their Layer when the budget is spent", () =>
+  it.effect("fails ssr naming an unencodable Model and the instances still waiting for their Layer when the budget is spent", () =>
     hosted(Effect.gen(function*() {
       class Store extends Context.Service<Store, string>()("test/Store") {}
       let builds = 0
@@ -3933,6 +4354,15 @@ describe("HtmlServer queries", { concurrent: false }, () => {
           Effect.suspend(() => builds++ === 0 ? Effect.succeed("ready") : Effect.never)
         ))
       )
+      const Clock = Html.component({
+        name: "Clock",
+        model: Schema.Struct({ at: Schema.Date }),
+        message: Schema.Never
+      }).make({
+        init: () => ({ at: new Date(NaN) }),
+        update: ($) => $.model,
+        view: (h, { at }) => h.p(String(at.getTime()))
+      })
       const Page = Html.component({
         name: "Page",
         model: Schema.Struct({}),
@@ -3940,10 +4370,15 @@ describe("HtmlServer queries", { concurrent: false }, () => {
       }).make({
         init: () => ({}),
         update: ($) => $.model,
-        view: (h) => h.div(Panel(h, { key: "p", props: {} }))
+        view: (h) =>
+          h.div(
+            Clock(h, { key: "c", props: {} }),
+            Panel(h, { key: "p", props: {} })
+          )
       })
       const error = yield* Effect.flip(ssr(Page, {}, { budget: "1 second" }))
       expect(error.problems).toEqual([
+        expect.stringMatching(/^\/Page\/Clock\[c\]:[\s\S]*Expected a valid Date/),
         "/Page/Panel[p]: still waiting for its Layer to adopt when the budget was spent"
       ])
     })))
@@ -4264,5 +4699,56 @@ describe("HtmlServer.document", () => {
     expect(() => HtmlServer.document("<html><head></head><body></body></html>", rendered)).toThrowError(
       /<!--app-html-->/
     )
+  })
+
+  it("applies an escaped CSP nonce to the state script and static template placeholders only", () => {
+    const template = "<!doctype html><html><head><style nonce='__CSP_NONCE__'>h1 {color: red}</style></head>" +
+      "<body><div id=\"app\"><!--app-html--></div>" +
+      "<script type=\"module\" nonce=\"__CSP_NONCE__\" src=\"/app.js\"></script></body></html>"
+    const renderedWithPlaceholder: HtmlServer.Rendered<unknown> = {
+      ...rendered,
+      html: "<h1>__CSP_NONCE__</h1>",
+      head: "<title>__CSP_NONCE__</title>",
+      state: { note: "__CSP_NONCE__" },
+      htmlAttributes: "lang=\"en\" data-note=\"__CSP_NONCE__\"",
+      bodyAttributes: "data-note=\"__CSP_NONCE__\""
+    }
+
+    expect(HtmlServer.document(template, renderedWithPlaceholder, {
+      nonce: "abc$&\"'<>",
+      noncePlaceholder: "__CSP_NONCE__"
+    })).toBe(
+      "<!doctype html><html lang=\"en\" data-note=\"__CSP_NONCE__\"><head>" +
+        "<style nonce='abc$&amp;&quot;&#39;&lt;&gt;'>h1 {color: red}</style>" +
+        "<title>__CSP_NONCE__</title></head>" +
+        "<body data-note=\"__CSP_NONCE__\"><div id=\"app\"><h1>__CSP_NONCE__</h1></div>" +
+        "<script type=\"module\" nonce=\"abc$&amp;&quot;&#39;&lt;&gt;\" src=\"/app.js\"></script>" +
+        "<script type=\"application/json\" id=\"state\" nonce=\"abc$&amp;&quot;&#39;&lt;&gt;\">" +
+        "{\"note\":\"__CSP_NONCE__\"}</script></body></html>"
+    )
+
+    const plain = "<html><head></head><body><!--app-html--></body></html>"
+    const expectedNoPlaceholder = "<html lang=\"en\"><head><title>Home</title></head><body><h1>Home</h1>" +
+      "<script type=\"application/json\" id=\"state\" nonce=\"request-1\">" +
+      "{\"~static\":true,\"note\":\"\\u003c/script>\"}</script></body></html>"
+    expect(HtmlServer.document(plain, rendered, { nonce: "request-1" })).toBe(expectedNoPlaceholder)
+    expect(HtmlServer.document(plain, rendered, { nonce: "request-1", noncePlaceholder: "" })).toBe(
+      expectedNoPlaceholder
+    )
+    const withNonce = { ...rendered, nonce: "request-1" }
+    expect(HtmlServer.document(plain, withNonce)).toBe(expectedNoPlaceholder)
+    expect(HtmlServer.document(plain, { ...rendered, nonce: "stale" }, { nonce: "request-1" })).toBe(
+      expectedNoPlaceholder
+    )
+    expect(HtmlServer.document(plain, withNonce, { nonce: "" })).toBe(HtmlServer.document(plain, rendered))
+  })
+
+  it("keeps output unchanged when the nonce is omitted or empty", () => {
+    const template = "<html><head></head><body><!--app-html-->" +
+      "<script nonce=\"__CSP_NONCE__\" src=\"/app.js\"></script></body></html>"
+    const expected = HtmlServer.document(template, rendered)
+
+    expect(HtmlServer.document(template, rendered, { noncePlaceholder: "__CSP_NONCE__" })).toBe(expected)
+    expect(HtmlServer.document(template, rendered, { nonce: "", noncePlaceholder: "__CSP_NONCE__" })).toBe(expected)
   })
 })

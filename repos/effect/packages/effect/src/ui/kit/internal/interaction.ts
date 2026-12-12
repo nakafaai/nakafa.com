@@ -1,6 +1,6 @@
 import * as Schema from "../../../Schema.ts"
 import type * as Html from "../../html/Html.ts"
-import { isHTMLElement } from "./dom.ts"
+import { elementOf, isHTMLElement } from "./dom.ts"
 
 export const Point = Schema.Struct({ x: Schema.Number, y: Schema.Number })
 
@@ -39,6 +39,35 @@ export const onHover = <Msg, B extends Hovered<Msg>>(
     "pointerleave",
     ignoringTouch(leave)
   )
+
+/**
+ * Calls `moved` when a non-touch `pointermove` changes position within `node`,
+ * until `signal` aborts. Entry records the position without calling `moved`,
+ * so layout changes under a stationary pointer do not count as movement.
+ */
+export const watchPointerMoves = (
+  node: HTMLElement,
+  signal: AbortSignal,
+  moved: (event: PointerEvent) => void
+): void => {
+  let last: Point | null = null
+  const options = { passive: true, signal }
+  node.addEventListener("pointerover", (event) => {
+    if (!isHover(event)) return
+    const from = elementOf(event.relatedTarget)
+    if (last === null || from === null || !node.contains(from)) {
+      last = { x: event.clientX, y: event.clientY }
+    }
+  }, options)
+  node.addEventListener("pointermove", (event) => {
+    if (!isHover(event)) return
+    const x = event.clientX
+    const y = event.clientY
+    const changed = last !== null && (last.x !== x || last.y !== y)
+    last = { x, y }
+    if (changed) moved(event)
+  }, options)
+}
 
 export const methodOf = (
   pointerType: string
@@ -88,8 +117,11 @@ export const onScrollbar = (
   return onY || (scrollsX && event.offsetY > target.clientHeight)
 }
 
-// Wait briefly after pointerup: the browser may dispatch a click later,
-// but sends no event to confirm that no click will follow.
+// Allow 400 ms after pointerup for a delayed click; browsers send no event
+// to confirm that no click will follow.
+export const lateClick = 400
+
+// Wait briefly after pointerup for the press's click.
 export const onPressClick = (
   document: Document,
   press: PointerEvent,
@@ -115,6 +147,6 @@ export const onPressClick = (
     options
   )
   document.addEventListener("pointerup", (next) => {
-    if (own(next)) setTimeout(end, 400)
+    if (own(next)) setTimeout(end, lateClick)
   }, options)
 }

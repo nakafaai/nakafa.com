@@ -16,6 +16,7 @@
  * @stability experimental
  * @since 4.2.0
  */
+import * as dev from "#dev"
 import type * as Context from "effect/Context"
 import type * as Renderer from "effect/ui/Renderer"
 import { blurFocused, focus, trackKeyboard } from "./internal/focus.ts"
@@ -358,6 +359,7 @@ export const make = (options: Options): {
     }
     pending = undefined
     n.kidsChanged = false
+    if (n.kind.children?.(view) === false) return n.shadow = shadow
     const textual = n.kind.text === true
     if (n.lead !== undefined) appendChild(shadow, build(n.lead, n.tag))
     for (let k = n.first; k !== undefined; k = k.next) {
@@ -526,6 +528,7 @@ const listen = (ui: UIManager) => {
     const hook = handle.kind.events?.[type]
     if (hook === undefined) {
       const name = type[3]!.toLowerCase() + type.slice(4)
+      dev.reservedEvent(handle, name)
       // Native sends these to the deepest view under the pointer.
       return fire(
         bubbles.test(type) ? nearest(handle, name) : handle,

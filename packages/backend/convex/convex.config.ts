@@ -19,7 +19,7 @@ import { v } from "convex/values";
 
 const app = defineApp({
   // Convex component env is declared here, not in `packages/backend/keys.ts`,
-  // so Convex can validate and forward deployment env to @posthog/convex v2.
+  // so Convex can validate and forward deployment env to @posthog/convex v3.
   // https://github.com/PostHog/posthog-js/tree/main/packages/convex#-migrating-from-v1
   // https://docs.convex.dev/components/authoring#environment-variables
   env: {

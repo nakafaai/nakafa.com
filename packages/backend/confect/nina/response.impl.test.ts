@@ -13,6 +13,7 @@ import {
   fireDueJobs,
   ninaModel,
   ninaStream,
+  ninaStreams,
 } from "@repo/backend/test/nina";
 import {
   createCapturingTest,
@@ -106,40 +107,54 @@ describe("The Nina response run when generation fails", () => {
   });
 
   it.effect.each([
-    ["rate-limit", failures["rate-limit"], "provider-busy"],
-    ["quota", failures.quota, "service-configuration"],
-    ["auth", failures.auth, "service-configuration"],
-    ["configuration", failures.configuration, "service-configuration"],
-    ["invalid", failures.invalid, "request-rejected"],
-    ["too-large", failures["too-large"], "input-too-large"],
-    ["timeout", failures.timeout, "response-timeout"],
-    ["unavailable", failures.unavailable, "provider-unavailable"],
-    ["network", failures.network, "provider-unavailable"],
-    ["interrupted", failures.interrupted, "interrupted"],
-    ["unknown", failures.unknown, "unknown"],
+    ["rate-limit", failures["rate-limit"], "provider-busy", 1],
+    ["quota", failures.quota, "service-configuration", 1],
+    ["auth", failures.auth, "service-configuration", 1],
+    ["configuration", failures.configuration, "service-configuration", 1],
+    ["invalid", failures.invalid, "request-rejected", 1],
+    ["too-large", failures["too-large"], "input-too-large", 1],
+    ["timeout", failures.timeout, "response-timeout", 1],
+    ["unavailable", failures.unavailable, "provider-unavailable", 1],
+    ["network", failures.network, "provider-unavailable", 1],
+    ["interrupted", failures.interrupted, "interrupted", 1],
+    ["unknown", failures.unknown, "unknown", 1],
     [
       "raw provider HTTP 429",
+      // A retryable error before the first output is asked again under the
+      // SDK's retry budget, at once because the provider names no wait.
       new APICallError({
         message: "private provider diagnostic",
         url: "https://provider.example.invalid",
         requestBodyValues: {},
+        responseHeaders: { "retry-after-ms": "0" },
         statusCode: 429,
       }),
       "provider-busy",
+      3,
     ],
   ] as const)(
     "persists a safe reason for a %s stream failure",
-    ([, error, reason]) =>
+    ([, error, reason, attempts]) =>
       Effect.gen(function* () {
-        provider.languageModel.mockReturnValue(
-          new MockLanguageModelV4({
-            doStream: ninaStream([{ type: "error", error }]),
+        const model = new MockLanguageModelV4({
+          doStream: ninaStreams([{ type: "error", error }]),
+        });
+        provider.languageModel.mockReturnValue(model);
+        const f = yield* Effect.promise(() => failing());
+        // The SDK waits on a timer before each retry, while the run's other
+        // steps wait on the platform. `vi.waitFor` polls in real time and moves
+        // fake time on at each poll, which fires that timer.
+        const ran = f.t.action(run, { turnId: f.turnId }).then(() => true);
+        yield* Effect.promise(() =>
+          vi.waitFor(async () => {
+            expect(await Promise.race([ran, Promise.resolve(false)])).toBe(
+              true
+            );
           })
         );
-        const f = yield* Effect.promise(() => failing());
-        yield* Effect.promise(() => f.t.action(run, { turnId: f.turnId }));
         const state = yield* Effect.promise(f.inspect);
         expect(state.turn?.state).toMatchObject({ status: "failed", reason });
+        expect(model.doStreamCalls).toHaveLength(attempts);
         expect(state.user?.credits).toBe(10);
         // The turns that ended tell the same failure, and no private diagnostic.
         const turns = yield* Effect.promise(() =>

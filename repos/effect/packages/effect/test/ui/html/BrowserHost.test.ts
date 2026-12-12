@@ -1111,6 +1111,38 @@ describe("BrowserHost", { concurrent: false }, () => {
         expect(document.activeElement).toBe(other)
       }).pipe(Effect.scoped))
 
+    it.effect("a new element that moves itself into the document and takes focus while it is built keeps the focus", () =>
+      Effect.gen(function*() {
+        // Its attribute callback runs before the element it is built into is placed.
+        if (customElements.get("x-takes-focus") === undefined) {
+          customElements.define(
+            "x-takes-focus",
+            class extends HTMLElement {
+              static observedAttributes = ["data-go"]
+              attributeChangedCallback() {
+                this.tabIndex = 0
+                document.body.append(this)
+                this.focus()
+              }
+            }
+          )
+        }
+        const Page = Html.component({
+          name: "TakesFocus",
+          model: Schema.Null,
+          message: ListMessage
+        }).make({
+          init: () => null,
+          update: () => null,
+          view: (h) => h.div(h.el("x-takes-focus").attr("data-go", ""))
+        })
+        const app = yield* container
+        yield* BrowserHost.mountEffect(Page, {}, app)
+        const element = app.querySelector("x-takes-focus")
+        expect(element?.parentElement?.parentElement).toBe(app)
+        expect(document.activeElement).toBe(element)
+      }).pipe(Effect.scoped))
+
     it.effect("a keyed reorder uses moveBefore when the parent supports it", () =>
       Effect.gen(function*() {
         const app = yield* container
@@ -1396,7 +1428,7 @@ describe("BrowserHost", { concurrent: false }, () => {
       }).pipe(Effect.scoped))
 
     it.effect(
-      "skips a subtree it gives again with no controlled properties, restores one that gains them, and lets the old one go",
+      "skips a subtree it gives again with no controlled properties from the first render, restores one that gains them, and lets the old one go",
       () =>
         Effect.gen(function*() {
           const RowDef = Html.component({
@@ -1429,8 +1461,9 @@ describe("BrowserHost", { concurrent: false }, () => {
             root.send(LazyMessage.Tick())
             return tick
           })
-          yield* next
+          // Not even the first render after the row is built looks at it again.
           reads = 0
+          yield* next
           yield* next
           assert.strictEqual(app.querySelector("p")!.textContent, "2")
           assert.strictEqual(reads, 0)
@@ -4261,6 +4294,82 @@ describe("BrowserHost", { concurrent: false }, () => {
         root.send({ _tag: "Add" })
         yield* tick
         assert.deepStrictEqual(root.model()?.seen, [1, 2])
+      }).pipe(Effect.scoped))
+
+    it.effect("preserves Mount-owned DOM children when replacing or clearing rendered children", () =>
+      Effect.gen(function*() {
+        const mounted = document.createElement("aside")
+        const Attach = Mount.make(
+          "Attach",
+          { args: {} },
+          (host: HTMLElement) =>
+            Effect.sync(() => {
+              host.appendChild(mounted)
+              return Component.noop
+            })
+        )
+        const Mode = Schema.Literals(["initial", "replaced", "empty"])
+        const Box = Html.component({
+          name: "Box",
+          model: Mode,
+          message: Mode
+        }).make({
+          init: () => "initial" as const,
+          update: (_, next) => next,
+          view: (h, mode) =>
+            h.div.onMount(Attach()).children(
+              mode === "initial"
+                ? [h.span("a"), h.span("b")]
+                : mode === "replaced"
+                ? [h.p("c"), h.p("d")]
+                : []
+            )
+        })
+        const app = yield* container
+        const root = yield* BrowserHost.mountEffect(Box, {}, app)
+        yield* tick
+        const host = app.querySelector("div")!
+        assert.strictEqual(mounted.parentNode, host)
+
+        root.send("replaced")
+        yield* tick
+        assert.deepStrictEqual(Array.from(host.children, (el) => el.localName), ["aside", "p", "p"])
+
+        root.send("empty")
+        yield* tick
+        assert.deepStrictEqual(Array.from(host.childNodes), [mounted])
+      }).pipe(Effect.scoped))
+
+    it.effect("preserves a node a Mount adds while clearing closes a rendered dialog", () =>
+      Effect.gen(function*() {
+        const added = document.createElement("aside")
+        const Attach = Mount.make(
+          "Attach",
+          { args: {} },
+          (host: HTMLElement) =>
+            Effect.sync(() => {
+              host.querySelector("dialog")!.addEventListener("close", () => host.appendChild(added))
+              return Component.noop
+            })
+        )
+        const Box = Html.component({
+          name: "Box",
+          model: Schema.Boolean,
+          message: Schema.Boolean
+        }).make({
+          init: () => true,
+          update: (_, next) => next,
+          view: (h, open) => h.div.onMount(Attach()).children(open ? [h.dialog.modal(true).children("Hi")] : [])
+        })
+        const app = yield* container
+        const root = yield* BrowserHost.mountEffect(Box, {}, app)
+        yield* tick
+        const host = app.querySelector("div")!
+        assert.isTrue(host.querySelector("dialog")!.open)
+
+        root.send(false)
+        yield* tick
+        assert.deepStrictEqual(Array.from(host.childNodes), [added])
       }).pipe(Effect.scoped))
 
     const Field = Html.ref("Field", "input")

@@ -1,12 +1,12 @@
 name: Install dependencies
-description: Sets up Node 26.14.0 and Bun without a cache, then installs the workspace from its frozen lockfile. The calling job checks out the repository first, because GitHub reads a local action from the checked-out workspace.
+description: Sets up Node 26.15.0 and Bun without a cache, then installs the workspace from its frozen lockfile. The calling job checks out the repository first, because GitHub reads a local action from the checked-out workspace.
 runs:
   using: composite
   steps:
     - name: Setup Node
       uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
       with:
-        node-version: 26.14.0
+        node-version: 26.15.0
         package-manager-cache: false
 
     - name: Setup toolchain

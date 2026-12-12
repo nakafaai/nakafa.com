@@ -57,7 +57,7 @@
  * answers 404s and redirects, and renders the page with
  * `Router.props(routes)` as the props.
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Context from "../../Context.ts"
@@ -79,7 +79,7 @@ import * as server from "./internal/server.ts"
  *
  * `html` is the body markup for the app's container. `state` maps each
  * instance's path to its Schema-encoded Model, plus `~deferred`, the
- * settled query entries under `~query`, the reports each owner of shared
+ * settled query entries under `~query`, the reports each provider of shared
  * state collected under `~reported`, `~static` for a
  * static render, `~key` when rendered with `key`, and the root's props under
  * `~props` with `includeProps`;
@@ -87,11 +87,12 @@ import * as server from "./internal/server.ts"
  * after the server run, for app code that sets the status (a 404 for a
  * missing record), or `undefined` if the root failed. `failures` lists reported
  * failures, including the root's (see `Renderer.ServerFailure`). `head` holds the
- * `<title>`, meta, link and JSON-LD tags, and `htmlAttributes` and
+ * `<title>`, meta, link, style and JSON-LD tags, and `htmlAttributes` and
  * `bodyAttributes` the attributes for `<html ${htmlAttributes}>` and
- * `<body ${bodyAttributes}>`. All of them are escaped.
+ * `<body ${bodyAttributes}>`. All of them are escaped. `nonce` is the
+ * unescaped CSP nonce on the head's `<style>` tags, which `document` reuses.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -103,6 +104,7 @@ export interface Rendered<out Model> {
   readonly head: string
   readonly htmlAttributes: string
   readonly bodyAttributes: string
+  readonly nonce?: string | undefined
 }
 
 /**
@@ -110,7 +112,7 @@ export interface Rendered<out Model> {
  * `options.static` is omitted. Defaults to `false`. `HtmlServerVite` sets it
  * to `true` for prerenders, whose query entries hydrate stale.
  *
- * @stability unstable
+ * @stability experimental
  * @category references
  * @since 4.2.0
  */
@@ -119,7 +121,25 @@ export const Static: Context.Reference<boolean> = Context.Reference<boolean>(
   { defaultValue: () => false }
 )
 
-/** Element operations on the server, where there are no elements to reach. */
+/**
+ * The CSP nonce `renderToHtml` puts on the head's `<style>` tags and on
+ * `Rendered.nonce`, for `document`, when `options.nonce` is omitted.
+ * Defaults to `undefined`, for no nonce.
+ *
+ * **When to use**
+ *
+ * Use with `HtmlServerHttp.layerHttp` to provide a nonce per request from
+ * the middleware that sets the `Content-Security-Policy` header.
+ *
+ * @stability experimental
+ * @category references
+ * @since 4.2.0
+ */
+export const Nonce: Context.Reference<string | undefined> = Context.Reference<string | undefined>(
+  "effect/ui/html/HtmlServer/Nonce",
+  { defaultValue: () => undefined }
+)
+
 /**
  * Renders a component tree to HTML, with the state the client adopts.
  *
@@ -140,8 +160,9 @@ export const Static: Context.Reference<boolean> = Context.Reference<boolean>(
  * it, or that `Component.provide(..., { server: false })` keeps off the
  * server, renders its feature children's `fallback`, and the client builds
  * that instance fresh. A fetch that misses it isn't shipped, and the client
- * fetches it after hydration. A child view defect is listed in `failures`,
- * renders the child's `fallback`, and causes the client to rebuild the child.
+ * fetches it after hydration, as it does a `server: false` query. A child
+ * view defect is listed in `failures`, renders the child's `fallback`, and
+ * causes the client to rebuild the child.
  *
  * `props` may be an Effect, such as `Router.props(AppRoute)` under
  * `Router.static`, run once before `init`. Its requirements are added to the
@@ -156,6 +177,10 @@ export const Static: Context.Reference<boolean> = Context.Reference<boolean>(
  * `Router.subscription` then delivers the Router's route without reporting
  * `RouteMismatch`. When `options.static` is omitted, it reads `Static`.
  * The default is `false`, for per-request HTML whose entries hydrate fresh.
+ *
+ * `options.nonce` sets the CSP nonce on head `<style>` tags and on the
+ * result's `nonce`, for `document`. When omitted or `undefined`, it falls
+ * back to `Nonce`; `""` suppresses the nonce.
  *
  * Use distinct `key` options when rendering the same root component more than
  * once in one document. Each key sets the root's path to `/<name>[<key>]`
@@ -179,7 +204,7 @@ export const Static: Context.Reference<boolean> = Context.Reference<boolean>(
  * one, even when it's also `redirected`. `HtmlServerHttp.layerHttp` does
  * this for an app served through `HttpRouter`.
  *
- * @stability unstable
+ * @stability experimental
  * @category constructors
  * @since 4.2.0
  */
@@ -202,6 +227,7 @@ export const renderToHtml = <
     readonly key?: string | undefined
     readonly static?: boolean | undefined
     readonly includeProps?: boolean | undefined
+    readonly nonce?: string | undefined
   }
 ): Effect.Effect<Rendered<Model>, never, Exclude<R | RP, Html.Host>> =>
   Effect.contextWith((context: Context.Context<never>) => {
@@ -218,15 +244,17 @@ export const renderToHtml = <
       Effect.provideService(Html.Host, noopHost),
       Effect.map((rendered) => {
         const head = server.htmlHead(rendered.head)
+        const nonce = (options?.nonce ?? Context.get(context, Nonce)) || undefined
         return {
           // Written here, after the render's Scope has closed.
           html: writer.html(),
           state: rendered.state,
           model: rendered.model,
           failures: rendered.failures,
-          head: server.headTags(head),
+          head: server.headTags(head, nonce),
           htmlAttributes: server.attributes(server.htmlOwned(head)),
-          bodyAttributes: server.attributes(server.bodyOwned(head))
+          bodyAttributes: server.attributes(server.bodyOwned(head)),
+          nonce
         }
       })
     )
@@ -236,7 +264,7 @@ export const renderToHtml = <
  * The state as JSON that is safe inside `<script type="application/json">`:
  * `<` and the line separators are escaped, so the script can't end early.
  *
- * @stability unstable
+ * @stability experimental
  * @category utils
  * @since 4.2.0
  */
@@ -245,6 +273,21 @@ export const serializeState = (state: Renderer.State): string =>
     /[<\u2028\u2029]/g,
     (char) => `\\u${char.charCodeAt(0).toString(16).padStart(4, "0")}`
   )
+
+/**
+ * Content Security Policy (CSP) options for {@link document}.
+ *
+ * @stability experimental
+ * @category models
+ * @since 4.2.0
+ */
+export interface DocumentOptions {
+  /** Overrides `rendered.nonce`. `""` suppresses the nonce. */
+  readonly nonce?: string | undefined
+
+  /** Unique token for nonce attributes in the static template. Use quoted attribute values. */
+  readonly noncePlaceholder?: string | undefined
+}
 
 /**
  * Fills an HTML template with a rendered page.
@@ -260,6 +303,12 @@ export const serializeState = (state: Renderer.State): string =>
  * and `<body>` tag names, puts `head` before `</head>`, replaces the
  * `<!--app-html-->` marker with `html`, and adds the state as
  * `<script type="application/json" id="state">` before `</body>`.
+ *
+ * The CSP nonce, `options.nonce` or else `rendered.nonce`, is escaped and
+ * added to the state script, and replaces any non-empty
+ * `options.noncePlaceholder` in the static template. Rendered markup,
+ * attributes and state are not substituted. With `HtmlServer.Nonce`
+ * provided per request, `renderToHtml` sets `rendered.nonce`.
  *
  * **Gotchas**
  *
@@ -287,28 +336,30 @@ export const serializeState = (state: Renderer.State): string =>
  * page // => '<html lang="en"><head><title>Home</title></head><body><div id="app"><h1>Home</h1></div><script type="application/json" id="state">{}</script></body></html>'
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @category utils
  * @since 4.2.0
  */
 export const document = (
   template: string,
-  rendered: Rendered<unknown>
+  rendered: Rendered<unknown>,
+  options?: DocumentOptions
 ): string => {
-  if (!template.includes(appMarker)) {
+  const rawNonce = options?.nonce ?? rendered.nonce
+  const nonce = rawNonce && server.escapeAttribute(rawNonce).replaceAll("'", "&#39;")
+  const placeholder = options?.noncePlaceholder
+  let html = nonce && placeholder ? template.replaceAll(placeholder, () => nonce) : template
+  if (!html.includes(appMarker)) {
     throw new Error(`The document template has no ${appMarker} marker`)
   }
-  let html = withAttributes(
-    template,
-    /<html(?=[\s/>])/i,
-    rendered.htmlAttributes
-  )
+  html = withAttributes(html, /<html(?=[\s/>])/i, rendered.htmlAttributes)
   html = withAttributes(html, /<body(?=[\s/>])/i, rendered.bodyAttributes)
   html = insertBefore(html, "</head>", rendered.head)
+  const nonceAttribute = nonce ? ` nonce="${nonce}"` : ""
   html = insertBefore(
     html,
     "</body>",
-    `<script type="application/json" id="state">${serializeState(rendered.state)}</script>`
+    `<script type="application/json" id="state"${nonceAttribute}>${serializeState(rendered.state)}</script>`
   )
   // Last, so no search above runs over the app's markup.
   return html.replace(appMarker, () => rendered.html)

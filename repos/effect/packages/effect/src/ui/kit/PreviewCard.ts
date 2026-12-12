@@ -199,7 +199,7 @@
  * if (!/<div class="card"[^>]* tabindex="-1"/.test(html)) throw new Error("the popup is in the tab order")
  * ```
  *
- * @stability unstable
+ * @stability experimental
  * @since 4.2.0
  */
 import * as Effect from "../../Effect.ts"
@@ -215,7 +215,7 @@ import * as UiStruct from "../UiStruct.ts"
 import * as View from "../View.ts"
 import { type Attributed, attrSelector, flag, idOf, idSelector, type Keyed, withStyle } from "./internal/attributes.ts"
 import { detachedChannel } from "./internal/detached.ts"
-import { elementOf, focusVisible } from "./internal/dom.ts"
+import { elementOf, focusVisible, rootOf } from "./internal/dom.ts"
 import { watchHoverArea } from "./internal/hoverArea.ts"
 import { lineUnder } from "./internal/inlineRect.ts"
 import { isHover, onHover, Point, pointOf } from "./internal/interaction.ts"
@@ -237,7 +237,7 @@ import * as Positioning from "./Positioning.ts"
 /**
  * The side of the trigger a preview card shows on.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -246,7 +246,7 @@ export const PreviewCardSide = Positioning.Side
 /**
  * The side of the trigger a preview card shows on.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -255,7 +255,7 @@ export type PreviewCardSide = typeof PreviewCardSide.Type
 /**
  * How a preview card lines up with its trigger along the side it shows on.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -264,7 +264,7 @@ export const PreviewCardAlign = Positioning.Align
 /**
  * How a preview card lines up with its trigger along the side it shows on.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -303,7 +303,7 @@ export type PreviewCardAlign = typeof PreviewCardAlign.Type
  * - `topLayer`: `false` draws the portal in place, out of the top layer, as
  *   the module describes. `true` when left out.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -319,7 +319,7 @@ export const PreviewCardProps = Schema.Struct({
 /**
  * The props of a `PreviewCard`.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -329,7 +329,7 @@ export type PreviewCardProps = typeof PreviewCardProps.Type
  * Why a preview card asks to open: the mouse resting on a trigger, or the
  * keyboard focusing one.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -341,7 +341,7 @@ export const PreviewCardOpenReason = Schema.Literals([
 /**
  * Why a preview card asks to open.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -351,7 +351,7 @@ export type PreviewCardOpenReason = typeof PreviewCardOpenReason.Type
  * Why a preview card asks to close: the pointer left, focus left, a press
  * outside, Escape, or the trigger it is open for left the page.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -366,7 +366,7 @@ export const PreviewCardDismissReason = Schema.Literals([
 /**
  * Why a preview card asks to close.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -379,7 +379,7 @@ export type PreviewCardDismissReason = typeof PreviewCardDismissReason.Type
  * The consumer decides whether to change `open`. `Settled` reports that the
  * transitions and animations of an open or a close finished.
  *
- * @stability unstable
+ * @stability experimental
  * @category schemas
  * @since 4.2.0
  */
@@ -395,7 +395,7 @@ export const PreviewCardEvents = UiSchema.TaggedEnum({
 /**
  * What a `PreviewCard` emits.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -406,7 +406,7 @@ export type PreviewCardEvents = typeof PreviewCardEvents.Type
  * reports it: `focus` for an open by keyboard focus, `dismiss` for a close
  * by Escape.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -416,7 +416,7 @@ export type PreviewCardInstant = "focus" | "dismiss"
  * Where a preview card is in its transitions: `"starting"` for the first
  * frame after it opens, `"ending"` while it closes, `null` otherwise.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -728,7 +728,9 @@ const watchPointer = (
   changes: Stream.Stream<TrackPositionerArgs>
 ) =>
   Stream.callback<PreviewCardMessage>((queue) => {
-    const document = node.ownerDocument
+    // Triggers can be in the card's shadow root or, for detached triggers,
+    // in the document. Watch both trees for trigger removal.
+    const roots = new Set([rootOf(node), node.ownerDocument])
     let current = args
     let removed = false
     const send = (message: PreviewCardMessage) => {
@@ -744,9 +746,10 @@ const watchPointer = (
       if (!within(event.relatedTarget)) send(PreviewCardMessage.BlurredPopup())
     }
     const check = () => {
+      const active = current.active
       if (
-        removed || current.active === null ||
-        document.querySelector(current.active) !== null
+        removed || active === null ||
+        Array.from(roots).some((root) => root.querySelector(active) !== null)
       ) return
       removed = true
       send(PreviewCardMessage.RemovedTrigger())
@@ -771,9 +774,7 @@ const watchPointer = (
           ))
         node.addEventListener("focusin", onFocusIn, { signal })
         node.addEventListener("focusout", onFocusOut, { signal })
-        if (document.body !== null) {
-          page.observe(document.body, { subtree: true, childList: true })
-        }
+        roots.forEach((root) => page.observe(root, { subtree: true, childList: true }))
       }).pipe(
         Effect.tap(() =>
           Effect.forkScoped(Stream.runForEach(changes, (next) =>
@@ -812,7 +813,7 @@ const TrackPreviewCard = Mount.makeStream(
  * An `<a>` builder: what a preview card's trigger accepts as `element`, from
  * the caller's `h.a`, and what it returns.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -836,7 +837,7 @@ export type PreviewCardTriggerElement<Msg, R = never> = Html.Element<
  * - `closeDelay`: milliseconds after the pointer leaves the link and the
  *   card before the card closes, 300 by default.
  *
- * @stability unstable
+ * @stability experimental
  * @category models
  * @since 4.2.0
  */
@@ -868,7 +869,7 @@ export interface PreviewCardTriggerProps {
  * in `forward`, so they win over the caller's. It takes the element's mount,
  * so the caller can't set another one on it.
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */
@@ -932,7 +933,7 @@ export const PreviewCardTrigger = <Msg, R = never>(
  * History restore saves nothing of it: after Back, forward or a reload it
  * starts from `init`.
  *
- * @stability unstable
+ * @stability experimental
  * @category components
  * @since 4.2.0
  */
@@ -1109,7 +1110,9 @@ export const PreviewCard = Html.component({
     const active = activeOf(model, props)
     const placement = model.placement
     const triggers = attrSelector("data-preview-card-trigger", cardId)
-    const triggerSelector = active === null ? triggers : idSelector(active)
+    // IDs can repeat across trees. Require the card's trigger marker too,
+    // so an unrelated element with the same ID cannot match.
+    const triggerSelector = active === null ? triggers : idSelector(active) + triggers
     const tracked = Positioning.trackArgs(props, {
       side: "bottom",
       anchorSelector: triggerSelector,

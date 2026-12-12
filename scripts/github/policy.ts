@@ -74,12 +74,12 @@ export const GITHUB_ACTION_REVIEWS = Schema.decodeSync(
   },
   {
     action: "astral-sh/setup-uv",
-    approvedSha: "2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
+    approvedSha: "36300bab3f61b84e19f32b6bd26b7897f3c7e951",
     expectedInputs: {
       "cache-dependency-glob": "apps/cas/uv.lock",
-      version: "0.13.12",
+      version: "0.13.15",
     },
-    expectedTag: "v10.4.1",
+    expectedTag: "v10.4.2",
     expectedUsages: 2,
     reason:
       "The CAS engine's Python dependencies are vendored with uv for the Pyodide runtime, so the deploy job installs the pinned uv release before the stack deploys, and the proof workflow's gate installs it for the engine's typecheck, lint and tests. Its cache key reads only the CAS lockfile, because the default glob walks every folder, node_modules included, for 3.5 minutes.",

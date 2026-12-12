@@ -11,6 +11,7 @@ import type * as Exit from "../../Exit.ts"
 import * as Fiber from "../../Fiber.ts"
 import * as AsyncResult from "../../reactivity/AsyncResult.ts"
 import * as Scheduler from "../../Scheduler.ts"
+import type * as SchemaIssue from "../../SchemaIssue.ts"
 import * as Scope from "../../Scope.ts"
 import * as Command from "../Command.ts"
 import type * as Component from "../Component.ts"
@@ -35,7 +36,7 @@ import { scopeAddFinalizerUnsafe } from "./scope.ts"
 import * as serialize from "./serialize.ts"
 import * as serverHost from "./serverHost.ts"
 import * as services from "./services.ts"
-import type { Decoded } from "./stateCodec.ts"
+import type { Decoded, Hosted } from "./stateCodec.ts"
 import * as transitionRun from "./transitionRun.ts"
 
 /** @internal */
@@ -433,7 +434,7 @@ const mountCore = (
   Scope.Scope
 > => {
   const path = rootPath(component, options?.key)
-  const go = (decoded?: Exit.Exit<Decoded, unknown>) =>
+  const go = (decoded?: Exit.Exit<Decoded, unknown>, hosted?: Hosted) =>
     Effect.uninterruptible(
       Effect.contextWith((ctx: Context.Context<Scope.Scope>) => {
         const owner = Context.get(ctx, Scope.Scope)
@@ -465,7 +466,8 @@ const mountCore = (
             options,
             hostOf(ctx),
             undefined,
-            decoded && [path, decoded]
+            decoded && [path, decoded],
+            hosted
           )
         } finally {
           ready = true
@@ -480,7 +482,7 @@ const mountCore = (
     )
   const hydrate = options?.hydrate
   return hydrate === undefined
-    ? go(undefined)
+    ? (component as unknown as Kernel.Runnable)["~restore"]?.(path, go) ?? go()
     : hydrate.decode(component as unknown as Kernel.Runnable, path, go)
 }
 
@@ -539,7 +541,8 @@ const start = (
   options: Options | undefined,
   hostInput: HostInput,
   server?: Server,
-  decodedRoot?: readonly [string, Exit.Exit<Decoded, unknown>]
+  decodedRoot?: readonly [string, Exit.Exit<Decoded, unknown>],
+  hosted?: Hosted
 ) => {
   const ctx = onScheduler(caller, options?.scheduler)
   const logService = Context.get(ctx, messageLog.MessageLog)
@@ -636,7 +639,8 @@ const start = (
     navigated: () => {
       hydrating?.closeWindow()
       hot?.clear()
-    }
+    },
+    hosted
   })
   const bridged: Kernel.Host = {
     ...base,
@@ -966,10 +970,9 @@ const loadsOf = (root: Kernel.Instance): Array<Load> => {
       const view = entry.home.v as View.Child<any, any>
       if (lazy.isLazy(view.component) && lazy.stateOf(view.component)._tag === "Loading") {
         out.push({ path: inst.path + "/" + segment(view), name: childName(view.component) })
-      } else if (entry.inst !== undefined && entry.placed === undefined && !entry.inst.closed) {
-        enter(entry.inst)
       }
     }
+    for (const child of Kernel.unplaced(inst)) enter(child)
   }
   enter(root)
   while (todo.length > 0) {
@@ -1036,6 +1039,7 @@ export const prerender = (
     readonly includeProps?: boolean | undefined
     readonly sink?: services.ServerSink | undefined
     readonly onFinish?: ((cache: queryCore.Cache) => void) | undefined
+    readonly onUnencoded?: ((path: string, cause: Cause.Cause<SchemaIssue.Issue>) => void) | undefined
   }
 ): Effect.Effect<Renderer.Prerendered<any>> =>
   withProps(rootProps, (props) =>
@@ -1089,7 +1093,8 @@ export const prerender = (
           options.key,
           options.includeProps === true
             ? yield* serialize.encodeProps(instance, props, ctx)
-            : undefined
+            : undefined,
+          options.onUnencoded
         )
         return {
           nodes,

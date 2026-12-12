@@ -191,6 +191,50 @@ it.layer(TestHost.layer())("view", (it) => {
       assert.deepStrictEqual(received, [0, 1])
     }))
 
+  it.effect("keeps occurrence indices stable when an island without a view hides its content", () =>
+    Effect.gen(function*() {
+      const warn = yield* spyWarn
+      const received: Array<string> = []
+      yield* render(
+        parseMarkdown(
+          lines(
+            ":::Wrapper",
+            "::Note",
+            "",
+            "Hidden :HiddenChild{}",
+            "",
+            "```text",
+            "hidden",
+            "```",
+            ":::",
+            "",
+            "::Note",
+            "",
+            "```text",
+            "visible",
+            "```"
+          )
+        ),
+        {
+          islands: {
+            Note: (h, _attributes, _content, index) => {
+              received.push(`Note-${index}`)
+              return h.span
+            }
+          },
+          views: {
+            CodeBlock: (h, _codeBlock, index) => {
+              received.push(`Code-${index}`)
+              return h.pre
+            }
+          }
+        }
+      )
+
+      assert.deepStrictEqual(received, ["Note-1", "Code-1"])
+      expect(warn.mock.calls).toStrictEqual([[expect.stringContaining("No island view registered for \"Wrapper\"")]])
+    }))
+
   it.effect("renders registered islands with attributes, nested content, and per-name occurrence indices", () =>
     Effect.gen(function*() {
       const received: Array<number> = []
@@ -223,6 +267,35 @@ it.layer(TestHost.layer())("view", (it) => {
       assert.strictEqual(
         html,
         "<div><aside class=\"note-calm\"><p>Inside.</p></aside><hr><aside class=\"note-plain\"><p>Second.</p></aside></div>"
+      )
+      assert.deepStrictEqual(received, [0, 1])
+    }))
+
+  it.effect("renders inline islands, counting occurrences with block islands", () =>
+    Effect.gen(function*() {
+      const definitions = { Tip: Schema.Struct({ text: Schema.String }) }
+      const received: Array<number> = []
+      const tip: Markdown.Islands<never> = Markdown.islandsFor(definitions, {
+        Tip: (h, { text }, content, occurrenceIndex) => {
+          received.push(occurrenceIndex)
+          return h.abbr.attr("title", text).children(content)
+        }
+      })
+      const html = yield* render(
+        parseMarkdown(
+          lines(
+            "::Tip{text=\"a\"}",
+            "",
+            "Kill :Tip[the *mangler*]{text=\"b\"}."
+          ),
+          { islands: definitions, inlineIslands: definitions }
+        ),
+        { islands: tip, inlineIslands: tip }
+      )
+
+      assert.strictEqual(
+        html,
+        "<div><abbr title=\"a\"></abbr><p>Kill <abbr title=\"b\">the <em>mangler</em></abbr>.</p></div>"
       )
       assert.deepStrictEqual(received, [0, 1])
     }))
@@ -280,9 +353,10 @@ it.layer(TestHost.layer())("view", (it) => {
       )
     }))
 
-  it.effect("viewBlocks renders the blocks without a container", () =>
+  it.effect("viewBlocks renders one node per top-level block, keeping empty slots, without a container", () =>
     Effect.gen(function*() {
-      const document = parseMarkdown(lines("# Title", "", "Prose."))
+      yield* spyWarn
+      const document = parseMarkdown(lines("# Title", "", "::Missing", "", "Prose."))
       const html = yield* HtmlServer.renderToHtml(
         Html.component({
           name: "Blocks",
@@ -291,7 +365,12 @@ it.layer(TestHost.layer())("view", (it) => {
         }).make({
           init: () => ({}),
           update: ($) => $.model,
-          view: (h) => h.article.children(Markdown.viewBlocks(h, document))
+          view: (h) =>
+            h.article.children(
+              Markdown.viewBlocks(h, document).map((node, index) =>
+                h.section.attr("data-block", String(index)).children(node)
+              )
+            )
         }),
         {},
         { budget: 0 }
@@ -299,7 +378,7 @@ it.layer(TestHost.layer())("view", (it) => {
 
       assert.strictEqual(
         withoutMarkers(html.html),
-        "<article><h1>Title</h1><p>Prose.</p></article>"
+        "<article><section data-block=\"0\"><h1>Title</h1></section><section data-block=\"1\"></section><section data-block=\"2\"><p>Prose.</p></section></article>"
       )
     }))
 })
