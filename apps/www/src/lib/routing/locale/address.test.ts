@@ -29,7 +29,7 @@ describe("isSchoolTreePath", () => {
     "/school/new/extra",
     "/school/pricing/extra",
     "/id/school/pricing/extra",
-    "/id/school/harapan",
+    "/id/school/classroom/extra",
     "/%73chool/harapan",
   ])("names a school tree page at %s", (path) => {
     expect(isSchoolTreePath(path)).toBe(true);
@@ -47,6 +47,8 @@ describe("isSchoolTreePath", () => {
     "/id/school",
     "/id/school/pricing",
     "/en/school/enter",
+    "/id/school/classroom",
+    "/de/school/harapan",
     "/school%E0%A4%A",
   ])("does not name a school tree page at %s", (path) => {
     expect(isSchoolTreePath(path)).toBe(false);

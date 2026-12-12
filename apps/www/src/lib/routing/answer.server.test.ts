@@ -318,7 +318,7 @@ describe("decisions before the router", () => {
       Effect.gen(function* () {
         assets.fetch.mockResolvedValue(new Response("<h1>Not found</h1>"));
         for (const address of [
-          "/en/school/harapan",
+          "/en/school/harapan/exams",
           "/en/user/abc123",
           "/en/user/abc123.md",
         ]) {

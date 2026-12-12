@@ -1,8 +1,24 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "@effect/vitest";
-import { Option } from "effect";
-import { readBareAddress } from "@/lib/routing/locale/bare";
+import { beforeEach, describe, expect, it } from "@effect/vitest";
+import { Effect, Option } from "effect";
+import {
+  readBareAddress,
+  readBarePublishedAddress,
+} from "@/lib/routing/locale/bare";
+
+const assets = vi.hoisted(() => ({
+  fetch: vi.fn<(request: Request) => Promise<Response>>(),
+  ready: true,
+}));
+
+vi.mock("cloudflare:workers", () => ({
+  env: {
+    get ASSETS() {
+      return assets.ready ? assets : undefined;
+    },
+  },
+}));
 
 vi.mock("@/lib/routing/rendered", async () => {
   const { isBarePath } = await import("@/lib/routing/template");
@@ -154,4 +170,73 @@ describe("readBareAddress", () => {
       Option.isNone(readBareAddress(request(address, { language: "id" })))
     ).toBe(true);
   });
+});
+
+describe("readBarePublishedAddress", () => {
+  beforeEach(() => {
+    assets.ready = true;
+    assets.fetch.mockReset();
+  });
+
+  it.effect(
+    "keeps the query and negotiated locale of migrated page links",
+    () =>
+      Effect.gen(function* () {
+        assets.fetch.mockResolvedValue(new Response(null));
+        for (const path of [
+          "/features/3d-labs",
+          "/compare/nakafa-vs-ruangguru",
+          "/school/classroom",
+        ]) {
+          const answer = yield* readBarePublishedAddress(
+            request(`https://nakafa.com${path}?ref=menu`, { language: "de-DE" })
+          );
+          const response = Option.getOrThrow(answer);
+          expect(response.status).toBe(307);
+          expect(response.headers.get("location")).toBe(`/de${path}?ref=menu`);
+          expect(response.headers.get("vary")).toBe("Accept-Language, Cookie");
+          expect(assets.fetch.mock.lastCall?.[0].method).toBe("HEAD");
+          expect(assets.fetch.mock.lastCall?.[0].url).toBe(
+            `https://nakafa.com/de${path}`
+          );
+        }
+      })
+  );
+
+  it.effect("keeps an unpublished page with the router's other decisions", () =>
+    Effect.gen(function* () {
+      assets.fetch.mockResolvedValue(new Response(null, { status: 404 }));
+      const answer = yield* readBarePublishedAddress(
+        request("https://nakafa.com/school/unpublished")
+      );
+      expect(answer).toEqual(Option.none());
+    })
+  );
+
+  it.effect("checks assets only for eligible paths on the main host", () =>
+    Effect.gen(function* () {
+      for (const address of [
+        "https://nakafa.com/",
+        "https://nakafa.com/about",
+        "https://nakafa.com/id/school",
+        "https://nakafa.com/school/classroom/extra",
+        "https://nakafa.com/fr/subjects",
+        "https://nakafa.com/school/icon.svg",
+        "https://nakafa.com/school/pricing",
+        "https://harapan.nakafa.com/school/classroom",
+        "https://nakafa.com/api/v1",
+      ]) {
+        expect(yield* readBarePublishedAddress(request(address))).toEqual(
+          Option.none()
+        );
+      }
+      assets.ready = false;
+      expect(
+        yield* readBarePublishedAddress(
+          request("https://nakafa.com/features/3d-labs")
+        )
+      ).toEqual(Option.none());
+      expect(assets.fetch).not.toHaveBeenCalled();
+    })
+  );
 });

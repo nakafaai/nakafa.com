@@ -1,13 +1,21 @@
+import { env } from "cloudflare:workers";
+import { PublicPathSchema } from "@nakafa/aksara-contracts/ids";
 import type { Locale } from "@repo/internationalization/src/locale";
 import { VISITOR_LOCALE } from "@repo/internationalization/src/locale";
 import { negotiateLocale } from "@repo/internationalization/src/negotiate";
 import { readSpellingLocale } from "@repo/internationalization/src/pathnames";
 import { LOCALE_VARY } from "@repo/internationalization/src/redirect";
-import { Array as Arr, Option } from "effect";
-import { isApplicationRoutePath } from "@/lib/ownership/route";
+import { Array as Arr, Effect, Option, Schema } from "effect";
+import {
+  isApplicationRoutePath,
+  isReservedPagePath,
+  SCHOOL_ROOT,
+} from "@/lib/ownership/route";
 import { isBareSchoolPage } from "@/lib/routing/locale/address";
+import { hasStaticRelease } from "@/lib/routing/release";
 import { isBareRoutePath } from "@/lib/routing/rendered";
 import { routeRewrite } from "@/lib/routing/rewrite";
+import { readHostRole } from "@/lib/routing/school/host";
 
 /** A first path segment shaped like a locale code, such as `fr` or `EN`. */
 const LOCALE_SHAPED_SEGMENT = /^[a-z]{2}$/iu;
@@ -56,6 +64,50 @@ function isBareAddress(url: URL) {
     isBareSchoolPage(routeRewrite.input({ url }).pathname)
   );
 }
+
+/** Keeps the visitor's query and varies the redirect on the locale negotiation inputs. */
+function negotiatedRedirect(url: URL, locale: Locale) {
+  return new Response(null, {
+    headers: {
+      location: `/${locale}${url.pathname}${url.search}`,
+      vary: LOCALE_VARY,
+    },
+    status: 307,
+  });
+}
+
+/**
+ * Resolves bare two-segment Page addresses against the current Worker assets.
+ * This preserves feature, comparison, and School capability URLs without a
+ * second list of slugs. Tenant pages and Worker routes keep their own routing.
+ */
+export const readBarePublishedAddress = Effect.fn("www.routing.bare.published")(
+  function* (request: Request) {
+    const url = new URL(request.url);
+    const publicPath = url.pathname.slice(1);
+    const [first, slug, extra] = publicPath.split("/");
+    const locale = negotiateLocale(request.headers);
+    if (
+      !(hasStaticRelease() && first && slug) ||
+      extra !== undefined ||
+      LOCALE_SHAPED_SEGMENT.test(first) ||
+      !Schema.is(PublicPathSchema)(publicPath) ||
+      isReservedPagePath(locale, publicPath) ||
+      readHostRole(url.hostname)._tag === "School" ||
+      !(isBareRoutePath(url) || first === SCHOOL_ROOT)
+    ) {
+      return Option.none();
+    }
+
+    const destination = new URL(`/${locale}${url.pathname}`, url);
+    const asset = yield* Effect.promise(() =>
+      env.ASSETS.fetch(new Request(destination, { method: "HEAD" }))
+    );
+    return asset.ok
+      ? Option.some(negotiatedRedirect(url, locale))
+      : Option.none();
+  }
+);
 
 /**
  * The redirect of a known bare page address, such as `/quran/2?ayah=5`,
@@ -106,13 +158,5 @@ export function readBareAddress(request: Request): Option.Option<Response> {
   if (Option.isNone(targetLocale)) {
     return Option.none();
   }
-  return Option.some(
-    new Response(null, {
-      headers: {
-        location: `/${targetLocale.value}${url.pathname}${url.search}`,
-        vary: LOCALE_VARY,
-      },
-      status: 307,
-    })
-  );
+  return Option.some(negotiatedRedirect(url, targetLocale.value));
 }
