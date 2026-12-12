@@ -44,7 +44,7 @@ export function groundAt(x: number) {
 
 /**
  * The leaves of every rice hill in the field, as `LEAF_STRIDE` numbers each:
- * young rice at tillering, a tuft of a dozen leaves about 30 cm long, in rows
+ * young rice at tillering, a tuft of twenty leaves about 40 cm long, in rows
  * that stop short of the bunds.
  */
 export function riceLeaves() {
@@ -62,7 +62,7 @@ export function riceLeaves() {
           -PADDY.deep / 2 +
           HILL * (row + 0.5) +
           (chanceAt(seed, 2, 17) - 0.5) * 0.03;
-        const tuft = growSward({ blade: 0.4, count: 14, radius: 0.07, seed });
+        const tuft = growSward({ blade: 0.4, count: 20, radius: 0.08, seed });
         return Arr.map(tuft, (value, index) => {
           const slot = index % 11;
           if (slot === 0) {
