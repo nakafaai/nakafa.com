@@ -106,8 +106,18 @@ vec3 drifted(vec3 place) {
 float coverAt(vec3 place) {
   float east = atan(place.z, place.x) / 6.2831853;
   float wrapped = fract(east);
-  float across = fwidth(east) < fwidth(wrapped) ? east : wrapped;
-  float broad = texture2D(cover, vec2(across, asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5)).r;
+  float north = asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5;
+  // The cover repeats east to west, so either longitude reads the same texel,
+  // but each jumps by a whole turn at its own seam. Its rate of change across
+  // the screen comes from whichever runs smoothly at this pixel, so the seam
+  // draws no line and no pixel reads the coarsest level of the cover.
+  vec2 eastRate = vec2(dFdx(east), dFdy(east));
+  vec2 wrappedRate = vec2(dFdx(wrapped), dFdy(wrapped));
+  vec2 rate = vec2(
+    abs(eastRate.x) < abs(wrappedRate.x) ? eastRate.x : wrappedRate.x,
+    abs(eastRate.y) < abs(wrappedRate.y) ? eastRate.y : wrappedRate.y
+  );
+  float broad = textureGrad(cover, vec2(east, north), vec2(rate.x, dFdx(north)), vec2(rate.y, dFdy(north))).r;
   vec3 slow = place * 4.6;
   vec3 push = vec3(layered(slow + 11.3), layered(slow + 37.1), layered(slow + 71.7)) - 0.5;
   float billow = billowed(place * 10.5 + push * 2.1);
