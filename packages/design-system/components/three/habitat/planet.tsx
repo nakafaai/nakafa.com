@@ -55,15 +55,10 @@ const COVER_CHUNK = /* glsl */ `
 uniform sampler2D cover;
 uniform float drift;
 
-// A hash of a whole-numbered cell, worked in integers so it is the same on
-// every GPU and never breaks into speckle where float products lose their
-// fraction.
 float chance(vec3 p) {
-  uvec3 q = uvec3(ivec3(floor(p)) + 1048576);
-  q = q * uvec3(1597334673u, 3812015801u, 2798796415u);
-  uint n = (q.x ^ q.y ^ q.z) * 1597334673u;
-  n ^= n >> 16u;
-  return float(n) * (1.0 / 4294967296.0);
+  p = fract(p * 0.3183099 + vec3(0.1, 0.17, 0.23));
+  p *= 17.0;
+  return fract(p.x * p.y * p.z * (p.x + p.y + p.z));
 }
 
 float grain(vec3 p) {
@@ -115,11 +110,8 @@ float coverAt(vec3 place) {
   float broad = texture2D(cover, vec2(across, asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5)).r;
   vec3 slow = place * 4.6;
   vec3 push = vec3(layered(slow + 11.3), layered(slow + 37.1), layered(slow + 71.7)) - 0.5;
-  // How wide one pixel is on the sphere: the finest layers fade to their mean
-  // where they would break into sparkle, toward the limb and on a small globe.
-  float pixel = length(fwidth(place));
-  float billow = mix(0.5, billowed(place * 10.5 + push * 2.1), 1.0 - smoothstep(0.006, 0.03, pixel));
-  float wisp = mix(0.5, layered(place * 36.0 + push * 4.4), 1.0 - smoothstep(0.003, 0.009, pixel));
+  float billow = billowed(place * 10.5 + push * 2.1);
+  float wisp = layered(place * 36.0 + push * 4.4);
   float field = broad + (billow - 0.5) * 0.58 + (wisp - 0.5) * 0.17;
   return smoothstep(0.38, 1.0, field);
 }
