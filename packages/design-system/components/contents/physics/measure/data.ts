@@ -27,7 +27,7 @@ export function readingStats(
 export function pendulumLine(gradient: number, short: number) {
   return {
     gravity: (4 * Math.PI ** 2) / gradient,
-    lengthIntercept: -short,
+    lengthIntercept: 0 - short,
     periodIntercept: gradient * short,
   };
 }

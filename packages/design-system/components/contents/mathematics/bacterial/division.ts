@@ -10,7 +10,7 @@ const DivisionSchema = Schema.Struct({
 });
 type Division = typeof DivisionSchema.Type;
 
-/** What one frame of the sketch knows about time and the lesson. */
+/** What one frame of the dish knows about time and the lesson. */
 const DivisionClockSchema = Schema.Struct({
   elapsed: Schema.Finite,
   generation: Schema.Int,

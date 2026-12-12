@@ -15,7 +15,7 @@ export const BALL_MASS = 16 * 0.453_592_37;
 
 /** The unit systems, each with its length and mass unit in metres and kilograms. */
 export const UnitSystemSchema = Schema.Literals(["fps", "cgs", "mks"]);
-export const UNIT_SYSTEMS = {
+const UNIT_SYSTEMS = {
   cgs: { length: 0.01, mass: 0.001 },
   fps: { length: 0.3048, mass: 0.453_592_37 },
   mks: { length: 1, mass: 1 },
@@ -29,3 +29,25 @@ export function ballIn(system: typeof UnitSystemSchema.Type) {
     mass: BALL_MASS / units.mass,
   };
 }
+
+/**
+ * The dial of the platform scale printed in each system: 20 lb at full
+ * scale, so the needle stands at one place for the ball in all three. FPS
+ * numbers every 2 lb, MKS every kilogram and CGS every 2000 g. `unitMass`
+ * is the system's mass unit, in kilograms, which turns the ball's mass into
+ * the dial's reading.
+ */
+export const DIAL_SCALES = {
+  cgs: {
+    scale: { full: 9071.8474, major: 2000, minor: 500, unit: "g" },
+    unitMass: UNIT_SYSTEMS.cgs.mass,
+  },
+  fps: {
+    scale: { full: 20, major: 2, minor: 0.5, unit: "lb" },
+    unitMass: UNIT_SYSTEMS.fps.mass,
+  },
+  mks: {
+    scale: { full: 9.071_847_4, major: 1, minor: 0.2, unit: "kg" },
+    unitMass: UNIT_SYSTEMS.mks.mass,
+  },
+} as const;

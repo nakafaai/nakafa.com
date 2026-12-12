@@ -1,6 +1,6 @@
 import { markLength } from "@repo/design-system/components/three/instrument/scale";
 import type { Placement } from "@repo/design-system/components/three/repeat";
-import { Array as Arr } from "effect";
+import { Array as Arr, Option } from "effect";
 
 /**
  * Pure dimensions and graduation placement math for a machinist's vertical
@@ -56,4 +56,68 @@ export function squareNumerals(lengthMm: number) {
       value,
     };
   });
+}
+
+/** One inch, in millimetres. */
+const INCH = 25.4;
+
+/** How many marks an inch is divided into on the inch edge. */
+const INCH_PARTS = 16;
+
+/** The marks that end an inch, a half, a quarter and an eighth: the sixteenths they fall on, and their lengths in millimetres. */
+const INCH_TIERS = [
+  [16, 5.4],
+  [8, 4.4],
+  [4, 3.4],
+  [2, 2.6],
+] as const;
+
+/** How long the mark at an odd sixteenth of an inch is, in millimetres. */
+const SIXTEENTH_TICK = 1.8;
+
+/** How long the mark at one sixteenth of an inch is: longer the coarser the fraction it ends. */
+function inchMarkLength(sixteenth: number) {
+  return Option.match(
+    Arr.findFirst(INCH_TIERS, ([part]) => sixteenth % part === 0),
+    { onNone: () => SIXTEENTH_TICK, onSome: ([, length]) => length }
+  );
+}
+
+/**
+ * Engraved inch graduation marks running up the right edge of the blade
+ * (x = `SQUARE.bladeWidth`) from 0 to as many sixteenths of an inch as fit
+ * under `lengthMm`, growing leftward into the blade on the front face.
+ */
+export function squareInchMarks(lengthMm: number): readonly Placement[] {
+  const count = Math.floor((lengthMm / INCH) * INCH_PARTS);
+  return Arr.makeBy(count + 1, (sixteenth) => {
+    const length = inchMarkLength(sixteenth);
+    const width = sixteenth % INCH_PARTS === 0 ? 0.2 : 0.15;
+    return {
+      position: [
+        SQUARE.bladeWidth - length / 2,
+        (sixteenth * INCH) / INCH_PARTS,
+        INK_DEPTH / 2,
+      ],
+      scale: [length, width, INK_DEPTH],
+    };
+  });
+}
+
+/**
+ * Engraved upright inch numerals beside every whole-inch mark on the right
+ * edge (`0, 1, 2, ...`), up to the last inch under `lengthMm`. The 0 numeral
+ * sits slightly above the bench line, as on the millimetre edge.
+ */
+export function squareInchNumerals(lengthMm: number) {
+  const count = Math.floor(lengthMm / INCH) + 1;
+  return Arr.makeBy(count, (inch) => ({
+    at: [
+      SQUARE.bladeWidth - 7.6,
+      inch === 0 ? 1.5 : inch * INCH,
+      INK_DEPTH + 0.02,
+    ] as const,
+    text: `${inch}`,
+    value: inch,
+  }));
 }
