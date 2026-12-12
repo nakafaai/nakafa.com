@@ -180,7 +180,7 @@ function exactCohortHolds(
 }
 
 /**
- * Twelve transitive overrides in the root `package.json` hold a version for a reason
+ * Thirteen transitive overrides in the root `package.json` hold a version for a reason
  * that no manifest states. `capnp-es` 0.0.17 replaces the 0.0.16 that
  * `@alchemy.run/cloudflare-runtime` 2.0.0-beta.87 still pins, since `^0.0.16` holds
  * one patch: 0.0.16 grows a single-segment message by each allocation and copies it
@@ -206,8 +206,15 @@ function exactCohortHolds(
  * 11.0.10, `cross-spawn` 7.1.2, `engine.io` 6.6.13, and `ws` 8.23.1 clear live OSV
  * advisories (GHSA-qxr8-q827-836c, GHSA-c859-jr93-m5j4, GHSA-cf2h-pxjq-68xw,
  * GHSA-hqmv-qgp3-jx75, GHSA-ghv9-86vm-4v8m, GHSA-v775-f652-7rv6, GHSA-37g9-w4hg-h9qr)
- * in transitive dependency ranges. The other transitive versions come from their
- * dependents' own ranges.
+ * in transitive dependency ranges. `css-what` 8.1.0 clears GHSA-2xp8-p559-r942,
+ * GHSA-4x64-245j-54h4 and GHSA-9j36-46c5-8qff, which every 6.x release carries:
+ * afdocs 0.24.0, its latest release, takes node-html-parser ^7.1.0, whose css-select
+ * ^5.1.0 asks for css-what ^6.1.0, and only css-select 7, under node-html-parser 9,
+ * moves to css-what 8. css-what 8 is ESM-only, which css-select 5's CommonJS loads
+ * through require of an ES module on Node 26 and Bun; it parses and stringifies the
+ * same selector AST, and 7.0.0, the re-release of 6.2.0, adds legacy pseudo-element
+ * parsing, which css-select already refuses. The other transitive versions come
+ * from their dependents' own ranges.
  */
 export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
   {
