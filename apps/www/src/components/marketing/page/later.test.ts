@@ -1,29 +1,38 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "@effect/vitest";
-import { homeSections } from "@/components/marketing/about/later";
+import { beforeEach, describe, expect, it } from "@effect/vitest";
 import { openMarketingClosing } from "@/components/marketing/page/later";
-import { schoolSections } from "@/components/marketing/school/later";
 
-const openLaterCodeMock = vi.hoisted(() =>
-  vi.fn(() => Promise.resolve(undefined))
-);
+const { home, opened, school } = vi.hoisted(() => ({
+  home: { closing: { id: "home-closing" } },
+  opened: vi.fn<(code: unknown) => Promise<void>>(() => Promise.resolve()),
+  school: { closing: { id: "school-closing" } },
+}));
+
+vi.mock("@/components/marketing/about/later", () => ({
+  homeSections: home,
+}));
+
+vi.mock("@/components/marketing/school/later", () => ({
+  schoolSections: school,
+}));
 
 vi.mock("@/components/marketing/shared/code", () => ({
-  laterCode: (load: unknown) => ({ load }),
-  openLaterCode: openLaterCodeMock,
+  openLaterCode: (code: unknown) => opened(code),
 }));
 
 describe("marketing page closing loader", () => {
+  beforeEach(() => {
+    opened.mockClear();
+  });
+
   it("opens the consumer closing band for consumer pages", async () => {
-    openLaterCodeMock.mockClear();
     await openMarketingClosing("consumer");
-    expect(openLaterCodeMock).toHaveBeenCalledWith(homeSections.closing);
+    expect(opened).toHaveBeenCalledExactlyOnceWith(home.closing);
   });
 
   it("opens the School closing band for School pages", async () => {
-    openLaterCodeMock.mockClear();
     await openMarketingClosing("school");
-    expect(openLaterCodeMock).toHaveBeenCalledWith(schoolSections.closing);
+    expect(opened).toHaveBeenCalledExactlyOnceWith(school.closing);
   });
 });
