@@ -1,5 +1,4 @@
 import { useFrame } from "@react-three/fiber";
-import { BENCH_LABEL_OUTLINE } from "@repo/design-system/components/contents/chemistry/label";
 import type { Fuel } from "@repo/design-system/components/contents/physics/renewable-energy/carbon/combustion";
 import {
   carbonMass,
@@ -76,7 +75,7 @@ function Reading({
       fontSize={0.06}
       minimumFontSize={14}
       outlineColor={getColor("ZINC", 950)}
-      outlineWidth={BENCH_LABEL_OUTLINE * 6}
+      outlineWidth={0.012}
       position={position}
     >
       <InlineMath math={children} />
@@ -177,7 +176,7 @@ export function CarbonScene({ fuel }: { readonly fuel: Fuel }) {
         >
           {`m_{\\text{CO}_2}=${measure(dioxide, "\\text{ kg}", 2)}`}
         </Reading>
-        <Reading anchor="left" position={[BAG_AT + 0.09, DUCT.drop - 0.12, 0]}>
+        <Reading anchor="left" position={[BAG_AT + 0.11, DUCT.drop - 0.12, 0]}>
           {`V=${measure(dioxideVolume(fuel), "\\text{ m}^3", 2)}`}
         </Reading>
       </CameraBounds>
