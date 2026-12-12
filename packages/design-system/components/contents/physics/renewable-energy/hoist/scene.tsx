@@ -68,7 +68,7 @@ function Reading({ height }: { readonly height: number }) {
       fontSize={0.2}
       minimumFontSize={14}
       outlineColor={getColor("ZINC", 950)}
-      outlineWidth={0.012}
+      outlineWidth={0.04}
       position={[0.22, 0, 0]}
     >
       <span className="flex flex-col gap-1">
