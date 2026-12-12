@@ -96,6 +96,8 @@ export const readCurriculumPage = Effect.fn("www.curricula.route.read")(
       ),
       kind: "found" as const,
       description: seo.description,
+      // A page that lists no lessons of its own only leads to others, so search does not list it (`listing.server.ts`).
+      indexable: model.materialCards.length > 0,
       image: getCurriculumRouteSocialImage(locale, route),
       labels: {
         home: homeLabel,

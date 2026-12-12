@@ -36,6 +36,20 @@ export function isUnlistedPath(path: string): boolean {
 }
 
 /**
+ * Whether the sitemap lists one entry of a sitemap page: an entry its producer
+ * marks unlisted, such as a curriculum level of one page, and an address that
+ * `isUnlistedPath` leaves out stay pages the build writes, never listed ones.
+ */
+export function isListedEntry(entry: {
+  readonly unlisted?: true;
+  readonly url: string;
+}): boolean {
+  return (
+    entry.unlisted !== true && !isUnlistedPath(new URL(entry.url).pathname)
+  );
+}
+
+/**
  * Selects the public paths that the build prerenders: the sitemap's URLs, try-out
  * tracks, sets and sections included, plus the sign-in page of every locale,
  * which no sitemap page lists. The result is unique and

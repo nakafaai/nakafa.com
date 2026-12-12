@@ -1,6 +1,7 @@
 import { describe, expect, it } from "@effect/vitest";
 import { Effect } from "effect";
 import {
+  isListedEntry,
   isUnlistedPath,
   readStaticPagePaths,
   selectStaticPagePaths,
@@ -44,6 +45,21 @@ describe("pages the sitemap leaves out", () => {
     expect(isUnlistedPath("/ms/search")).toBe(true);
     expect(isUnlistedPath("/id/materi/matematika/lingkaran/busur")).toBe(false);
     expect(isUnlistedPath("/en/articles/politics/x")).toBe(false);
+  });
+});
+
+describe("listed sitemap entries", () => {
+  it("lists an entry unless its producer marks it unlisted or its address is unlisted", () => {
+    expect(
+      isListedEntry({ url: "https://nakafa.com/en/curriculum/kssm" })
+    ).toBe(true);
+    expect(
+      isListedEntry({
+        unlisted: true,
+        url: "https://nakafa.com/en/curriculum/singapore-moe/secondary",
+      })
+    ).toBe(false);
+    expect(isListedEntry({ url: "https://nakafa.com/en/quran/1" })).toBe(false);
   });
 });
 
