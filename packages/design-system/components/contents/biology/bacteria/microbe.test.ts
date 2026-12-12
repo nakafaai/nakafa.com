@@ -9,6 +9,8 @@ import {
   generationsAfter,
   hueOf,
   isSet,
+  keepInDish,
+  keepOffGrain,
   keepsViolet,
   MILK_PH,
   phAfter,
@@ -92,5 +94,67 @@ describe("yoghurt", () => {
     expect(isSet(GEL_HOURS)).toBe(true);
     expect(phAfter(12)).toBeGreaterThan(4.2);
     expect(phAfter(2)).toBeGreaterThan(phAfter(3));
+  });
+});
+
+describe("keepInDish", () => {
+  const swimmer = {
+    heading: 0,
+    left: 1,
+    runs: 0,
+    tumbling: false,
+    x: 0,
+    y: 0,
+  };
+
+  it("leaves a cell inside the dish as it is", () => {
+    expect(keepInDish(swimmer, 200)).toBe(swimmer);
+  });
+
+  it("sets a cell past the wall back on it and mirrors its heading", () => {
+    const kept = keepInDish({ ...swimmer, heading: 0, x: 210 }, 200);
+
+    expect(kept.x).toBeCloseTo(200);
+    expect(Math.cos(kept.heading)).toBeCloseTo(-1);
+  });
+
+  it("keeps a heading that already leaves the wall", () => {
+    const inward = -Math.PI / 2;
+    const kept = keepInDish({ ...swimmer, heading: inward, x: 0, y: 205 }, 200);
+
+    expect(kept.y).toBeCloseTo(200);
+    expect(kept.heading).toBe(inward);
+  });
+});
+
+describe("keepOffGrain", () => {
+  const grain = { radius: 30, x: 150, y: 0 };
+  const swimmer = {
+    heading: 0,
+    left: 1,
+    runs: 0,
+    tumbling: false,
+    x: 0,
+    y: 0,
+  };
+
+  it("leaves a cell clear of the grain, or exactly on its middle, as it is", () => {
+    expect(keepOffGrain(swimmer, grain)).toBe(swimmer);
+    const centred = { ...swimmer, x: 150 };
+    expect(keepOffGrain(centred, grain)).toBe(centred);
+  });
+
+  it("sets a cell that runs into the grain back on its edge, turned away", () => {
+    const kept = keepOffGrain({ ...swimmer, x: 125 }, grain);
+
+    expect(kept.x).toBeCloseTo(120);
+    expect(Math.cos(kept.heading)).toBeCloseTo(-1);
+  });
+
+  it("keeps a heading that already leaves the grain", () => {
+    const kept = keepOffGrain({ ...swimmer, heading: Math.PI, x: 125 }, grain);
+
+    expect(kept.x).toBeCloseTo(120);
+    expect(kept.heading).toBe(Math.PI);
   });
 });

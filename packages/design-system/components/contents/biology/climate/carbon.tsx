@@ -1,8 +1,5 @@
 import { BiologyTrace } from "@repo/design-system/components/contents/biology/chart";
-import type {
-  Region,
-  Year,
-} from "@repo/design-system/components/contents/biology/climate/budget";
+import type { Region } from "@repo/design-system/components/contents/biology/climate/budget";
 import {
   BUDGET,
   cutOf,
@@ -12,11 +9,12 @@ import {
   RegionSchema,
   recordLevel,
   recordRate,
-  YearSchema,
 } from "@repo/design-system/components/contents/biology/climate/budget";
-import { drawTub } from "@repo/design-system/components/contents/biology/climate/tub";
+import { CarbonBath } from "@repo/design-system/components/contents/biology/climate/tub";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
 import { Slider } from "@repo/design-system/components/ui/slider";
 import {
   ToggleGroup,
@@ -35,12 +33,10 @@ import {
   VisualFactTabular,
 } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr, Option, Schema } from "effect";
-import type p5 from "p5";
 import type { ReactNode } from "react";
-import { useMemo, useState } from "react";
+import { Suspense, useMemo, useState } from "react";
 
 /** The year pathways run to. */
 const END_YEAR = 2100;
@@ -53,14 +49,6 @@ const SPAN = {
 
 /** GtC to GtCO2. */
 const CO2_PER_C = 3.664;
-
-/** What the sketch reads from the card on every frame. */
-const TubSchema = Schema.Struct({
-  pathway: Schema.Array(YearSchema),
-  record: Schema.Boolean,
-  year: Schema.Finite,
-});
-type Tub = typeof TubSchema.Type;
 
 /**
  * The air as a bathtub: emissions pour in from the tap, the ocean and the land
@@ -113,10 +101,6 @@ export function CarbonBudgetLab({
   const baseline = useMemo(
     () => pathwayOf({ cut: 0, forest: 0 }, END_YEAR),
     []
-  );
-  const tub = useMemo(
-    () => ({ pathway, record: mode === "record", year }),
-    [mode, pathway, year]
   );
   const rows = useMemo(
     () =>
@@ -207,8 +191,26 @@ export function CarbonBudgetLab({
         )}
       </VisualCardToolbar>
 
-      <VisualCardBody className="bg-card">
-        <P5Sketch label={labels.viewLabel} program={tubProgram} state={tub} />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="oak"
+          reach={1.4}
+          setting="studio"
+        >
+          <Suspense fallback={null}>
+            <CarbonBath
+              level={recordLevel(year)}
+              pathway={pathway}
+              record={mode === "record"}
+            />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
 
       <VisualCardSceneActions />
@@ -329,52 +331,4 @@ function Labeled({
       {children}
     </div>
   );
-}
-
-/**
- * The sketch: an enamelled bathtub whose filler and waste run as wide as the
- * year's emissions and uptake, and nothing else. While it plays, a pathway
- * fills or drains the tub from 2024 to 2100.
- */
-function tubProgram(sketch: p5, read: () => Tub) {
-  let drawnTo = END_YEAR;
-  let shown: Tub | undefined;
-
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-
-  sketch.draw = () => {
-    const tub = read();
-    if (tub !== shown) {
-      drawnTo =
-        sketch.isLooping() && shown !== undefined && !tub.record
-          ? BUDGET.startYear
-          : END_YEAR;
-      shown = tub;
-    }
-    drawnTo = Math.min(
-      END_YEAR,
-      drawnTo + Math.min(0.1, sketch.deltaTime / 1000) * 10
-    );
-    sketch.clear();
-    const current = tub.record
-      ? { emitted: 0, level: recordLevel(tub.year), taken: 0 }
-      : yearOf(tub.pathway, drawnTo);
-    drawTub(sketch, current, tub.record);
-  };
-}
-
-/** The level, emissions and uptake of a pathway in `year`. */
-function yearOf(pathway: readonly Year[], year: number) {
-  const index = Math.max(
-    0,
-    Math.min(pathway.length - 1, Math.round(year - BUDGET.startYear))
-  );
-  const each = pathway[index];
-  const level = each?.level ?? BUDGET.start;
-  const taken =
-    (BUDGET.sinks * (level - BUDGET.preindustrial)) /
-    (BUDGET.start - BUDGET.preindustrial);
-  return { emitted: (each?.net ?? 0) + taken, level, taken };
 }
