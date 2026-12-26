@@ -19,12 +19,7 @@ const LOCALE_ROOT_EXPRESSION = `http.request.uri.path in {${Arr.join(
   " "
 )}}`;
 
-/**
- * The hosts under the zone that serve their own Worker and answer their own
- * paths (`OWN_HOST_LABELS`): staging is the whole site behind Access, and the
- * API, MCP and CAS hosts have exact Worker routes. Every other subdomain is a
- * school host or names nothing.
- */
+/** Hosts whose own Workers answer locale paths, including Studio's independent Worker. */
 const OWN_HOSTS = Arr.map(OWN_HOST_LABELS, (label) => `"${ownHost(label)}"`);
 
 /**

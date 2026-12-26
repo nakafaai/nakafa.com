@@ -33,6 +33,7 @@ export const reservedSlugs = HashSet.fromIterable([
   "notifications",
   "origin",
   "status",
+  "studio",
   "www",
   "account",
   "accounts",
