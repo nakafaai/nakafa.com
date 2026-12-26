@@ -180,7 +180,7 @@ function exactCohortHolds(
 }
 
 /**
- * Thirteen transitive overrides in the root `package.json` hold a version for a reason
+ * Sixteen transitive overrides in the root `package.json` hold a version for a reason
  * that no manifest states. `capnp-es` 0.0.17 replaces the 0.0.16 that
  * `@alchemy.run/cloudflare-runtime` 2.0.0-beta.87 still pins, since `^0.0.16` holds
  * one patch: 0.0.16 grows a single-segment message by each allocation and copies it
@@ -213,8 +213,13 @@ function exactCohortHolds(
  * moves to css-what 8. css-what 8 is ESM-only, which css-select 5's CommonJS loads
  * through require of an ES module on Node 26 and Bun; it parses and stringifies the
  * same selector AST, and 7.0.0, the re-release of 6.2.0, adds legacy pseudo-element
- * parsing, which css-select already refuses. The other transitive versions come
- * from their dependents' own ranges.
+ * parsing, which css-select already refuses. `domutils` 4.1.0 clears six live OSV
+ * advisories (GHSA-42h4-gpjh-8xhf, GHSA-5pwf-qwq7-cwxj, GHSA-67qx-9g9r-35qr,
+ * GHSA-f3vc-4w2g-4762, GHSA-pvqx-4ghw-x6gp, GHSA-qx47-vpjg-465w) in css-select 5.2.2
+ * and htmlparser2 10.1.0 (which load ESM-only domutils 4 via require of an ES module
+ * on Node 26 and Bun). `parse5` 8.1.1 clears GHSA-wp8c-jm64-5g84 under jsdom 31.0.1.
+ * `semver` 7.8.6 clears GHSA-rfgr-cjwv-66j6 across both 6.x (@babel/core) and 7.x
+ * callers. The other transitive versions come from their dependents' own ranges.
  */
 export const DEPENDENCY_HOLDS: readonly DependencyHold[] = [
   {
