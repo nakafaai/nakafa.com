@@ -1,6 +1,6 @@
 // @vitest-environment node
 
-import { describe, expect, it } from "@effect/vitest";
+import { describe, expect, expectTypeOf, it } from "@effect/vitest";
 import {
   casFrontExposure,
   NAKAFA_ZONE,
@@ -77,6 +77,13 @@ describe("casFrontExposure", () => {
 });
 
 describe("productionHostExposure", () => {
+  it("leaves the Studio route to its own stack", () => {
+    expect(OWN_HOST_LABELS).toContain("studio");
+    expectTypeOf<"studio">().not.toExtend<
+      Parameters<typeof productionHostExposure>[0]
+    >();
+  });
+
   it("routes one exact production host and keeps workers.dev off", () => {
     expect(productionHostExposure("api")).toEqual({
       routes: [{ pattern: "api.nakafa.com/*", zoneName: NAKAFA_ZONE }],

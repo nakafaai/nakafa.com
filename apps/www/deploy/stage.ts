@@ -14,13 +14,17 @@ const STAGING_STAGE = "staging";
 export const NAKAFA_ZONE = "nakafa.com";
 
 /**
- * The labels under the zone whose hosts serve a Worker of their own through an
- * exact route, which beats the School wildcard: staging, the API, MCP and CAS
- * hosts. No school may take one (`readHostRole` refuses each), and the redirect
- * of a main site page on another subdomain (`deploy/redirect.ts`) leaves them to
- * their Worker.
+ * Each host has an exact Worker route that takes precedence over the School
+ * wildcard. School refuses these labels and the zone's locale redirect leaves
+ * each host's pages to its Worker, even when another stack owns the route.
  */
-export const OWN_HOST_LABELS = ["staging", "api", "mcp", "cas"] as const;
+export const OWN_HOST_LABELS = [
+  "staging",
+  "studio",
+  "api",
+  "mcp",
+  "cas",
+] as const;
 
 /** The host of one label with a Worker of its own, such as `api.nakafa.com`. */
 export function ownHost(label: (typeof OWN_HOST_LABELS)[number]) {
@@ -119,11 +123,12 @@ export function webExposure(stage: string) {
 }
 
 /**
- * A production API, MCP or CAS Worker on its own exact host. Other stages do not
- * deploy these Workers, so they get no route.
+ * This stack routes the API, MCP and CAS Workers here in production only.
+ * The web Worker takes staging through `webExposure`. The independent
+ * NakafaStudioWeb stack owns the Studio route.
  */
 export function productionHostExposure(
-  label: Exclude<(typeof OWN_HOST_LABELS)[number], "staging">
+  label: Exclude<(typeof OWN_HOST_LABELS)[number], "staging" | "studio">
 ) {
   return { routes: [hostRoute(ownHost(label))], workersDev: false };
 }

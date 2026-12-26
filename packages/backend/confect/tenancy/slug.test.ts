@@ -56,6 +56,7 @@ describe("tenancy/slug", () => {
           "auth",
           "docs",
           "status",
+          "studio",
           "verify",
           "school",
           "parent",

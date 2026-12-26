@@ -45,6 +45,7 @@ describe("school host labels", () => {
     "harapan.sekolah.nakafa.com",
     "-harapan.nakafa.com",
     "staging.nakafa.com",
+    "studio.nakafa.com",
     "nakafa.local.nakafa.com",
   ])("refuses the label of %s, so it names no school", (hostname) => {
     expect(readHostRole(hostname)).toEqual({ _tag: "Refused" });
