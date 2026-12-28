@@ -14,6 +14,9 @@ const RIPPLES = "/models/physics/kinematics/water/waternormals.jpg";
 /** How fast the ripples drift, in the water's own time per second. */
 const DRIFT = 0.55;
 
+/** How long the broadest of the water shader's ripples is at a size of 1, in scene units. */
+const BROADEST = 103;
+
 /** Minimum sea radius so open-ocean views never reveal a close horizon boundary. */
 const MIN_SEA_RADIUS = 180;
 
@@ -25,12 +28,18 @@ const MIN_SEA_RADIUS = 180;
  *
  * @param level - The height of the water's surface
  * @param swell - How much the ripples bend what the water mirrors: calm water is near 1, open sea near 3
+ * @param ripple - How long the broadest ripples are, in metres; left out, they grow with the sea. A lab seen from high over the water names a short ripple, so the surface reads as wind-ruffled water instead of folds of cloth
+ * @param color - The water's own colour; left out, the plot's teal. A lab that draws teal arrows on the water names a deeper sea, so they read against it
  */
 export function Sea({
+  color = PLOT_COLORS.teal,
   level,
+  ripple,
   swell = 2.4,
 }: {
+  readonly color?: string;
   readonly level: number;
+  readonly ripple?: number;
   readonly swell?: number;
 }) {
   const { reach, sun } = useStage();
@@ -48,14 +57,16 @@ export function Sea({
       sunDirection: new Vector3(...sun).normalize(),
       textureHeight: 512,
       textureWidth: 512,
-      waterColor: PLOT_COLORS.teal,
+      waterColor: color,
       waterNormals: ripples,
     });
     sea.rotation.x = -Math.PI / 2;
     sea.renderOrder = -10;
     sea.userData = { treatAsOpaque: true };
-    // The ripples are sized for a sea a hundred units wide, so a wider sea draws them as often again.
-    sea.material.uniforms.size.value = Math.max(1, radius / 60);
+    // The ripples are sized for a sea a hundred units wide, so a wider sea draws them as often again,
+    // unless the lab names their length: the broadest of the shader's ripples spans 103 over the size.
+    sea.material.uniforms.size.value =
+      ripple === undefined ? Math.max(1, radius / 60) : BROADEST / ripple;
     sea.material.uniforms.uHorizonInner = { value: radius * 0.12 };
     sea.material.uniforms.uHorizonOuter = { value: radius * 0.68 };
     sea.material.transparent = true;
@@ -75,7 +86,7 @@ if (gl_FragColor.a <= 0.002) discard;`
       );
     sea.material.needsUpdate = true;
     return sea;
-  }, [fog, reach, ripples, sun, swell]);
+  }, [color, fog, reach, ripple, ripples, sun, swell]);
 
   useEffect(
     () => () => {
