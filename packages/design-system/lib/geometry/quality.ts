@@ -1,4 +1,4 @@
-import { Vector3 } from "three";
+import { Array as Arr } from "effect";
 
 const DEFAULT_CURVE_DIVISIONS = 64;
 
@@ -54,9 +54,9 @@ export function getCurveDivisions(
 }
 
 /**
- * Creates XY-plane arc points with shared graph quality defaults.
- *
- * @see https://threejs.org/docs/pages/Vector3.html
+ * Creates XY-plane arc points with shared graph quality defaults, as plain
+ * points: a lesson's still draws them without three.js, and a scene turns them
+ * into its own vectors.
  */
 export function createArcPoints(
   radius: number,
@@ -65,8 +65,8 @@ export function createArcPoints(
 ) {
   const safeSegments = Math.max(1, segments);
 
-  return Array.from({ length: safeSegments + 1 }, (_, index) => {
+  return Arr.makeBy(safeSegments + 1, (index) => {
     const angle = (index / safeSegments) * radians;
-    return new Vector3(Math.cos(angle) * radius, Math.sin(angle) * radius, 0);
+    return { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius, z: 0 };
   });
 }

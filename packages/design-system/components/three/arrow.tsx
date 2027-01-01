@@ -1,9 +1,9 @@
 import { Line } from "@react-three/drei";
 import type { ThreeFontSize } from "@repo/design-system/components/three/data/constants";
 import { THREE_DIAGRAM_MINIMUM_FONT_SIZE } from "@repo/design-system/components/three/data/constants";
-import { GRAPH_ARROW_SEGMENTS } from "@repo/design-system/components/three/data/quality";
 import { ThreeLabel } from "@repo/design-system/components/three/label";
 import { useRequired } from "@repo/design-system/hooks/required";
+import { GRAPH_ARROW_SEGMENTS } from "@repo/design-system/lib/geometry/quality";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Predicate } from "effect";
 import type { ReactNode } from "react";

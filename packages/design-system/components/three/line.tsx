@@ -2,11 +2,6 @@ import { Instance, Instances, Line } from "@react-three/drei";
 import type { ThreeFontSize } from "@repo/design-system/components/three/data/constants";
 import { THREE_DIAGRAM_MINIMUM_FONT_SIZE } from "@repo/design-system/components/three/data/constants";
 import {
-  GRAPH_ARROW_SEGMENTS,
-  GRAPH_POINT_SEGMENTS,
-  getCurveDivisions,
-} from "@repo/design-system/components/three/data/quality";
-import {
   EndpointLine,
   EndpointRing,
 } from "@repo/design-system/components/three/endpoint";
@@ -17,6 +12,11 @@ import type { LineEndpoints } from "@repo/design-system/lib/geometry/endpoint";
 import { resolveLineEndpoints } from "@repo/design-system/lib/geometry/endpoint";
 import type { LineMarkerIndices } from "@repo/design-system/lib/geometry/markers";
 import { resolveLineMarkers } from "@repo/design-system/lib/geometry/markers";
+import {
+  GRAPH_ARROW_SEGMENTS,
+  GRAPH_POINT_SEGMENTS,
+  getCurveDivisions,
+} from "@repo/design-system/lib/geometry/quality";
 import { PLOT_COLORS, STROKE_DASH } from "@repo/design-system/lib/plot";
 import {
   Array as Arr,

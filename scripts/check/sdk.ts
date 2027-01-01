@@ -13,12 +13,7 @@ import {
   Tuple,
 } from "effect";
 import type { SourceFile } from "tsrs/ast";
-import {
-  isExportDeclaration,
-  isImportDeclaration,
-  isStringLiteral,
-} from "tsrs/ast";
-import { loadsExport, loadsImport } from "#scripts/check/kinds";
+import { staticSpecifiers } from "#scripts/check/imports";
 import { resolveSpecifier } from "#scripts/check/page";
 import type { RepositorySource } from "#scripts/check/source";
 import { parseSources } from "#scripts/check/source";
@@ -71,34 +66,12 @@ function loadedFile(file: string, specifier: string) {
   );
 }
 
-/** The specifiers of the value imports and re-exports of a module: type-only ones load nothing. */
-function loadedSpecifiers(sourceFile: SourceFile) {
-  return Arr.filterMap(sourceFile.statements, (statement) => {
-    if (
-      isImportDeclaration(statement) &&
-      loadsImport(statement) &&
-      isStringLiteral(statement.moduleSpecifier)
-    ) {
-      return Result.succeed(statement.moduleSpecifier.text);
-    }
-    if (
-      isExportDeclaration(statement) &&
-      loadsExport(statement) &&
-      statement.moduleSpecifier !== undefined &&
-      isStringLiteral(statement.moduleSpecifier)
-    ) {
-      return Result.succeed(statement.moduleSpecifier.text);
-    }
-    return Result.failVoid;
-  });
-}
-
 /** The backend modules that a route's module loads, each with its parsed source. */
 function loadedModules(
   modules: HashMap.HashMap<string, SourceFile>,
   route: Route
 ) {
-  return Arr.filterMap(loadedSpecifiers(route.sourceFile), (specifier) =>
+  return Arr.filterMap(staticSpecifiers(route.sourceFile), (specifier) =>
     loadedFile(route.file, specifier).pipe(
       Option.flatMap((file) =>
         HashMap.get(modules, file).pipe(
@@ -152,7 +125,7 @@ function reachedRoutes(
 function sdkFindings(routes: readonly Route[]) {
   return Arr.filterMap(routes, (route) => {
     const names = Arr.dedupe(
-      Arr.filter(loadedSpecifiers(route.sourceFile), (specifier) =>
+      Arr.filter(staticSpecifiers(route.sourceFile), (specifier) =>
         SDK_PACKAGE_PATTERN.test(specifier)
       )
     );
