@@ -9,7 +9,7 @@ import { Array as Arr } from "effect";
 const CROTCH = 0.8;
 
 /** The trunk from the crotch to the neck, as half-widths at heights above the soles. */
-const TRUNK: Outline = Arr.map(
+export const TRUNK: Outline = Arr.map(
   [
     [0, 0.17],
     [0.15, 0.18],
@@ -25,7 +25,7 @@ const TRUNK: Outline = Arr.map(
 );
 
 /** The trousers over the hips, from the crotch to the belt. */
-const HIPS: Outline = Arr.map(
+export const HIPS: Outline = Arr.map(
   [
     [0, 0],
     [0.13, 0.006],
@@ -38,7 +38,7 @@ const HIPS: Outline = Arr.map(
 );
 
 /** The head from the chin to the crown. */
-const HEAD: Outline = Arr.map(
+export const HEAD: Outline = Arr.map(
   [
     [0, 0.645],
     [0.045, 0.652],
@@ -53,7 +53,7 @@ const HEAD: Outline = Arr.map(
 );
 
 /** Short hair over the crown and the back of the head. */
-const HAIR: Outline = Arr.map(
+export const HAIR: Outline = Arr.map(
   [
     [0.088, 0.77],
     [0.097, 0.81],
