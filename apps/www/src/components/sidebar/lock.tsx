@@ -7,7 +7,7 @@ import { useRequired } from "@repo/design-system/hooks/required";
 import { useHydrated } from "@tanstack/react-router";
 import { Effect } from "effect";
 import type { Dispatch, ReactNode, SetStateAction } from "react";
-import { createContext, use, useLayoutEffect, useState } from "react";
+import { Activity, createContext, use, useLayoutEffect, useState } from "react";
 import { keptStorage } from "@/components/player/storage";
 import { ShellLocksContext } from "@/components/sidebar/locks";
 import type { PrepaintLock } from "@/components/sidebar/prepaint";
@@ -49,6 +49,16 @@ const ShellTitlesContext = createContext<Dispatch<
  * marks itself the same way before the first paint when the address names a lock
  * the browser remembers (`PREPAINT_LOCK_SCRIPT`); the mark goes once the shell's
  * own lock holds, or once the page decides it holds none (`usePrepaintRelease`).
+ *
+ * The sidebar, the header and the page each hydrate on their own, in a visible
+ * `Activity`, after the shell around them. A press on a part of the
+ * page that has not hydrated makes React hydrate it inside the press: without
+ * the parts, a press during hydration hydrated the whole page at once, the
+ * sidebar a phone never shows included, and a slow phone spent 200 to 280 ms
+ * of the press on it at 4x CPU. Now a press hydrates the shell and its own part,
+ * and React hydrates the others between presses. A visible `Activity` is a
+ * hydration boundary, as a Suspense boundary is, with no fallback, so a client
+ * navigation shows nothing early. https://react.dev/reference/react/Activity
  */
 export function LockableShell({
   children,
@@ -96,7 +106,7 @@ export function LockableShell({
             rule that styles the wrapper's descendants from :has() makes the
             browser style the whole page again at every inserted element. */}
           <div className="[display:var(--app-shell-locked,contents)]">
-            {sidebar}
+            <Activity mode="visible">{sidebar}</Activity>
           </div>
           {/* Pages lay out in normal flow directly inside main: a flex column
             would shrink every centered page column to its content, and a
@@ -106,10 +116,10 @@ export function LockableShell({
             <SidebarScope>
               {locked ? null : (
                 <div className="[display:var(--app-shell-locked,contents)]">
-                  {header}
+                  <Activity mode="visible">{header}</Activity>
                 </div>
               )}
-              {children}
+              <Activity mode="visible">{children}</Activity>
             </SidebarScope>
           </SidebarInset>
         </SidebarProvider>
