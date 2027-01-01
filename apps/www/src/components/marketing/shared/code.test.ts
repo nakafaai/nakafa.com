@@ -6,6 +6,7 @@ import {
   holdsEarlyPress,
   laterCode,
   openLaterCode,
+  readOpenedCode,
   readWaiting,
 } from "@/components/marketing/shared/code";
 
@@ -27,6 +28,17 @@ describe("the code of a later section", () => {
       expect(readWaiting(code)).toBe(waiting);
       expect(load).toHaveBeenCalledTimes(1);
       expect(code.component).toStrictEqual(Option.some(Section));
+    })
+  );
+
+  it.effect("opens at once for a boundary that needs it now", () =>
+    Effect.gen(function* () {
+      const load = vi.fn(() => Promise.resolve(Section));
+      const code = laterCode(load);
+
+      expect(yield* Effect.promise(() => readOpenedCode(code))).toBe(Section);
+      expect(readOpenedCode(code)).toBe(readWaiting(code));
+      expect(load).toHaveBeenCalledTimes(1);
     })
   );
 
