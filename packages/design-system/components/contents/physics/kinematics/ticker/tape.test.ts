@@ -1,8 +1,11 @@
 import { describe, expect, it } from "@effect/vitest";
 import {
+  dotDistance,
+  LONGEST_STRIP,
   STRIP_SECONDS,
   stripAcceleration,
   TAPE_MOTIONS,
+  tapeDots,
   tapePosition,
   tapeStrips,
   tapeTicks,
@@ -70,5 +73,30 @@ describe("stripAcceleration", () => {
 
   it("uses a tenth of a second per strip", () => {
     expect(STRIP_SECONDS).toBeCloseTo(0.1);
+  });
+});
+
+describe("tapeDots", () => {
+  it("prints the first dot at the start and one every fiftieth of a second", () => {
+    expect(tapeDots("uniform", 0)).toBe(1);
+    expect(tapeDots("uniform", 0.1)).toBe(6);
+    expect(tapeDots("uniform", -1)).toBe(1);
+  });
+
+  it("stops at the last tick of the run", () => {
+    expect(tapeDots("speeding", 5)).toBe(41);
+  });
+});
+
+describe("dotDistance", () => {
+  it("carries the first dot as far as the trolley has moved", () => {
+    expect(dotDistance("uniform", 0, 0.8)).toBeCloseTo(0.48);
+    expect(dotDistance("uniform", 40, 0.8)).toBeCloseTo(0);
+  });
+});
+
+describe("LONGEST_STRIP", () => {
+  it("is the last strip of the trolley speeding up, 9.5 cm", () => {
+    expect(LONGEST_STRIP).toBeCloseTo(0.095);
   });
 });
