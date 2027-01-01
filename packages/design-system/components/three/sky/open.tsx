@@ -60,6 +60,7 @@ export function OpenSetting() {
           <Environment
             environmentIntensity={air.fill}
             frames={1}
+            key={air.night ? "night" : "day"}
             resolution={LIGHT_SIZE}
           >
             <Dome air={air} light />
