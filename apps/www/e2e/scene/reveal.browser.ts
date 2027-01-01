@@ -129,7 +129,7 @@ const expectSteadyReveal = Effect.fn("NakafaE2E.expectSteadyReveal")(function* (
   page: Page,
   card: Locator
 ) {
-  // Watch the card first: the scroll that brings it near is a gesture that may load it.
+  // Watch the card first: once it is near, the pointer that moves over it is the gesture that loads it.
   yield* Effect.promise(() =>
     card.evaluate((element, watched) => {
       element.setAttribute(watched, "");
