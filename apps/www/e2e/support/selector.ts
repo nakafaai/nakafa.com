@@ -80,6 +80,8 @@ export const HEADER_SECTION =
 export const SHEET_POPUP = '[data-surface="sheet"][data-open]';
 /** A deferred MathVisual scene inside a lesson card, plane or space. */
 export const MATH_SCENE = '[data-scene="math"]';
+/** A scene's loading state, which the server draws for a scene that has not loaded its code. */
+export const SCENE_LOADING = '[data-slot="scene-loading"]';
 /** The actions band of a 3D scene: its own actions, then play, reset and full screen. */
 export const SCENE_ACTIONS = "[data-scene-actions]";
 /** The sidebar trigger in a Quran surah's header, which opens its outline. */

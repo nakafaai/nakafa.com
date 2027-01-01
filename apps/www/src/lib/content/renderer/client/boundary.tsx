@@ -1,7 +1,9 @@
 import { captureException } from "@repo/analytics/posthog/capture";
 import { SceneFailure } from "@repo/design-system/components/three/failure";
+import { SCENE_LOADING_SELECTOR } from "@repo/design-system/components/three/placeholder";
 import { ErrorBoundary } from "@repo/design-system/components/ui/error-boundary";
 import { untilNearScreen } from "@repo/design-system/lib/screen";
+import { untilReaderGesture } from "@repo/design-system/lib/settle";
 import { useHydrated } from "@tanstack/react-router";
 import { Deferred, Effect, Exit, Fiber, Option } from "effect";
 import type { ComponentType, ReactNode } from "react";
@@ -84,8 +86,12 @@ function VisualBoundaryFallback({
  * nears the screen. Until then React keeps the server's HTML of the visual, so
  * a chart, a scene or a lab under the first screen costs a slow phone nothing
  * while the lesson loads: the charts of a lesson drew in tasks of up to 284 ms at
- * 4x CPU right after hydration, wherever they stood (ADR 0039 D22). A visual of
- * a client navigation draws at once, in the page's first frame.
+ * 4x CPU right after hydration, wherever they stood (ADR 0039 D22). A visual
+ * whose HTML holds a scene's loading state waits for the reader's first gesture
+ * too, wherever it stands: a scene's code (three.js, its renderer and the stage)
+ * is the largest part of a lesson's JavaScript, so a crawler, Lighthouse and a
+ * reader who never moves keep the loading state the server drew (D14). A visual
+ * of a client navigation draws at once, in the page's first frame.
  */
 export function withHydrationBoundary<P extends object>(
   Renderer: ComponentType<P>
@@ -108,8 +114,15 @@ export function withHydrationBoundary<P extends object>(
         return;
       }
       const { near } = wait.value;
+      const scene = target.querySelector(SCENE_LOADING_SELECTOR) !== null;
       const watching = Effect.runFork(
-        untilNearScreen(target, NEAR_SCREEN).pipe(
+        Effect.all(
+          [
+            untilNearScreen(target, NEAR_SCREEN),
+            scene ? untilReaderGesture : Effect.void,
+          ],
+          { concurrency: "unbounded", discard: true }
+        ).pipe(
           Effect.andThen(
             Effect.sync(() => {
               Deferred.doneUnsafe(near, Exit.void);
