@@ -4,6 +4,7 @@ import { BLUE_MARBLE_EARTH_TEXTURE_ASSET } from "@repo/design-system/components/
 import { paintClouds } from "@repo/design-system/components/three/habitat/clouds";
 import { ECOLOGY_COLORS } from "@repo/design-system/lib/material/ecology";
 import { useEffect, useMemo } from "react";
+import type { Texture } from "three";
 import {
   AdditiveBlending,
   BackSide,
@@ -26,7 +27,7 @@ import {
 const COVER = { height: 80, width: 160 } as const;
 
 /** How far above the ground the cloud deck floats, as a share of the radius. */
-const CLOUD_LIFT = 1.008;
+export const CLOUD_LIFT = 1.008;
 
 /** How fast the weather drifts east over the ground, in radians a second. */
 const DRIFT = 0.0035;
@@ -105,8 +106,18 @@ vec3 drifted(vec3 place) {
 float coverAt(vec3 place) {
   float east = atan(place.z, place.x) / 6.2831853;
   float wrapped = fract(east);
-  float across = fwidth(east) < fwidth(wrapped) ? east : wrapped;
-  float broad = texture2D(cover, vec2(across, asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5)).r;
+  float north = asin(clamp(place.y, -1.0, 1.0)) / 3.1415927 + 0.5;
+  // The cover repeats east to west, so either longitude reads the same texel,
+  // but each jumps by a whole turn at its own seam. Its rate of change across
+  // the screen comes from whichever runs smoothly at this pixel, so the seam
+  // draws no line and no pixel reads the coarsest level of the cover.
+  vec2 eastRate = vec2(dFdx(east), dFdy(east));
+  vec2 wrappedRate = vec2(dFdx(wrapped), dFdy(wrapped));
+  vec2 rate = vec2(
+    abs(eastRate.x) < abs(wrappedRate.x) ? eastRate.x : wrappedRate.x,
+    abs(eastRate.y) < abs(wrappedRate.y) ? eastRate.y : wrappedRate.y
+  );
+  float broad = textureGrad(cover, vec2(east, north), vec2(rate.x, dFdx(north)), vec2(rate.y, dFdy(north))).r;
   vec3 slow = place * 4.6;
   vec3 push = vec3(layered(slow + 11.3), layered(slow + 37.1), layered(slow + 71.7)) - 0.5;
   float billow = billowed(place * 10.5 + push * 2.1);
@@ -141,15 +152,29 @@ void main() {
 `;
 
 /**
+ * The ground of a planet whose ground is measured: the image it wears, read
+ * at each point's place in that image.
+ */
+const MEASURED_GROUND = /* glsl */ `
+uniform sampler2D map;
+
+vec3 groundAt(vec3 place, vec2 uv) {
+  return texture2D(map, uv).rgb;
+}
+`;
+
+/**
  * The ground and sea of a planet lit by its sun: daylight that falls off
  * toward the terminator, the shadows its clouds cast, deeper under thicker
  * cloud, the glint of the sun on open water, a warm band of dusk, a night
  * side kept just visible, and the blue the air scatters into the view
- * toward the limb.
+ * toward the limb. `ground` defines `groundAt(place, uv)`, the linear tone of
+ * the bare ground at a point: read from a measured image, or worked out for
+ * a world no image has measured. It may use the noise of the weather.
  */
-const GROUND_FRAGMENT = /* glsl */ `
+function groundFragment(ground: string) {
+  return /* glsl */ `
 uniform vec3 air;
-uniform sampler2D map;
 uniform vec3 sun;
 varying vec2 vUv;
 varying vec3 vNormal;
@@ -157,13 +182,14 @@ varying vec3 vPlace;
 varying vec3 vSunLocal;
 varying vec3 vWorld;
 ${COVER_CHUNK}
+${ground}
 
 void main() {
   vec3 n = normalize(vNormal);
   vec3 v = normalize(cameraPosition - vWorld);
   float light = dot(n, sun);
   float day = smoothstep(-0.08, 0.2, light);
-  vec3 albedo = texture2D(map, vUv).rgb;
+  vec3 albedo = groundAt(normalize(vPlace), vUv);
   albedo = mix(vec3(dot(albedo, vec3(0.2126, 0.7152, 0.0722))), albedo, 1.18);
   float sea = smoothstep(0.012, 0.06, albedo.b - max(albedo.r, albedo.g * 0.82));
   vec3 place = drifted(normalize(vPlace));
@@ -191,6 +217,7 @@ void main() {
   #include <colorspace_fragment>
 }
 `;
+}
 
 /**
  * The cloud deck above the ground, as thick or as thin as the weather is
@@ -294,13 +321,82 @@ function coverTexture(seed: number) {
 }
 
 /**
- * A planet seen from orbit: its ground and sea under drifting weather, lit
- * by one sun. The clouds run from thin veils to dense bright decks, in
- * bands and winding storms, and shade the ground and each other by how
- * thick they are; open water glints, dusk runs warm along the terminator
- * and the night side stays just visible. It turns with the group that holds
- * it, the weather drifts slowly east over it whenever the scene draws, and
- * the sun stays where the scene puts it.
+ * The ground and the cloud deck of a planet seen from orbit, as the two
+ * materials of its sphere and of the slightly larger shell of its weather:
+ * its ground and sea under drifting weather, lit by one sun. The clouds run
+ * from thin veils to dense bright decks, in bands and winding storms, and
+ * shade the ground and each other by how thick they are; open water glints,
+ * dusk runs warm along the terminator and the night side stays just
+ * visible. The weather drifts slowly east over the ground whenever the
+ * scene draws, and the sun stays where the scene puts it. Draw the ground
+ * on a sphere of the planet's radius and the clouds on one `CLOUD_LIFT`
+ * times as large.
+ *
+ * @param ground - How its bare ground is toned: the GLSL of `groundAt`, by
+ * default read from the measured image `map`
+ * @param map - The ground and sea the planet wears, from west to east and
+ * from the south pole up, when its ground is measured
+ * @param sun - The direction toward the sun, in the scene
+ * @param weather - Which weather the planet has
+ */
+export function useGlobe({
+  ground = MEASURED_GROUND,
+  map,
+  sun,
+  weather,
+}: {
+  readonly ground?: string;
+  readonly map?: Texture;
+  readonly sun: readonly [number, number, number];
+  readonly weather: number;
+}) {
+  const [sunX, sunY, sunZ] = sun;
+  const parts = useMemo(() => {
+    if (map !== undefined) {
+      map.colorSpace = SRGBColorSpace;
+      map.anisotropy = 8;
+    }
+    const cover = coverTexture(weather);
+    const toward = new Vector3(sunX, sunY, sunZ).normalize();
+    const drift = { value: 0 };
+    const surface = new ShaderMaterial({
+      fragmentShader: groundFragment(ground),
+      uniforms: {
+        air: { value: new Color(AIR_COLOR) },
+        cover: { value: cover },
+        drift,
+        map: { value: map ?? null },
+        sun: { value: toward },
+      },
+      vertexShader: SPHERE_VERTEX,
+    });
+    const clouds = new ShaderMaterial({
+      depthWrite: false,
+      fragmentShader: CLOUD_FRAGMENT,
+      transparent: true,
+      uniforms: { cover: { value: cover }, drift, sun: { value: toward } },
+      vertexShader: SPHERE_VERTEX,
+    });
+    return { clouds, cover, drift, surface };
+  }, [ground, map, sunX, sunY, sunZ, weather]);
+  useFrame((_, delta) => {
+    parts.drift.value += Math.min(delta, 0.1) * DRIFT;
+  });
+  useEffect(
+    () => () => {
+      parts.clouds.dispose();
+      parts.cover.dispose();
+      parts.surface.dispose();
+    },
+    [parts]
+  );
+  return { clouds: parts.clouds, surface: parts.surface };
+}
+
+/**
+ * The Earth, or another planet whose ground is measured, seen from orbit:
+ * its measured ground and sea under its drifting weather (see `useGlobe`).
+ * It turns with the group that holds it.
  *
  * @param body - Which planet: its measured ground and sea come with it
  * @param radius - The planet's radius, in scene units
@@ -318,52 +414,15 @@ export function Planet({
   readonly sun: readonly [number, number, number];
   readonly weather?: number;
 }) {
-  const [sunX, sunY, sunZ] = sun;
   const map = useTexture(BODIES[body]);
-  const parts = useMemo(() => {
-    map.colorSpace = SRGBColorSpace;
-    map.anisotropy = 8;
-    const cover = coverTexture(weather);
-    const toward = new Vector3(sunX, sunY, sunZ).normalize();
-    const drift = { value: 0 };
-    const ground = new ShaderMaterial({
-      fragmentShader: GROUND_FRAGMENT,
-      uniforms: {
-        air: { value: new Color(AIR_COLOR) },
-        cover: { value: cover },
-        drift,
-        map: { value: map },
-        sun: { value: toward },
-      },
-      vertexShader: SPHERE_VERTEX,
-    });
-    const clouds = new ShaderMaterial({
-      depthWrite: false,
-      fragmentShader: CLOUD_FRAGMENT,
-      transparent: true,
-      uniforms: { cover: { value: cover }, drift, sun: { value: toward } },
-      vertexShader: SPHERE_VERTEX,
-    });
-    return { clouds, cover, drift, ground };
-  }, [map, sunX, sunY, sunZ, weather]);
-  useFrame((_, delta) => {
-    parts.drift.value += Math.min(delta, 0.1) * DRIFT;
-  });
-  useEffect(
-    () => () => {
-      parts.clouds.dispose();
-      parts.cover.dispose();
-      parts.ground.dispose();
-    },
-    [parts]
-  );
+  const { clouds, surface } = useGlobe({ map, sun, weather });
 
   return (
     <group>
-      <mesh material={parts.ground}>
+      <mesh material={surface}>
         <sphereGeometry args={[radius, 160, 80]} />
       </mesh>
-      <mesh material={parts.clouds} renderOrder={1}>
+      <mesh material={clouds} renderOrder={1}>
         <sphereGeometry args={[radius * CLOUD_LIFT, 160, 80]} />
       </mesh>
     </group>
