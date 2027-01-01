@@ -1,30 +1,27 @@
-import {
-  advanceRun,
-  shownTime,
-} from "@repo/design-system/components/contents/physics/canvas/clock";
-import {
-  arrow,
-  createBackdrop,
-  fade,
-  gradientRect,
-  mix,
-  vignette,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
-import type { Plan } from "@repo/design-system/components/contents/physics/canvas/town";
-import {
-  fitPlan,
-  paintWalker,
-  planPoint,
-} from "@repo/design-system/components/contents/physics/canvas/town";
+import { useFrame } from "@react-three/fiber";
 import type { TrackStop } from "@repo/design-system/components/contents/physics/kinematics/track/lap";
 import {
-  STRAIGHT,
+  LAP,
   TrackStopSchema,
   trackDisplacement,
   trackPlace,
 } from "@repo/design-system/components/contents/physics/kinematics/track/lap";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import { SimulationTicker } from "@repo/design-system/components/contents/simulation/ticker";
+import { useTimeline } from "@repo/design-system/components/contents/simulation/timeline";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { ThreeLabel } from "@repo/design-system/components/three/label";
+import { Dot } from "@repo/design-system/components/three/optic/mark";
+import { OverlayTrail } from "@repo/design-system/components/three/overlay/trail";
+import { OverlayVector } from "@repo/design-system/components/three/overlay/vector";
+import { threeSceneFrameVariants } from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
+import {
+  ATHLETICS,
+  AthleticsTrack,
+} from "@repo/design-system/components/three/stage/stadium";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -39,176 +36,47 @@ import {
 } from "@repo/design-system/components/visual/card";
 import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
 import { getColor } from "@repo/design-system/lib/color";
-import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
-import { TOWN_COLORS } from "@repo/design-system/lib/material/town";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
 import { Array as Arr, Schema } from "effect";
-import type p5 from "p5";
 import type { ReactNode } from "react";
-import { useState } from "react";
-
-/** The kerb radius and the width of one lane, in metres (World Athletics: 36.50 m and 1.22 m, eight lanes). */
-const KERB = 36.5;
-const LANE = 1.22;
-const LANES = 8;
+import { Suspense, useRef, useState } from "react";
+import type { Group } from "three";
 
 /** How long a run to the chosen stop plays, in wall seconds per 100 m. */
 const PLAY_SECONDS_PER_HUNDRED = 2;
 
-/** How long the finished run rests before it starts again, in wall seconds. */
-const HOLD_SECONDS = 2;
+/** How far the stadium reaches from its middle on each side, in metres: the outer line and a stride past it. */
+const REACH = {
+  across: ATHLETICS.kerb + ATHLETICS.lane * ATHLETICS.lanes + 2,
+  along:
+    ATHLETICS.straight / 2 +
+    ATHLETICS.kerb +
+    ATHLETICS.lane * ATHLETICS.lanes +
+    2,
+} as const;
 
-/** What the sketch reads on every frame: how far the runner goes. */
-const TrackFrameSchema = Schema.Struct({
-  stop: TrackStopSchema,
+/** The stadium the camera frames, from above. */
+const FRAME = {
+  x: { max: REACH.along, min: -REACH.along },
+  y: { max: 1, min: 0 },
+  z: { max: REACH.across, min: -REACH.across },
+} as const;
+
+/** The running line of lane 1, every metre of a lap, on the ground: x along the straights, z across them. */
+const LANE_ONE = Arr.makeBy(LAP + 1, (metre) => {
+  const place = trackPlace(metre);
+  return [place.x, -place.y] as const;
 });
-type TrackFrame = typeof TrackFrameSchema.Type;
 
-/** The plan that fits the whole stadium. */
-function stadiumPlan(sketch: p5): Plan {
-  const reach = KERB + LANE * LANES + 6;
-  return fitPlan(
-    sketch,
-    {
-      east: [-STRAIGHT / 2 - reach, STRAIGHT / 2 + reach],
-      north: [-reach, reach],
-    },
-    sketch.width * 0.02
-  );
-}
+/** How high over the ground the teaching marks lie, in metres. */
+const MARKS = 0.5;
 
-/** A stadium outline (two straights and two half circles) at `radius` metres from the bend centres. */
-function stadium(sketch: p5, plan: Plan, radius: number) {
-  const left = planPoint(plan, { east: -STRAIGHT / 2, north: 0 });
-  const right = planPoint(plan, { east: STRAIGHT / 2, north: 0 });
-  const r = radius * plan.scale;
-  sketch.rect(left.x, left.y - r, right.x - left.x, 2 * r);
-  sketch.circle(left.x, left.y, 2 * r);
-  sketch.circle(right.x, right.y, 2 * r);
-}
+/** How long the direction of running is drawn, in metres. */
+const AHEAD = 14;
 
-/** The lane line at `radius`, as straights and arcs, stroked white. */
-function laneLine(sketch: p5, plan: Plan, radius: number) {
-  const left = planPoint(plan, { east: -STRAIGHT / 2, north: 0 });
-  const right = planPoint(plan, { east: STRAIGHT / 2, north: 0 });
-  const r = radius * plan.scale;
-  sketch.line(left.x, left.y - r, right.x, right.y - r);
-  sketch.line(left.x, left.y + r, right.x, right.y + r);
-  sketch.arc(left.x, left.y, 2 * r, 2 * r, Math.PI / 2, (3 * Math.PI) / 2);
-  sketch.arc(right.x, right.y, 2 * r, 2 * r, -Math.PI / 2, Math.PI / 2);
-}
-
-/** The stadium from above: concrete apron, the red track with its eight lanes, the grass infield, and the finish line. */
-function paintStadium(sketch: p5, plan: Plan) {
-  gradientRect(
-    sketch,
-    { height: sketch.height, width: sketch.width, x: 0, y: 0 },
-    [
-      [0, mix(ROAD_COLORS.pavement, getColor("WHITE"), 0.1)],
-      [1, mix(ROAD_COLORS.pavement, getColor("BLACK"), 0.2)],
-    ]
-  );
-  sketch.noStroke();
-  sketch.fill(mix(TOWN_COLORS.athleticsTrack, getColor("BLACK"), 0.15));
-  stadium(sketch, plan, KERB + LANE * LANES + 0.6);
-  sketch.fill(TOWN_COLORS.athleticsTrack);
-  stadium(sketch, plan, KERB + LANE * LANES);
-  sketch.fill(ROAD_COLORS.kerb);
-  stadium(sketch, plan, KERB);
-  sketch.fill(ROAD_COLORS.grass);
-  stadium(sketch, plan, KERB - 0.4);
-  sketch.noFill();
-  sketch.stroke(fade(ROAD_COLORS.roadPaint, 0.85));
-  sketch.strokeWeight(Math.max(1, plan.scale * 0.08));
-  for (let lane = 1; lane <= LANES; lane += 1) {
-    laneLine(sketch, plan, KERB + LANE * lane);
-  }
-  const finish = planPoint(plan, { east: STRAIGHT / 2, north: -KERB });
-  const outer = planPoint(plan, {
-    east: STRAIGHT / 2,
-    north: -KERB - LANE * LANES,
-  });
-  sketch.strokeWeight(Math.max(2, plan.scale * 0.3));
-  sketch.stroke(ROAD_COLORS.roadPaint);
-  sketch.line(finish.x, finish.y, outer.x, outer.y);
-  sketch.noStroke();
-}
-
-/**
- * Draws one moment of the run from above: the stadium, the path run so far
- * in amber, the runner with the direction of running in teal, and the
- * displacement from the start in violet, which shrinks to nothing as the
- * lap closes.
- */
-function trackProgram(sketch: p5, read: () => TrackFrame) {
-  let distance = Number.POSITIVE_INFINITY;
-  const backdrop = createBackdrop();
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-  sketch.draw = () => {
-    const { stop } = read();
-    if (sketch.isLooping()) {
-      distance = advanceRun(
-        Math.min(distance, stop * 2),
-        sketch.deltaTime / 1000,
-        {
-          duration: stop,
-          hold: HOLD_SECONDS,
-          rate: 100 / PLAY_SECONDS_PER_HUNDRED,
-        }
-      );
-    }
-    const run = shownTime(distance, stop);
-    const plan = stadiumPlan(sketch);
-    backdrop(sketch, "stadium", (layer) => paintStadium(layer, plan));
-    const weight = Math.max(3, plan.scale * 0.9);
-    sketch.push();
-    sketch.noFill();
-    sketch.stroke(PLOT_COLORS.amber);
-    sketch.strokeWeight(weight);
-    sketch.beginShape();
-    for (let step = 0; step <= 160; step += 1) {
-      const place = trackPlace((run * step) / 160);
-      const point = planPoint(plan, { east: place.x, north: place.y });
-      sketch.vertex(point.x, point.y);
-    }
-    sketch.endShape();
-    sketch.pop();
-    const start = trackPlace(0);
-    const here = trackPlace(run);
-    const startPoint = planPoint(plan, { east: start.x, north: start.y });
-    const herePoint = planPoint(plan, { east: here.x, north: here.y });
-    arrow(sketch, startPoint, herePoint, {
-      color: PLOT_COLORS.violet,
-      head: Math.max(12, weight * 3),
-      weight: weight * 0.9,
-    });
-    const ahead = 14 * plan.scale;
-    arrow(
-      sketch,
-      herePoint,
-      {
-        x: herePoint.x + Math.cos(here.heading) * ahead,
-        y: herePoint.y - Math.sin(here.heading) * ahead,
-      },
-      {
-        color: PLOT_COLORS.teal,
-        head: Math.max(10, weight * 2.4),
-        weight: weight * 0.8,
-      }
-    );
-    paintWalker(
-      sketch,
-      herePoint,
-      Math.max(12, plan.scale * 2.2),
-      PLOT_COLORS.pink
-    );
-    vignette(sketch, 0.3);
-  };
-}
+/** Where the runner starts, at the end of the home straight. */
+const START = [LANE_ONE[0][0], MARKS, LANE_ONE[0][1]] as const;
 
 interface RunningTrackDisplacementLabProps {
   description: NonNullable<ReactNode>;
@@ -271,24 +139,49 @@ export function RunningTrackDisplacementLab({
           ))}
         </ToggleGroup>
       </VisualCardToolbar>
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={trackProgram}
-          state={{ stop }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="grass"
+          reach={REACH.along * 1.4}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <CameraControls
+              cameraPosition={[0, REACH.along * 1.7, REACH.along * 1.25]}
+              cameraTarget={[0, 0, 0]}
+              fov={34}
+              framing="content"
+              maxPolarAngle={Math.PI / 2 - 0.2}
+            />
+            <StadiumScene stop={stop} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
         <VisualCardFacts>
           <VisualFactTabular
             label={labels.distance}
-            value={<InlineMath math={quantity(stop, "\\text{ m}", 0)} />}
+            value={
+              <span style={{ color: PLOT_COLORS.amber }}>
+                <InlineMath math={`s=${quantity(stop, "\\text{ m}", 0)}`} />
+              </span>
+            }
           />
           <VisualFactTabular
             label={labels.displacement}
             value={
-              <InlineMath math={quantity(displacement, "\\text{ m}", 1)} />
+              <span style={{ color: PLOT_COLORS.violet }}>
+                <InlineMath
+                  math={`|\\Delta\\vec{r}|=${quantity(displacement, "\\text{ m}", 1)}`}
+                />
+              </span>
             }
           />
           <VisualFactTabular
@@ -306,5 +199,86 @@ export function RunningTrackDisplacementLab({
         </VisualCardFacts>
       </VisualCardFooter>
     </VisualCard>
+  );
+}
+
+/**
+ * The stadium from above with the run so far: the path run along lane 1 in
+ * amber, the runner, the direction of running in teal, and the
+ * displacement from the start in violet, which grows, shrinks and vanishes
+ * as the lap closes.
+ */
+function StadiumScene({ stop }: { readonly stop: TrackStop }) {
+  const { advance, playing } = useTimeline(
+    0,
+    (stop / 100) * PLAY_SECONDS_PER_HUNDRED
+  );
+  const run = useRef<{ distance: number }>({ distance: stop });
+  const runner = useRef<Group>(null);
+  const middle = useRef<Group>(null);
+  const here = useRef<[number, number, number]>([...START]);
+  const ahead = useRef<[number, number, number]>([...START]);
+
+  useFrame((_, delta) => {
+    const distance = (advance(delta) / PLAY_SECONDS_PER_HUNDRED) * 100;
+    run.current.distance = Math.min(distance, stop);
+    const place = trackPlace(run.current.distance);
+    here.current[0] = place.x;
+    here.current[2] = -place.y;
+    ahead.current[0] = place.x + Math.cos(place.heading) * AHEAD;
+    ahead.current[2] = -place.y - Math.sin(place.heading) * AHEAD;
+    runner.current?.position.set(place.x, MARKS, -place.y);
+    middle.current?.position.set(
+      (START[0] + place.x) / 2,
+      MARKS,
+      (START[2] - place.y) / 2
+    );
+  });
+
+  return (
+    <>
+      <SimulationTicker running={playing} />
+      <AthleticsTrack />
+      <CameraBounds bounds={FRAME}>
+        <OverlayTrail
+          color={PLOT_COLORS.amber}
+          height={MARKS}
+          path={LANE_ONE}
+          reached={() => run.current.distance}
+          width={0.9}
+        />
+        <OverlayVector
+          color={PLOT_COLORS.violet}
+          from={START}
+          thick={0.55}
+          to={() => here.current}
+        />
+        <OverlayVector
+          color={PLOT_COLORS.teal}
+          from={() => here.current}
+          thick={0.45}
+          to={() => ahead.current}
+        />
+        <group ref={runner}>
+          <group rotation={[-Math.PI / 2, 0, 0]}>
+            <Dot color={getColor("SLATE", 800)} size={2.6} />
+            <Dot color={PLOT_COLORS.pink} size={1.9} />
+          </group>
+        </group>
+        <group ref={middle}>
+          <ThreeLabel
+            anchorY="bottom"
+            color={PLOT_COLORS.violet}
+            fontSize="reading"
+            minimumFontSize={18}
+            outlineColor={getColor("SLATE", 50)}
+            outlineWidth={0.05}
+            position={[0, 0, -4]}
+          >
+            <InlineMath math="\Delta\vec{r}" />
+          </ThreeLabel>
+        </group>
+      </CameraBounds>
+    </>
   );
 }

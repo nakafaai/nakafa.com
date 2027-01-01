@@ -1,4 +1,4 @@
-import { Schema } from "effect";
+import { Array as Arr, Schema } from "effect";
 
 /**
  * A street running east, with a store at its zero, Rani's house 20 m east of
@@ -47,4 +47,34 @@ export function rideSummary(landmark: Landmark) {
   const start = measuredFrom(landmark, ridePosition(0));
   const end = measuredFrom(landmark, ridePosition(RIDE_DURATION));
   return { change: end - start, end, start };
+}
+
+/** How long the cyclist takes to turn round at the far point, in seconds either side of it. */
+const TURN = 0.9;
+
+/** How far the cyclist has ridden by `time` seconds, out and back, in metres: what turns the wheels. */
+export function rideTravelled(time: number) {
+  const position = ridePosition(time);
+  if (time <= RIDE.leg) {
+    return position - RIDE.start;
+  }
+  return RIDE.far - RIDE.start + (RIDE.far - position);
+}
+
+/**
+ * How far through turning round the cyclist is at `time` seconds, from 0
+ * riding east to 1 riding back west: the turn happens while the bicycle
+ * slows to its stop at the far point and sets off again.
+ */
+export function rideTurn(time: number) {
+  const share = Math.min(Math.max((time - RIDE.leg + TURN) / (2 * TURN), 0), 1);
+  return share * share * (3 - 2 * share);
+}
+
+/** The position-time graph of the ride measured from a landmark: a point every 0.2 s. */
+export function rideGraph(landmark: Landmark) {
+  return Arr.makeBy(RIDE_DURATION * 5 + 1, (index) => ({
+    x: index / 5,
+    y: measuredFrom(landmark, ridePosition(index / 5)),
+  }));
 }

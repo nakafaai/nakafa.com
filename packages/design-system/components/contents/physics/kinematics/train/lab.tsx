@@ -1,28 +1,40 @@
-import {
-  arrow,
-  fade,
-  gradientRect,
-  mix,
-  vignette,
-  withShadow,
-} from "@repo/design-system/components/contents/physics/canvas/paint";
-import type { Road } from "@repo/design-system/components/contents/physics/canvas/scene";
-import {
-  paintLandscape,
-  paintPerson,
-} from "@repo/design-system/components/contents/physics/canvas/scene";
+import { useFrame, useThree } from "@react-three/fiber";
 import type {
   Observer,
   WalkWay,
 } from "@repo/design-system/components/contents/physics/kinematics/train/carriage";
 import {
+  carriagePlace,
   ObserverSchema,
+  PITCH,
+  passengerPlace,
   passengerVelocity,
+  stationSlide,
   trainVelocity,
   WalkWaySchema,
 } from "@repo/design-system/components/contents/physics/kinematics/train/carriage";
 import { useQuantity } from "@repo/design-system/components/contents/simulation/quantity";
+import { SimulationTicker } from "@repo/design-system/components/contents/simulation/ticker";
+import { useTimeline } from "@repo/design-system/components/contents/simulation/timeline";
 import { InlineMath } from "@repo/design-system/components/markdown/math";
+import { CameraControls } from "@repo/design-system/components/three/camera/controls";
+import { CameraBounds } from "@repo/design-system/components/three/camera/framing";
+import { OverlayVector } from "@repo/design-system/components/three/overlay/vector";
+import {
+  isNarrowThreeScene,
+  threeSceneFrameVariants,
+} from "@repo/design-system/components/three/scene";
+import { ScienceStage } from "@repo/design-system/components/three/stage";
+import { Rail } from "@repo/design-system/components/three/stage/rail";
+import {
+  STATION,
+  Station,
+} from "@repo/design-system/components/three/stage/station";
+import {
+  CARRIAGE,
+  Carriage,
+} from "@repo/design-system/components/three/vehicle/carriage";
+import { Passenger } from "@repo/design-system/components/three/vehicle/passenger";
 import {
   ToggleGroup,
   ToggleGroupItem,
@@ -37,183 +49,42 @@ import {
 } from "@repo/design-system/components/visual/card";
 import { VisualFactTabular } from "@repo/design-system/components/visual/fact";
 import { VisualCardSceneActions } from "@repo/design-system/components/visual/scene";
-import { P5Sketch } from "@repo/design-system/components/visual/sketch";
-import { getColor } from "@repo/design-system/lib/color";
-import { CAR_COLORS } from "@repo/design-system/lib/material/car";
-import { ROAD_COLORS } from "@repo/design-system/lib/material/road";
-import { SKY_COLORS } from "@repo/design-system/lib/material/sky";
 import { PLOT_COLORS } from "@repo/design-system/lib/plot";
-import { Schema } from "effect";
-import type p5 from "p5";
+import { Array as Arr, Schema } from "effect";
 import type { ReactNode } from "react";
-import { useState } from "react";
+import { Suspense, useRef, useState } from "react";
+import type { Group } from "three";
 
 /** A commuter train and a walking pace, in m/s (72 km/h and an easy walk). */
 const TRAIN = 20;
 const WALK = 1.5;
 
-/** The carriage length and the metres of scene the canvas spans, in metres. */
-const CARRIAGE = 20;
-const SPAN = 32;
-
 /** The scene plays at a quarter of real speed, so the walk can be seen beside the train. */
 const PLAY_RATE = 0.25;
 
-/** What the sketch reads on every frame. */
-const TrainFrameSchema = Schema.Struct({
-  observer: ObserverSchema,
-  way: WalkWaySchema,
-});
-type TrainFrame = typeof TrainFrameSchema.Type;
+/** How long one pass of the scene lasts, in seconds of the ride: a 16 m walk along the carriage. */
+const PASS = 16 / WALK;
 
-/** The platform's pillars, every 8 m, scrolling past when seen from the train. */
-function paintPlatform(sketch: p5, road: Road, shift: number) {
-  const top = road.surface + road.height * 0.04;
-  gradientRect(
-    sketch,
-    { height: sketch.height - top, width: sketch.width, x: 0, y: top },
-    [
-      [0, ROAD_COLORS.pavement],
-      [1, mix(ROAD_COLORS.pavement, getColor("BLACK"), 0.4)],
-    ]
-  );
-  sketch.noStroke();
-  sketch.fill(ROAD_COLORS.roadPaint);
-  sketch.rect(0, top, sketch.width, road.height * 0.015);
-  const gap = 8 * road.scale;
-  const offset = (((shift * road.scale) % gap) + gap) % gap;
-  for (let x = -offset; x < sketch.width + gap; x += gap) {
-    withShadow(
-      sketch,
-      { blur: 8, color: fade(getColor("BLACK"), 0.5), drop: 3 },
-      () => {
-        gradientRect(
-          sketch,
-          {
-            height: road.height * 0.5,
-            width: road.scale * 0.5,
-            x,
-            y: top + road.height * 0.04,
-          },
-          [
-            [0, mix(ROAD_COLORS.kerb, getColor("WHITE"), 0.3)],
-            [1, ROAD_COLORS.kerb],
-          ],
-          true
-        );
-      }
-    );
-  }
-}
+/** The carriages either side of the passenger's, so the train fills the platform whichever way it is seen. */
+const COUPLED = [-2, -1, 1, 2] as const;
 
-/** One carriage: silver body, a band of windows, doors, and bogies on the rail. */
-function paintCarriage(sketch: p5, road: Road, left: number) {
-  const length = CARRIAGE * road.scale;
-  const tall = road.height * 0.42;
-  const bottom = road.surface - road.height * 0.03;
-  withShadow(
-    sketch,
-    { blur: 14, color: fade(getColor("BLACK"), 0.5), drop: 5 },
-    () => {
-      gradientRect(
-        sketch,
-        { height: tall, width: length, x: left, y: bottom - tall },
-        [
-          [0, mix(CAR_COLORS.chrome, getColor("WHITE"), 0.3)],
-          [0.55, CAR_COLORS.chrome],
-          [1, mix(CAR_COLORS.chrome, getColor("BLACK"), 0.35)],
-        ]
-      );
-    }
-  );
-  sketch.noStroke();
-  sketch.fill(PLOT_COLORS.pink);
-  sketch.rect(left, bottom - tall * 0.3, length, tall * 0.06);
-  sketch.fill(mix(CAR_COLORS.tintedGlass, SKY_COLORS.skyHaze, 0.3));
-  sketch.rect(
-    left + length * 0.03,
-    bottom - tall * 0.82,
-    length * 0.94,
-    tall * 0.36,
-    4
-  );
-  sketch.fill(getColor("ZINC", 900));
-  for (const at of [0.12, 0.88]) {
-    sketch.rect(
-      left + length * at - road.scale * 1.2,
-      bottom,
-      road.scale * 2.4,
-      road.height * 0.04,
-      2
-    );
-  }
-}
+/** How long a velocity is drawn, in metres per m/s, and how high over the roof each arrow flies. */
+const ARROW_SCALE = 0.5;
+const PASSENGER_ARROW = CARRIAGE.eaves + 0.9;
+const TRAIN_ARROW = CARRIAGE.eaves + 1.8;
 
-/**
- * Draws the scene as one observer sees it. From the platform the carriage
- * sweeps past and the walker inside moves with it plus the walk; from a seat
- * in the train the carriage stands still and the platform slides backward,
- * while the walker just walks.
- */
-function trainProgram(sketch: p5, read: () => TrainFrame) {
-  let clock = 0;
-  sketch.setup = () => {
-    sketch.createCanvas(1, 1);
-  };
-  sketch.draw = () => {
-    const { observer, way } = read();
-    if (sketch.isLooping()) {
-      clock += Math.min(sketch.deltaTime / 1000, 0.1) * PLAY_RATE;
-    }
-    const road: Road = {
-      height: sketch.height * 0.62,
-      origin: 0,
-      scale: sketch.width / SPAN,
-      surface: sketch.height * 0.62,
-      top: 0,
-    };
-    paintLandscape(sketch, road);
-    const cycle = (SPAN + CARRIAGE) / TRAIN;
-    const ride = observer === "train" ? 0 : (clock % cycle) * TRAIN - CARRIAGE;
-    paintPlatform(sketch, road, observer === "train" ? clock * TRAIN : 0);
-    const left =
-      observer === "train"
-        ? ((SPAN - CARRIAGE) / 2) * road.scale
-        : ride * road.scale;
-    for (let car = -3; car <= 3; car += 1) {
-      paintCarriage(sketch, road, left + car * (CARRIAGE + 1) * road.scale);
-    }
-    const walked = (clock * WALK) % (CARRIAGE * 0.8);
-    const inside =
-      way === "forward" ? CARRIAGE * 0.1 + walked : CARRIAGE * 0.9 - walked;
-    const person = {
-      x: left + inside * road.scale,
-      y: road.surface - road.height * 0.08,
-    };
-    paintPerson(sketch, person, road.height * 0.27, PLOT_COLORS.teal);
-    const unit = road.scale * 0.6;
-    const own = passengerVelocity(TRAIN, WALK, way, observer);
-    arrow(
-      sketch,
-      { x: person.x, y: road.height * 0.12 },
-      { x: person.x + own * unit, y: road.height * 0.12 },
-      { color: PLOT_COLORS.teal, head: 12, weight: 4 }
-    );
-    const carriage = trainVelocity(TRAIN, observer);
-    if (carriage > 0) {
-      arrow(
-        sketch,
-        { x: left + CARRIAGE * road.scale * 0.5, y: road.height * 0.2 },
-        {
-          x: left + CARRIAGE * road.scale * 0.5 + carriage * unit,
-          y: road.height * 0.2,
-        },
-        { color: PLOT_COLORS.pink, head: 12, weight: 4 }
-      );
-    }
-    vignette(sketch, 0.3);
-  };
-}
+/** How far the station runs each way: past any frame, whichever way it slides. */
+const STATION_RUN = 160;
+
+/** What the camera frames: the passenger's carriage and the arrows over it, in metres. */
+const FRAME = {
+  x: { max: 10, min: -10 },
+  y: { max: TRAIN_ARROW, min: 0 },
+  z: { max: CARRIAGE.half, min: -CARRIAGE.half },
+} as const;
+
+/** The frame shape, width over height, below which the camera stands further along the platform. */
+const NARROW = 1.2;
 
 interface TrainPassengerRelativeLabProps {
   description: NonNullable<ReactNode>;
@@ -297,19 +168,34 @@ export function TrainPassengerRelativeLab({
           </ToggleGroupItem>
         </ToggleGroup>
       </VisualCardToolbar>
-      <VisualCardBody aria-label={labels.viewLabel} render={<section />}>
-        <P5Sketch
-          label={labels.viewLabel}
-          program={trainProgram}
-          state={{ observer, way }}
-        />
+      <VisualCardBody
+        aria-label={labels.viewLabel}
+        className={threeSceneFrameVariants()}
+        render={<section />}
+      >
+        <ScienceStage
+          floor={0}
+          frameloop="always"
+          ground="concrete"
+          reach={40}
+          setting="field"
+        >
+          <Suspense fallback={null}>
+            <PlatformCamera />
+            <TrainScene observer={observer} way={way} />
+          </Suspense>
+        </ScienceStage>
       </VisualCardBody>
       <VisualCardSceneActions />
       <VisualCardFooter>
         <VisualCardFacts>
           <VisualFactTabular
             label={labels.train}
-            value={<InlineMath math={signed(trainVelocity(TRAIN, observer))} />}
+            value={
+              <span style={{ color: PLOT_COLORS.pink }}>
+                <InlineMath math={signed(trainVelocity(TRAIN, observer))} />
+              </span>
+            }
           />
           <VisualFactTabular
             label={labels.walk}
@@ -320,13 +206,120 @@ export function TrainPassengerRelativeLab({
           <VisualFactTabular
             label={labels.passenger}
             value={
-              <InlineMath
-                math={signed(passengerVelocity(TRAIN, WALK, way, observer))}
-              />
+              <span style={{ color: PLOT_COLORS.teal }}>
+                <InlineMath
+                  math={signed(passengerVelocity(TRAIN, WALK, way, observer))}
+                />
+              </span>
             }
           />
         </VisualCardFacts>
       </VisualCardFooter>
     </VisualCard>
+  );
+}
+
+/**
+ * The camera on the platform side, a little above the heads of the people
+ * waiting: square to the track on a wide card and further along the
+ * platform on a narrow one, so the carriage runs across either frame.
+ */
+function PlatformCamera() {
+  const size = useThree((state) => state.size);
+  const narrow = isNarrowThreeScene(size, NARROW);
+  return (
+    <CameraControls
+      cameraPosition={narrow ? [-9, 4.6, 15] : [0, 4.2, 17]}
+      cameraTarget={[0, 2.3, 0]}
+      fov={34}
+      framing="content"
+      maxPolarAngle={Math.PI / 2 - 0.1}
+    />
+  );
+}
+
+/**
+ * The station and the train as one observer sees them. From the platform
+ * the train runs past and the passenger, seen through the windows in a
+ * shirt the teal of its arrow, moves with it plus the walk; from a seat
+ * inside the carriage stands still, the platform slides back, and the
+ * passenger just walks. The passenger's velocity flies over the roof in
+ * teal and the train's in pink.
+ */
+function TrainScene({
+  observer,
+  way,
+}: {
+  readonly observer: Observer;
+  readonly way: WalkWay;
+}) {
+  const { advance, playing } = useTimeline(0, PASS / PLAY_RATE);
+  const station = useRef<Group>(null);
+  const train = useRef<Group>(null);
+  const walker = useRef<Group>(null);
+  const walked = useRef(0);
+  const own = useRef<[number, number, number]>([0, PASSENGER_ARROW, 0]);
+  const ownTip = useRef<[number, number, number]>([0, PASSENGER_ARROW, 0]);
+  const carriage = useRef<[number, number, number]>([0, TRAIN_ARROW, 0]);
+  const carriageTip = useRef<[number, number, number]>([0, TRAIN_ARROW, 0]);
+  const velocity = passengerVelocity(TRAIN, WALK, way, observer);
+  const trainSpeed = trainVelocity(TRAIN, observer);
+
+  useFrame((_, delta) => {
+    const time = advance(delta) * PLAY_RATE;
+    const middle = carriagePlace(observer, TRAIN, time);
+    const inside = passengerPlace(way, WALK, time);
+    walked.current = time * WALK;
+    station.current?.position.set(
+      stationSlide(observer, TRAIN, STATION.bay, time),
+      0,
+      0
+    );
+    train.current?.position.set(middle, 0, 0);
+    walker.current?.position.set(inside, CARRIAGE.floor, 0);
+    own.current[0] = middle + inside;
+    ownTip.current[0] = middle + inside + velocity * ARROW_SCALE;
+    carriage.current[0] = middle;
+    carriageTip.current[0] = middle + trainSpeed * ARROW_SCALE;
+  });
+
+  return (
+    <>
+      <SimulationTicker running={playing} />
+      <CameraBounds exclude>
+        <group ref={station}>
+          <Station far={STATION_RUN} />
+          <Rail gauge={CARRIAGE.gauge} sleeper={0.22} spacing={0.5} />
+        </group>
+      </CameraBounds>
+      <CameraBounds bounds={FRAME}>
+        <group ref={train}>
+          <Carriage />
+          {Arr.map(COUPLED, (place) => (
+            <group key={place} position={[place * PITCH, 0, 0]}>
+              <Carriage />
+            </group>
+          ))}
+          <group
+            ref={walker}
+            rotation={[0, way === "forward" ? 0 : Math.PI, 0]}
+          >
+            <Passenger shirt={PLOT_COLORS.teal} walked={() => walked.current} />
+          </group>
+        </group>
+        <OverlayVector
+          color={PLOT_COLORS.teal}
+          from={() => own.current}
+          thick={0.1}
+          to={() => ownTip.current}
+        />
+        <OverlayVector
+          color={PLOT_COLORS.pink}
+          from={() => carriage.current}
+          thick={0.1}
+          to={() => carriageTip.current}
+        />
+      </CameraBounds>
+    </>
   );
 }

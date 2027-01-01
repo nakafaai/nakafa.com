@@ -77,6 +77,7 @@ describe("layCover", () => {
       uFocus: { value: new Vector2(1, 2) },
       uPressed: { value: new Texture() },
       uRadius: { value: 7 },
+      uSpan: { value: 0.6 },
     };
     const program = {
       fragmentShader:
@@ -92,6 +93,16 @@ describe("layCover", () => {
     );
     expect(program.fragmentShader).toContain(
       "#include <roughnessmap_fragment>\nvec4 swardHere"
+    );
+    expect(program.fragmentShader).toContain(
+      "swardNear(vHorizonWorldPos.xz) * swardSeen(vHorizonWorldPos)"
+    );
+  });
+
+  it("fades the blades and their thatch where the view is too tall for a blade to read", () => {
+    expect(SWARD_SHADER).toContain("uniform float uSpan;");
+    expect(SWARD_SHADER).toContain(
+      "return 1.0 - smoothstep(8.5000, 17.0000, uSpan * distance(world, cameraPosition));"
     );
   });
 

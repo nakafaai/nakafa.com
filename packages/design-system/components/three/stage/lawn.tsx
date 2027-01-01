@@ -88,6 +88,7 @@ export function useGrassCover(enabled: boolean): Growth | null {
       uPixel: { value: 0 },
       uPressed: { value: pressed },
       uRadius: { value: 0.001 },
+      uSpan: { value: 1 },
       uTime: { value: 0 },
       uWidth: { value: 0 },
     };
@@ -168,6 +169,7 @@ function useGrowth() {
       uPixel: { value: 0 },
       uPressed: { value: under.texture },
       uRadius: { value: radius },
+      uSpan: { value: 1 },
       uTime: { value: 0 },
       uWidth: { value: width },
     };
@@ -289,8 +291,8 @@ export function Lawn({ children }: { readonly children: ReactNode }) {
       radius,
       grid
     );
-    uniforms.uPixel.value =
-      (2 * Math.tan(halfFov)) / (size.height * viewport.dpr);
+    uniforms.uSpan.value = 2 * Math.tan(halfFov);
+    uniforms.uPixel.value = uniforms.uSpan.value / (size.height * viewport.dpr);
     uniforms.uTime.value = animated ? clock.elapsedTime : 0;
     if (land.current === null) {
       return;
