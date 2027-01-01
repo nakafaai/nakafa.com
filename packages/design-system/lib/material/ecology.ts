@@ -16,11 +16,13 @@ export const ECOLOGY_COLORS = {
 
   // PredatorPreyLab and EpidemicSpreadLab: rice hills, a rice-field rat and a
   // barn owl seen from above; people, granite and a fountain in a town square.
+  denim: "#3b4659",
   granite: "#6e6a64",
   hairBlack: "#1f1b18",
   owlFace: "#f6f1e6",
   owlGrey: "#9a958c",
   ratSkin: "#c49a8a",
+  shoe: "#2b2724",
   riceLeaf: "#6f8f37",
   riceLeafPale: "#b3b764",
   skin: "#c8916a",

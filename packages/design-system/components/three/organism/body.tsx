@@ -17,7 +17,7 @@ import { InstancedBufferAttribute } from "three";
  * parts and must keep its identity between renders, so declare it at module
  * level.
  */
-function useBody(shape: (detail: number) => readonly Form[]) {
+export function useBody(shape: (detail: number) => readonly Form[]) {
   const { tier } = useStage();
   const geometry = useMemo(
     () => fuseForms(shape(bodyDetail(tier))),
