@@ -2388,7 +2388,8 @@
           "note": "Wechsle die Sprache direkt am selben Konzept fuer zweisprachiges Lernen."
         },
         "2": {
-          "value": "Schule - Uni",
+          "value": "Schule",
+          "to": "Uni",
           "label": "Vom Grundwissen bis zum Studium",
           "note": "Umfasst Schulstufen, Pruefungsvorbereitung, Cambridge und Grundlagen der KI."
         },
@@ -3459,7 +3460,7 @@
         "1": {
           "value": "{proStorage}",
           "label": "Drive-Speicher in School Pro",
-          "note": "Erweiterbar bis {maxStorage} in School Max oder jederzeit mit 100 GB / 1 TB Add-ons."
+          "note": "Erweiterbar bis {maxStorage} in School Max oder jederzeit mit 100 GB oder 1 TB Add-ons."
         },
         "2": {
           "value": "{addedStorage}",

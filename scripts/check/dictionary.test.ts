@@ -236,6 +236,30 @@ describe("dictionary key policy", () => {
   );
 
   it.effect(
+    "rejects a value that separates its parts with a glyph, and keeps ratios, math and search titles",
+    () =>
+      Effect.gen(function* () {
+        const findings = yield* dictionaryFindings(
+          [
+            source(
+              EN,
+              '{\n  "Tryouts": {\n    "sets": "{sets} sets · {questions} questions",\n    "range": "School - Uni",\n    "packs": "Add 100 GB / 1 TB packs.",\n    "bar": "Sets | Questions",\n    "count": "{count, number} / {limit, number}",\n    "math": "Solve $a - b$ first.",\n    "word": "A well-known e-mail."\n  },\n  "SEO": {\n    "title": "{title} - {category}"\n  }\n}\n'
+            ),
+          ],
+          HashSet.empty()
+        );
+        const rule =
+          "Nakafa never separates the parts of one text with a glyph (·, •, |, a spaced dash or slash): give each part its own element, or join them with words";
+        assert.deepStrictEqual(findings, [
+          `${EN}:3: Tryouts.sets: ${rule}.`,
+          `${EN}:4: Tryouts.range: ${rule}.`,
+          `${EN}:5: Tryouts.packs: ${rule}.`,
+          `${EN}:6: Tryouts.bar: ${rule}.`,
+        ]);
+      })
+  );
+
+  it.effect(
     "returns immediately without opening the compiler when no dictionary file exists",
     () =>
       Effect.gen(function* () {

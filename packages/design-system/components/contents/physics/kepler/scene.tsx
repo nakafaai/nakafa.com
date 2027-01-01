@@ -460,8 +460,9 @@ export function KeplerOrbitScene({
         outlineWidth={0.028}
         position={[0.2, 0.36, b + 0.22]}
       >
-        <span>
-          {parts.planet} · {parts.areaSector}
+        <span className="flex flex-col items-center leading-tight">
+          <span>{parts.planet}</span>
+          <span>{parts.areaSector}</span>
         </span>
       </ThreeLabel>
     </group>

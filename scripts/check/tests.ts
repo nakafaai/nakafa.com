@@ -72,6 +72,7 @@ import { inspectSdkReach } from "#scripts/check/sdk";
 import { inspectSealedSource } from "#scripts/check/sealed";
 import { inspectSectionSource } from "#scripts/check/sections";
 import { inspectSelectorSource } from "#scripts/check/selectors";
+import { inspectSeparatorSource } from "#scripts/check/separators";
 import { inspectCohortPins, inspectSharedFiles } from "#scripts/check/shared";
 import { inspectStylesheet } from "#scripts/check/sheets";
 import { inspectModuleSize } from "#scripts/check/size";
@@ -130,6 +131,7 @@ function inspectOwnerModule(file: string, sourceFile: SourceFile) {
     inspectPickerSource(file, sourceFile),
     inspectEmptySource(file, sourceFile),
     inspectEyebrowSource(file, sourceFile),
+    inspectSeparatorSource(file, sourceFile),
     inspectNativeControls(file, sourceFile),
     inspectScrollSource(file, sourceFile),
     inspectStateSource(file, sourceFile),
