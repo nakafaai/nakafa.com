@@ -121,16 +121,20 @@ export const revealCard = Effect.fn("NakafaE2E.revealVisualCard")(function* (
 });
 
 /**
- * Reveals the animated lab and waits until its own autoplay has moved it past
- * its first generation. The server renders the first generation, and only a
- * committed React tree runs the effect that advances it, so from then on the
- * lab and the lesson around it are the elements React keeps. The lab advances
- * only while it is in view, so each attempt scrolls to it first.
+ * Reveals the animated lab, starts it with its play toggle, named `play` in the
+ * page's locale, and waits until it has moved past its first generation. The
+ * lab waits still until a press, and the server renders the first generation,
+ * so only a committed React tree runs the press that advances it; from then on
+ * the lab and the lesson around it are the elements React keeps. The lab
+ * advances only while it is in view, so each attempt scrolls to it first, and
+ * presses play only while the toggle is not already pressed.
  */
 export const revealLab = Effect.fn("NakafaE2E.revealVisualLab")(function* (
-  page: Page
+  page: Page,
+  play: string
 ) {
   const card = yield* revealCard(page, BACTERIA_SCENE);
+  const toggle = card.getByRole("button", { exact: true, name: play });
   yield* Effect.promise(() =>
     expect(async () => {
       await scrollToElement(card, "start");
@@ -142,6 +146,9 @@ export const revealLab = Effect.fn("NakafaE2E.revealVisualLab")(function* (
       await expect(generation).toBeVisible({
         timeout: ATTEMPT_TIMEOUT_MILLISECONDS,
       });
+      if ((await toggle.getAttribute("aria-pressed")) !== "true") {
+        await toggle.click();
+      }
       await expect(generation).not.toHaveText(FIRST_GENERATION, {
         timeout: ATTEMPT_TIMEOUT_MILLISECONDS,
       });
@@ -395,10 +402,10 @@ export const expectNoPageShift = Effect.fn("NakafaE2E.expectNoVisualPageShift")(
 );
 
 /**
- * Lets the animated lab grow through every generation without a press and
- * expects it to move nothing on the page: a count that gets wider, or the
+ * Lets the started lab grow through every generation with no further press
+ * and expects it to move nothing on the page: a count that gets wider, or the
  * option the growth reaches, would shift the layout with no input to explain
- * it. The lab stops at its last generation and offers `play`.
+ * it. Its play toggle, named `play`, stays in its place throughout.
  */
 export const expectLabStill = Effect.fn("NakafaE2E.expectVisualLabStill")(
   function* (page: Page, card: Locator, play: string) {

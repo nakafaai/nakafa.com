@@ -21,6 +21,10 @@ describe("pendulumLine", () => {
     expect(line.periodIntercept).toBeCloseTo(0.04, 9);
     expect(line.lengthIntercept).toBe(-0.01);
   });
+
+  it("cuts the length axis at a plain zero when lengths reach the centre", () => {
+    expect(Object.is(pendulumLine(4, 0).lengthIntercept, 0)).toBe(true);
+  });
 });
 
 describe("motionAreas", () => {

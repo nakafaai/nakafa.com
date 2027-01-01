@@ -6,6 +6,8 @@ import {
 import { MILLIMETRE } from "@repo/design-system/components/three/instrument/scale";
 import {
   SQUARE,
+  squareInchMarks,
+  squareInchNumerals,
   squareNumerals,
   squareScaleMarks,
 } from "@repo/design-system/components/three/instrument/upright";
@@ -24,13 +26,30 @@ const FASTENERS = [4.5, 9.8] as const;
  * mark sits directly on the bench datum, the graduated left edge stands at
  * x = 0, and the heavy blued cast-iron base shoe sits cleanly behind the blade
  * so nothing obstructs the front scale face or an adjacent specimen on x < 0.
+ * A rule with `inches` carries an inch scale too, in sixteenths up its right
+ * edge, and each edge names its unit at the top.
  *
  * @param length - Highest millimetre graduation on the blade, in millimetres
+ * @param inches - Whether the right edge is graduated in inches
  */
-export function HeightSquare({ length }: { readonly length: number }) {
+export function HeightSquare({
+  inches = false,
+  length,
+}: {
+  readonly inches?: boolean;
+  readonly length: number;
+}) {
   const bladeHeight = length + SQUARE.topMargin;
   const marks = useMemo(() => squareScaleMarks(length), [length]);
   const numerals = useMemo(() => squareNumerals(length), [length]);
+  const inchMarks = useMemo(
+    () => (inches ? squareInchMarks(length) : []),
+    [inches, length]
+  );
+  const inchNumerals = useMemo(
+    () => (inches ? squareInchNumerals(length) : []),
+    [inches, length]
+  );
 
   return (
     <group scale={MILLIMETRE}>
@@ -59,7 +78,18 @@ export function HeightSquare({ length }: { readonly length: number }) {
       {Arr.map(numerals, (item) => (
         <Numeral at={item.at} height={2.5} key={item.value} text={item.text} />
       ))}
-      <Numeral at={[16.8, length - 4, 0.05]} height={2.6} text="mm" />
+      <Marks placements={inchMarks} />
+      {Arr.map(inchNumerals, (item) => (
+        <Numeral at={item.at} height={2.5} key={item.text} text={item.text} />
+      ))}
+      {inches ? (
+        <>
+          <Numeral at={[7.6, length + 3.4, 0.05]} height={2.4} text="mm" />
+          <Numeral at={[16.4, length + 3.4, 0.05]} height={2.4} text="in" />
+        </>
+      ) : (
+        <Numeral at={[16.8, length - 4, 0.05]} height={2.6} text="mm" />
+      )}
       <RoundedBox
         args={[SQUARE.footWide, SQUARE.footTall, SQUARE.footDeep]}
         castShadow

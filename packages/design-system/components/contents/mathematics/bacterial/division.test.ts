@@ -2,7 +2,7 @@ import { describe, expect, it } from "@effect/vitest";
 import {
   NO_DIVISION,
   stepDivision,
-} from "@repo/design-system/components/contents/mathematics/bacterial/sketch";
+} from "@repo/design-system/components/contents/mathematics/bacterial/division";
 
 const clock = {
   elapsed: 250,
